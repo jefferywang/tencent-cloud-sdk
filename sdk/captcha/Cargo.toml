@@ -1,0 +1,17 @@
+[package]
+name = "tencent-cloud-captcha"
+version = "0.1.0"
+authors = ["jefferywang <admin@wangjunfeng.com>"]
+edition = "2024"
+license = "MIT"
+description = "Common utilities for Tencent Cloud SDK"
+
+[dependencies]
+bon = { workspace = true }
+serde = { workspace = true }
+tencent-cloud-common = { workspace = true }
+
+[dev-dependencies]
+anyhow = { workspace = true }
+tokio = { workspace = true }
+serde_json = { workspace = true }

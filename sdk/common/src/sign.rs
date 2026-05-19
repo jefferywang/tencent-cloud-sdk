@@ -1,0 +1,388 @@
+use chrono::{DateTime, Utc};
+use reqwest::header::{AUTHORIZATION, CONTENT_TYPE, HOST, HeaderMap};
+use serde::Serialize;
+
+use crate::{
+    SdkClient, SdkRequest, SdkResult,
+    utils::{hmac_sha256, sha256_hex},
+};
+
+pub(crate) const CONTENT_TYPE_JSON: &str = "application/json";
+
+impl SdkClient {
+    // 获取请求地址
+    pub(crate) fn get_url(&self) -> String {
+        format!(
+            "{}://{}",
+            self.http_profile().schema().as_str(),
+            self.endpoint()
+        )
+    }
+
+    pub(crate) fn get_auth_headers<T: Serialize>(
+        &self,
+        request: &SdkRequest<T>,
+        body: &[u8],
+    ) -> SdkResult<HeaderMap> {
+        self.get_auth_headers_at(request, Utc::now(), body)
+    }
+
+    pub(crate) fn get_auth_headers_at<T: Serialize>(
+        &self,
+        request: &SdkRequest<T>,
+        time: DateTime<Utc>,
+        body: &[u8],
+    ) -> SdkResult<HeaderMap> {
+        let service = request.service().as_str();
+        let timestamp = time.timestamp().to_string();
+        let date = time.format("%Y-%m-%d").to_string();
+
+        let mut headers = self.get_default_headers(request, &timestamp)?;
+
+        // 拼接规范请求串
+        let (canonical_request, signed_headers) =
+            self.get_canonical_request_string(request.action().as_str(), body)?;
+
+        // 凭证范围
+        let credential_scope = self.get_credential_scope(date.as_str(), service);
+
+        // 拼接待签名字符串
+        let string_to_sign = self.get_string_to_sign(
+            timestamp.as_str(),
+            credential_scope.as_str(),
+            &canonical_request,
+        )?;
+
+        // 计算签名
+        let signature = self.get_signature(service, time, &string_to_sign)?;
+
+        // 拼接 Authorization 头
+        let authorization = self.get_authorization(
+            self.credential().secret_id().as_str(),
+            &credential_scope,
+            &signed_headers,
+            &signature,
+        );
+        headers.insert(AUTHORIZATION, authorization.try_into()?);
+
+        Ok(headers)
+    }
+
+    /// 拼接 Authorization 头
+    pub(crate) fn get_authorization(
+        &self,
+        secret_id: &str,
+        credential_scope: &str,
+        signed_headers: &str,
+        signature: &str,
+    ) -> String {
+        format!(
+            "TC3-HMAC-SHA256 Credential={}/{credential_scope}, SignedHeaders={signed_headers}, Signature={signature}",
+            secret_id
+        )
+    }
+
+    /// 凭证范围
+    pub(crate) fn get_credential_scope(&self, date: &str, service: &str) -> String {
+        format!("{}/{}/tc3_request", date, service)
+    }
+
+    /// 计算签名
+    pub(crate) fn get_signature(
+        &self,
+        service: &str,
+        time: DateTime<Utc>,
+        string_to_sign: &str,
+    ) -> SdkResult<String> {
+        let secret_date = hmac_sha256(
+            format!("TC3{}", self.credential().secret_key()).as_bytes(),
+            time.format("%Y-%m-%d").to_string().as_bytes(),
+        )?;
+        let secret_service = hmac_sha256(&secret_date, service.as_bytes())?;
+        let secret_signing = hmac_sha256(&secret_service, b"tc3_request")?;
+
+        Ok(hex::encode(hmac_sha256(
+            &secret_signing,
+            string_to_sign.as_bytes(),
+        )?))
+    }
+
+    /// 拼接待签名字符串
+    pub(crate) fn get_string_to_sign(
+        &self,
+        timestamp: &str,
+        credential_scope: &str,
+        canonical_request: &str,
+    ) -> SdkResult<String> {
+        Ok(format!(
+            "{}\n{}\n{}\n{}",
+            self.client_profile().sign_method().as_str(),
+            timestamp,
+            credential_scope,
+            sha256_hex(canonical_request.as_bytes())
+        ))
+    }
+
+    /// 拼接规范请求串
+    pub(crate) fn get_canonical_request_string(
+        &self,
+        action: &str,
+        body: &[u8],
+    ) -> SdkResult<(String, String)> {
+        let http_method = self.http_profile().req_method().to_string();
+        let canonical_uri = "/";
+        let canonical_query_string = "";
+        let canonical_headers = format!(
+            "content-type:{}\nhost:{}\nx-tc-action:{}\n",
+            CONTENT_TYPE_JSON.to_lowercase(),
+            self.endpoint().to_lowercase(),
+            action.to_lowercase()
+        );
+        let signed_headers = "content-type;host;x-tc-action";
+
+        let hashed_payload = sha256_hex(body);
+
+        let result = format!(
+            "{http_method}\n\
+            {canonical_uri}\n\
+            {canonical_query_string}\n\
+            {canonical_headers}\n\
+            {signed_headers}\n\
+            {hashed_payload}"
+        );
+        Ok((result, signed_headers.to_string()))
+    }
+
+    pub(crate) fn get_default_headers<T: Serialize>(
+        &self,
+        request: &SdkRequest<T>,
+        timestamp: &str,
+    ) -> SdkResult<HeaderMap> {
+        let mut headers = HeaderMap::new();
+        headers.insert(HOST, self.endpoint().as_str().try_into()?);
+        headers.insert(CONTENT_TYPE, CONTENT_TYPE_JSON.try_into()?);
+        headers.insert("X-TC-Action", request.action().try_into()?);
+        if let Some(region) = request.region() {
+            headers.insert("X-TC-Region", region.to_string().try_into()?);
+        }
+        headers.insert("X-TC-Timestamp", timestamp.try_into()?);
+        headers.insert("X-TC-Version", request.version().try_into()?);
+        if let Some(token) = self.credential().token() {
+            headers.insert("X-TC-Token", token.try_into()?);
+        }
+        headers.insert(
+            "X-TC-Language",
+            self.client_profile().language().as_str().try_into()?,
+        );
+        headers.insert(
+            "X-TC-RequestClient",
+            self.client_name().as_str().try_into()?,
+        );
+        Ok(headers)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use anyhow::Result;
+
+    use crate::{Credential, Language, get_sdk_client_name};
+
+    use super::*;
+
+    const TIMESTAMP: DateTime<Utc> = DateTime::from_timestamp(1779726184, 0).unwrap();
+
+    #[derive(Debug, Serialize)]
+    #[serde(rename_all = "PascalCase")]
+    struct DemoRequest {}
+
+    fn get_client() -> SdkClient {
+        SdkClient::builder()
+            .maybe_region(None)
+            .credential(
+                Credential::builder()
+                    .secret_id("AKID********************************")
+                    .secret_key("********************************")
+                    .build(),
+            )
+            .client_name(get_sdk_client_name!())
+            .endpoint("cvm.tencentcloudapi.com")
+            .build()
+            .expect("test endpoint should be valid")
+    }
+
+    fn get_request() -> SdkRequest<DemoRequest> {
+        SdkRequest::builder()
+            .service("cvm")
+            .action("DescribeRegions")
+            .version("2017-03-12")
+            .payload(DemoRequest {})
+            .build()
+    }
+
+    #[test]
+    fn test_get_default_headers() -> Result<()> {
+        let client = get_client();
+        let request = get_request();
+        let headers =
+            client.get_default_headers(&request, TIMESTAMP.timestamp().to_string().as_str())?;
+
+        assert_eq!(headers.get("Host").unwrap(), "cvm.tencentcloudapi.com");
+        assert_eq!(headers.get("Content-Type").unwrap(), CONTENT_TYPE_JSON);
+        assert_eq!(headers.get("X-TC-Action").unwrap(), "DescribeRegions");
+        assert_eq!(headers.get("X-TC-Version").unwrap(), "2017-03-12");
+        assert_eq!(
+            headers.get("X-TC-Language").unwrap(),
+            Language::ZhCN.as_str()
+        );
+        assert_eq!(
+            headers.get("X-TC-RequestClient").unwrap(),
+            get_sdk_client_name!().as_str()
+        );
+
+        Ok(())
+    }
+
+    #[test]
+    fn test_get_canonical_request_string() -> Result<()> {
+        let client = get_client();
+        let request = get_request();
+        let action = request.action().as_str();
+        let body = serde_json::to_vec(request.payload())?;
+        let (canonical_request, signed_headers) =
+            client.get_canonical_request_string(action, &body)?;
+        let expected = r#"POST
+/
+
+content-type:application/json
+host:cvm.tencentcloudapi.com
+x-tc-action:describeregions
+
+content-type;host;x-tc-action
+44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"#;
+        assert_eq!(canonical_request, expected);
+
+        let hex = sha256_hex(canonical_request.as_bytes());
+        assert_eq!(
+            hex,
+            "e1005524ea095c3336443cb1480843cab56ee836081866460a1e7d34b92dc5e6"
+        );
+
+        let service = request.service().as_str();
+        let date = TIMESTAMP.format("%Y-%m-%d").to_string();
+        let timestamp = TIMESTAMP.timestamp().to_string();
+        let credential_scope =
+            client.get_credential_scope(date.as_str(), request.service().as_str());
+        let string_to_sign = client.get_string_to_sign(
+            timestamp.as_str(),
+            credential_scope.as_str(),
+            &canonical_request,
+        )?;
+        let expected = r#"TC3-HMAC-SHA256
+1779726184
+2026-05-25/cvm/tc3_request
+e1005524ea095c3336443cb1480843cab56ee836081866460a1e7d34b92dc5e6"#;
+        assert_eq!(string_to_sign, expected);
+
+        let signature = client.get_signature(service, TIMESTAMP, &string_to_sign)?;
+        assert_eq!(
+            signature,
+            "633d4422d618f2369dd0f1d9ee3b66425ab96fb47aaef5732937a0d28c1b1932"
+        );
+
+        let authorization = client.get_authorization(
+            client.credential().secret_id().as_str(),
+            &credential_scope,
+            &signed_headers,
+            &signature,
+        );
+        let expected_authorization = "TC3-HMAC-SHA256 Credential=AKID********************************/2026-05-25/cvm/tc3_request, SignedHeaders=content-type;host;x-tc-action, Signature=633d4422d618f2369dd0f1d9ee3b66425ab96fb47aaef5732937a0d28c1b1932";
+
+        assert_eq!(authorization, expected_authorization);
+
+        let headers = client.get_auth_headers_at(&request, TIMESTAMP, &body)?;
+        assert_eq!(headers.get("Host").unwrap(), "cvm.tencentcloudapi.com");
+        assert_eq!(headers.get("Content-Type").unwrap(), "application/json");
+        assert_eq!(headers.get("X-TC-Action").unwrap(), "DescribeRegions");
+        assert_eq!(headers.get("X-TC-Version").unwrap(), "2017-03-12");
+        assert_eq!(headers.get("X-TC-Language").unwrap(), "zh-CN");
+        // 完整签名链路断言：时间已固定，签名必然等价于预计算结果
+        assert_eq!(
+            headers.get("Authorization").unwrap(),
+            expected_authorization,
+        );
+
+        Ok(())
+    }
+
+    /// `Region::Custom` 应正常出现在 `X-TC-Region` header 中，且不影响签名 canonical headers。
+    #[test]
+    fn test_custom_region_in_signature_flow() -> Result<()> {
+        use crate::Region;
+
+        let client = get_client();
+        let request = SdkRequest::builder()
+            .region(Region::Custom("ap-mars".to_string()))
+            .service("cvm")
+            .action("DescribeRegions")
+            .version("2017-03-12")
+            .payload(DemoRequest {})
+            .build();
+
+        let body = serde_json::to_vec(request.payload())?;
+        let headers =
+            client.get_default_headers(&request, TIMESTAMP.timestamp().to_string().as_str())?;
+
+        // Custom region 透传到 X-TC-Region
+        assert_eq!(headers.get("X-TC-Region").unwrap(), "ap-mars");
+
+        // Canonical request 不含 region（按腾讯云 V3 规范，签名仅覆盖 content-type / host / x-tc-action）
+        let (canonical, signed_headers) =
+            client.get_canonical_request_string(request.action().as_str(), &body)?;
+        assert!(!canonical.contains("ap-mars"));
+        assert_eq!(signed_headers, "content-type;host;x-tc-action");
+
+        Ok(())
+    }
+
+    /// 含控制字符的 Custom region 必须被 HeaderValue 拒绝，防止 HTTP header injection。
+    #[test]
+    fn test_custom_region_with_control_chars_returns_error() {
+        use crate::{Region, SdkError};
+
+        let client = get_client();
+        let request = SdkRequest::builder()
+            .region(Region::Custom("ap-mars\r\nX-Injected: evil".to_string()))
+            .service("cvm")
+            .action("DescribeRegions")
+            .version("2017-03-12")
+            .payload(DemoRequest {})
+            .build();
+
+        let err = client
+            .get_default_headers(&request, TIMESTAMP.timestamp().to_string().as_str())
+            .expect_err("control chars should be rejected by HeaderValue");
+        assert!(matches!(err, SdkError::InvalidHeaderValue(_)));
+    }
+
+    /// 空字符串 Custom region 当前被 SDK 接受，由服务端做最终校验。
+    /// 此测试用于锁定当前行为：若未来 SDK 引入了主动校验，请同步更新此测试。
+    #[test]
+    fn test_custom_region_empty_string_passthrough() -> Result<()> {
+        use crate::Region;
+
+        let client = get_client();
+        let request = SdkRequest::builder()
+            .region(Region::Custom(String::new()))
+            .service("cvm")
+            .action("DescribeRegions")
+            .version("2017-03-12")
+            .payload(DemoRequest {})
+            .build();
+
+        let headers =
+            client.get_default_headers(&request, TIMESTAMP.timestamp().to_string().as_str())?;
+        assert_eq!(headers.get("X-TC-Region").unwrap(), "");
+        Ok(())
+    }
+}

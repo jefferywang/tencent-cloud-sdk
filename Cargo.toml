@@ -1,3 +1,20 @@
 [workspace]
 resolver = "3"
-members = ["sdk/common"]
+members = ["sdk/captcha", "sdk/common"]
+
+[workspace.dependencies]
+anyhow = "1.0"
+bon = "3.9"
+chrono = "0.4"
+getset = "0.1"
+hex = "0.4"
+hmac = "0.13"
+reqwest = { version = "0.13", features = ["json"] }
+secrecy = { version = "0.10", features = ["serde"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.11"
+thiserror = "2.0"
+tokio = { version = "1.52", features = ["macros", "rt", "rt-multi-thread"] }
+wiremock = "0.6"
+tencent-cloud-common = { path = "./sdk/common" }
