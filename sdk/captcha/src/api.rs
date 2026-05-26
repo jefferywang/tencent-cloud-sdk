@@ -1,3 +1,5 @@
+#![allow(deprecated)] // 仍保留 deprecated 接口的调用便于向后兼容
+
 use tencent_cloud_common::{EmptyData, SdkRequest, SdkResult};
 
 use crate::{
@@ -6,8 +8,11 @@ use crate::{
     DescribeCaptchaDataSumRequest, DescribeCaptchaDataSumResponse, DescribeCaptchaMiniDataRequest,
     DescribeCaptchaMiniDataResponse, DescribeCaptchaMiniDataSumRequest,
     DescribeCaptchaMiniDataSumResponse, DescribeCaptchaMiniOperDataRequest,
-    DescribeCaptchaMiniOperDataResponse, DescribeCaptchaOperDataRequest,
-    DescribeCaptchaOperDataResponse, DescribeCaptchaTicketDataRequest,
+    DescribeCaptchaMiniOperDataResponse, DescribeCaptchaMiniResultRequest,
+    DescribeCaptchaMiniRiskResultRequest, DescribeCaptchaMiniRiskResultResponse,
+    DescribeCaptchaOperDataRequest, DescribeCaptchaOperDataResponse,
+    DescribeCaptchaRceResultRequest, DescribeCaptchaRceResultResponse,
+    DescribeCaptchaResultRequest, DescribeCaptchaResultResponse, DescribeCaptchaTicketDataRequest,
     DescribeCaptchaTicketDataResponse, DescribeCaptchaUserAllAppIdResponse,
     GetRequestStatisticsRequest, GetTicketStatisticsRequest, GetTotalRequestStatisticsRequest,
     GetTotalTicketStatisticsRequest, UpdateCaptchaAppIdInfoRequest, new_sdk_request,
@@ -165,6 +170,51 @@ impl Client {
         request: GetTotalTicketStatisticsRequest,
     ) -> SdkResult<CaptchaStatisticDataResponse> {
         let req = new_sdk_request("GetTotalTicketStatistics", request);
+        self.execute(req).await
+    }
+
+    /// 核查验证码票据结果(小程序插件)
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/1110/48499>
+    pub async fn describe_captcha_mini_result(
+        &self,
+        request: DescribeCaptchaMiniResultRequest,
+    ) -> SdkResult<()> {
+        let req = new_sdk_request("DescribeCaptchaMiniResult", request);
+        self.execute_no_data(req).await
+    }
+
+    /// 核查验证码小程序插件票据接入风控结果(已停用)
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/1110/50711>
+    #[deprecated(note = "服务端已停用，请改用 describe_captcha_mini_result")]
+    pub async fn describe_captcha_mini_risk_result(
+        &self,
+        request: DescribeCaptchaMiniRiskResultRequest,
+    ) -> SdkResult<DescribeCaptchaMiniRiskResultResponse> {
+        let req = new_sdk_request("DescribeCaptchaMiniRiskResult", request);
+        self.execute(req).await
+    }
+
+    /// 核查验证码票据结果(Web及APP)
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/1110/36926>
+    pub async fn describe_captcha_result(
+        &self,
+        request: DescribeCaptchaResultRequest,
+    ) -> SdkResult<DescribeCaptchaResultResponse> {
+        let req = new_sdk_request("DescribeCaptchaResult", request);
+        self.execute(req).await
+    }
+
+    /// Rce融合验证核查验证码票据结果(Web及APP)
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/1110/102104>
+    pub async fn describe_captcha_rce_result(
+        &self,
+        request: DescribeCaptchaRceResultRequest,
+    ) -> SdkResult<DescribeCaptchaRceResultResponse> {
+        let req = new_sdk_request("DescribeCaptchaRceResult", request);
         self.execute(req).await
     }
 }

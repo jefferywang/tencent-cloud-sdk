@@ -460,34 +460,27 @@ pub struct CaptchaUserAllAppId {
 /// 被 [`Client::get_request_statistics`]、[`Client::get_ticket_statistics`]、
 /// [`Client::get_total_request_statistics`]、[`Client::get_total_ticket_statistics`] 共用。
 #[derive(Debug, Serialize, Deserialize, Default)]
-#[serde(rename_all = "PascalCase")]
+#[serde(rename_all = "PascalCase", default)]
 pub struct CaptchaStatisticObj {
     /// 请求总量
-    #[serde(default)]
     action_total: i64,
 
     /// 验证总量
-    #[serde(default)]
     verify_total: i64,
 
     /// 验证通过总量
-    #[serde(default)]
     verify_through_total: i64,
 
     /// 验证拦截总量
-    #[serde(default)]
     verify_intercept_total: i64,
 
     /// 票据校验总量
-    #[serde(default)]
     ticket_total: i64,
 
     /// 票据通过总量
-    #[serde(default)]
     ticket_through_total: i64,
 
     /// 票据拦截总量
-    #[serde(default)]
     ticket_intercept_total: i64,
 
     /// 请求趋势图（可能为 null）
@@ -648,6 +641,245 @@ pub struct GetTotalTicketStatisticsRequest {
     dimension: String,
 }
 
+// ============================================================================
+// 服务器相关接口 - 核查验证码票据结果
+// ============================================================================
+
+/// 核查验证码票据结果(Web及APP)请求
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1110/36926>
+#[derive(Debug, Serialize, Deserialize, Builder)]
+#[serde(rename_all = "PascalCase")]
+pub struct DescribeCaptchaResultRequest {
+    /// 验证码类型，固定填值 9（默认即 9）
+    #[builder(default = 9)]
+    captcha_type: i64,
+
+    /// 前端回调函数返回的用户验证票据
+    #[builder(into)]
+    ticket: String,
+
+    /// 业务侧获取到的验证码使用者的外网 IP
+    #[builder(into)]
+    user_ip: String,
+
+    /// 前端回调函数返回的随机字符串
+    #[builder(into)]
+    randstr: String,
+
+    /// 验证码应用 ID（控制台查看）
+    captcha_app_id: u64,
+
+    /// 验证码应用密钥（服务器端校验密钥，请妥善保密）
+    #[builder(into)]
+    app_secret_key: String,
+
+    /// 预留字段
+    #[serde(skip_serializing_if = "Option::is_none")]
+    business_id: Option<i64>,
+
+    /// 预留字段
+    #[serde(skip_serializing_if = "Option::is_none")]
+    scene_id: Option<i64>,
+
+    /// mac 地址或设备唯一标识
+    #[builder(into)]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    mac_address: Option<String>,
+
+    /// 手机设备号
+    #[builder(into)]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    imei: Option<String>,
+
+    /// 是否返回前端获取验证码时间，取值 1 表示需要返回
+    #[serde(skip_serializing_if = "Option::is_none")]
+    need_get_captcha_time: Option<i64>,
+}
+
+/// 核查验证码票据结果(Web及APP)返回
+#[derive(Debug, Serialize, Deserialize, Default)]
+#[serde(rename_all = "PascalCase", default)]
+pub struct DescribeCaptchaResultResponse {
+    /// 无感验证模式下的验证结果：0=请求无恶意；100=请求有恶意
+    evil_level: i64,
+
+    /// 前端获取验证码时间（时间戳）
+    get_captcha_time: i64,
+
+    /// 拦截类型（可能为 null）
+    evil_bitmap: Option<i64>,
+
+    /// 提交验证码时间
+    submit_captcha_time: i64,
+
+    /// 设备风险大类（可能为 null）
+    device_risk_category: Option<String>,
+
+    /// 验证码评分
+    #[serde(default)]
+    score: i64,
+}
+
+// ----------------------------------------------------------------------------
+// DescribeCaptchaRceResult
+// ----------------------------------------------------------------------------
+
+/// Rce 融合验证核查验证码票据结果(Web及APP)请求
+///
+/// 字段集合与 [`DescribeCaptchaResultRequest`] 完全一致；为类型安全单独建模。
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1110/102104>
+#[derive(Debug, Serialize, Deserialize, Builder)]
+#[serde(rename_all = "PascalCase")]
+pub struct DescribeCaptchaRceResultRequest {
+    /// 验证码类型，固定填值 9（默认即 9）
+    #[builder(default = 9)]
+    captcha_type: i64,
+    #[builder(into)]
+    ticket: String,
+    #[builder(into)]
+    user_ip: String,
+    #[builder(into)]
+    randstr: String,
+    captcha_app_id: u64,
+    #[builder(into)]
+    app_secret_key: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    business_id: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    scene_id: Option<i64>,
+    #[builder(into)]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    mac_address: Option<String>,
+    #[builder(into)]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    imei: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    need_get_captcha_time: Option<i64>,
+}
+
+/// Rce 检测结果
+#[derive(Debug, Serialize, Deserialize, Default)]
+#[serde(rename_all = "PascalCase", default)]
+pub struct RceResult {
+    user_id: String,
+    post_time: i64,
+    associate_account: String,
+    user_ip: String,
+    risk_level: String,
+    risk_type: Vec<i64>,
+    const_id: String,
+    risk_information: String,
+}
+
+/// Rce 融合验证核查验证码票据结果(Web及APP)返回
+#[derive(Debug, Serialize, Deserialize, Default)]
+#[serde(rename_all = "PascalCase", default)]
+pub struct DescribeCaptchaRceResultResponse {
+    evil_level: i64,
+    get_captcha_time: i64,
+    evil_bitmap: Option<i64>,
+    submit_captcha_time: i64,
+    /// rce 检测结果
+    rce_result: Option<RceResult>,
+    device_risk_category: Option<String>,
+}
+
+// ----------------------------------------------------------------------------
+// DescribeCaptchaMiniResult
+// ----------------------------------------------------------------------------
+
+/// 核查验证码票据结果(小程序插件)请求
+///
+/// 注：小程序插件版**没有 `Randstr` 字段**（与 Web 版的关键差异）。
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1110/48499>
+#[derive(Debug, Serialize, Deserialize, Builder)]
+#[serde(rename_all = "PascalCase")]
+pub struct DescribeCaptchaMiniResultRequest {
+    /// 验证码类型，固定填值 9（默认即 9）
+    #[builder(default = 9)]
+    captcha_type: i64,
+    #[builder(into)]
+    ticket: String,
+    #[builder(into)]
+    user_ip: String,
+    captcha_app_id: u64,
+    #[builder(into)]
+    app_secret_key: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    business_id: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    scene_id: Option<i64>,
+    #[builder(into)]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    mac_address: Option<String>,
+    #[builder(into)]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    imei: Option<String>,
+}
+
+// ----------------------------------------------------------------------------
+// DescribeCaptchaMiniRiskResult (deprecated)
+// ----------------------------------------------------------------------------
+
+/// 核查验证码小程序插件票据接入风控结果（已停用）
+///
+/// 服务端已停用，请使用 [`DescribeCaptchaMiniResultRequest`] 或 [`DescribeCaptchaResultRequest`]。
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1110/50711>
+#[derive(Debug, Serialize, Deserialize, Builder)]
+#[serde(rename_all = "PascalCase")]
+pub struct DescribeCaptchaMiniRiskResultRequest {
+    /// 验证码类型，固定填值 9（默认即 9）
+    #[builder(default = 9)]
+    captcha_type: i64,
+    #[builder(into)]
+    ticket: String,
+    #[builder(into)]
+    user_ip: String,
+    captcha_app_id: u64,
+    #[builder(into)]
+    app_secret_key: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    business_id: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    scene_id: Option<i64>,
+    #[builder(into)]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    mac_address: Option<String>,
+    #[builder(into)]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    imei: Option<String>,
+    /// 验证场景：1=活动防刷，2=登录保护，3=注册保护
+    #[serde(skip_serializing_if = "Option::is_none")]
+    scene_code: Option<i64>,
+    /// 用户操作来源的微信开放账号
+    #[builder(into)]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    we_chat_open_id: Option<String>,
+}
+
+/// 拦截策略返回信息
+#[derive(Debug, Serialize, Deserialize, Default)]
+#[serde(rename_all = "PascalCase", default)]
+pub struct OutputManageMarketingRiskValue {
+    user_id: String,
+    post_time: i64,
+    associate_account: String,
+    user_ip: String,
+    risk_level: String,
+    risk_type: Vec<i64>,
+}
+
+/// 核查验证码小程序插件票据接入风控结果（已停用）返回
+#[derive(Debug, Serialize, Deserialize, Default)]
+#[serde(rename_all = "PascalCase")]
+pub struct DescribeCaptchaMiniRiskResultResponse {
+    manage_marketing_risk_value: Option<OutputManageMarketingRiskValue>,
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -765,5 +997,108 @@ mod tests {
             serde_json::from_str(json).unwrap();
         let data = resp.data.unwrap();
         assert!(data.data.is_none());
+    }
+
+    /// 验证 DescribeCaptchaResult 响应正确反序列化
+    #[test]
+    fn test_describe_captcha_result_response() {
+        let json = r#"{
+            "CaptchaCode": 1,
+            "CaptchaMsg": "OK",
+            "EvilLevel": 0,
+            "GetCaptchaTime": 1729583235,
+            "EvilBitmap": 0,
+            "SubmitCaptchaTime": 1729583239,
+            "Score": 60
+        }"#;
+        let resp: CaptchaResponse<DescribeCaptchaResultResponse> =
+            serde_json::from_str(json).unwrap();
+        let data = resp.data.unwrap();
+        assert_eq!(data.evil_level, 0);
+        assert_eq!(data.get_captcha_time, 1729583235);
+        assert_eq!(data.score, 60);
+    }
+
+    /// 验证 DescribeCaptchaRceResult 响应正确反序列化（含 RceResult 子结构）
+    #[test]
+    fn test_describe_captcha_rce_result_response() {
+        let json = r#"{
+            "CaptchaCode": 1,
+            "CaptchaMsg": "OK",
+            "EvilLevel": 0,
+            "GetCaptchaTime": 1729583235,
+            "EvilBitmap": 0,
+            "SubmitCaptchaTime": 1729583239,
+            "RceResult": {
+                "UserId": "700000888643",
+                "PostTime": 0,
+                "AssociateAccount": "",
+                "UserIp": "127.0.0.1",
+                "RiskLevel": "1",
+                "RiskType": [0],
+                "ConstId": "1",
+                "RiskInformation": ""
+            }
+        }"#;
+        let resp: CaptchaResponse<DescribeCaptchaRceResultResponse> =
+            serde_json::from_str(json).unwrap();
+        let data = resp.data.unwrap();
+        let rce = data.rce_result.unwrap();
+        assert_eq!(rce.user_id, "700000888643");
+        assert_eq!(rce.risk_level, "1");
+        assert_eq!(rce.risk_type, vec![0]);
+    }
+
+    /// 验证 DescribeCaptchaResultRequest 序列化跳过未设置的可选字段。
+    #[test]
+    fn test_describe_captcha_result_request_skip_none() {
+        let req = DescribeCaptchaResultRequest::builder()
+            .captcha_type(9)
+            .ticket("test-ticket")
+            .user_ip("127.0.0.1")
+            .randstr("@Vki")
+            .captcha_app_id(199999164)
+            .app_secret_key("secret")
+            .build();
+        let json = serde_json::to_string(&req).unwrap();
+        assert!(json.contains(r#""CaptchaType":9"#));
+        assert!(json.contains(r#""Ticket":"test-ticket""#));
+        // 未设置的可选字段应被跳过
+        assert!(!json.contains("BusinessId"));
+        assert!(!json.contains("SceneId"));
+        assert!(!json.contains("MacAddress"));
+        assert!(!json.contains("NeedGetCaptchaTime"));
+    }
+
+    /// 验证 `captcha_type` 默认值为 9（不调 setter 也能 build）
+    #[test]
+    fn test_captcha_type_default_is_9() {
+        let req = DescribeCaptchaResultRequest::builder()
+            .ticket("t")
+            .user_ip("127.0.0.1")
+            .randstr("r")
+            .captcha_app_id(1)
+            .app_secret_key("s")
+            .build();
+        let json = serde_json::to_string(&req).unwrap();
+        assert!(
+            json.contains(r#""CaptchaType":9"#),
+            "默认 CaptchaType 应为 9: {json}"
+        );
+    }
+
+    /// 验证 `captcha_type` 可被用户覆盖（万一未来腾讯云加新类型）
+    #[test]
+    fn test_captcha_type_can_be_overridden() {
+        let req = DescribeCaptchaResultRequest::builder()
+            .captcha_type(99)
+            .ticket("t")
+            .user_ip("127.0.0.1")
+            .randstr("r")
+            .captcha_app_id(1)
+            .app_secret_key("s")
+            .build();
+        let json = serde_json::to_string(&req).unwrap();
+        assert!(json.contains(r#""CaptchaType":99"#));
     }
 }

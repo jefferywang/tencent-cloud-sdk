@@ -89,7 +89,7 @@ impl Client {
             .await?;
         let (captcha, request_id) = base.into_inner_with_request_id()?;
 
-        if captcha.captcha_code != 0 {
+        if captcha.captcha_code != 0 && captcha.captcha_code != 1 {
             return Err(SdkError::CaptchaError {
                 code: captcha.captcha_code,
                 message: captcha.captcha_msg,
