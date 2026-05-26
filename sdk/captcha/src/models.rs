@@ -450,6 +450,204 @@ pub struct CaptchaUserAllAppId {
     channel_info: String,
 }
 
+// ============================================================================
+// 控制台 v2.0 验证统计相关接口共享数据结构
+// 文档：https://cloud.tencent.com/document/api/1110/40481#CaptchaStatisticObj
+// ============================================================================
+
+/// 验证码统计图对象（CaptchaStatisticObj）
+///
+/// 被 [`Client::get_request_statistics`]、[`Client::get_ticket_statistics`]、
+/// [`Client::get_total_request_statistics`]、[`Client::get_total_ticket_statistics`] 共用。
+#[derive(Debug, Serialize, Deserialize, Default)]
+#[serde(rename_all = "PascalCase")]
+pub struct CaptchaStatisticObj {
+    /// 请求总量
+    #[serde(default)]
+    action_total: i64,
+
+    /// 验证总量
+    #[serde(default)]
+    verify_total: i64,
+
+    /// 验证通过总量
+    #[serde(default)]
+    verify_through_total: i64,
+
+    /// 验证拦截总量
+    #[serde(default)]
+    verify_intercept_total: i64,
+
+    /// 票据校验总量
+    #[serde(default)]
+    ticket_total: i64,
+
+    /// 票据通过总量
+    #[serde(default)]
+    ticket_through_total: i64,
+
+    /// 票据拦截总量
+    #[serde(default)]
+    ticket_intercept_total: i64,
+
+    /// 请求趋势图（可能为 null）
+    request_trend: Option<Vec<RequestTrendObj>>,
+
+    /// 拦截率趋势图（可能为 null）
+    intercept_per_trend: Option<Vec<InterceptPerTrendObj>>,
+
+    /// 票据校验趋势图（可能为 null）
+    ticket_check_trend: Option<Vec<TicketCheckTrendObj>>,
+}
+
+/// 验证码请求趋势图对象（RequestTrendObj）
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(rename_all = "PascalCase")]
+pub struct RequestTrendObj {
+    /// 时间参数
+    ftime: String,
+    /// 请求量
+    request_action: i64,
+    /// 验证量
+    request_verify: i64,
+    /// 通过量
+    request_throughput: i64,
+    /// 拦截量
+    request_intercept: i64,
+}
+
+/// 拦截率趋势对象（InterceptPerTrendObj）
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(rename_all = "PascalCase")]
+pub struct InterceptPerTrendObj {
+    /// 时间参数
+    ftime: String,
+    /// 拦截率
+    request_intercept_per: f64,
+    /// 答案拦截率
+    answer_intercept_per: f64,
+    /// 策略拦截率
+    policy_intercept_per: f64,
+}
+
+/// 验证码票据校验趋势对象（TicketCheckTrendObj）
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(rename_all = "PascalCase")]
+pub struct TicketCheckTrendObj {
+    /// 时间参数
+    ftime: String,
+    /// 票据校验量
+    ticket_count: i64,
+    /// 票据通过量
+    ticket_throughput: i64,
+    /// 票据拦截量
+    ticket_intercept: i64,
+}
+
+/// `Data` 字段为嵌套对象的统计响应。
+///
+/// 4 个新统计接口都返回 `{"Data": null|<CaptchaStatisticObj>, ...}`，
+/// 使用 [`CaptchaResponse`] 的 `flatten` 机制将 `data: Option<CaptchaStatisticDataResponse>`
+/// 提到顶层后，就能直接读到 `Data` 字段。
+#[derive(Debug, Serialize, Deserialize, Default)]
+#[serde(rename_all = "PascalCase")]
+pub struct CaptchaStatisticDataResponse {
+    /// 查询后数据块（可能为 null）
+    data: Option<CaptchaStatisticObj>,
+}
+
+// ----------------------------------------------------------------------------
+// GetRequestStatistics
+// ----------------------------------------------------------------------------
+
+/// 查询单个 CaptchaAppID 验证数据请求
+#[derive(Debug, Serialize, Deserialize, Builder)]
+#[serde(rename_all = "PascalCase")]
+pub struct GetRequestStatisticsRequest {
+    /// 验证码 AppId（注意：此接口要求 String 类型）
+    #[builder(into)]
+    captcha_app_id: String,
+
+    /// 开始时间字符串，示例：`"2022-05-14 01:00"`
+    #[builder(into)]
+    start_time_str: String,
+
+    /// 结束时间字符串，示例：`"2022-06-15 20:00"`
+    #[builder(into)]
+    end_time_str: String,
+
+    /// 查询粒度（"1"=分钟，"2"=小时，"3"=天）
+    #[builder(into)]
+    dimension: String,
+}
+
+// ----------------------------------------------------------------------------
+// GetTicketStatistics
+// ----------------------------------------------------------------------------
+
+/// 查询单个 CaptchaAppID 票据校验数据请求
+#[derive(Debug, Serialize, Deserialize, Builder)]
+#[serde(rename_all = "PascalCase")]
+pub struct GetTicketStatisticsRequest {
+    /// 验证码 AppId
+    #[builder(into)]
+    captcha_app_id: String,
+
+    /// 开始时间字符串，示例：`"2022-05-14 01:00"`
+    #[builder(into)]
+    start_time_str: String,
+
+    /// 结束时间字符串，示例：`"2022-06-15 20:00"`
+    #[builder(into)]
+    end_time_str: String,
+
+    /// 查询粒度（"1"=分钟，"2"=小时，"3"=天）
+    #[builder(into)]
+    dimension: String,
+}
+
+// ----------------------------------------------------------------------------
+// GetTotalRequestStatistics
+// ----------------------------------------------------------------------------
+
+/// 查询全部验证统计数据请求
+#[derive(Debug, Serialize, Deserialize, Builder)]
+#[serde(rename_all = "PascalCase")]
+pub struct GetTotalRequestStatisticsRequest {
+    /// 开始时间字符串，示例：`"2022-05-14 01:00"`
+    #[builder(into)]
+    start_time_str: String,
+
+    /// 结束时间字符串，示例：`"2022-06-15 20:00"`
+    #[builder(into)]
+    end_time_str: String,
+
+    /// 查询粒度（"1"=分钟，"2"=小时，"3"=天）
+    #[builder(into)]
+    dimension: String,
+}
+
+// ----------------------------------------------------------------------------
+// GetTotalTicketStatistics
+// ----------------------------------------------------------------------------
+
+/// 查询全部票据校验统计数据请求
+#[derive(Debug, Serialize, Deserialize, Builder)]
+#[serde(rename_all = "PascalCase")]
+pub struct GetTotalTicketStatisticsRequest {
+    /// 开始时间字符串，示例：`"2022-05-14 01:00"`
+    #[builder(into)]
+    start_time_str: String,
+
+    /// 结束时间字符串，示例：`"2022-06-15 20:00"`
+    #[builder(into)]
+    end_time_str: String,
+
+    /// 查询粒度（"1"=分钟，"2"=小时，"3"=天）
+    #[builder(into)]
+    dimension: String,
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -520,5 +718,52 @@ mod tests {
             .build();
         let json = serde_json::to_string(&req).unwrap();
         assert!(json.contains(r#""End":20220131"#));
+    }
+
+    /// 验证 GetXxxStatistics 系列接口请求体正确序列化（CaptchaAppId 是 String！）
+    #[test]
+    fn test_get_request_statistics_serialization() {
+        let req = GetRequestStatisticsRequest::builder()
+            .captcha_app_id("19901111")
+            .start_time_str("2022-05-14 01:00")
+            .end_time_str("2022-06-15 20:00")
+            .dimension("3")
+            .build();
+        let json = serde_json::to_string(&req).unwrap();
+        assert!(json.contains(r#""CaptchaAppId":"19901111""#));
+        assert!(json.contains(r#""StartTimeStr":"2022-05-14 01:00""#));
+        assert!(json.contains(r#""Dimension":"3""#));
+    }
+
+    /// 验证 CaptchaStatisticDataResponse 正确反序列化（Data 嵌套对象）
+    #[test]
+    fn test_captcha_statistic_data_response_with_data() {
+        let json = r#"{
+            "CaptchaCode": 0,
+            "CaptchaMsg": "success",
+            "Data": {
+                "ActionTotal": 100,
+                "VerifyTotal": 90,
+                "RequestTrend": [
+                    {"Ftime":"2022-05-14","RequestAction":50,"RequestVerify":45,"RequestThroughput":40,"RequestIntercept":5}
+                ]
+            }
+        }"#;
+        let resp: CaptchaResponse<CaptchaStatisticDataResponse> =
+            serde_json::from_str(json).unwrap();
+        let data = resp.data.unwrap().data.unwrap();
+        assert_eq!(data.action_total, 100);
+        assert_eq!(data.verify_total, 90);
+        assert_eq!(data.request_trend.unwrap().len(), 1);
+    }
+
+    /// 验证 Data 为 null 的情况（官方示例返回 `"Data": null`）
+    #[test]
+    fn test_captcha_statistic_data_response_null() {
+        let json = r#"{"CaptchaCode":11000,"CaptchaMsg":"","Data":null}"#;
+        let resp: CaptchaResponse<CaptchaStatisticDataResponse> =
+            serde_json::from_str(json).unwrap();
+        let data = resp.data.unwrap();
+        assert!(data.data.is_none());
     }
 }

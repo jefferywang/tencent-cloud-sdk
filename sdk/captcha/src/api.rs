@@ -1,15 +1,17 @@
 use tencent_cloud_common::{EmptyData, SdkRequest, SdkResult};
 
 use crate::{
-    Client, DescribeCaptchaAppIdInfoRequest, DescribeCaptchaAppIdInfoResponse,
-    DescribeCaptchaDataRequest, DescribeCaptchaDataResponse, DescribeCaptchaDataSumRequest,
-    DescribeCaptchaDataSumResponse, DescribeCaptchaMiniDataRequest,
+    CaptchaStatisticDataResponse, Client, DescribeCaptchaAppIdInfoRequest,
+    DescribeCaptchaAppIdInfoResponse, DescribeCaptchaDataRequest, DescribeCaptchaDataResponse,
+    DescribeCaptchaDataSumRequest, DescribeCaptchaDataSumResponse, DescribeCaptchaMiniDataRequest,
     DescribeCaptchaMiniDataResponse, DescribeCaptchaMiniDataSumRequest,
     DescribeCaptchaMiniDataSumResponse, DescribeCaptchaMiniOperDataRequest,
     DescribeCaptchaMiniOperDataResponse, DescribeCaptchaOperDataRequest,
     DescribeCaptchaOperDataResponse, DescribeCaptchaTicketDataRequest,
     DescribeCaptchaTicketDataResponse, DescribeCaptchaUserAllAppIdResponse,
-    UpdateCaptchaAppIdInfoRequest, new_sdk_request, new_sdk_request_no_payload,
+    GetRequestStatisticsRequest, GetTicketStatisticsRequest, GetTotalRequestStatisticsRequest,
+    GetTotalTicketStatisticsRequest, UpdateCaptchaAppIdInfoRequest, new_sdk_request,
+    new_sdk_request_no_payload,
 };
 
 impl Client {
@@ -120,5 +122,49 @@ impl Client {
     ) -> SdkResult<()> {
         let req = new_sdk_request("UpdateCaptchaAppIdInfo", request);
         self.execute_no_data(req).await
+    }
+
+    /// 查询单个CaptchaAppID验证数据
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/1110/86633>
+    pub async fn get_request_statistics(
+        &self,
+        request: GetRequestStatisticsRequest,
+    ) -> SdkResult<CaptchaStatisticDataResponse> {
+        let req = new_sdk_request("GetRequestStatistics", request);
+        self.execute(req).await
+    }
+
+    /// 查询单个CaptchaAppID票据校验数据
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/1110/82276>
+    pub async fn get_ticket_statistics(
+        &self,
+        request: GetTicketStatisticsRequest,
+    ) -> SdkResult<CaptchaStatisticDataResponse> {
+        let req = new_sdk_request("GetTicketStatistics", request);
+        self.execute(req).await
+    }
+
+    /// 查询全部验证统计数据
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/1110/86632>
+    pub async fn get_total_request_statistics(
+        &self,
+        request: GetTotalRequestStatisticsRequest,
+    ) -> SdkResult<CaptchaStatisticDataResponse> {
+        let req = new_sdk_request("GetTotalRequestStatistics", request);
+        self.execute(req).await
+    }
+
+    /// 查询全部票据校验统计数据
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/1110/81517>
+    pub async fn get_total_ticket_statistics(
+        &self,
+        request: GetTotalTicketStatisticsRequest,
+    ) -> SdkResult<CaptchaStatisticDataResponse> {
+        let req = new_sdk_request("GetTotalTicketStatistics", request);
+        self.execute(req).await
     }
 }
