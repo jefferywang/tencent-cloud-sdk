@@ -1,453 +1,525 @@
 use bon::Builder;
 use serde::{Deserialize, Serialize};
 
-/// 验证码返回码与错误信息
+/// 验证码业务层响应（所有 captcha 接口共享的外层包装）。
+///
+/// 服务端响应在剥离 [`tencent_cloud_common::BaseResponse`] 的 `Response` 包装后，
+/// 即为本结构。包含验证码业务码 `CaptchaCode`、错误信息 `CaptchaMsg`，以及
+/// 通过 `flatten` 提到顶层的业务数据 `T`。
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase")]
 pub struct CaptchaResponse<T> {
-    /// 验证码返回码
+    /// 验证码返回码（`0` 或 `1` 表示成功，其它为失败）
     pub captcha_code: i64,
 
-    /// 验证码返回信息
+    /// 验证码返回信息描述
     pub captcha_msg: String,
 
-    /// 验证码返回数据
+    /// 验证码返回业务数据（已 flatten 到响应顶层）
     #[serde(flatten)]
     pub data: Option<T>,
 }
 
 /// 查询安全验证码应用APPID信息请求
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1110/40480>
 #[derive(Debug, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeCaptchaAppIdInfoRequest {
-    /// 验证码应用ID
-    captcha_app_id: u64,
+    /// 验证码应用注册 APPID。示例值：`199999409`
+    pub captcha_app_id: u64,
 }
 
 /// 查询安全验证码应用APPID信息返回
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1110/40480>
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeCaptchaAppIdInfoResponse {
-    /// 界面风格
-    scheme_color: String,
+    /// 界面风格。示例值：`"1a79ff"`
+    pub scheme_color: String,
 
-    /// 语言
-    language: i64,
+    /// 语言。示例值：`2052`
+    pub language: i64,
 
-    /// 场景
-    scene_type: i64,
+    /// 场景。示例值：`0`
+    pub scene_type: i64,
 
-    /// 防控风险等级
-    evil_intercept_grade: i64,
+    /// 防控风险等级。示例值：`0`
+    pub evil_intercept_grade: i64,
 
-    /// 智能验证
-    smart_verify: i64,
+    /// 智能验证。示例值：`0`
+    pub smart_verify: i64,
 
-    /// 智能引擎
-    smart_engine: i64,
+    /// 智能引擎。示例值：`0`
+    pub smart_engine: i64,
 
-    /// 验证码类型
-    cap_type: i64,
+    /// 验证码类型。示例值：`13`
+    pub cap_type: i64,
 
-    /// 应用名称
-    app_name: String,
+    /// 应用名称。示例值：`"登录场景"`
+    pub app_name: String,
 
-    /// 域名限制
-    domain_limit: String,
+    /// 域名限制。示例值：`"xxx"`
+    pub domain_limit: String,
 
-    /// 邮件告警
-    mail_alarm: Option<Vec<String>>,
+    /// 邮件告警（注意：此字段可能返回 null，表示取不到有效值）。
+    /// 示例值：`["xxx@xxx.com"]`
+    pub mail_alarm: Option<Vec<String>>,
 
-    /// 流量控制
-    traffic_threshold: i64,
+    /// 流量控制。示例值：`0`
+    pub traffic_threshold: i64,
 
-    /// 加密key
-    encrypt_key: String,
+    /// 加密 key。示例值：`"QiriRVK5Kg2IE3tNyVxCW9Zvv"`
+    pub encrypt_key: String,
 
-    /// 是否全屏
-    top_full_screen: i64,
+    /// 是否全屏。示例值：`-1`
+    pub top_full_screen: i64,
 }
 
 /// 安全验证码分类查询数据接口请求
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1110/40479>
 #[derive(Debug, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeCaptchaDataRequest {
-    /// 验证码应用ID
-    captcha_app_id: u64,
+    /// 验证码应用 ID。示例值：`1854132229`
+    pub captcha_app_id: u64,
 
-    /// 查询开始时间，示例值：20220206
-    start: u64,
+    /// 查询开始时间（分钟级 `YYYYMMDDHHMM`）。示例值：`201911291859`
+    pub start: u64,
 
-    /// 查询结束时间，示例值：20220201
-    end: u64,
+    /// 查询结束时间（分钟级 `YYYYMMDDHHMM`）。示例值：`201911291901`
+    pub end: u64,
 
-    /// 查询类型，示例值：1
-    r#type: u8,
+    /// 查询类型：`0`=请求量、`1`=通过量、`2`=验证量、`3`=拦截量。示例值：`1`
+    pub r#type: u8,
 }
 
+/// 验证码统计数据点（用于按时间维度返回的数据）。
+///
+/// 被 `DescribeCaptchaData` / `DescribeCaptchaMiniData` 等接口的 `Data` 字段引用。
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase")]
 pub struct CaptchaQueryData {
-    /// 数量，示例值：95
-    cnt: i64,
+    /// 数量。示例值：`95`
+    pub cnt: i64,
 
-    /// 时间，示例值：20210206
-    date: String,
+    /// 时间。示例值：`"201911291859"`
+    pub date: String,
 }
 
+/// 安全验证码分类查询数据接口返回
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1110/40479>
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeCaptchaDataResponse {
-    data: Vec<CaptchaQueryData>,
+    /// 数据数组。示例值：`{"Cnt":1, "Date":"201911291859"}`
+    pub data: Vec<CaptchaQueryData>,
 }
 
 /// 安全验证码查询请求数据概况请求
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1110/40478>
 #[derive(Debug, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeCaptchaDataSumRequest {
-    /// 验证码应用ID
-    captcha_app_id: u64,
+    /// 验证码应用 ID。示例值：`2010000`
+    pub captcha_app_id: u64,
 
-    /// 查询开始时间，示例值：20220206
-    start: u64,
+    /// 查询开始时间（天级 `YYYYMMDD`）。示例值：`20191201`
+    pub start: u64,
 
-    /// 查询结束时间，示例值：20220201
-    end: u64,
+    /// 查询结束时间（天级 `YYYYMMDD`）。示例值：`20191202`
+    pub end: u64,
 }
 
 /// 安全验证码查询请求数据概况返回
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1110/40478>
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeCaptchaDataSumResponse {
-    /// 请求总量
-    get_sum: u64,
+    /// 请求总量。示例值：`193`
+    pub get_sum: u64,
 
-    /// 请求验证成功量
-    vfy_succ_sum: u64,
+    /// 请求验证成功量。示例值：`112`
+    pub vfy_succ_sum: u64,
 
-    /// 请求验证量
-    vfy_sum: u64,
+    /// 请求验证量。示例值：`110`
+    pub vfy_sum: u64,
 
-    /// 拦截攻击量
-    attack_sum: u64,
+    /// 拦截攻击量。示例值：`13`
+    pub attack_sum: u64,
 
-    /// 票据校验总量
-    check_ticket_sum: u64,
+    /// 票据校验总量。示例值：`100`
+    pub check_ticket_sum: u64,
 
-    /// 票据验证通过量
-    ticket_throughput_sum: u64,
+    /// 票据验证通过量。示例值：`90`
+    pub ticket_throughput_sum: u64,
 
-    /// 票据验证拦截量
-    ticket_intercept_sum: u64,
+    /// 票据验证拦截量。示例值：`10`
+    pub ticket_intercept_sum: u64,
 }
 
 /// 安全验证码小程序插件分类查询数据接口请求
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1110/48472>
 #[derive(Debug, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeCaptchaMiniDataRequest {
-    /// 验证码应用ID
-    captcha_app_id: u64,
+    /// 验证码应用 ID。示例值：`1854132229`
+    pub captcha_app_id: u64,
 
-    /// 查询开始时间，示例值：20220206
-    start: u64,
+    /// 查询开始时间（小时级 `YYYYMMDDHH`）。示例值：`2019112900`
+    pub start: u64,
 
-    /// 查询结束时间，示例值：20220201
-    end: u64,
+    /// 查询结束时间（小时级 `YYYYMMDDHH`）。示例值：`2019112902`
+    pub end: u64,
 
-    /// 查询类型 安全验证码小程序插件分类查询数据接口，请求量type=0、通过量type=1、
-    /// 验证量type=2、拦截量type=3 小时级查询（五小时左右延迟）
-    r#type: u8,
+    /// 查询类型：`0`=请求量、`1`=通过量、`2`=验证量、`3`=拦截量
+    /// （小时级查询，约五小时延迟）。示例值：`1`
+    pub r#type: u8,
 }
 
 /// 安全验证码小程序插件分类查询数据接口返回
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1110/48472>
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeCaptchaMiniDataResponse {
-    data: Vec<CaptchaQueryData>,
+    /// 数据数组。示例值：`{"Cnt":0, "Date":"2019112900"}`
+    pub data: Vec<CaptchaQueryData>,
 }
 
 /// 安全验证码小程序插件查询请求数据概况请求
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1110/48471>
 #[derive(Debug, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeCaptchaMiniDataSumRequest {
-    /// 验证码应用ID
-    captcha_app_id: u64,
+    /// 验证码应用 ID。示例值：`1854132229`
+    pub captcha_app_id: u64,
 
-    /// 查询开始时间，示例值：20220206
-    start: u64,
+    /// 查询开始时间（天级 `YYYYMMDD`）。示例值：`20220201`
+    pub start: u64,
 
-    /// 查询结束时间，示例值：20220201
-    end: u64,
+    /// 查询结束时间（天级 `YYYYMMDD`）。示例值：`20220201`
+    pub end: u64,
 }
 
 /// 安全验证码小程序插件查询请求数据概况返回
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1110/48471>
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeCaptchaMiniDataSumResponse {
-    /// 请求总量
-    get_sum: u64,
+    /// 请求总量。示例值：`57`
+    pub get_sum: u64,
 
-    /// 请求验证成功量
-    vfy_succ_sum: u64,
+    /// 请求验证成功量。示例值：`0`
+    pub vfy_succ_sum: u64,
 
-    /// 请求验证量
-    vfy_sum: u64,
+    /// 请求验证量。示例值：`57`
+    pub vfy_sum: u64,
 
-    /// 拦截攻击量
-    attack_sum: u64,
+    /// 拦截攻击量。示例值：`0`
+    pub attack_sum: u64,
 
-    /// 票据校验总量
-    check_ticket_sum: u64,
+    /// 票据校验总量。示例值：`0`
+    pub check_ticket_sum: u64,
 
-    /// 票据验证通过量
-    ticket_throughput_sum: u64,
+    /// 票据验证通过量。示例值：`0`
+    pub ticket_throughput_sum: u64,
 
-    /// 票据验证拦截量
-    ticket_intercept_sum: u64,
+    /// 票据验证拦截量。示例值：`0`
+    pub ticket_intercept_sum: u64,
 }
 
-/// 安全验证码小程序插件分类查询数据接口请求
+/// 安全验证码小程序插件用户操作数据查询请求
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1110/48470>
 #[derive(Debug, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeCaptchaMiniOperDataRequest {
-    /// 验证码应用ID
-    captcha_app_id: u64,
+    /// 验证码应用 ID。示例值：`201111111`
+    pub captcha_app_id: u64,
 
-    /// 查询开始时间，示例值：20220206
-    start: u64,
+    /// 查询开始时间。示例值：`20200909`
+    pub start: u64,
 
-    /// 查询结束时间，示例值：20220201
+    /// 查询结束时间（可选）。示例值：`20220313`
     #[serde(skip_serializing_if = "Option::is_none")]
-    end: Option<u64>,
+    pub end: Option<u64>,
 
-    /// 查询类型
-    r#type: u8,
+    /// 查询类型。示例值：`2`
+    pub r#type: u8,
 }
 
-/// 安全验证码小程序插件分类查询数据接口返回
+/// 安全验证码小程序插件用户操作数据查询返回
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1110/48470>
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeCaptchaMiniOperDataResponse {
-    data: CaptchaOperDataRes,
+    /// 用户操作数据
+    pub data: CaptchaOperDataRes,
 }
 
+/// 验证码用户操作数据响应内容。
+///
+/// 被 `DescribeCaptchaOperData` / `DescribeCaptchaMiniOperData` 接口的 `Data` 字段引用。
+/// 不同 `Type` 参数下，对应数组会被填充，其它为 `None`。
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase")]
 pub struct CaptchaOperDataRes {
-    /// 验证码加载耗时数据返回
-    oper_data_load_time_unit_array: Option<Vec<CaptchaOperDataLoadTimeUnit>>,
+    /// 验证码加载耗时数据（`type=1` 时返回；可能为 null）
+    pub oper_data_load_time_unit_array: Option<Vec<CaptchaOperDataLoadTimeUnit>>,
 
-    /// 验证码拦截情况数据返回
-    oper_data_intercept_unit_array: Option<Vec<CaptchaOperDataInterceptUnit>>,
+    /// 验证码拦截情况数据（`type=2` 时返回；可能为 null）
+    pub oper_data_intercept_unit_array: Option<Vec<CaptchaOperDataInterceptUnit>>,
 
-    /// 验证码尝试次数数据返回
-    oper_data_try_times_unit_array: Option<Vec<CaptchaOperDataTryTimesUnit>>,
+    /// 验证码尝试次数数据（`type=3` 时返回；可能为 null）
+    pub oper_data_try_times_unit_array: Option<Vec<CaptchaOperDataTryTimesUnit>>,
 
-    /// 验证码尝试次数分布数据返回
-    oper_data_try_times_distribute_unit_array: Option<Vec<CaptchaOperDataTryTimesDistributeUnit>>,
+    /// 验证码尝试次数分布数据（`type=4` 时返回；可能为 null）
+    pub oper_data_try_times_distribute_unit_array:
+        Option<Vec<CaptchaOperDataTryTimesDistributeUnit>>,
 }
 
+/// 验证码加载耗时数据点。
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase")]
 pub struct CaptchaOperDataLoadTimeUnit {
-    /// 时间
-    date_key: String,
+    /// 日期。示例值：`"20191202"`
+    pub date_key: String,
 
-    /// Market加载时间
-    market_load_time: f64,
+    /// 行业（Market）平均加载耗时
+    pub market_load_time: f64,
 
-    /// AppId加载时间
-    app_id_load_time: f64,
+    /// 当前 AppId 加载耗时
+    pub app_id_load_time: f64,
 }
 
+/// 验证码拦截情况数据点。
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase")]
 pub struct CaptchaOperDataInterceptUnit {
-    /// 时间
-    date_key: String,
+    /// 日期
+    pub date_key: String,
 
-    /// 停止验证数量
-    all_stop_cnt: f64,
+    /// 总停止验证数量
+    pub all_stop_cnt: f64,
 
     /// 图片停止加载数量
-    pic_stop_cnt: f64,
+    pub pic_stop_cnt: f64,
 
     /// 策略拦截数量
-    strategy_stop_cnt: f64,
+    pub strategy_stop_cnt: f64,
 }
 
+/// 验证码尝试次数数据点。
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase")]
 pub struct CaptchaOperDataTryTimesUnit {
-    /// 时间
-    date_key: String,
+    /// 日期
+    pub date_key: String,
 
-    /// 平均尝试次数
-    cnt_per_pass: Vec<f64>,
+    /// 通过尝试次数数组
+    pub cnt_per_pass: Vec<f64>,
 
-    /// market平均尝试次数
-    market_cnt_per_pass: f64,
+    /// 行业（Market）平均通过尝试次数
+    pub market_cnt_per_pass: f64,
 }
 
+/// 验证码尝试次数分布数据点。
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase")]
 pub struct CaptchaOperDataTryTimesDistributeUnit {
     /// 尝试次数
-    try_count: u64,
+    pub try_count: u64,
 
     /// 用户请求数量
-    user_count: u64,
+    pub user_count: u64,
 }
 
 /// 安全验证码用户操作数据查询请求
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1110/40477>
 #[derive(Debug, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeCaptchaOperDataRequest {
-    /// 验证码应用ID
-    captcha_app_id: u64,
+    /// 验证码应用 ID。示例值：`201111111`
+    pub captcha_app_id: u64,
 
-    /// 查询开始时间，示例值：20220206
-    start: u64,
+    /// 查询开始时间。示例值：`20191129`
+    pub start: u64,
 
-    /// 查询结束时间，示例值：20220201
+    /// 查询结束时间（可选）。示例值：`20220313`
     #[serde(skip_serializing_if = "Option::is_none")]
-    end: Option<u64>,
+    pub end: Option<u64>,
 
-    /// 查询类型
-    r#type: u8,
+    /// 查询类型：`1`=加载耗时、`2`=拦截情况、`3`=一周通过平均尝试次数、`4`=尝试次数分布。
+    /// 示例值：`1`
+    pub r#type: u8,
 }
 
 /// 安全验证码用户操作数据查询返回
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1110/40477>
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeCaptchaOperDataResponse {
-    data: CaptchaOperDataRes,
+    /// 用户操作数据
+    pub data: CaptchaOperDataRes,
 }
 
 /// 安全验证码用户操作票据数据查询请求
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1110/47983>
 #[derive(Debug, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeCaptchaTicketDataRequest {
-    /// 验证码应用ID
-    captcha_app_id: u64,
+    /// 验证码应用 ID。示例值：`199999164`
+    pub captcha_app_id: u64,
 
-    /// 查询开始时间，示例值：20220206
-    start: u64,
+    /// 查询开始时间（`YYYYMMDD`）。示例值：`20200909`
+    pub start: u64,
 
-    /// 查询结束时间，示例值：20220201
+    /// 查询结束时间（可选，`YYYYMMDD`）。示例值：`20220313`
     #[serde(skip_serializing_if = "Option::is_none")]
-    end: Option<u64>,
+    pub end: Option<u64>,
 }
 
-/// 安全验证码用户操作数据查询返回
+/// 安全验证码用户操作票据数据查询返回
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1110/47983>
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeCaptchaTicketDataResponse {
-    data: CaptchaTicketDataRes,
+    /// 验证码票据信息
+    pub data: CaptchaTicketDataRes,
 }
 
+/// 验证码票据数据响应内容。
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase")]
 pub struct CaptchaTicketDataRes {
-    ticket_amount_array: Vec<TicketAmountUnit>,
-    ticket_through_array: Vec<TicketThroughUnit>,
-    ticket_intercept_array: Vec<TicketInterceptUnit>,
+    /// 票据校验总量数组
+    pub ticket_amount_array: Vec<TicketAmountUnit>,
+    /// 票据校验通过量数组
+    pub ticket_through_array: Vec<TicketThroughUnit>,
+    /// 票据校验拦截量数组
+    pub ticket_intercept_array: Vec<TicketInterceptUnit>,
 }
 
+/// 票据校验总量数据点。
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase")]
 pub struct TicketAmountUnit {
-    /// 时间
-    date_key: String,
+    /// 日期。示例值：`"20200909"`
+    pub date_key: String,
 
-    /// 票据验证总量
-    amount: u64,
+    /// 票据校验总量。示例值：`94`
+    pub amount: u64,
 }
 
+/// 票据校验通过量数据点。
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase")]
 pub struct TicketThroughUnit {
-    /// 时间
-    date_key: String,
+    /// 日期。示例值：`"20200909"`
+    pub date_key: String,
 
-    /// 票据验证的通过量
-    through: u64,
+    /// 票据校验通过量。示例值：`94`
+    pub through: u64,
 }
 
+/// 票据校验拦截量数据点。
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase")]
 pub struct TicketInterceptUnit {
-    /// 时间
-    date_key: String,
+    /// 日期。示例值：`"20200909"`
+    pub date_key: String,
 
-    /// 票据验证拦截量
-    intercept: u64,
+    /// 票据校验拦截量。示例值：`0`
+    pub intercept: u64,
 }
 
+/// 获取用户全部 AppId 接口返回
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1110/40476>
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeCaptchaUserAllAppIdResponse {
-    data: Vec<CaptchaUserAllAppId>,
+    /// 用户注册的所有 AppId 和应用名称
+    pub data: Vec<CaptchaUserAllAppId>,
 }
 
 /// 更新验证码应用APPId信息请求
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1110/40475>
+///
+/// 注意：除公共参数外，所有业务参数均为**必填**。
 #[derive(Debug, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct UpdateCaptchaAppIdInfoRequest {
-    /// 验证码应用ID
-    captcha_app_id: u64,
+    /// 验证码应用 ID。示例值：`199999409`
+    pub captcha_app_id: u64,
 
-    /// 应用名称
-    app_name: String,
+    /// 应用名。示例值：`"登录场景"`
+    pub app_name: String,
 
-    /// 域名限制
-    domain_limit: String,
+    /// 域名限制。示例值：`"login.com"`
+    pub domain_limit: String,
 
-    /// 场景
-    scene_type: i64,
+    /// 场景类型。示例值：`3`
+    pub scene_type: i64,
 
-    /// 验证码类型
-    cap_type: i64,
+    /// 验证码类型。示例值：`2`
+    pub cap_type: i64,
 
-    /// 防控风险等级
-    evil_intercept_grade: i64,
+    /// 风险级别。示例值：`2`
+    pub evil_intercept_grade: i64,
 
-    /// 智能验证
-    smart_verify: i64,
+    /// 智能检测。示例值：`0`
+    pub smart_verify: i64,
 
-    /// 智能引擎
-    smart_engine: i64,
+    /// 开启智能引擎。示例值：`0`
+    pub smart_engine: i64,
 
-    /// 界面风格
-    scheme_color: String,
+    /// Web 风格（主题色）。示例值：`"#ffffff"`
+    pub scheme_color: String,
 
-    /// 语言
-    captcha_language: i64,
+    /// 语言。示例值：`2052`
+    pub captcha_language: i64,
 
-    /// 邮件告警
-    mail_alarm: String,
+    /// 告警邮箱。示例值：`"login@login.com"`
+    pub mail_alarm: String,
 
-    /// 是否全屏
-    top_full_screen: i64,
+    /// 是否全屏。示例值：`0`
+    pub top_full_screen: i64,
 
-    /// 流量控制
-    traffic_threshold: i64,
+    /// 流量限制。示例值：`0`
+    pub traffic_threshold: i64,
 }
 
+/// 单个 AppId 应用信息。
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase")]
 pub struct CaptchaUserAllAppId {
-    /// 验证码应用ID
-    captcha_app_id: u64,
+    /// 验证码应用 ID。示例值：`201111111`
+    pub captcha_app_id: u64,
 
-    /// 注册应用名称
-    app_name: String,
+    /// 注册应用名称。示例值：`"短信验证"`
+    pub app_name: String,
 
-    /// 腾讯云APPID
-    tc_app_id: u64,
+    /// 腾讯云 AppId。示例值：`125111111`
+    pub tc_app_id: u64,
 
-    /// 渠道信息
-    channel_info: String,
+    /// 渠道信息。示例值：`"mini"`
+    pub channel_info: String,
 }
 
 // ============================================================================
@@ -457,96 +529,103 @@ pub struct CaptchaUserAllAppId {
 
 /// 验证码统计图对象（CaptchaStatisticObj）
 ///
-/// 被 [`Client::get_request_statistics`]、[`Client::get_ticket_statistics`]、
-/// [`Client::get_total_request_statistics`]、[`Client::get_total_ticket_statistics`] 共用。
+/// 被 [`crate::Client::get_request_statistics`]、[`crate::Client::get_ticket_statistics`]、
+/// [`crate::Client::get_total_request_statistics`]、[`crate::Client::get_total_ticket_statistics`] 共用。
+///
+/// 官方文档：<https://cloud.tencent.com/document/api/1110/40481#CaptchaStatisticObj>
 #[derive(Debug, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CaptchaStatisticObj {
-    /// 请求总量
-    action_total: i64,
+    /// 请求总量。示例值：`0`
+    pub action_total: i64,
 
-    /// 验证总量
-    verify_total: i64,
+    /// 验证总量。示例值：`0`
+    pub verify_total: i64,
 
-    /// 验证通过总量
-    verify_through_total: i64,
+    /// 验证通过总量。示例值：`0`
+    pub verify_through_total: i64,
 
-    /// 验证拦截总量
-    verify_intercept_total: i64,
+    /// 验证拦截总量。示例值：`0`
+    pub verify_intercept_total: i64,
 
-    /// 票据校验总量
-    ticket_total: i64,
+    /// 票据校验总量。示例值：`0`
+    pub ticket_total: i64,
 
-    /// 票据通过总量
-    ticket_through_total: i64,
+    /// 票据通过总量。示例值：`0`
+    pub ticket_through_total: i64,
 
-    /// 票据拦截总量
-    ticket_intercept_total: i64,
+    /// 票据拦截总量。示例值：`0`
+    pub ticket_intercept_total: i64,
 
-    /// 请求趋势图（可能为 null）
-    request_trend: Option<Vec<RequestTrendObj>>,
+    /// 请求趋势图（注意：此字段可能返回 null，表示取不到有效值）
+    pub request_trend: Option<Vec<RequestTrendObj>>,
 
-    /// 拦截率趋势图（可能为 null）
-    intercept_per_trend: Option<Vec<InterceptPerTrendObj>>,
+    /// 拦截率趋势图（注意：此字段可能返回 null，表示取不到有效值）
+    pub intercept_per_trend: Option<Vec<InterceptPerTrendObj>>,
 
-    /// 票据校验趋势图（可能为 null）
-    ticket_check_trend: Option<Vec<TicketCheckTrendObj>>,
+    /// 票据校验趋势图（注意：此字段可能返回 null，表示取不到有效值）
+    pub ticket_check_trend: Option<Vec<TicketCheckTrendObj>>,
 }
 
 /// 验证码请求趋势图对象（RequestTrendObj）
+///
+/// 官方文档：<https://cloud.tencent.com/document/api/1110/40481>
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase")]
 pub struct RequestTrendObj {
-    /// 时间参数
-    ftime: String,
-    /// 请求量
-    request_action: i64,
-    /// 验证量
-    request_verify: i64,
-    /// 通过量
-    request_throughput: i64,
-    /// 拦截量
-    request_intercept: i64,
+    /// 时间参数。示例值：`"2022-05-14"`
+    pub ftime: String,
+    /// 请求量。示例值：`0`
+    pub request_action: i64,
+    /// 验证量。示例值：`0`
+    pub request_verify: i64,
+    /// 通过量。示例值：`0`
+    pub request_throughput: i64,
+    /// 拦截量。示例值：`0`
+    pub request_intercept: i64,
 }
 
 /// 拦截率趋势对象（InterceptPerTrendObj）
+///
+/// 官方文档：<https://cloud.tencent.com/document/api/1110/40481>
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase")]
 pub struct InterceptPerTrendObj {
-    /// 时间参数
-    ftime: String,
-    /// 拦截率
-    request_intercept_per: f64,
-    /// 答案拦截率
-    answer_intercept_per: f64,
-    /// 策略拦截率
-    policy_intercept_per: f64,
+    /// 时间参数。示例值：`"2022-05-15"`
+    pub ftime: String,
+    /// 拦截率。示例值：`0`
+    pub request_intercept_per: f64,
+    /// 答案拦截率。示例值：`0`
+    pub answer_intercept_per: f64,
+    /// 策略拦截率。示例值：`0`
+    pub policy_intercept_per: f64,
 }
 
 /// 验证码票据校验趋势对象（TicketCheckTrendObj）
+///
+/// 官方文档：<https://cloud.tencent.com/document/api/1110/40481>
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase")]
 pub struct TicketCheckTrendObj {
-    /// 时间参数
-    ftime: String,
-    /// 票据校验量
-    ticket_count: i64,
-    /// 票据通过量
-    ticket_throughput: i64,
-    /// 票据拦截量
-    ticket_intercept: i64,
+    /// 时间参数。示例值：`"2022-05-14"`
+    pub ftime: String,
+    /// 票据校验量。示例值：`0`
+    pub ticket_count: i64,
+    /// 票据通过量。示例值：`0`
+    pub ticket_throughput: i64,
+    /// 票据拦截量。示例值：`0`
+    pub ticket_intercept: i64,
 }
 
 /// `Data` 字段为嵌套对象的统计响应。
 ///
 /// 4 个新统计接口都返回 `{"Data": null|<CaptchaStatisticObj>, ...}`，
-/// 使用 [`CaptchaResponse`] 的 `flatten` 机制将 `data: Option<CaptchaStatisticDataResponse>`
-/// 提到顶层后，就能直接读到 `Data` 字段。
+/// 使用 [`CaptchaResponse`] 的 `flatten` 机制将本结构提到顶层后，可直接读到 `Data` 字段。
 #[derive(Debug, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase")]
 pub struct CaptchaStatisticDataResponse {
-    /// 查询后数据块（可能为 null）
-    data: Option<CaptchaStatisticObj>,
+    /// 查询后数据块（注意：此字段可能返回 null，表示取不到有效值）
+    pub data: Option<CaptchaStatisticObj>,
 }
 
 // ----------------------------------------------------------------------------
@@ -554,24 +633,26 @@ pub struct CaptchaStatisticDataResponse {
 // ----------------------------------------------------------------------------
 
 /// 查询单个 CaptchaAppID 验证数据请求
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1110/86633>
 #[derive(Debug, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct GetRequestStatisticsRequest {
-    /// 验证码 AppId（注意：此接口要求 String 类型）
+    /// 验证码 AppId（**此接口要求 String 类型**）。示例值：`"19901111"`
     #[builder(into)]
-    captcha_app_id: String,
+    pub captcha_app_id: String,
 
-    /// 开始时间字符串，示例：`"2022-05-14 01:00"`
+    /// 开始时间字符串。示例值：`"2022-05-14 01:00"`
     #[builder(into)]
-    start_time_str: String,
+    pub start_time_str: String,
 
-    /// 结束时间字符串，示例：`"2022-06-15 20:00"`
+    /// 结束时间字符串。示例值：`"2022-06-15 20:00"`
     #[builder(into)]
-    end_time_str: String,
+    pub end_time_str: String,
 
-    /// 查询粒度（"1"=分钟，"2"=小时，"3"=天）
+    /// 查询粒度。`"1"`=分钟、`"2"`=小时、`"3"`=天。示例值：`"3"`
     #[builder(into)]
-    dimension: String,
+    pub dimension: String,
 }
 
 // ----------------------------------------------------------------------------
@@ -579,24 +660,26 @@ pub struct GetRequestStatisticsRequest {
 // ----------------------------------------------------------------------------
 
 /// 查询单个 CaptchaAppID 票据校验数据请求
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1110/82276>
 #[derive(Debug, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct GetTicketStatisticsRequest {
-    /// 验证码 AppId
+    /// 验证码 AppId（**此接口要求 String 类型**）。示例值：`"199999164"`
     #[builder(into)]
-    captcha_app_id: String,
+    pub captcha_app_id: String,
 
-    /// 开始时间字符串，示例：`"2022-05-14 01:00"`
+    /// 开始时间字符串。示例值：`"2022-05-14 01:00"`
     #[builder(into)]
-    start_time_str: String,
+    pub start_time_str: String,
 
-    /// 结束时间字符串，示例：`"2022-06-15 20:00"`
+    /// 结束时间字符串。示例值：`"2022-06-15 20:00"`
     #[builder(into)]
-    end_time_str: String,
+    pub end_time_str: String,
 
-    /// 查询粒度（"1"=分钟，"2"=小时，"3"=天）
+    /// 查询粒度。`"1"`=分钟、`"2"`=小时、`"3"`=天。示例值：`"3"`
     #[builder(into)]
-    dimension: String,
+    pub dimension: String,
 }
 
 // ----------------------------------------------------------------------------
@@ -604,20 +687,22 @@ pub struct GetTicketStatisticsRequest {
 // ----------------------------------------------------------------------------
 
 /// 查询全部验证统计数据请求
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1110/86632>
 #[derive(Debug, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct GetTotalRequestStatisticsRequest {
-    /// 开始时间字符串，示例：`"2022-05-14 01:00"`
+    /// 开始时间字符串。示例值：`"2022-05-14 01:00"`
     #[builder(into)]
-    start_time_str: String,
+    pub start_time_str: String,
 
-    /// 结束时间字符串，示例：`"2022-06-15 20:00"`
+    /// 结束时间字符串。示例值：`"2022-06-15 20:00"`
     #[builder(into)]
-    end_time_str: String,
+    pub end_time_str: String,
 
-    /// 查询粒度（"1"=分钟，"2"=小时，"3"=天）
+    /// 查询粒度。`"1"`=分钟、`"2"`=小时、`"3"`=天。示例值：`"3"`
     #[builder(into)]
-    dimension: String,
+    pub dimension: String,
 }
 
 // ----------------------------------------------------------------------------
@@ -625,20 +710,22 @@ pub struct GetTotalRequestStatisticsRequest {
 // ----------------------------------------------------------------------------
 
 /// 查询全部票据校验统计数据请求
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1110/81517>
 #[derive(Debug, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct GetTotalTicketStatisticsRequest {
-    /// 开始时间字符串，示例：`"2022-05-14 01:00"`
+    /// 开始时间字符串。示例值：`"2022-05-14 01:00"`
     #[builder(into)]
-    start_time_str: String,
+    pub start_time_str: String,
 
-    /// 结束时间字符串，示例：`"2022-06-15 20:00"`
+    /// 结束时间字符串。示例值：`"2022-06-15 20:00"`
     #[builder(into)]
-    end_time_str: String,
+    pub end_time_str: String,
 
-    /// 查询粒度（"1"=分钟，"2"=小时，"3"=天）
+    /// 查询粒度。`"1"`=分钟、`"2"`=小时、`"3"`=天。示例值：`"3"`
     #[builder(into)]
-    dimension: String,
+    pub dimension: String,
 }
 
 // ============================================================================
@@ -651,74 +738,76 @@ pub struct GetTotalTicketStatisticsRequest {
 #[derive(Debug, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeCaptchaResultRequest {
-    /// 验证码类型，固定填值 9（默认即 9）
+    /// 验证码类型，固定填值 `9`（默认即 9）
     #[builder(default = 9)]
-    captcha_type: i64,
+    pub captcha_type: i64,
 
     /// 前端回调函数返回的用户验证票据
     #[builder(into)]
-    ticket: String,
+    pub ticket: String,
 
-    /// 业务侧获取到的验证码使用者的外网 IP
+    /// 业务侧获取到的验证码使用者的外网 IP。示例值：`"127.0.0.1"`
     #[builder(into)]
-    user_ip: String,
+    pub user_ip: String,
 
-    /// 前端回调函数返回的随机字符串
+    /// 前端回调函数返回的随机字符串。示例值：`"@Vki"`
     #[builder(into)]
-    randstr: String,
+    pub randstr: String,
 
-    /// 验证码应用 ID（控制台查看）
-    captcha_app_id: u64,
+    /// 验证码应用 ID（登录验证码控制台，在验证列表的【密钥】列查看）。示例值：`199999164`
+    pub captcha_app_id: u64,
 
-    /// 验证码应用密钥（服务器端校验密钥，请妥善保密）
+    /// 验证码应用密钥（服务器端校验票据的密钥，请妥善保密，勿泄露给第三方）
     #[builder(into)]
-    app_secret_key: String,
+    pub app_secret_key: String,
 
-    /// 预留字段
+    /// 预留字段。示例值：`1`
     #[serde(skip_serializing_if = "Option::is_none")]
-    business_id: Option<i64>,
+    pub business_id: Option<i64>,
 
-    /// 预留字段
+    /// 预留字段。示例值：`3`
     #[serde(skip_serializing_if = "Option::is_none")]
-    scene_id: Option<i64>,
+    pub scene_id: Option<i64>,
 
-    /// mac 地址或设备唯一标识
-    #[builder(into)]
-    #[serde(skip_serializing_if = "Option::is_none")]
-    mac_address: Option<String>,
-
-    /// 手机设备号
+    /// mac 地址或设备唯一标识。示例值：`"00:1A:2B:3C:4D:5E"`
     #[builder(into)]
     #[serde(skip_serializing_if = "Option::is_none")]
-    imei: Option<String>,
+    pub mac_address: Option<String>,
 
-    /// 是否返回前端获取验证码时间，取值 1 表示需要返回
+    /// 手机设备号。示例值：`"359880051234567"`
+    #[builder(into)]
     #[serde(skip_serializing_if = "Option::is_none")]
-    need_get_captcha_time: Option<i64>,
+    pub imei: Option<String>,
+
+    /// 是否返回前端获取验证码时间，取值 `1` 表示需要返回。示例值：`1`
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub need_get_captcha_time: Option<i64>,
 }
 
 /// 核查验证码票据结果(Web及APP)返回
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1110/36926>
 #[derive(Debug, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeCaptchaResultResponse {
-    /// 无感验证模式下的验证结果：0=请求无恶意；100=请求有恶意
-    evil_level: i64,
+    /// 无感验证模式下的验证结果：`0`=请求无恶意；`100`=请求有恶意。示例值：`0`
+    pub evil_level: i64,
 
-    /// 前端获取验证码时间（时间戳）
-    get_captcha_time: i64,
+    /// 前端获取验证码时间（时间戳格式）。示例值：`1583749870`
+    pub get_captcha_time: i64,
 
-    /// 拦截类型（可能为 null）
-    evil_bitmap: Option<i64>,
+    /// 拦截类型（注意：此字段可能返回 null，表示取不到有效值）。示例值：`0`
+    pub evil_bitmap: Option<i64>,
 
-    /// 提交验证码时间
-    submit_captcha_time: i64,
+    /// 提交验证码时间。示例值：`1583749870`
+    pub submit_captcha_time: i64,
 
-    /// 设备风险大类（可能为 null）
-    device_risk_category: Option<String>,
+    /// 设备风险大类（注意：此字段可能返回 null，表示取不到有效值）。示例值：`"301"`
+    pub device_risk_category: Option<String>,
 
-    /// 验证码评分
+    /// 验证码评分。示例值：`60`
     #[serde(default)]
-    score: i64,
+    pub score: i64,
 }
 
 // ----------------------------------------------------------------------------
@@ -733,57 +822,92 @@ pub struct DescribeCaptchaResultResponse {
 #[derive(Debug, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeCaptchaRceResultRequest {
-    /// 验证码类型，固定填值 9（默认即 9）
+    /// 验证码类型，固定填值 `9`（默认即 9）
     #[builder(default = 9)]
-    captcha_type: i64,
+    pub captcha_type: i64,
+
+    /// 前端回调函数返回的用户验证票据
     #[builder(into)]
-    ticket: String,
+    pub ticket: String,
+
+    /// 业务侧获取到的验证码使用者的外网 IP。示例值：`"127.0.0.1"`
     #[builder(into)]
-    user_ip: String,
+    pub user_ip: String,
+
+    /// 前端回调函数返回的随机字符串。示例值：`"@Vki"`
     #[builder(into)]
-    randstr: String,
-    captcha_app_id: u64,
+    pub randstr: String,
+
+    /// 验证码应用 ID。示例值：`199999164`
+    pub captcha_app_id: u64,
+
+    /// 验证码应用密钥
     #[builder(into)]
-    app_secret_key: String,
+    pub app_secret_key: String,
+
+    /// 预留字段
     #[serde(skip_serializing_if = "Option::is_none")]
-    business_id: Option<i64>,
+    pub business_id: Option<i64>,
+
+    /// 预留字段
     #[serde(skip_serializing_if = "Option::is_none")]
-    scene_id: Option<i64>,
+    pub scene_id: Option<i64>,
+
+    /// mac 地址或设备唯一标识
     #[builder(into)]
     #[serde(skip_serializing_if = "Option::is_none")]
-    mac_address: Option<String>,
+    pub mac_address: Option<String>,
+
+    /// 手机设备号
     #[builder(into)]
     #[serde(skip_serializing_if = "Option::is_none")]
-    imei: Option<String>,
+    pub imei: Option<String>,
+
+    /// 是否返回前端获取验证码时间，取值 `1` 表示需要返回
     #[serde(skip_serializing_if = "Option::is_none")]
-    need_get_captcha_time: Option<i64>,
+    pub need_get_captcha_time: Option<i64>,
 }
 
 /// Rce 检测结果
 #[derive(Debug, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct RceResult {
-    user_id: String,
-    post_time: i64,
-    associate_account: String,
-    user_ip: String,
-    risk_level: String,
-    risk_type: Vec<i64>,
-    const_id: String,
-    risk_information: String,
+    /// 用户 ID。示例值：`"700000888643"`
+    pub user_id: String,
+    /// 操作时间戳。示例值：`0`
+    pub post_time: i64,
+    /// 关联账号
+    pub associate_account: String,
+    /// 用户 IP。示例值：`"127.0.0.1"`
+    pub user_ip: String,
+    /// 风险等级。示例值：`"1"`
+    pub risk_level: String,
+    /// 风险类型数组。示例值：`[0]`
+    pub risk_type: Vec<i64>,
+    /// 设备唯一 ID（ConstId）。示例值：`"1"`
+    pub const_id: String,
+    /// 风险详情信息
+    pub risk_information: String,
 }
 
 /// Rce 融合验证核查验证码票据结果(Web及APP)返回
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1110/102104>
 #[derive(Debug, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeCaptchaRceResultResponse {
-    evil_level: i64,
-    get_captcha_time: i64,
-    evil_bitmap: Option<i64>,
-    submit_captcha_time: i64,
-    /// rce 检测结果
-    rce_result: Option<RceResult>,
-    device_risk_category: Option<String>,
+    /// 无感验证模式下的验证结果：`0`=请求无恶意；`100`=请求有恶意。示例值：`0`
+    pub evil_level: i64,
+    /// 前端获取验证码时间（时间戳）。示例值：`1583749870`
+    pub get_captcha_time: i64,
+    /// 拦截类型（注意：此字段可能返回 null，表示取不到有效值）
+    pub evil_bitmap: Option<i64>,
+    /// 提交验证码时间。示例值：`1583749870`
+    pub submit_captcha_time: i64,
+    /// Rce 检测结果
+    pub rce_result: Option<RceResult>,
+    /// 设备风险大类（注意：此字段可能返回 null，表示取不到有效值）。示例值：`"301"`
+    pub device_risk_category: Option<String>,
 }
 
 // ----------------------------------------------------------------------------
@@ -798,26 +922,42 @@ pub struct DescribeCaptchaRceResultResponse {
 #[derive(Debug, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeCaptchaMiniResultRequest {
-    /// 验证码类型，固定填值 9（默认即 9）
+    /// 验证码类型，固定填值 `9`（默认即 9）
     #[builder(default = 9)]
-    captcha_type: i64,
+    pub captcha_type: i64,
+
+    /// 验证码返回给用户的票据
     #[builder(into)]
-    ticket: String,
+    pub ticket: String,
+
+    /// 业务侧获取到的验证码使用者的外网 IP。示例值：`"127.0.0.1"`
     #[builder(into)]
-    user_ip: String,
-    captcha_app_id: u64,
+    pub user_ip: String,
+
+    /// 验证码应用 ID（登录验证码控制台，在验证列表的【密钥】列查看）。示例值：`199999164`
+    pub captcha_app_id: u64,
+
+    /// 验证码应用密钥
     #[builder(into)]
-    app_secret_key: String,
+    pub app_secret_key: String,
+
+    /// 业务 ID，区分多业务下的统计数据。示例值：`1`
     #[serde(skip_serializing_if = "Option::is_none")]
-    business_id: Option<i64>,
+    pub business_id: Option<i64>,
+
+    /// 场景 ID，区分业务下多场景的统计数据。示例值：`3`
     #[serde(skip_serializing_if = "Option::is_none")]
-    scene_id: Option<i64>,
+    pub scene_id: Option<i64>,
+
+    /// mac 地址或设备唯一标识
     #[builder(into)]
     #[serde(skip_serializing_if = "Option::is_none")]
-    mac_address: Option<String>,
+    pub mac_address: Option<String>,
+
+    /// 手机设备号
     #[builder(into)]
     #[serde(skip_serializing_if = "Option::is_none")]
-    imei: Option<String>,
+    pub imei: Option<String>,
 }
 
 // ----------------------------------------------------------------------------
@@ -832,52 +972,81 @@ pub struct DescribeCaptchaMiniResultRequest {
 #[derive(Debug, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeCaptchaMiniRiskResultRequest {
-    /// 验证码类型，固定填值 9（默认即 9）
+    /// 验证码类型，固定填值 `9`（默认即 9）
     #[builder(default = 9)]
-    captcha_type: i64,
+    pub captcha_type: i64,
+
+    /// 验证码返回给用户的票据
     #[builder(into)]
-    ticket: String,
+    pub ticket: String,
+
+    /// 业务侧获取到的验证码使用者的外网 IP。示例值：`"127.0.0.1"`
     #[builder(into)]
-    user_ip: String,
-    captcha_app_id: u64,
+    pub user_ip: String,
+
+    /// 验证码应用 APPID。示例值：`199999164`
+    pub captcha_app_id: u64,
+
+    /// 验证码应用密钥
     #[builder(into)]
-    app_secret_key: String,
+    pub app_secret_key: String,
+
+    /// 业务 ID
     #[serde(skip_serializing_if = "Option::is_none")]
-    business_id: Option<i64>,
+    pub business_id: Option<i64>,
+
+    /// 场景 ID
     #[serde(skip_serializing_if = "Option::is_none")]
-    scene_id: Option<i64>,
+    pub scene_id: Option<i64>,
+
+    /// mac 地址或设备唯一标识
     #[builder(into)]
     #[serde(skip_serializing_if = "Option::is_none")]
-    mac_address: Option<String>,
+    pub mac_address: Option<String>,
+
+    /// 手机设备号
     #[builder(into)]
     #[serde(skip_serializing_if = "Option::is_none")]
-    imei: Option<String>,
-    /// 验证场景：1=活动防刷，2=登录保护，3=注册保护
+    pub imei: Option<String>,
+
+    /// 验证场景：`1`=活动防刷，`2`=登录保护，`3`=注册保护。示例值：`1`
     #[serde(skip_serializing_if = "Option::is_none")]
-    scene_code: Option<i64>,
+    pub scene_code: Option<i64>,
+
     /// 用户操作来源的微信开放账号
     #[builder(into)]
     #[serde(skip_serializing_if = "Option::is_none")]
-    we_chat_open_id: Option<String>,
+    pub we_chat_open_id: Option<String>,
 }
 
 /// 拦截策略返回信息
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1110/50711>
 #[derive(Debug, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct OutputManageMarketingRiskValue {
-    user_id: String,
-    post_time: i64,
-    associate_account: String,
-    user_ip: String,
-    risk_level: String,
-    risk_type: Vec<i64>,
+    /// 用户 ID
+    pub user_id: String,
+    /// 操作时间戳。示例值：`1606977595`
+    pub post_time: i64,
+    /// 关联账号
+    pub associate_account: String,
+    /// 用户 IP。示例值：`"127.0.0.1"`
+    pub user_ip: String,
+    /// 风险等级。示例值：`"pass"`
+    pub risk_level: String,
+    /// 风险类型数组
+    pub risk_type: Vec<i64>,
 }
 
 /// 核查验证码小程序插件票据接入风控结果（已停用）返回
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1110/50711>
 #[derive(Debug, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeCaptchaMiniRiskResultResponse {
-    manage_marketing_risk_value: Option<OutputManageMarketingRiskValue>,
+    /// 拦截策略返回信息（注意：此字段可能返回 null，表示取不到有效值）
+    pub manage_marketing_risk_value: Option<OutputManageMarketingRiskValue>,
 }
 
 #[cfg(test)]

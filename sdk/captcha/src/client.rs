@@ -6,30 +6,49 @@ use tencent_cloud_common::{
 
 use crate::{CaptchaResponse, domain::get_domain};
 
-/// 验证码 API 客户端
+/// 验证码 API 客户端。
+///
+/// 通过 [`Client::new`] / [`Client::new_with_region`] / [`Client::new_with_params`]
+/// 任一构造器创建后，可调用 `crate` 中其它接口方法。
+///
+/// # Examples
+///
+/// ```no_run
+/// use tencent_cloud_captcha::Client;
+/// use tencent_cloud_common::Credential;
+///
+/// let credential = Credential::builder()
+///     .secret_id("AKIDxxx")
+///     .secret_key("xxx")
+///     .build();
+/// let client = Client::new(credential).expect("build client");
+/// ```
 #[derive(Debug)]
 pub struct Client {
     pub(crate) inner: SdkClient,
 }
 
 impl Client {
-    /// 通过 AK/SK 创建客户端
+    /// 通过 AK/SK 创建客户端。
     ///
-    /// 默认将使用就近节点，如果是金融区域，请使用 `new_with_region` 方法
+    /// 默认使用就近节点（`captcha.tencentcloudapi.com`）。
+    /// 如果是金融区域，请使用 [`Client::new_with_region`] 显式指定。
     pub fn new(credential: Credential) -> SdkResult<Self> {
         Self::new_with_params(credential, None, None, None)
     }
 
-    /// 通过 AK/SK 和区域创建客户端
+    /// 通过 AK/SK 和区域创建客户端。
     ///
-    /// 制定区域后，将使用对应区域的节点，不会使用就近节点
+    /// 指定区域后，将使用对应区域的节点，不会使用就近节点。
     pub fn new_with_region(credential: Credential, region: Region) -> SdkResult<Self> {
         Self::new_with_params(credential, Some(region), None, None)
     }
 
-    /// 创建客户端
+    /// 创建客户端，可自定义 region / profile。
     ///
-    /// 如果 `region` 为 None，则使用默认就近节点
+    /// - `region` 为 `None`：使用默认就近节点
+    /// - `client_profile` 为 `None`：使用默认 [`ClientProfile`]（语言、签名方式等）
+    /// - `http_profile` 为 `None`：使用默认 [`HttpProfile`]（请求方法、超时等）
     pub fn new_with_params(
         credential: Credential,
         region: Option<Region>,
@@ -60,7 +79,7 @@ impl Client {
         let base = self.inner.execute_raw::<T, CaptchaResponse<R>>(req).await?;
         let (captcha, request_id) = base.into_inner_with_request_id()?;
 
-        if captcha.captcha_code != 0 {
+        if captcha.captcha_code != 0 && captcha.captcha_code != 1 {
             return Err(SdkError::CaptchaError {
                 code: captcha.captcha_code,
                 message: captcha.captcha_msg,
