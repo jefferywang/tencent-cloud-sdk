@@ -8,16 +8,16 @@ use crate::Region;
 #[derive(Debug, Builder, Getters)]
 #[getset(get = "pub")]
 pub struct SdkRequest<T: Serialize> {
-    region: Option<Region>,
+    pub region: Option<Region>,
 
     #[builder(into)]
-    service: String,
+    pub service: String,
 
     #[builder(into)]
-    action: String,
+    pub action: String,
 
     #[builder(into)]
-    version: String,
+    pub version: String,
 
-    payload: Option<T>,
+    pub payload: Option<T>,
 }
