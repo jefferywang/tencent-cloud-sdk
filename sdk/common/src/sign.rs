@@ -39,6 +39,11 @@ impl SdkClient {
 
         let mut headers = self.get_default_headers(request, &timestamp)?;
 
+        if request.skip_sign {
+            headers.insert(AUTHORIZATION, "SKIP".try_into()?);
+            return Ok(headers);
+        }
+
         // 拼接规范请求串
         let (canonical_request, signed_headers) =
             self.get_canonical_request_string(request.action().as_str(), body)?;

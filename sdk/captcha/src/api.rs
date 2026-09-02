@@ -16,7 +16,6 @@ use crate::{
     DescribeCaptchaTicketDataResponse, DescribeCaptchaUserAllAppIdResponse,
     GetRequestStatisticsRequest, GetTicketStatisticsRequest, GetTotalRequestStatisticsRequest,
     GetTotalTicketStatisticsRequest, UpdateCaptchaAppIdInfoRequest, new_sdk_request,
-    new_sdk_request_no_payload,
 };
 
 impl Client {
@@ -114,7 +113,8 @@ impl Client {
     pub async fn describe_captcha_user_all_app_id(
         &self,
     ) -> SdkResult<DescribeCaptchaUserAllAppIdResponse> {
-        let req: SdkRequest<EmptyData> = new_sdk_request_no_payload("DescribeCaptchaUserAllAppId");
+        let req: SdkRequest<EmptyData> =
+            new_sdk_request("DescribeCaptchaUserAllAppId", EmptyData::default());
         self.execute(req).await
     }
 

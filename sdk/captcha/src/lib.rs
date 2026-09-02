@@ -84,12 +84,3 @@ pub(crate) fn new_sdk_request<T: Serialize>(action: &str, payload: T) -> SdkRequ
         .payload(payload)
         .build()
 }
-
-/// 构造一个**无 payload** 的 captcha 服务请求（如 `DescribeCaptchaUserAllAppId`）。
-pub(crate) fn new_sdk_request_no_payload<T: Serialize>(action: &str) -> SdkRequest<T> {
-    SdkRequest::builder()
-        .action(action)
-        .service(SERVICE_NAME)
-        .version(API_VERSION)
-        .build()
-}

@@ -20,4 +20,7 @@ pub struct SdkRequest<T: Serialize> {
     pub version: String,
 
     pub payload: Option<T>,
+
+    #[builder(default = false)]
+    pub skip_sign: bool,
 }

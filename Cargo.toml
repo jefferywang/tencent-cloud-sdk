@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["sdk/captcha", "sdk/common", "sdk/sms"]
+members = ["sdk/captcha", "sdk/common", "sdk/sms", "sdk/sts"]
 
 [workspace.dependencies]
 anyhow = "1.0"
