@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 /// 获取当前调用者身份信息返回
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/1312/66098>
-#[derive(Debug, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct GetCallerIdentityResponse {
     /// 当前调用者 ARN。示例值：`"qcs::sts:1000262***:federated-user/1000261***"`
@@ -35,7 +35,7 @@ pub struct GetCallerIdentityResponse {
 /// 拉取 API 密钥列表请求
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/1312/48194>
-#[derive(Debug, Serialize, Deserialize, Builder)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct QueryApiKeyRequest {
     /// 待查询的账号 uin，不填默认查询当前账号 uin。示例值：`100020328651`
@@ -46,7 +46,7 @@ pub struct QueryApiKeyRequest {
 /// 拉取 API 密钥列表返回
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/1312/48194>
-#[derive(Debug, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct QueryApiKeyResponse {
     /// 密钥 ID 列表。
@@ -57,7 +57,7 @@ pub struct QueryApiKeyResponse {
 /// API 密钥信息（`QueryApiKey` 接口 `IdKeys` 列表项）。
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/1312/48194>
-#[derive(Debug, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ApiKey {
     /// 密钥 ID。示例值：`"AKID***"`
@@ -73,7 +73,7 @@ pub struct ApiKey {
 /// 获取联合身份临时访问凭证请求
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/1312/48195>
-#[derive(Debug, Serialize, Deserialize, Builder)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct GetFederationTokenRequest {
     /// 自定义调用方英文名称，由字母组成。示例值：`"readOnly"`
@@ -94,7 +94,7 @@ pub struct GetFederationTokenRequest {
 /// 获取联合身份临时访问凭证返回
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/1312/48195>
-#[derive(Debug, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct GetFederationTokenResponse {
     /// 临时访问凭证
@@ -114,7 +114,7 @@ pub struct GetFederationTokenResponse {
 /// `GetFederationToken` / `GetSessionToken` 等接口共用。
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/1312/48198#Credentials>
-#[derive(Debug, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct Credentials {
     /// token，长度与绑定的策略有关，最长不超过 4096 字节。示例值：`"kTRt***"`
@@ -130,7 +130,7 @@ pub struct Credentials {
 /// 根据 SAML 断言申请角色临时访问凭证请求
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/1312/48196>
-#[derive(Debug, Serialize, Deserialize, Builder)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct AssumeRoleWithSAMLRequest {
     /// base64 编码的 SAML 断言信息。示例值：`"c2FtbCBhc3NlcnRpb24="`
@@ -158,7 +158,7 @@ pub struct AssumeRoleWithSAMLRequest {
 /// 根据 SAML 断言申请角色临时访问凭证返回
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/1312/48196>
-#[derive(Debug, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct AssumeRoleWithSAMLResponse {
     /// 临时访问凭证
@@ -175,7 +175,7 @@ pub struct AssumeRoleWithSAMLResponse {
 /// 申请扮演角色临时访问凭证请求
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/1312/48197>
-#[derive(Debug, Serialize, Deserialize, Builder)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct AssumeRoleRequest {
     /// 角色的资源描述（ARN）。
@@ -224,7 +224,7 @@ pub struct AssumeRoleRequest {
 /// 申请扮演角色临时访问凭证返回
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/1312/48197>
-#[derive(Debug, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct AssumeRoleResponse {
     /// 临时访问凭证
@@ -241,7 +241,7 @@ pub struct AssumeRoleResponse {
 /// 标签（Tag），被 [`AssumeRoleRequest`] 的 `Tags` 字段引用。
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/1312/48198#Tag>
-#[derive(Debug, Serialize, Deserialize, Builder)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct Tag {
     /// 标签键，最长 128 个字符，区分大小写。示例值：`"department"`
@@ -256,7 +256,7 @@ pub struct Tag {
 /// 获取 MFA 临时证书请求
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/1312/117839>
-#[derive(Debug, Serialize, Deserialize, Builder)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct GetSessionTokenRequest {
     /// MFA 序列号，与进行调用的 CAM 用户关联的 MFA 设备标识号。
@@ -278,7 +278,7 @@ pub struct GetSessionTokenRequest {
 /// 获取 MFA 临时证书返回
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/1312/117839>
-#[derive(Debug, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct GetSessionTokenResponse {
     /// 临时访问凭证
@@ -295,7 +295,7 @@ pub struct GetSessionTokenResponse {
 /// 申请 OIDC 角色临时访问凭证请求
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/1312/73070>
-#[derive(Debug, Serialize, Deserialize, Builder)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct AssumeRoleWithWebIdentityRequest {
     /// 身份提供商名称。示例值：`"OIDC"`
@@ -322,7 +322,7 @@ pub struct AssumeRoleWithWebIdentityRequest {
 /// 申请 OIDC 角色临时访问凭证返回
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/1312/73070>
-#[derive(Debug, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct AssumeRoleWithWebIdentityResponse {
     /// 临时访问凭证

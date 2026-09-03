@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 /// 回执数据统计请求
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/382/55966>
-#[derive(Debug, Serialize, Deserialize, Builder)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct CallbackStatusStatisticsRequest {
     /// 起始时间，格式 `yyyymmddhh`，精确到小时。示例值：`"2024090800"`
@@ -40,7 +40,7 @@ pub struct CallbackStatusStatisticsRequest {
 }
 
 /// 回执数据统计响应包体
-#[derive(Debug, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CallbackStatusStatistics {
     /// 收到回执的短信总条数。示例值：`1745`
@@ -64,7 +64,7 @@ pub struct CallbackStatusStatistics {
 }
 
 /// 回执数据统计返回
-#[derive(Debug, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CallbackStatusStatisticsResponse {
     /// 回执数据统计响应包体
@@ -78,7 +78,7 @@ pub struct CallbackStatusStatisticsResponse {
 /// 发送短信数据统计请求
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/382/55965>
-#[derive(Debug, Serialize, Deserialize, Builder)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct SendStatusStatisticsRequest {
     /// 起始时间，格式 `yyyymmddhh`，精确到小时。示例值：`"2024090800"`
@@ -104,7 +104,7 @@ pub struct SendStatusStatisticsRequest {
 }
 
 /// 发送数据统计响应包体
-#[derive(Debug, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct SendStatusStatistics {
     /// 计费条数。示例值：`1880`
@@ -116,7 +116,7 @@ pub struct SendStatusStatistics {
 }
 
 /// 发送短信数据统计返回
-#[derive(Debug, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct SendStatusStatisticsResponse {
     /// 发送数据统计响应包体
@@ -130,7 +130,7 @@ pub struct SendStatusStatisticsResponse {
 /// 套餐包信息统计请求
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/382/55964>
-#[derive(Debug, Serialize, Deserialize, Builder)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct SmsPackagesStatisticsRequest {
     /// 短信 SdkAppId。示例值：`"1400006666"`
@@ -155,7 +155,7 @@ pub struct SmsPackagesStatisticsRequest {
 }
 
 /// 套餐包统计数据
-#[derive(Debug, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct SmsPackagesStatistics {
     /// 套餐包创建时间（Unix 时间戳）。示例值：`1617292800`
@@ -175,7 +175,7 @@ pub struct SmsPackagesStatistics {
 }
 
 /// 套餐包信息统计返回
-#[derive(Debug, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct SmsPackagesStatisticsResponse {
     /// 套餐包统计列表
@@ -195,7 +195,7 @@ pub struct SmsPackagesStatisticsResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/382/55974>
 ///
 /// 注：个人认证用户不支持使用 API 申请短信正文模板，需登录控制台申请。
-#[derive(Debug, Serialize, Deserialize, Builder)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct AddSmsTemplateRequest {
     /// 模板名称。示例值：`"验证码"`
@@ -218,7 +218,7 @@ pub struct AddSmsTemplateRequest {
 }
 
 /// 添加短信模板响应包体
-#[derive(Debug, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct AddTemplateStatus {
     /// 模板 ID。示例值：`"1110"`
@@ -226,7 +226,7 @@ pub struct AddTemplateStatus {
 }
 
 /// 添加短信模板返回
-#[derive(Debug, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct AddSmsTemplateResponse {
     /// 添加短信模板响应
@@ -242,7 +242,7 @@ pub struct AddSmsTemplateResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/382/55973>
 ///
 /// 注：个人认证用户不支持使用 API 删除短信正文模板，需登录控制台删除。
-#[derive(Debug, Serialize, Deserialize, Builder)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct DeleteSmsTemplateRequest {
     /// 待删除的模板 ID。示例值：`1110`
@@ -250,7 +250,7 @@ pub struct DeleteSmsTemplateRequest {
 }
 
 /// 删除短信模板响应包体
-#[derive(Debug, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DeleteTemplateStatus {
     /// 删除时间（Unix 时间戳）。示例值：`1578988506`
@@ -260,7 +260,7 @@ pub struct DeleteTemplateStatus {
 }
 
 /// 删除短信模板返回
-#[derive(Debug, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DeleteSmsTemplateResponse {
     /// 删除模板响应
@@ -276,7 +276,7 @@ pub struct DeleteSmsTemplateResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/382/52067>
 ///
 /// 注：个人认证用户不支持使用 API 查询，需登录控制台查询。仅支持主账号调用。
-#[derive(Debug, Serialize, Deserialize, Builder)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeSmsTemplateListRequest {
     /// 是否国际/港澳台短信：`0`=国内短信，`1`=国际/港澳台短信。示例值：`0`
@@ -297,7 +297,7 @@ pub struct DescribeSmsTemplateListRequest {
 }
 
 /// 短信模板状态信息
-#[derive(Debug, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeTemplateListStatus {
     /// 模板名称。示例值：`"验证码"`
@@ -317,7 +317,7 @@ pub struct DescribeTemplateListStatus {
 }
 
 /// 短信模板状态查询返回
-#[derive(Debug, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeSmsTemplateListResponse {
     /// 获取短信模板信息响应
@@ -333,7 +333,7 @@ pub struct DescribeSmsTemplateListResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/382/55972>
 ///
 /// 注：仅当模板状态为**待审核**或**已拒绝**时才能修改，**已审核通过**的模板不支持修改。
-#[derive(Debug, Serialize, Deserialize, Builder)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct ModifySmsTemplateRequest {
     /// 待修改模板的 ID。示例值：`1110`
@@ -360,7 +360,7 @@ pub struct ModifySmsTemplateRequest {
 }
 
 /// 修改模板响应包体
-#[derive(Debug, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ModifyTemplateStatus {
     /// 模板 ID。示例值：`1110`
@@ -368,7 +368,7 @@ pub struct ModifyTemplateStatus {
 }
 
 /// 修改短信模板返回
-#[derive(Debug, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ModifySmsTemplateResponse {
     /// 修改模板的响应结果
@@ -394,7 +394,7 @@ pub struct ModifySmsTemplateResponse {
 /// - SignType=1（APP，国内已不再支持）→ DocumentType=0/1/2/3/4
 /// - SignType=4（商标）→ DocumentType=7
 /// - SignType=5（政府/机关事业单位/其他机构）→ DocumentType=2/3
-#[derive(Debug, Serialize, Deserialize, Builder)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct AddSmsSignRequest {
     /// 签名名称。注：不能重复申请已通过或待审核的签名。示例值：`"腾讯云"`
@@ -437,7 +437,7 @@ pub struct AddSmsSignRequest {
 }
 
 /// 添加签名响应包体
-#[derive(Debug, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct AddSignStatus {
     /// 签名 ID。示例值：`1110`
@@ -445,7 +445,7 @@ pub struct AddSignStatus {
 }
 
 /// 添加短信签名返回
-#[derive(Debug, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct AddSmsSignResponse {
     /// 添加签名响应
@@ -461,7 +461,7 @@ pub struct AddSmsSignResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/382/55970>
 ///
 /// 注：个人认证用户不支持使用 API 删除短信签名，需登录控制台操作。
-#[derive(Debug, Serialize, Deserialize, Builder)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct DeleteSmsSignRequest {
     /// 待删除的签名 ID。示例值：`1110`
@@ -469,7 +469,7 @@ pub struct DeleteSmsSignRequest {
 }
 
 /// 删除签名响应包体
-#[derive(Debug, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DeleteSignStatus {
     /// 删除时间（Unix 时间戳）。示例值：`1578988506`
@@ -479,7 +479,7 @@ pub struct DeleteSignStatus {
 }
 
 /// 删除短信签名返回
-#[derive(Debug, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DeleteSmsSignResponse {
     /// 删除签名响应
@@ -495,7 +495,7 @@ pub struct DeleteSmsSignResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/382/55969>
 ///
 /// 注：个人认证用户不支持使用 API 查询，需登录控制台查询。
-#[derive(Debug, Serialize, Deserialize, Builder)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeSmsSignListRequest {
     /// 是否国际/港澳台短信：`0`=国内短信，`1`=国际/港澳台短信。示例值：`0`
@@ -515,7 +515,7 @@ pub struct DescribeSmsSignListRequest {
 }
 
 /// 签名状态信息
-#[derive(Debug, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeSignListStatus {
     /// 签名 ID。示例值：`1110`
@@ -533,7 +533,7 @@ pub struct DescribeSignListStatus {
 }
 
 /// 短信签名状态查询返回
-#[derive(Debug, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeSmsSignListResponse {
     /// 获取签名信息响应
@@ -549,7 +549,7 @@ pub struct DescribeSmsSignListResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/382/55968>
 ///
 /// 注：仅当签名为**待审核**或**已拒绝**状态时才可修改，**已审核通过**的签名不支持修改。
-#[derive(Debug, Serialize, Deserialize, Builder)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct ModifySmsSignRequest {
     /// 待修改的签名 ID。示例值：`1110`
@@ -593,7 +593,7 @@ pub struct ModifySmsSignRequest {
 }
 
 /// 修改签名响应包体
-#[derive(Debug, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ModifySignStatus {
     /// 签名 ID。示例值：`1110`
@@ -601,7 +601,7 @@ pub struct ModifySignStatus {
 }
 
 /// 修改短信签名返回
-#[derive(Debug, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ModifySmsSignResponse {
     /// 修改签名响应
@@ -621,7 +621,7 @@ pub struct ModifySmsSignResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/382/55979>
 ///
 /// 注：此接口需要联系腾讯云短信小助手开通。同一号码一次下发的状态数据仅能拉取一次。
-#[derive(Debug, Serialize, Deserialize, Builder)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct PullSmsReplyStatusRequest {
     /// 拉取最大条数，最多 100 条。示例值：`100`
@@ -633,7 +633,7 @@ pub struct PullSmsReplyStatusRequest {
 }
 
 /// 短信回复状态
-#[derive(Debug, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct PullSmsReplyStatus {
     /// 短信扩展码。示例值：`"11"`
@@ -653,7 +653,7 @@ pub struct PullSmsReplyStatus {
 }
 
 /// 拉取短信回复状态返回
-#[derive(Debug, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct PullSmsReplyStatusResponse {
     /// 回复状态响应集合
@@ -667,7 +667,7 @@ pub struct PullSmsReplyStatusResponse {
 /// 拉取单个号码短信回复状态请求
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/382/55978>
-#[derive(Debug, Serialize, Deserialize, Builder)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct PullSmsReplyStatusByPhoneNumberRequest {
     /// 拉取起始时间，UNIX 时间戳（秒）。注：最大可拉取当前时期前 7 天的数据。
@@ -695,7 +695,7 @@ pub struct PullSmsReplyStatusByPhoneNumberRequest {
 }
 
 /// 拉取单个号码短信回复状态返回
-#[derive(Debug, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct PullSmsReplyStatusByPhoneNumberResponse {
     /// 回复状态响应集合
@@ -711,7 +711,7 @@ pub struct PullSmsReplyStatusByPhoneNumberResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/382/55977>
 ///
 /// 注：此接口需要联系腾讯云短信小助手开通。同一号码一次下发的状态数据仅能拉取一次。
-#[derive(Debug, Serialize, Deserialize, Builder)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct PullSmsSendStatusRequest {
     /// 拉取最大条数，最多 100 条。示例值：`100`
@@ -723,7 +723,7 @@ pub struct PullSmsSendStatusRequest {
 }
 
 /// 短信下发状态
-#[derive(Debug, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct PullSmsSendStatus {
     /// 用户实际接收到短信的时间（Unix 时间戳）。示例值：`1620734188`
@@ -745,7 +745,7 @@ pub struct PullSmsSendStatus {
 }
 
 /// 拉取短信下发状态返回
-#[derive(Debug, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct PullSmsSendStatusResponse {
     /// 下发状态响应集合
@@ -759,7 +759,7 @@ pub struct PullSmsSendStatusResponse {
 /// 拉取单个号码短信下发状态请求
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/382/55976>
-#[derive(Debug, Serialize, Deserialize, Builder)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct PullSmsSendStatusByPhoneNumberRequest {
     /// 拉取起始时间，UNIX 时间戳（秒）。注：最大可拉取当前时期前 7 天的数据。
@@ -787,7 +787,7 @@ pub struct PullSmsSendStatusByPhoneNumberRequest {
 }
 
 /// 拉取单个号码短信下发状态返回
-#[derive(Debug, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct PullSmsSendStatusByPhoneNumberResponse {
     /// 下发状态响应集合
@@ -805,7 +805,7 @@ pub struct PullSmsSendStatusByPhoneNumberResponse {
 /// 号码信息查询请求
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/382/61755>
-#[derive(Debug, Serialize, Deserialize, Builder)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct DescribePhoneNumberInfoRequest {
     /// 查询手机号码（E.164 标准），单次请求最多支持 200 个手机号。
@@ -815,7 +815,7 @@ pub struct DescribePhoneNumberInfoRequest {
 }
 
 /// 号码信息
-#[derive(Debug, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct PhoneNumberInfo {
     /// 状态码，请求成功时为 `"Ok"`，失败时为对应错误码
@@ -835,7 +835,7 @@ pub struct PhoneNumberInfo {
 }
 
 /// 号码信息查询返回
-#[derive(Debug, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribePhoneNumberInfoResponse {
     /// 获取号码信息
@@ -855,7 +855,7 @@ pub struct DescribePhoneNumberInfoResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/382/79152>
 ///
 /// 注：此接口为白名单方式对外开放，需联系腾讯云短信小助手开通。
-#[derive(Debug, Serialize, Deserialize, Builder)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct ReportConversionRequest {
     /// 短信应用 ID。示例值：`"1400000001"`
@@ -873,7 +873,7 @@ pub struct ReportConversionRequest {
 }
 
 /// 转化率上报状态
-#[derive(Debug, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ReportConversionStatus {
     /// 上报结果状态码，`"OK"` 表示成功
@@ -883,7 +883,7 @@ pub struct ReportConversionStatus {
 }
 
 /// 上报转化率返回
-#[derive(Debug, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ReportConversionResponse {
     /// 转化率上报响应包体
@@ -903,7 +903,7 @@ pub struct ReportConversionResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/382/55981>
 ///
 /// 支持发送验证码、通知类短信和营销短信，支持国内短信与国际/港澳台短信。
-#[derive(Debug, Serialize, Deserialize, Builder)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct SendSmsRequest {
     /// 下发手机号码（E.164 标准），单次请求最多支持 200 个手机号且要求全为境内手机号
@@ -949,7 +949,7 @@ pub struct SendSmsRequest {
 }
 
 /// 短信发送状态
-#[derive(Debug, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct SendStatus {
     /// 发送流水号。示例值：`"5000:1045710669157053657849499619"`
@@ -969,7 +969,7 @@ pub struct SendStatus {
 }
 
 /// 发送短信返回
-#[derive(Debug, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct SendSmsResponse {
     /// 短信发送状态列表
@@ -981,7 +981,7 @@ pub struct SendSmsResponse {
 // ----------------------------------------------------------------------------
 
 /// 批量国际短信信息项
-#[derive(Debug, Serialize, Deserialize, Builder)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct MultiSmsInfo {
     /// 国际/港澳台手机号码（E.164 格式）。示例值：`"+60198***000"`
@@ -1014,7 +1014,7 @@ pub struct MultiSmsInfo {
 /// 官方文档：<https://cloud.tencent.com/document/product/382/130946>
 ///
 /// 单次请求最多支持 200 个号码且要求**全为国际/港澳台号码**。
-#[derive(Debug, Serialize, Deserialize, Builder)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct SendMultiGlobalSmsRequest {
     /// 短信 SdkAppId。示例值：`"1400006666"`
@@ -1026,7 +1026,7 @@ pub struct SendMultiGlobalSmsRequest {
 }
 
 /// 批量国际短信发送状态
-#[derive(Debug, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct SendMultiStatus {
     /// 错误码，发送成功为 `"Ok"`，失败为对应错误码
@@ -1047,7 +1047,7 @@ pub struct SendMultiStatus {
 }
 
 /// 批量发送国际短信返回
-#[derive(Debug, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct SendMultiGlobalSmsResponse {
     /// 短信批量发送状态列表

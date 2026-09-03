@@ -29,7 +29,7 @@ use crate::Value;
 ///     ])
 ///     .build();
 /// ```
-#[derive(Debug, Serialize, Deserialize, Builder)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Builder)]
 pub struct Principal {
     /// 委托人的 QCS（QCloud Service）资源标识，单个或多个。
     #[builder(into)]

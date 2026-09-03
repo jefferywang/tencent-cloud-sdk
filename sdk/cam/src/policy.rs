@@ -30,7 +30,7 @@ use crate::{Condition, Effect, Principal, Value};
 ///
 /// assert_eq!(policy.version, "2.0");
 /// ```
-#[derive(Debug, Serialize, Deserialize, Builder)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Builder)]
 pub struct Policy {
     /// 策略语法版本，固定为 `"2.0"`。
     ///
@@ -50,7 +50,7 @@ pub struct Policy {
 /// （[`resource`](Self::resource)）执行**哪些操作**（[`action`](Self::action)）」。
 ///
 /// 其中 `principal` 与 `condition` 是可选元素，为 `None` 时不会出现在序列化结果中。
-#[derive(Debug, Serialize, Deserialize, Builder)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Builder)]
 pub struct Statement {
     /// 委托人（可选）。
     ///
@@ -128,5 +128,48 @@ mod tests {
                 }]
             })
         );
+    }
+
+    #[test]
+    fn test_policy_display() {
+        let policy = Policy::builder()
+            .statement(vec![Statement {
+                principal: Some(Principal {
+                    qcs: vec!["qcs::cam::uid/1238423:uin/3232523".to_string()].into(),
+                }),
+                effect: Effect::Allow,
+                action: "cos:GetObject".into(),
+                resource: "qcs::cos:ap-beijing:uid/1238423:bucketA-1238423/*".into(),
+                condition: None,
+            }])
+            .build();
+        assert_eq!(
+            policy.to_string(),
+            r#"{"version":"2.0","statement":[{"principal":{"qcs":["qcs::cam::uid/1238423:uin/3232523"]},"effect":"allow","action":"cos:GetObject","resource":"qcs::cos:ap-beijing:uid/1238423:bucketA-1238423/*"}]}"#
+        );
+    }
+
+    #[test]
+    fn test_policy_into() {
+        let policy = Policy::builder()
+            .statement(vec![Statement {
+                principal: Some(Principal {
+                    qcs: vec!["qcs::cam::uid/1238423:uin/3232523".to_string()].into(),
+                }),
+                effect: Effect::Allow,
+                action: "cos:GetObject".into(),
+                resource: "qcs::cos:ap-beijing:uid/1238423:bucketA-1238423/*".into(),
+                condition: None,
+            }])
+            .build();
+        // `Into<String>` 产出未编码 JSON；`Into<Option<String>>` 产出 URL 编码后的 JSON
+        let json = policy.to_string();
+        let encoded = urlencoding::encode(&json).into_owned();
+
+        let ret: Option<String> = policy.clone().into();
+        assert_eq!(ret, Some(encoded));
+
+        let ret: String = policy.into();
+        assert_eq!(ret, json);
     }
 }

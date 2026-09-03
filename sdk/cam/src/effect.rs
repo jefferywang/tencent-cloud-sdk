@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 /// [`Deny`](Self::Deny) → `"deny"`。
 ///
 /// 在权限判定中，**显式拒绝（`deny`）的优先级高于允许（`allow`）**。
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Effect {
     /// 允许该声明描述的操作。
