@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["sdk/captcha", "sdk/common", "sdk/sms", "sdk/sts"]
+members = ["sdk/cam", "sdk/captcha", "sdk/common", "sdk/sms", "sdk/sts"]
 
 [workspace.dependencies]
 anyhow = "1.0"
@@ -16,5 +16,7 @@ serde_json = "1.0"
 sha2 = "0.11"
 thiserror = "2.0"
 tokio = { version = "1.52", features = ["macros", "rt", "rt-multi-thread"] }
+urlencoding = "2.1"
 wiremock = "0.6"
 tencent-cloud-common = { path = "./sdk/common" }
+tencent-cloud-cam = { path = "./sdk/cam" }
