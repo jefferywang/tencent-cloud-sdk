@@ -1,0 +1,29 @@
+[package]
+name = "tencent-cloud-cos"
+version = "0.1.0"
+authors = ["jefferywang <admin@wangjunfeng.com>"]
+edition = "2024"
+license = "MIT"
+description = "Tencent Cloud COS Rust SDK"
+
+
+[dependencies]
+base64 = { workspace = true }
+bon = { workspace = true }
+chrono = { workspace = true }
+crc = { workspace = true }
+hex = { workspace = true }
+hmac = { workspace = true }
+percent-encoding = { workspace = true }
+quick-xml = { workspace = true }
+reqwest = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha1 = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true }
+url = { workspace = true }
+tencent-cloud-common = { workspace = true }
+
+[dev-dependencies]
+http = { workspace = true }

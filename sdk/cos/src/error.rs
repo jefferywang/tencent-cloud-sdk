@@ -1,0 +1,307 @@
+use serde::Deserialize;
+use std::fmt;
+
+/// COS SDK 统一 Result 类型
+pub type CosResult<T> = Result<T, CosError>;
+
+/// COS SDK 错误类型
+#[derive(Debug, thiserror::Error)]
+pub enum CosError {
+    /// COS 服务端返回的错误
+    #[error("COS server error: {0}")]
+    Server(Box<ErrorResponse>),
+
+    /// HTTP 请求错误
+    #[error("HTTP error: {0}")]
+    Http(#[from] reqwest::Error),
+
+    /// IO 错误
+    #[error("IO error: {0}")]
+    Io(#[from] std::io::Error),
+
+    /// XML 解析错误
+    #[error("XML parse error: {0}")]
+    Xml(#[from] quick_xml::DeError),
+
+    /// CRC64 校验失败
+    #[error("CRC64 mismatch: expected {expected}, got {actual}")]
+    CrcMismatch { expected: u64, actual: u64 },
+
+    /// 配置错误
+    #[error("Invalid config: {0}")]
+    InvalidConfig(String),
+
+    /// URL 解析错误
+    #[error("URL parse error: {0}")]
+    UrlParse(#[from] url::ParseError),
+
+    /// JSON 序列化/反序列化错误
+    #[error("JSON error: {0}")]
+    Json(#[from] serde_json::Error),
+
+    /// 内部错误（如 task join 失败等）
+    #[error("Internal error: {0}")]
+    Internal(String),
+}
+
+/// COS 服务端返回的 XML 错误响应
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename = "Error")]
+pub struct ErrorResponse {
+    /// 错误码
+    #[serde(rename = "Code", default)]
+    pub code: String,
+
+    /// 错误消息
+    #[serde(rename = "Message", default)]
+    pub message: String,
+
+    /// 请求的资源
+    #[serde(rename = "Resource", default)]
+    pub resource: String,
+
+    /// 请求 ID
+    #[serde(rename = "RequestId", default)]
+    pub request_id: String,
+
+    /// 追踪 ID
+    #[serde(rename = "TraceId", default)]
+    pub trace_id: String,
+
+    /// HTTP 状态码（非 XML 字段，由 SDK 填充）
+    #[serde(skip)]
+    pub status_code: u16,
+}
+
+impl fmt::Display for ErrorResponse {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(
+            f,
+            "Code: {}, Message: {}, RequestId: {}, TraceId: {}",
+            self.code, self.message, self.request_id, self.trace_id
+        )
+    }
+}
+
+impl ErrorResponse {
+    /// 从 HTTP 响应中解析错误
+    pub async fn from_response(resp: reqwest::Response) -> CosError {
+        let status_code = resp.status().as_u16();
+        let body = resp.bytes().await.unwrap_or_default();
+        Self::from_bytes(&body, status_code)
+    }
+
+    /// 从响应体字节和状态码解析错误
+    ///
+    /// 将 XML 解析逻辑与网络层解耦，便于单元测试。
+    /// 若 body 不是合法的 COS 错误 XML，则回退为 `HTTP{status_code}` 错误码。
+    pub(crate) fn from_bytes(body: &[u8], status_code: u16) -> CosError {
+        let mut error_response = match quick_xml::de::from_reader(body) {
+            Ok(er) => er,
+            Err(_) => ErrorResponse {
+                code: format!("HTTP{}", status_code),
+                message: String::from_utf8_lossy(body).to_string(),
+                resource: String::new(),
+                request_id: String::new(),
+                trace_id: String::new(),
+                status_code,
+            },
+        };
+        error_response.status_code = status_code;
+        CosError::Server(Box::new(error_response))
+    }
+}
+
+/// 判断错误是否为 404 Not Found
+pub fn is_not_found_error(err: &CosError) -> bool {
+    match err {
+        CosError::Server(resp) => resp.status_code == 404,
+        _ => false,
+    }
+}
+
+/// 判断是否为 COS 服务端错误，并返回 ErrorResponse 引用
+pub fn is_cos_error(err: &CosError) -> Option<&ErrorResponse> {
+    match err {
+        CosError::Server(resp) => Some(resp.as_ref()),
+        _ => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// 解析标准 COS 错误 XML：各字段应正确填充，且 status_code 取自入参而非 XML。
+    #[test]
+    fn test_from_bytes_parses_cos_xml_error() {
+        let body = br#"<?xml version='1.0' encoding='utf-8' ?>
+<Error>
+	<Code>AccessDenied</Code>
+	<Message>Request has expired</Message>
+	<ServerTime>2026-08-31T11:12:48Z</ServerTime>
+	<Resource>/demo.txt</Resource>
+	<RequestId>NmE5NTYxYjBfMmE0YWMyMWVfMTYwN2ZfZjc3ZDI5MQ==</RequestId>
+	<TraceId>OGVmYzZiMmQzYjA2OWNhODk0NTRkMTBiOWVmMDAxODc0OWRkZjk0ZDM1NmI1M2E2MTRlY2MzZDhmNmI5MWI1OTQyYWVlY2QwZTk2MDVmZDQ3MmI2Y2I4ZmI5ZmM4ODFjY2I1Y2NhZTAyMjlhODQ2Y2MyYTJjZTZhNDI3OTI4Yjg=</TraceId>
+</Error>"#;
+
+        let err = ErrorResponse::from_bytes(body, 403);
+
+        assert!(!is_not_found_error(&err));
+        assert!(is_cos_error(&err).is_some());
+
+        match err {
+            CosError::Server(resp) => {
+                assert_eq!(resp.code, "AccessDenied");
+                assert_eq!(resp.message, "Request has expired");
+                assert_eq!(resp.resource, "/demo.txt");
+                assert_eq!(
+                    resp.request_id,
+                    "NmE5NTYxYjBfMmE0YWMyMWVfMTYwN2ZfZjc3ZDI5MQ=="
+                );
+                assert!(resp.trace_id.starts_with("OGVmYzZiMmQz"));
+                // status_code 来自参数而非 XML
+                assert_eq!(resp.status_code, 403);
+            }
+            other => panic!("expected CosError::Server, got {:?}", other),
+        }
+    }
+
+    /// XML 中包含结构体未定义的字段（如 ServerTime）时应被忽略，不影响解析。
+    #[test]
+    fn test_from_bytes_ignores_unknown_fields() {
+        // ServerTime 不在结构体中，应被忽略而非报错
+        let body = br#"<Error><Code>NoSuchKey</Code><Message>Not Found</Message><ServerTime>x</ServerTime></Error>"#;
+        let err = ErrorResponse::from_bytes(body, 404);
+
+        assert!(is_not_found_error(&err));
+
+        match err {
+            CosError::Server(resp) => {
+                assert_eq!(resp.code, "NoSuchKey");
+                assert_eq!(resp.status_code, 404);
+            }
+            other => panic!("expected CosError::Server, got {:?}", other),
+        }
+    }
+
+    /// 响应体不是合法 XML 时，应回退为 HTTP{status_code} 错误码，并把原文作为 message。
+    #[test]
+    fn test_from_bytes_non_xml_fallback() {
+        // 非 XML 响应体应回退为 HTTP{status_code}
+        let body = b"502 Bad Gateway";
+        let err = ErrorResponse::from_bytes(body, 502);
+
+        match err {
+            CosError::Server(resp) => {
+                assert_eq!(resp.code, "HTTP502");
+                assert_eq!(resp.message, "502 Bad Gateway");
+                assert_eq!(resp.status_code, 502);
+            }
+            other => panic!("expected CosError::Server, got {:?}", other),
+        }
+    }
+
+    /// 空响应体应走回退分支，得到 HTTP{status_code} 错误码而非 panic。
+    #[test]
+    fn test_from_bytes_empty_body_fallback() {
+        let err = ErrorResponse::from_bytes(b"", 500);
+        match err {
+            CosError::Server(resp) => {
+                assert_eq!(resp.code, "HTTP500");
+                assert_eq!(resp.status_code, 500);
+            }
+            other => panic!("expected CosError::Server, got {:?}", other),
+        }
+    }
+
+    /// Display 格式验证：仅输出 code/message/request_id/trace_id，不含 resource 与 status_code。
+    #[test]
+    fn test_error_response_display() {
+        let resp = ErrorResponse {
+            code: "AccessDenied".to_string(),
+            message: "Request has expired".to_string(),
+            resource: "/CourseWare/01.pptx".to_string(),
+            request_id: "req-123".to_string(),
+            trace_id: "trace-456".to_string(),
+            status_code: 403,
+        };
+
+        let output = resp.to_string();
+
+        assert_eq!(
+            output,
+            "Code: AccessDenied, Message: Request has expired, RequestId: req-123, TraceId: trace-456"
+        );
+        // Display 不包含 resource 与 status_code
+        assert!(!output.contains("/CourseWare/01.pptx"));
+        assert!(!output.contains("403"));
+    }
+
+    /// Display 边界场景：所有字段为空时仍输出固定的骨架格式，不 panic。
+    #[test]
+    fn test_error_response_display_with_empty_fields() {
+        let resp = ErrorResponse {
+            code: String::new(),
+            message: String::new(),
+            resource: String::new(),
+            request_id: String::new(),
+            trace_id: String::new(),
+            status_code: 0,
+        };
+        assert_eq!(
+            resp.to_string(),
+            "Code: , Message: , RequestId: , TraceId: "
+        );
+    }
+
+    /// from_response 端到端：从构造的 reqwest::Response 提取 status/body 并解析出 COS 错误。
+    #[tokio::test]
+    async fn test_from_response_parses_cos_xml_error() {
+        // 借助 reqwest::Response: From<http::Response<T>> 构造响应，无需真实网络
+        let body = "<Error><Code>AccessDenied</Code><Message>Request has expired</Message>\
+<Resource>/a/b.pptx</Resource><RequestId>req-abc</RequestId><TraceId>trace-xyz</TraceId></Error>";
+        let http_resp = http::Response::builder().status(403).body(body).unwrap();
+        let resp = reqwest::Response::from(http_resp);
+
+        let err = ErrorResponse::from_response(resp).await;
+        match err {
+            CosError::Server(e) => {
+                assert_eq!(e.code, "AccessDenied");
+                assert_eq!(e.message, "Request has expired");
+                assert_eq!(e.resource, "/a/b.pptx");
+                assert_eq!(e.request_id, "req-abc");
+                assert_eq!(e.trace_id, "trace-xyz");
+                assert_eq!(e.status_code, 403);
+            }
+            other => panic!("expected CosError::Server, got {:?}", other),
+        }
+    }
+
+    /// from_response 非 XML 场景：应把状态码与原始响应体回退成 HTTP{status_code} 错误。
+    #[tokio::test]
+    async fn test_from_response_non_xml_fallback() {
+        let http_resp = http::Response::builder()
+            .status(502)
+            .body("502 Bad Gateway")
+            .unwrap();
+        let resp = reqwest::Response::from(http_resp);
+
+        let err = ErrorResponse::from_response(resp).await;
+        match err {
+            CosError::Server(e) => {
+                assert_eq!(e.code, "HTTP502");
+                assert_eq!(e.message, "502 Bad Gateway");
+                assert_eq!(e.status_code, 502);
+            }
+            other => panic!("expected CosError::Server, got {:?}", other),
+        }
+    }
+
+    #[test]
+    fn test_none_cos_server_error() {
+        let err = CosError::InvalidConfig("Unknown".to_string());
+        assert!(is_cos_error(&err).is_none());
+        assert!(!is_not_found_error(&err));
+    }
+}
