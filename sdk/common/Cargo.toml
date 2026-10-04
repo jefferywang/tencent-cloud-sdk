@@ -8,10 +8,10 @@ description = "Common utilities for Tencent Cloud SDK"
 
 [dependencies]
 bon = { workspace = true }
-chrono = { workspace = true }
 getset = { workspace = true }
 hex = { workspace = true }
 hmac = { workspace = true }
+jiff = { workspace = true }
 secrecy = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }

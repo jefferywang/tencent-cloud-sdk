@@ -1,7 +1,7 @@
 use std::time::Duration;
 
 use bon::Builder;
-use chrono::Utc;
+use jiff::Timestamp;
 
 /// 默认签名有效期，1 小时，即 3600 秒
 pub const DEFAULT_AUTH_EXPIRE: i64 = 3600;
@@ -32,7 +32,7 @@ pub const DEFAULT_AUTH_EXPIRE: i64 = 3600;
 #[derive(Debug, Clone, Builder)]
 pub struct AuthTime {
     /// 签名生效时间（Unix 时间戳）
-    #[builder(default = Utc::now().timestamp())]
+    #[builder(default = Timestamp::now().as_second())]
     pub sign_start_time: i64,
 
     /// 签名失效时间（Unix 时间戳）
@@ -54,7 +54,7 @@ impl AuthTime {
     /// # Arguments
     /// * `expire` - 签名有效期
     pub fn new(expire: Duration) -> Self {
-        let now = Utc::now().timestamp();
+        let now = Timestamp::now().as_second();
         let end = now + expire.as_secs() as i64;
         Self {
             sign_start_time: now,

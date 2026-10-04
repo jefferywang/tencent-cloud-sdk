@@ -10,10 +10,10 @@ description = "Tencent Cloud COS Rust SDK"
 [dependencies]
 base64 = { workspace = true }
 bon = { workspace = true }
-chrono = { workspace = true }
 crc = { workspace = true }
 hex = { workspace = true }
 hmac = { workspace = true }
+jiff = { workspace = true }
 percent-encoding = { workspace = true }
 quick-xml = { workspace = true }
 reqwest = { workspace = true }

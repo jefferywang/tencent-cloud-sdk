@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use reqwest::header::{AUTHORIZATION, CONTENT_TYPE, HOST, HeaderMap};
 use serde::Serialize;
 
@@ -8,6 +8,14 @@ use crate::{
 };
 
 pub(crate) const CONTENT_TYPE_JSON: &str = "application/json";
+
+/// TC3 签名中凭证范围使用的日期格式（UTC）
+const SIGN_DATE_FORMAT: &str = "%Y-%m-%d";
+
+/// 将时间戳格式化为签名所需的 UTC 日期字符串，如 `2026-05-25`
+fn format_sign_date(time: Timestamp) -> String {
+    time.strftime(SIGN_DATE_FORMAT).to_string()
+}
 
 impl SdkClient {
     // 获取请求地址
@@ -24,18 +32,18 @@ impl SdkClient {
         request: &SdkRequest<T>,
         body: &[u8],
     ) -> SdkResult<HeaderMap> {
-        self.get_auth_headers_at(request, Utc::now(), body)
+        self.get_auth_headers_at(request, Timestamp::now(), body)
     }
 
     pub(crate) fn get_auth_headers_at<T: Serialize>(
         &self,
         request: &SdkRequest<T>,
-        time: DateTime<Utc>,
+        time: Timestamp,
         body: &[u8],
     ) -> SdkResult<HeaderMap> {
         let service = request.service().as_str();
-        let timestamp = time.timestamp().to_string();
-        let date = time.format("%Y-%m-%d").to_string();
+        let timestamp = time.as_second().to_string();
+        let date = format_sign_date(time);
 
         let mut headers = self.get_default_headers(request, &timestamp)?;
 
@@ -96,12 +104,12 @@ impl SdkClient {
     pub(crate) fn get_signature(
         &self,
         service: &str,
-        time: DateTime<Utc>,
+        time: Timestamp,
         string_to_sign: &str,
     ) -> SdkResult<String> {
         let secret_date = hmac_sha256(
             format!("TC3{}", self.credential().secret_key()).as_bytes(),
-            time.format("%Y-%m-%d").to_string().as_bytes(),
+            format_sign_date(time).as_bytes(),
         )?;
         let secret_service = hmac_sha256(&secret_date, service.as_bytes())?;
         let secret_signing = hmac_sha256(&secret_service, b"tc3_request")?;
@@ -195,7 +203,7 @@ mod tests {
 
     use super::*;
 
-    const TIMESTAMP: DateTime<Utc> = DateTime::from_timestamp(1779726184, 0).unwrap();
+    const TIMESTAMP: Timestamp = Timestamp::constant(1779726184, 0);
 
     #[derive(Debug, Serialize)]
     #[serde(rename_all = "PascalCase")]
@@ -230,7 +238,7 @@ mod tests {
         let client = get_client();
         let request = get_request();
         let headers =
-            client.get_default_headers(&request, TIMESTAMP.timestamp().to_string().as_str())?;
+            client.get_default_headers(&request, TIMESTAMP.as_second().to_string().as_str())?;
 
         assert_eq!(headers.get("Host").unwrap(), "cvm.tencentcloudapi.com");
         assert_eq!(headers.get("Content-Type").unwrap(), CONTENT_TYPE_JSON);
@@ -274,8 +282,8 @@ content-type;host;x-tc-action
         );
 
         let service = request.service().as_str();
-        let date = TIMESTAMP.format("%Y-%m-%d").to_string();
-        let timestamp = TIMESTAMP.timestamp().to_string();
+        let date = format_sign_date(TIMESTAMP);
+        let timestamp = TIMESTAMP.as_second().to_string();
         let credential_scope =
             client.get_credential_scope(date.as_str(), request.service().as_str());
         let string_to_sign = client.get_string_to_sign(
@@ -336,7 +344,7 @@ e1005524ea095c3336443cb1480843cab56ee836081866460a1e7d34b92dc5e6"#;
 
         let body = serde_json::to_vec(request.payload())?;
         let headers =
-            client.get_default_headers(&request, TIMESTAMP.timestamp().to_string().as_str())?;
+            client.get_default_headers(&request, TIMESTAMP.as_second().to_string().as_str())?;
 
         // Custom region 透传到 X-TC-Region
         assert_eq!(headers.get("X-TC-Region").unwrap(), "ap-mars");
@@ -365,7 +373,7 @@ e1005524ea095c3336443cb1480843cab56ee836081866460a1e7d34b92dc5e6"#;
             .build();
 
         let err = client
-            .get_default_headers(&request, TIMESTAMP.timestamp().to_string().as_str())
+            .get_default_headers(&request, TIMESTAMP.as_second().to_string().as_str())
             .expect_err("control chars should be rejected by HeaderValue");
         assert!(matches!(err, SdkError::InvalidHeaderValue(_)));
     }
@@ -386,7 +394,7 @@ e1005524ea095c3336443cb1480843cab56ee836081866460a1e7d34b92dc5e6"#;
             .build();
 
         let headers =
-            client.get_default_headers(&request, TIMESTAMP.timestamp().to_string().as_str())?;
+            client.get_default_headers(&request, TIMESTAMP.as_second().to_string().as_str())?;
         assert_eq!(headers.get("X-TC-Region").unwrap(), "");
         Ok(())
     }
