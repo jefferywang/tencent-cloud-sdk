@@ -5,6 +5,7 @@ members = [
     "sdk/captcha",
     "sdk/common",
     "sdk/cos",
+    "sdk/cos-derive",
     "sdk/sms",
     "sdk/sts",
 ]
@@ -13,6 +14,7 @@ members = [
 anyhow = "1.0"
 base64 = "0.23"
 bon = "3.9"
+bytes = "1"
 crc = "3"
 getset = "0.1"
 hex = "0.4"
@@ -20,7 +22,9 @@ hmac = "0.13"
 http = "1"
 jiff = { version = "0.2", default-features = false, features = ["std"] }
 percent-encoding = "2"
-quick-xml = { version = "0.42", features = ["serialize"] }
+proc-macro2 = "1"
+quick-xml = { version = "0.42", features = ["serialize", "overlapped-lists"] }
+quote = "1"
 reqwest = { version = "0.13", features = [
     "json",
     "query",
@@ -33,15 +37,18 @@ serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 sha1 = "0.11"
 sha2 = "0.11"
+syn = "3"
 thiserror = "2.0"
 tokio = { version = "1.52", features = [
     "macros",
     "rt",
     "rt-multi-thread",
     "fs",
+    "time",
 ] }
 url = "2"
 urlencoding = "2.1"
 wiremock = "0.6"
 tencent-cloud-common = { path = "./sdk/common" }
 tencent-cloud-cam = { path = "./sdk/cam" }
+tencent-cloud-cos-derive = { path = "./sdk/cos-derive" }

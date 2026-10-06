@@ -13,7 +13,6 @@ const COS_ENCODE_SET: &AsciiSet = &NON_ALPHANUMERIC
 /// 对字符串进行百分号编码，遵循 COS 签名规范：
 /// - 字母数字字符和 `-_.~` 不编码
 /// - 其余字符编码为 `%XX` 格式（大写）
-/// - 与 Go SDK 的 `safeURLEncode` 对应
 pub fn url_encode(s: &str) -> String {
     percent_encoding::percent_encode(s.as_bytes(), COS_ENCODE_SET).to_string()
 }
@@ -31,9 +30,26 @@ pub fn url_decode(s: &str) -> Result<String, std::string::FromUtf8Error> {
     String::from_utf8(decoded)
 }
 
+/// 解码列举接口在 `encoding-type=url` 时返回的字段（对象键、前缀、分页标记等）
+///
+/// `+` 解码为空格，`%XX` 解码为对应字节。
+///
+/// 解码结果不是合法 UTF-8 时返回 [`CosError::UrlDecode`](crate::CosError::UrlDecode)。
+///
+/// # 示例
+///
+/// ```
+/// use tencent_cloud_cos::decode_uri_component;
+///
+/// assert_eq!(decode_uri_component("dir%2F%E8%85%BE%E8%AE%AF%E4%BA%91.jpg").unwrap(), "dir/腾讯云.jpg");
+/// assert_eq!(decode_uri_component("a+b%2Bc").unwrap(), "a b+c");
+/// ```
+pub fn decode_uri_component(s: &str) -> crate::CosResult<String> {
+    Ok(url_decode(&s.replace('+', " "))?)
+}
+
 /// 简化对象键名，防止路径遍历攻击
 ///
-/// 对应 Go SDK 的 `objectKeySimplifyCheck`
 /// 将路径中的 `.` 和 `..` 进行标准化处理
 ///
 /// # Examples
@@ -100,6 +116,30 @@ mod tests {
         assert_eq!(url_decode("a%2Bb%3Dc").unwrap(), "a+b=c");
         assert_eq!(url_decode("test~value").unwrap(), "test~value");
         assert_eq!(url_decode("a-b_c.d").unwrap(), "a-b_c.d");
+    }
+
+    #[test]
+    fn test_decode_uri_component() {
+        // 官方文档案例：腾讯云.jpg
+        assert_eq!(
+            decode_uri_component("%E8%85%BE%E8%AE%AF%E4%BA%91.jpg").unwrap(),
+            "腾讯云.jpg"
+        );
+        assert_eq!(decode_uri_component("dir%2Fa%20b").unwrap(), "dir/a b");
+        assert_eq!(decode_uri_component("a+b%2Bc").unwrap(), "a b+c");
+        // 无需解码的字符串原样返回
+        assert_eq!(
+            decode_uri_component("plain-key_v1.txt").unwrap(),
+            "plain-key_v1.txt"
+        );
+        // 格式错误的转义原样保留
+        assert_eq!(decode_uri_component("100%").unwrap(), "100%");
+        assert_eq!(decode_uri_component("%ZZ").unwrap(), "%ZZ");
+        // 非法 UTF-8 报错
+        assert!(matches!(
+            decode_uri_component("%FF"),
+            Err(crate::CosError::UrlDecode(_))
+        ));
     }
 
     #[test]

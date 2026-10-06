@@ -1,0 +1,15 @@
+[package]
+name = "tencent-cloud-cos-derive"
+version = "0.1.0"
+authors = ["jefferywang <admin@wangjunfeng.com>"]
+edition = "2024"
+license = "MIT"
+description = "Derive macros for Tencent Cloud COS Rust SDK"
+
+[lib]
+proc-macro = true
+
+[dependencies]
+proc-macro2 = { workspace = true }
+quote = { workspace = true }
+syn = { workspace = true }

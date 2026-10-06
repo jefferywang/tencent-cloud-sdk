@@ -1,3 +1,4 @@
+use http::header::InvalidHeaderValue;
 use serde::Deserialize;
 use std::fmt;
 
@@ -23,6 +24,10 @@ pub enum CosError {
     #[error("XML parse error: {0}")]
     Xml(#[from] quick_xml::DeError),
 
+    /// XML 序列化错误
+    #[error("XML serialize error: {0}")]
+    XmlSerialize(#[from] quick_xml::SeError),
+
     /// CRC64 校验失败
     #[error("CRC64 mismatch: expected {expected}, got {actual}")]
     CrcMismatch { expected: u64, actual: u64 },
@@ -31,9 +36,21 @@ pub enum CosError {
     #[error("Invalid config: {0}")]
     InvalidConfig(String),
 
+    /// 无效的请求头
+    #[error("Invalid header value: {0}")]
+    InvalidHeaderValue(#[from] InvalidHeaderValue),
+
+    /// 响应头缺失或无法解析
+    #[error("Invalid response header `{name}`: {reason}")]
+    InvalidResponseHeader { name: String, reason: String },
+
     /// URL 解析错误
     #[error("URL parse error: {0}")]
     UrlParse(#[from] url::ParseError),
+
+    /// URL 解码错误（解码结果不是合法的 UTF-8）
+    #[error("URL decode error: {0}")]
+    UrlDecode(#[from] std::string::FromUtf8Error),
 
     /// JSON 序列化/反序列化错误
     #[error("JSON error: {0}")]

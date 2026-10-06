@@ -20,6 +20,13 @@ pub struct Credential {
 }
 
 impl Credential {
+    pub fn new(secret_id: impl Into<String>, secret_key: impl Into<String>) -> Self {
+        Self::builder()
+            .secret_id(secret_id)
+            .secret_key(secret_key.into())
+            .build()
+    }
+
     /// 暴露 SecretKey 明文。
     ///
     /// **注意**：调用后不要将返回值长期保存或克隆到非 zeroize 容器中。

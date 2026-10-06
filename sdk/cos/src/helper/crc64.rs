@@ -1,8 +1,6 @@
 use tokio::io::AsyncReadExt;
 
 /// 计算数据的 CRC64-ECMA 校验值
-///
-/// 对应 Go SDK 的 `calCRC64`，使用 ECMA-182 反射多项式（CRC-64/XZ，与 Go `crc64.ECMA` 一致）
 pub fn cal_crc64(data: &[u8]) -> u64 {
     const CRC64_ECMA: crc::Crc<u64> = crc::Crc::<u64>::new(&crc::CRC_64_XZ);
     CRC64_ECMA.checksum(data)
@@ -26,7 +24,6 @@ pub async fn cal_crc64_file(path: &str) -> std::io::Result<u64> {
 
 /// 合并两个 CRC64 值（适用于 CRC64-ECMA 反射算法）
 ///
-/// 对应 Go SDK 的 `CRC64Combine`
 /// crc1 是前一段数据的 CRC64，crc2 是后一段数据的 CRC64，len2 是后一段数据的长度
 pub fn crc64_combine(crc1: u64, crc2: u64, len2: u64) -> u64 {
     if len2 == 0 {

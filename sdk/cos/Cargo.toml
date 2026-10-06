@@ -10,9 +10,11 @@ description = "Tencent Cloud COS Rust SDK"
 [dependencies]
 base64 = { workspace = true }
 bon = { workspace = true }
+bytes = { workspace = true }
 crc = { workspace = true }
 hex = { workspace = true }
 hmac = { workspace = true }
+http = { workspace = true }
 jiff = { workspace = true }
 percent-encoding = { workspace = true }
 quick-xml = { workspace = true }
@@ -24,6 +26,9 @@ thiserror = { workspace = true }
 tokio = { workspace = true }
 url = { workspace = true }
 tencent-cloud-common = { workspace = true }
+tencent-cloud-cos-derive = { workspace = true }
 
 [dev-dependencies]
 http = { workspace = true }
+anyhow = { workspace = true }
+tokio = { workspace = true }
