@@ -3,7 +3,7 @@ use getset::Getters;
 use secrecy::{ExposeSecret, SecretString};
 
 /// 腾讯云 API 请求凭证
-#[derive(Debug, Builder, Getters)]
+#[derive(Debug, Clone, Builder, Getters)]
 pub struct Credential {
     /// 腾讯云 Secret ID（公开标识，非敏感）
     #[builder(into)]

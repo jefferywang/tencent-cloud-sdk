@@ -12,6 +12,7 @@ base64 = { workspace = true }
 bon = { workspace = true }
 bytes = { workspace = true }
 crc = { workspace = true }
+futures-util = { workspace = true }
 hex = { workspace = true }
 hmac = { workspace = true }
 http = { workspace = true }
@@ -24,11 +25,18 @@ serde_json = { workspace = true }
 sha1 = { workspace = true }
 thiserror = { workspace = true }
 tokio = { workspace = true }
+tracing = { workspace = true, optional = true }
 url = { workspace = true }
 tencent-cloud-common = { workspace = true }
 tencent-cloud-cos-derive = { workspace = true }
+
+[features]
+# 启用后在请求发送链路产生 tracing 的 span 与事件；默认关闭，零开销。
+# 使用方需自行初始化 subscriber（如 tracing-subscriber）并设置 RUST_LOG 查看输出。
+tracing = ["dep:tracing"]
 
 [dev-dependencies]
 http = { workspace = true }
 anyhow = { workspace = true }
 tokio = { workspace = true }
+tracing-subscriber = { workspace = true }

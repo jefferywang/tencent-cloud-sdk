@@ -11,6 +11,7 @@ pub const DEFAULT_AUTH_EXPIRE: i64 = 3600;
 /// ## 示例
 /// ```rust
 /// use tencent_cloud_cos::AuthTime;
+/// use std::time::Duration;
 ///
 /// // 根据有效期创建签名时间范围，默认生效时间均为当前时间戳
 /// let auth_time = AuthTime::new(Duration::from_secs(3600));

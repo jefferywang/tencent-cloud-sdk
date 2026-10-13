@@ -3,7 +3,10 @@ mod client;
 mod common;
 mod error;
 pub(crate) mod helper;
+pub mod object;
 pub mod service;
+#[cfg(feature = "tracing")]
+pub(crate) mod telemetry;
 
 pub use client::CosClient;
 pub use common::*;

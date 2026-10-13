@@ -52,13 +52,10 @@ pub fn decode_uri_component(s: &str) -> crate::CosResult<String> {
 ///
 /// 将路径中的 `.` 和 `..` 进行标准化处理
 ///
-/// # Examples
-/// ```
-/// use cos_rs::helper::simplify_object_key;
-/// assert_eq!(simplify_object_key("a/b/../c"), "a/c");
-/// assert_eq!(simplify_object_key("a/./b/c"), "a/b/c");
-/// assert_eq!(simplify_object_key("/a/b/../c"), "/a/c");
-/// ```
+/// # 预期返回
+/// - 如果路径是 `a/b/../c`，返回 `a/c`
+/// - 如果路径是 `a/b/./c`，返回 `a/b/c`
+/// - 如果路径是 `/a/b/../c`，返回 `/a/c`
 pub fn simplify_object_key(key: &str) -> String {
     if !key.contains("/.") {
         return key.to_string();

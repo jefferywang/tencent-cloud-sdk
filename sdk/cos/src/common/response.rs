@@ -1,6 +1,6 @@
 use bytes::Bytes;
 use reqwest::Response;
-use serde::de::DeserializeOwned;
+use serde::{Serialize, de::DeserializeOwned};
 
 use crate::{
     CosResult, ErrorResponse, FromResponseHeaders,
@@ -8,7 +8,7 @@ use crate::{
 };
 
 /// COS 响应（包含 HTTP 响应元信息）
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize)]
 pub struct CosResponse<T> {
     /// 解析后的响应数据
     pub data: T,
@@ -76,7 +76,19 @@ impl<T> CosResponse<T> {
     ) -> CosResult<Self> {
         let resp = ensure_success(resp).await?;
         let meta = ResponseMeta::from_response(&resp);
+        #[cfg(feature = "tracing")]
+        let headers = resp.headers().clone();
         let body = resp.bytes().await?;
+        #[cfg(feature = "tracing")]
+        tracing::trace!(
+            status = meta.status_code,
+            headers = ?headers,
+            body = %crate::telemetry::body_log(
+                headers.get("content-type").and_then(|v| v.to_str().ok()),
+                &body,
+            ),
+            "COS 响应"
+        );
         Ok(Self::new(meta, parse(body)?))
     }
 
@@ -90,6 +102,12 @@ impl<T> CosResponse<T> {
     {
         let resp = ensure_success(resp).await?;
         let data = T::from_headers(resp.headers())?;
+        #[cfg(feature = "tracing")]
+        tracing::trace!(
+            status = resp.status().as_u16(),
+            headers = ?resp.headers(),
+            "COS 响应（仅头部）"
+        );
         Ok(Self::new(ResponseMeta::from_response(&resp), data))
     }
 }
@@ -112,6 +130,12 @@ impl CosResponse<()> {
     /// 无响应体，如 PutObject、DeleteObject、HeadObject
     pub(crate) async fn from_empty(resp: Response) -> CosResult<Self> {
         let resp = ensure_success(resp).await?;
+        #[cfg(feature = "tracing")]
+        tracing::trace!(
+            status = resp.status().as_u16(),
+            headers = ?resp.headers(),
+            "COS 响应（无响应体）"
+        );
         Ok(Self::new(ResponseMeta::from_response(&resp), ()))
     }
 }

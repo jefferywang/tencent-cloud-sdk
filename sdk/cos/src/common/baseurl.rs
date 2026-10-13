@@ -4,7 +4,8 @@ use crate::Region;
 ///
 /// 示例：
 /// ```
-/// use cos_rs::BaseUrl;
+/// use tencent_cloud_cos::BaseUrl;
+/// use tencent_cloud_cos::Region;
 ///
 /// // 从存储桶名称和区域创建 BaseUrl
 /// let base_url = BaseUrl::from_bucket_info("examplebucket-1250000000", Region::Guangzhou, true);
@@ -40,8 +41,9 @@ impl BaseUrl {
     /// * `bucket_name` - 存储桶名称（包含 appid），如 "examplebucket-1250000000"
     /// * `region` - 地域，如 "ap-guangzhou"
     /// * `secure` - 是否使用 HTTPS
-    pub fn from_bucket_info(bucket_name: &str, region: Region, secure: bool) -> Self {
+    pub fn from_bucket_info(bucket_name: impl Into<String>, region: Region, secure: bool) -> Self {
         let scheme = if secure { "https" } else { "http" };
+        let bucket_name = bucket_name.into();
         Self {
             bucket_url: Some(format!(
                 "{}://{}.cos.{}.myqcloud.com",

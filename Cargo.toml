@@ -13,9 +13,10 @@ members = [
 [workspace.dependencies]
 anyhow = "1.0"
 base64 = "0.23"
-bon = "3.9"
+bon = "3.10"
 bytes = "1"
 crc = "3"
+futures-util = "0.3"
 getset = "0.1"
 hex = "0.4"
 hmac = "0.13"
@@ -46,6 +47,8 @@ tokio = { version = "1.52", features = [
     "fs",
     "time",
 ] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 url = "2"
 urlencoding = "2.1"
 wiremock = "0.6"

@@ -2,6 +2,9 @@
 use std::fmt;
 use std::str::FromStr;
 
+use serde::de::{self, Visitor};
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
+
 use crate::error::CosError;
 
 /// 腾讯云 COS 地域
@@ -38,7 +41,7 @@ use crate::error::CosError;
 /// }
 /// assert_eq!(build_url(Region::Singapore), "cos.ap-singapore.myqcloud.com");
 /// ```
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Default)]
 pub enum Region {
     /// 北京一区（ap-beijing-1，已售罄）
     Beijing1,
@@ -49,6 +52,7 @@ pub enum Region {
     /// 上海（ap-shanghai）
     Shanghai,
     /// 广州（ap-guangzhou）
+    #[default]
     Guangzhou,
     /// 成都（ap-chengdu）
     Chengdu,
@@ -183,6 +187,50 @@ impl FromStr for Region {
     }
 }
 
+impl Serialize for Region {
+    /// 序列化为扁平的地域标识字符串，如 [`Region::Guangzhou`] -> `"ap-guangzhou"`。
+    ///
+    /// 直接复用 [`Region::as_str`]，不会产生带变体名的标签结构，与 COS 实际
+    /// 使用的地域标识格式一致。
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: Serializer,
+    {
+        serializer.serialize_str(self.as_str())
+    }
+}
+
+impl<'de> Deserialize<'de> for Region {
+    /// 从地域标识字符串反序列化，如 `"ap-guangzhou"` -> [`Region::Guangzhou`]。
+    ///
+    /// 复用 [`FromStr`] 的解析规则：大小写不敏感、容忍首尾空白，无法识别的标识
+    /// 归入 [`Region::Custom`]，因此反序列化永不因「未知地域」而失败。
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: Deserializer<'de>,
+    {
+        struct RegionVisitor;
+
+        impl Visitor<'_> for RegionVisitor {
+            type Value = Region;
+
+            fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+                f.write_str("a COS region identifier string, e.g. \"ap-guangzhou\"")
+            }
+
+            fn visit_str<E>(self, v: &str) -> Result<Self::Value, E>
+            where
+                E: de::Error,
+            {
+                // FromStr 永不失败（未知归入 Custom），这里的 map_err 仅为满足类型。
+                v.parse().map_err(de::Error::custom)
+            }
+        }
+
+        deserializer.deserialize_str(RegionVisitor)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -275,5 +323,65 @@ mod tests {
             assert!(seen.insert(id.clone()), "duplicate: {}", id);
         }
         assert_eq!(seen.len(), 21);
+    }
+
+    /// 序列化应产出扁平的地域标识字符串（含 Custom），而非带变体名的标签结构。
+    #[test]
+    fn test_serialize_as_plain_string() {
+        assert_eq!(
+            serde_json::to_string(&Region::Guangzhou).unwrap(),
+            r#""ap-guangzhou""#
+        );
+        assert_eq!(
+            serde_json::to_string(&Region::Custom("ap-mars".into())).unwrap(),
+            r#""ap-mars""#
+        );
+    }
+
+    /// 反序列化应复用 FromStr 规则：大小写不敏感、容忍空白、未知归入 Custom。
+    #[test]
+    fn test_deserialize_from_string() {
+        assert_eq!(
+            serde_json::from_str::<Region>(r#""ap-tokyo""#).unwrap(),
+            Region::Tokyo
+        );
+        assert_eq!(
+            serde_json::from_str::<Region>(r#""AP-BEIJING""#).unwrap(),
+            Region::Beijing
+        );
+        assert_eq!(
+            serde_json::from_str::<Region>(r#""ap-mars""#).unwrap(),
+            Region::Custom("ap-mars".into())
+        );
+    }
+
+    /// 每个预定义地域都应能 JSON round-trip 回原值。
+    #[test]
+    fn test_serde_round_trip() {
+        for region in PREDEFINED {
+            let json = serde_json::to_string(&region).unwrap();
+            let back: Region = serde_json::from_str(&json).unwrap();
+            assert_eq!(back, region, "serde round-trip failed for {}", region);
+        }
+    }
+
+    /// 作为结构体字段内嵌时应表现为普通字符串字段。
+    #[test]
+    fn test_serde_as_struct_field() {
+        #[derive(Debug, PartialEq, Serialize, Deserialize)]
+        struct Bucket {
+            name: String,
+            region: Region,
+        }
+
+        let bucket = Bucket {
+            name: "examplebucket".into(),
+            region: Region::Singapore,
+        };
+        let json = serde_json::to_string(&bucket).unwrap();
+        assert_eq!(json, r#"{"name":"examplebucket","region":"ap-singapore"}"#);
+
+        let back: Bucket = serde_json::from_str(&json).unwrap();
+        assert_eq!(back, bucket);
     }
 }

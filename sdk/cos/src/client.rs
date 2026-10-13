@@ -115,6 +115,11 @@ impl CosClient {
         crate::bucket::BucketService { client: self }
     }
 
+    // 获取 Object 服务
+    pub fn object(&self) -> crate::object::ObjectService<'_> {
+        crate::object::ObjectService { client: self }
+    }
+
     /// 获取 Bucket URL
     pub fn bucket_url(&self) -> CosResult<&str> {
         self.base_url
@@ -224,16 +229,60 @@ impl CosClient {
     /// - 每次尝试都重新签名，防止长时间重试后签名过期
     /// - 网络错误与 5xx 响应会按指数退避重试，最多 `retry_count` 次
     /// - 最后一次的 5xx 响应原样返回，由 `CosResponse` 统一解析为 `CosError::Server`
-    async fn send(&self, req: &CosRequest<'_>) -> CosResult<Response> {
+    #[cfg_attr(
+        feature = "tracing",
+        tracing::instrument(
+            name = "cos.send",
+            skip_all,
+            fields(method = %req.method, url = %req.url),
+        )
+    )]
+    pub(crate) async fn send(&self, req: &CosRequest<'_>) -> CosResult<Response> {
+        #[cfg(feature = "tracing")]
+        {
+            let content_type = req
+                .headers
+                .as_ref()
+                .and_then(|h| h.get("content-type"))
+                .and_then(|v| v.to_str().ok());
+            tracing::trace!(
+                query = ?req.query,
+                headers = ?req.headers,
+                body = %req
+                    .body
+                    .as_deref()
+                    .map(|b| crate::telemetry::body_log(content_type, b))
+                    .unwrap_or_else(|| "<none>".to_string()),
+                "COS 请求"
+            );
+        }
+
         let mut attempt = 0;
         loop {
             let request = req.to_signed_request(&self.credential, self.config.sign_expire)?;
             let can_retry = attempt < self.config.retry_count;
 
             match self.http_client.execute(request).await {
-                Ok(resp) if can_retry && resp.status().is_server_error() => {}
-                Err(_) if can_retry => {}
-                result => return Ok(result?),
+                Ok(resp) if can_retry && resp.status().is_server_error() => {
+                    #[cfg(feature = "tracing")]
+                    tracing::warn!(
+                        status = %resp.status(),
+                        attempt,
+                        "COS 服务端错误，准备重试"
+                    );
+                }
+                Err(_e) if can_retry => {
+                    #[cfg(feature = "tracing")]
+                    tracing::warn!(error = %_e, attempt, "COS 请求失败，准备重试");
+                }
+                result => {
+                    #[cfg(feature = "tracing")]
+                    match &result {
+                        Ok(resp) => tracing::debug!(status = %resp.status(), "COS 响应已返回"),
+                        Err(e) => tracing::error!(error = %e, "COS 请求最终失败"),
+                    }
+                    return Ok(result?);
+                }
             }
 
             attempt += 1;

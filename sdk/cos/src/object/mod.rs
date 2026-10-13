@@ -1,0 +1,13 @@
+mod api;
+mod base;
+
+pub use base::*;
+
+use crate::CosClient;
+
+/// Object 服务 - 提供对象级别的 API
+///
+/// 通过 `client.object()` 获取
+pub struct ObjectService<'a> {
+    pub(crate) client: &'a CosClient,
+}
