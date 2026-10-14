@@ -192,149 +192,27 @@ pub fn new_authorization(
     )
 }
 
-/// 生成预签名 URL
-///
-/// 将签名信息作为查询参数附加到 URL 上，允许无需 SDK 即可访问
-///
-/// # Arguments
-/// * `credential` - 认证凭证
-/// * `method` - HTTP 方法
-/// * `base_url` - 基础 URL（如 "<https://bucket-1250000000.cos.ap-guangzhou.myqcloud.com>"）
-/// * `object_key` - 对象键名
-/// * `params` - 额外的查询参数
-/// * `headers` - 需要签名的头部
-/// * `expire` - 签名有效期
-pub fn get_presigned_url(
-    credential: &Credential,
-    method: &str,
-    base_url: &str,
-    object_key: &str,
-    params: &BTreeMap<String, String>,
-    headers: &BTreeMap<String, String>,
-    expire: Duration,
-) -> String {
-    let auth_time = AuthTime::new(expire);
-    let uri_path = format!("/{}", url_encode_path(object_key.trim_start_matches('/')));
-
-    // 计算签名（针对空 headers，因为预签名 URL 不需要签名 header）
-    let sign_key = cal_sign_key(credential.secret_key(), &auth_time.key_time_str());
-    let (format_headers, header_list) = gen_format_headers(headers);
-    let (format_parameters, param_list) = gen_format_parameters(params);
-    let format_string = gen_format_string(method, &uri_path, &format_parameters, &format_headers);
-    let string_to_sign = cal_string_to_sign(&auth_time.sign_time_str(), &format_string);
-    let signature = cal_signature(&sign_key, &string_to_sign);
-
-    // 构建 URL
-    let mut url_params = vec![
-        "q-sign-algorithm=sha1".to_string(),
-        format!("q-ak={}", credential.secret_id()),
-        format!("q-sign-time={}", auth_time.sign_time_str()),
-        format!("q-key-time={}", auth_time.key_time_str()),
-        format!("q-header-list={}", header_list),
-        format!("q-url-param-list={}", param_list),
-        format!("q-signature={}", signature),
-    ];
-
-    // 添加临时密钥的 token
-    if let Some(token) = credential.token() {
-        url_params.push(format!("x-cos-security-token={}", url_encode(token)));
-    }
-
-    // 添加用户自定义参数
-    for (k, v) in params {
-        url_params.push(format!("{}={}", url_encode(k), url_encode(v)));
-    }
-
-    format!("{}{}?{}", base_url, uri_path, url_params.join("&"))
-}
-
-/// 预签名 URL 的高级选项
+/// 预签名 URL 选项
 #[derive(Debug, Clone, Default)]
 pub struct PresignedURLOptions {
     /// 额外的查询参数（会参与签名计算）
     pub query: BTreeMap<String, String>,
+
     /// 需要签名的请求头
     pub header: BTreeMap<String, String>,
-    /// 是否将 header 也合并到签名的 query 参数中（默认 false）
-    pub sign_merged: bool,
+
     /// 自定义签名时间范围（若为 None 则使用 expire 自动生成）
     pub auth_time: Option<AuthTime>,
+
     /// 是否对路径中的 `/` 进行编码（`true` 时 `/` 编码为 `%2F`）
     pub encode_delimiter: bool,
 }
 
-/// 生成预签名 URL（V2 版本）
+/// 生成预签名 URL
 ///
-/// 相比 V1 版本增加了：
-/// - 自动从凭证中获取 SessionToken 并注入到 URL 查询参数中
-/// - 支持通过 `PresignedURLOptions` 自定义签名参数
+/// 将签名信息作为查询参数附加到 URL 上，允许无需 SDK 即可访问。
+/// 会自动从凭证中注入 SessionToken（若存在）。
 ///
-/// # Arguments
-/// * `credential` - 认证凭证（会自动注入 SessionToken）
-/// * `method` - HTTP 方法
-/// * `base_url` - 基础 URL
-/// * `object_key` - 对象键名
-/// * `expire` - 签名有效期
-/// * `opt` - 预签名选项（可选）
-pub fn get_presigned_url_v2(
-    credential: &Credential,
-    method: &str,
-    base_url: &str,
-    object_key: &str,
-    expire: Duration,
-    opt: Option<&PresignedURLOptions>,
-) -> String {
-    let default_opt = PresignedURLOptions::default();
-    let opt = opt.unwrap_or(&default_opt);
-
-    let auth_time = opt
-        .auth_time
-        .clone()
-        .unwrap_or_else(|| AuthTime::new(expire));
-
-    let uri_path = format!("/{}", url_encode_path(object_key.trim_start_matches('/')));
-
-    // 合并用户自定义参数
-    let sign_params = opt.query.clone();
-    let sign_headers = opt.header.clone();
-
-    // 计算签名
-    let sign_key = cal_sign_key(credential.secret_key(), &auth_time.key_time_str());
-    let (format_headers, header_list) = gen_format_headers(&sign_headers);
-    let (format_parameters, param_list) = gen_format_parameters(&sign_params);
-    let format_string = gen_format_string(method, &uri_path, &format_parameters, &format_headers);
-    let string_to_sign = cal_string_to_sign(&auth_time.sign_time_str(), &format_string);
-    let signature = cal_signature(&sign_key, &string_to_sign);
-
-    // 构建 URL 参数
-    let mut url_params = vec![
-        "q-sign-algorithm=sha1".to_string(),
-        format!("q-ak={}", credential.secret_id()),
-        format!("q-sign-time={}", auth_time.sign_time_str()),
-        format!("q-key-time={}", auth_time.key_time_str()),
-        format!("q-header-list={}", header_list),
-        format!("q-url-param-list={}", param_list),
-        format!("q-signature={}", signature),
-    ];
-
-    // 自动注入 SessionToken（V2 增强）
-    if let Some(token) = credential.token()
-        && !token.is_empty()
-    {
-        url_params.push(format!("x-cos-security-token={}", url_encode(token)));
-    }
-
-    // 添加用户自定义参数
-    for (k, v) in &sign_params {
-        url_params.push(format!("{}={}", url_encode(k), url_encode(v)));
-    }
-
-    format!("{}{}?{}", base_url, uri_path, url_params.join("&"))
-}
-
-/// 生成预签名 URL（V3 版本）
-///
-/// 在 V2 基础上增加了 `encode_delimiter` 控制：
 /// - 当 `encode_delimiter` 为 `true` 时，对象键名中的 `/` 会被编码为 `%2F`
 /// - 当 `encode_delimiter` 为 `false` 时（默认），`/` 保持不变
 ///
@@ -344,8 +222,8 @@ pub fn get_presigned_url_v2(
 /// * `base_url` - 基础 URL
 /// * `object_key` - 对象键名
 /// * `expire` - 签名有效期
-/// * `opt` - 预签名选项（可选，其中 `encode_delimiter` 字段控制路径编码行为）
-pub fn get_presigned_url_v3(
+/// * `opt` - 预签名选项（可选）
+pub fn get_presigned_url(
     credential: &Credential,
     method: &str,
     base_url: &str,
@@ -361,7 +239,6 @@ pub fn get_presigned_url_v3(
         .clone()
         .unwrap_or_else(|| AuthTime::new(expire));
 
-    // V3 增强：encode_delimiter 控制 `/` 是否编码
     let trimmed = object_key.trim_start_matches('/');
     let uri_path = if opt.encode_delimiter {
         format!("/{}", url_encode(trimmed))
@@ -369,11 +246,9 @@ pub fn get_presigned_url_v3(
         format!("/{}", url_encode_path(trimmed))
     };
 
-    // 合并用户自定义参数
     let sign_params = opt.query.clone();
     let sign_headers = opt.header.clone();
 
-    // 计算签名
     let sign_key = cal_sign_key(credential.secret_key(), &auth_time.key_time_str());
     let (format_headers, header_list) = gen_format_headers(&sign_headers);
     let (format_parameters, param_list) = gen_format_parameters(&sign_params);
@@ -381,7 +256,6 @@ pub fn get_presigned_url_v3(
     let string_to_sign = cal_string_to_sign(&auth_time.sign_time_str(), &format_string);
     let signature = cal_signature(&sign_key, &string_to_sign);
 
-    // 构建 URL 参数
     let mut url_params = vec![
         "q-sign-algorithm=sha1".to_string(),
         format!("q-ak={}", credential.secret_id()),
@@ -392,14 +266,12 @@ pub fn get_presigned_url_v3(
         format!("q-signature={}", signature),
     ];
 
-    // 自动注入 SessionToken
     if let Some(token) = credential.token()
         && !token.is_empty()
     {
         url_params.push(format!("x-cos-security-token={}", url_encode(token)));
     }
 
-    // 添加用户自定义参数
     for (k, v) in &sign_params {
         url_params.push(format!("{}={}", url_encode(k), url_encode(v)));
     }

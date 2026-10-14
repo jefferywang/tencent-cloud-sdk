@@ -1,3 +1,4 @@
+mod acl;
 mod auth;
 mod baseurl;
 mod config;
@@ -8,6 +9,7 @@ mod request;
 mod response;
 mod sign;
 
+pub use acl::*;
 pub use auth::*;
 pub use baseurl::*;
 pub use config::*;
@@ -15,5 +17,5 @@ pub(crate) use headers::*;
 pub(crate) use options::*;
 pub use region::*;
 pub(crate) use request::*;
-pub(crate) use response::*;
+pub use response::*;
 pub use sign::*;

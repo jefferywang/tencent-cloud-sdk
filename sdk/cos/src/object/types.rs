@@ -3,6 +3,8 @@ use std::collections::BTreeMap;
 use bon::Builder;
 use tencent_cloud_cos_derive::CosOptions;
 
+use crate::AclHeaderOptions;
+
 /// 下载对象的选项
 #[derive(Debug, Clone, Default, Builder, CosOptions)]
 pub struct ObjectGetOptions {
@@ -86,47 +88,6 @@ pub struct ObjectGetOptions {
     #[builder(into)]
     #[cos(flatten)]
     pub sse: Option<SseHeaderOptions>,
-}
-
-/// ACLHeader 选项
-#[derive(Debug, Clone, Default, Builder, CosOptions)]
-pub struct AclHeaderOptions {
-    /// 定义对象的访问控制列表（ACL）属性。默认为 default。
-    /// 可选值：
-    /// - `default`: 集成权限
-    /// - `private`:私有读写
-    /// - `public-read`: 公有读私有写
-    #[builder(into)]
-    #[cos(header = "x-cos-acl")]
-    pub x_cos_acl: Option<String>,
-
-    /// 赋予被授权者读取对象的权限，格式为 `id="[OwnerUin]"`，例如 `id="100000000001"`，
-    /// 可使用半角逗号（,）分隔多组被授权者，例如 `id="100000000001",id="100000000002"`。
-    #[builder(into)]
-    #[cos(header = "x-cos-grant-read")]
-    pub x_cos_grant_read: Option<String>,
-
-    #[builder(into)]
-    #[cos(header = "x-cos-grant-write")]
-    pub x_cos_grant_write: Option<String>,
-
-    /// 赋予被授权者读取对象的访问控制列表（ACL）的权限，格式为 `id="[OwnerUin]"`，例如 `id="100000000001"`，
-    /// 可使用半角逗号（,）分隔多组被授权者，例如 `id="100000000001",id="100000000002"`。
-    #[builder(into)]
-    #[cos(header = "x-cos-grant-read-acp")]
-    pub x_cos_grant_read_acp: Option<String>,
-
-    /// 赋予被授权者写入对象的访问控制列表（ACL）的权限，格式为 `id="[OwnerUin]"`，例如 `id="100000000001"`，
-    /// 可使用半角逗号（,）分隔多组被授权者，例如 `id="100000000001",id="100000000002"`。
-    #[builder(into)]
-    #[cos(header = "x-cos-grant-write-acp")]
-    pub x_cos_grant_write_acp: Option<String>,
-
-    /// 赋予被授权者操作对象的所有权限，格式为 `id="[OwnerUin]"`，例如 `id="100000000001"`，可使用半角逗号（,）分隔多组被授权者，
-    /// 例如 `id="100000000001",id="100000000002"`。
-    #[builder(into)]
-    #[cos(header = "x-cos-grant-full-control")]
-    pub x_cos_grant_full_control: Option<String>,
 }
 
 /// 服务端加密专用头部

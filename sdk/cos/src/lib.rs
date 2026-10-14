@@ -8,7 +8,7 @@ pub mod service;
 #[cfg(feature = "tracing")]
 pub(crate) mod telemetry;
 
-pub use client::CosClient;
+pub use client::{CosClient, CredentialHandle};
 pub use common::*;
 pub use error::*;
 pub use helper::decode_uri_component;

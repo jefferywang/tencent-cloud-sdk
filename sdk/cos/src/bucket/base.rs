@@ -4,8 +4,8 @@ use serde::{Deserialize, Serialize};
 use url::Url;
 
 use crate::{
-    CosError, CosOptions, CosRequest, CosResponse, CosResult, FromResponseHeaders, Region,
-    RequestParts, bucket::BucketService, service::Owner,
+    AclHeaderOptions, CosError, CosOptions, CosRequest, CosResponse, CosResult,
+    FromResponseHeaders, Region, RequestParts, bucket::BucketService, service::Owner,
 };
 
 /// HEAD Bucket 的返回结果（来自响应头）
@@ -43,40 +43,6 @@ pub struct CreateBucketConfiguration {
     #[builder(into)]
     #[serde(rename = "BucketAZConfig", skip_serializing_if = "Option::is_none")]
     pub bucket_az_config: Option<String>,
-}
-
-/// ACL 权限头部选项
-#[derive(Debug, Clone, Builder, CosOptions)]
-pub struct AclHeaderOptions {
-    /// 预定义 ACL，如 "private", "public-read"
-    #[builder(into)]
-    #[cos(header = "x-cos-acl")]
-    pub x_cos_acl: Option<String>,
-
-    /// 授予读权限
-    #[builder(into)]
-    #[cos(header = "x-cos-grant-read")]
-    pub x_cos_grant_read: Option<String>,
-
-    /// 授予写权限
-    #[builder(into)]
-    #[cos(header = "x-cos-grant-write")]
-    pub x_cos_grant_write: Option<String>,
-
-    /// 授予读 ACP 权限
-    #[builder(into)]
-    #[cos(header = "x-cos-grant-read-acp")]
-    pub x_cos_grant_read_acp: Option<String>,
-
-    /// 授予写 ACP 权限
-    #[builder(into)]
-    #[cos(header = "x-cos-grant-write-acp")]
-    pub x_cos_grant_write_acp: Option<String>,
-
-    /// 授予完全控制权限
-    #[builder(into)]
-    #[cos(header = "x-cos-grant-full-control")]
-    pub x_cos_grant_full_control: Option<String>,
 }
 
 /// 列出对象的请求选项
@@ -167,38 +133,6 @@ pub struct ObjectInfo {
     pub part_number: Option<u32>,
 }
 
-/// 列出对象 V2 的请求选项
-#[derive(Debug, Clone, Builder, CosOptions)]
-pub struct BucketGetObjectsV2Options {
-    /// 前缀过滤
-    #[cos(query = "prefix")]
-    pub prefix: Option<String>,
-
-    /// 分隔符
-    #[cos(query = "delimiter")]
-    pub delimiter: Option<String>,
-
-    /// 编码类型
-    #[cos(query = "encoding-type")]
-    pub encoding_type: Option<String>,
-
-    /// 起始标记（ContinuationToken，用于分页）
-    #[cos(query = "start-after")]
-    pub start_after: Option<String>,
-
-    /// 分页令牌
-    #[cos(query = "continuation-token")]
-    pub continuation_token: Option<String>,
-
-    /// 单次返回最大数量
-    #[cos(query = "max-keys")]
-    pub max_keys: Option<u32>,
-
-    /// 是否返回 Owner 信息
-    #[cos(query = "fetch-owner")]
-    pub fetch_owner: Option<bool>,
-}
-
 /// 列出对象的返回结果
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(rename = "ListBucketResult")]
@@ -242,59 +176,6 @@ pub struct ListBucketResult {
     /// 编码类型
     #[serde(rename = "EncodingType", default)]
     pub encoding_type: String,
-}
-
-/// 列出对象List Objects V2的返回结果
-#[derive(Debug, Clone, Default, Deserialize)]
-#[serde(rename = "ListBucketResult")]
-pub struct ListBucketV2Result {
-    /// 存储桶名称
-    #[serde(rename = "Name", default)]
-    pub name: String,
-
-    /// 前缀
-    #[serde(rename = "Prefix", default)]
-    pub prefix: String,
-
-    /// 最大返回数量
-    #[serde(rename = "MaxKeys", default)]
-    pub max_keys: u32,
-
-    /// 是否截断
-    #[serde(rename = "IsTruncated", default)]
-    pub is_truncated: bool,
-
-    /// 分页令牌
-    #[serde(rename = "ContinuationToken", default)]
-    pub continuation_token: String,
-
-    /// 下一个分页令牌
-    #[serde(rename = "NextContinuationToken", default)]
-    pub next_continuation_token: String,
-
-    /// 对象列表
-    #[serde(rename = "Contents", default)]
-    pub contents: Vec<ObjectInfo>,
-
-    /// 公共前缀列表
-    #[serde(rename = "CommonPrefixes", default)]
-    pub common_prefixes: Vec<CommonPrefix>,
-
-    /// 分隔符
-    #[serde(rename = "Delimiter", default)]
-    pub delimiter: String,
-
-    /// 编码类型
-    #[serde(rename = "EncodingType", default)]
-    pub encoding_type: String,
-
-    /// 列出的键数量
-    #[serde(rename = "KeyCount", default)]
-    pub key_count: u32,
-
-    /// StartAfter
-    #[serde(rename = "StartAfter", default)]
-    pub start_after: String,
 }
 
 /// 获取对象版本列表的请求选项
@@ -504,36 +385,6 @@ impl<'a> BucketService<'a> {
             query,
             body,
         } = RequestParts::from_options(opt.as_ref())?;
-
-        let request = CosRequest::builder()
-            .url(url)
-            .method(Method::GET)
-            .headers(headers)
-            .query(&query)
-            .maybe_body(body)
-            .build();
-        self.client.execute(request).await
-    }
-
-    /// 列出存储桶中的对象 (V2)
-    ///
-    /// 对应 COS API: GET Bucket (List Objects Version 2)
-    ///
-    /// 与 V1 区别：使用 `continuation-token` 分页（而非 marker），支持 `start-after`、`fetch-owner`
-    ///
-    /// # Arguments
-    /// * `opt` - 可选的查询参数
-    pub async fn get_object_list_v2(
-        &self,
-        opt: Option<BucketGetObjectsV2Options>,
-    ) -> CosResult<CosResponse<ListBucketV2Result>> {
-        let url = Url::parse(self.client.bucket_url()?)?;
-        let RequestParts {
-            headers,
-            mut query,
-            body,
-        } = RequestParts::from_options(opt.as_ref())?;
-        query.insert("list-type".to_string(), "2".to_string());
 
         let request = CosRequest::builder()
             .url(url)

@@ -1,3 +1,4 @@
+use std::sync::{Arc, RwLock};
 use std::time::Duration;
 
 use bytes::Bytes;
@@ -11,28 +12,42 @@ use crate::{
     helper::{simplify_object_key, url_encode_path},
 };
 
+/// 可在多个 [`CosClient`] 之间共享的凭证句柄。
+///
+/// 通过任一客户端的 [`CosClient::set_credential`] 更新后，持有同一句柄的客户端会立即看到新凭证。
+pub type CredentialHandle = Arc<RwLock<Credential>>;
+
 /// COS 客户端 - SDK 核心入口
 ///
 /// 通过 `CosClient::builder()` 构建，提供 Service、Bucket、Object 三层服务 API。
-#[derive(Debug)]
+///
+/// [`Clone`] 仅增加内部 `Arc` 引用计数；克隆后的客户端与原实例共享同一凭证槽，
+/// 调用 [`set_credential`](Self::set_credential) 会同步生效。
+#[derive(Debug, Clone)]
 pub struct CosClient {
     pub(crate) http_client: reqwest::Client,
-    pub(crate) credential: Credential,
+    pub(crate) credential: CredentialHandle,
     pub(crate) base_url: BaseUrl,
     pub(crate) config: CosConfig,
 }
 
 /// CosClient 构建器
 pub struct CosClientBuilder {
-    credential: Option<Credential>,
+    credential: Option<CredentialHandle>,
     base_url: Option<BaseUrl>,
     config: CosConfig,
 }
 
 impl CosClientBuilder {
-    /// 设置认证凭证
+    /// 设置认证凭证（内部包装为共享句柄）
     pub fn credential(mut self, credential: Credential) -> Self {
-        self.credential = Some(credential);
+        self.credential = Some(Arc::new(RwLock::new(credential)));
+        self
+    }
+
+    /// 设置已有的凭证句柄，便于多个客户端共享同一套可刷新凭证
+    pub fn credential_handle(mut self, handle: CredentialHandle) -> Self {
+        self.credential = Some(handle);
         self
     }
 
@@ -116,7 +131,7 @@ impl CosClient {
         crate::bucket::BucketService { client: self }
     }
 
-    // 获取 Object 服务
+    /// 获取 Object 服务
     pub fn object(&self) -> crate::object::ObjectService<'_> {
         crate::object::ObjectService { client: self }
     }
@@ -155,17 +170,36 @@ impl CosClient {
 
     /// 更新凭证（用于临时密钥刷新）
     ///
-    /// **注意**：此方法仅更新当前实例的凭证。如果之前通过 `Clone` 创建了其他实例，
-    /// 那些实例的凭证不会同步更新。如果需要多实例共享凭证，请在外部使用 `Arc<RwLock<Credential>>`。
-    pub fn set_credential(&mut self, credential: Credential) {
-        self.credential = credential;
+    /// 不需要 `&mut self`。通过 [`Clone`] 得到的客户端、以及通过
+    /// [`credential_handle`](Self::credential_handle) / [`CosClientBuilder::credential_handle`]
+    /// 共享同一句柄的客户端，都会立即使用新凭证。
+    pub fn set_credential(&self, credential: Credential) -> CosResult<()> {
+        let mut guard = self
+            .credential
+            .write()
+            .map_err(|e| CosError::Internal(format!("credential lock poisoned: {e}")))?;
+        *guard = credential;
+        Ok(())
     }
 
-    /// 获取当前凭证的只读引用
+    /// 获取当前凭证快照（克隆）
+    pub fn get_credential(&self) -> CosResult<Credential> {
+        self.credential_snapshot()
+    }
+
+    /// 获取可共享的凭证句柄
     ///
-    /// 返回 `(SecretID, SecretKey, SessionToken)`
-    pub fn get_credential(&self) -> &Credential {
-        &self.credential
+    /// 可交给另一个 [`CosClientBuilder::credential_handle`]，或在外部自行刷新后写回。
+    pub fn credential_handle(&self) -> CredentialHandle {
+        Arc::clone(&self.credential)
+    }
+
+    /// 读取当前凭证快照，供签名使用
+    fn credential_snapshot(&self) -> CosResult<Credential> {
+        self.credential
+            .read()
+            .map(|guard| guard.clone())
+            .map_err(|e| CosError::Internal(format!("credential lock poisoned: {e}")))
     }
 
     /// 更新 Bucket URL
@@ -272,7 +306,8 @@ impl CosClient {
 
         let mut attempt = 0;
         loop {
-            let request = req.to_signed_request(&self.credential, self.config.sign_expire)?;
+            let credential = self.credential_snapshot()?;
+            let request = req.to_signed_request(&credential, self.config.sign_expire)?;
             let can_retry = attempt < self.config.retry_count;
 
             match self.http_client.execute(request).await {
@@ -311,7 +346,8 @@ impl CosClient {
         #[cfg(feature = "tracing")]
         tracing::trace!(method = %req.method, url = %req.url, query = ?req.query, "COS 流式请求");
 
-        let request = req.into_signed_request(&self.credential, self.config.sign_expire)?;
+        let credential = self.credential_snapshot()?;
+        let request = req.into_signed_request(&credential, self.config.sign_expire)?;
         let resp = self.http_client.execute(request).await?;
 
         #[cfg(feature = "tracing")]
@@ -325,5 +361,47 @@ impl CosClient {
         self.config
             .retry_interval
             .saturating_mul(2u32.saturating_pow(attempt.saturating_sub(1)))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn test_client(credential: Credential) -> CosClient {
+        CosClient::builder().credential(credential).build().unwrap()
+    }
+
+    #[test]
+    fn test_clone_shares_credential_slot() {
+        let client = test_client(Credential::new("id-1", "key-1"));
+        let cloned = client.clone();
+
+        client
+            .set_credential(Credential::new("id-2", "key-2"))
+            .unwrap();
+
+        assert_eq!(cloned.get_credential().unwrap().secret_id(), "id-2");
+        assert_eq!(cloned.get_credential().unwrap().secret_key(), "key-2");
+        assert!(Arc::ptr_eq(
+            &client.credential_handle(),
+            &cloned.credential_handle()
+        ));
+    }
+
+    #[test]
+    fn test_builder_credential_handle_shares_slot() {
+        let handle = Arc::new(RwLock::new(Credential::new("id-1", "key-1")));
+        let a = CosClient::builder()
+            .credential_handle(Arc::clone(&handle))
+            .build()
+            .unwrap();
+        let b = CosClient::builder()
+            .credential_handle(Arc::clone(&handle))
+            .build()
+            .unwrap();
+
+        a.set_credential(Credential::new("id-2", "key-2")).unwrap();
+        assert_eq!(b.get_credential().unwrap().secret_id(), "id-2");
     }
 }
