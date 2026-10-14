@@ -1,6 +1,7 @@
-mod base;
+mod api;
+mod types;
 
-pub use base::*;
+pub use types::*;
 
 use crate::CosClient;
 

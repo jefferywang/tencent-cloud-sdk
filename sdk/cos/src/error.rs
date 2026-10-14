@@ -137,6 +137,14 @@ pub fn is_not_found_error(err: &CosError) -> bool {
     }
 }
 
+/// 判断错误是否为 304 Not Modified
+pub fn is_not_modified_error(err: &CosError) -> bool {
+    match err {
+        CosError::Server(resp) => resp.status_code == 304,
+        _ => false,
+    }
+}
+
 /// 判断是否为 COS 服务端错误，并返回 ErrorResponse 引用
 pub fn is_cos_error(err: &CosError) -> Option<&ErrorResponse> {
     match err {
