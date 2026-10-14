@@ -4,6 +4,7 @@ use bytes::Bytes;
 use reqwest::Response;
 use serde::de::DeserializeOwned;
 use tencent_cloud_common::Credential;
+use url::Url;
 
 use crate::{
     BaseUrl, CosConfig, CosError, CosRequest, CosResponse, CosResult, FromResponseHeaders, Region,
@@ -179,7 +180,7 @@ impl CosClient {
     /// 构建指向 Bucket 的完整 URL
     ///
     /// 如果启用了 `object_key_simplify_check`，会自动简化路径中的 `.` 和 `..`
-    pub fn make_bucket_url(&self, path: &str) -> CosResult<String> {
+    pub fn make_bucket_url(&self, path: &str) -> CosResult<Url> {
         let base = self.bucket_url()?;
         let clean_path = if self.config.object_key_simplify_check {
             simplify_object_key(path.trim_start_matches('/'))
@@ -187,14 +188,15 @@ impl CosClient {
             path.trim_start_matches('/').to_string()
         };
         let encoded_path = url_encode_path(&clean_path);
-        Ok(format!("{}/{}", base.trim_end_matches('/'), encoded_path))
+        let url_str = format!("{}/{}", base, encoded_path);
+        Ok(Url::parse(&url_str)?)
     }
 
     /// 获取对象的访问 URL（不带签名）
     ///
     /// 仅返回对象的完整 URL，不包含任何签名参数
     pub fn get_object_url(&self, key: &str) -> CosResult<String> {
-        self.make_bucket_url(key)
+        Ok(self.make_bucket_url(key)?.to_string())
     }
 
     /// 执行请求并将 XML 响应体解析为 `R`
@@ -214,6 +216,17 @@ impl CosClient {
     /// 执行无响应体的请求
     pub(crate) async fn execute_empty(&self, req: CosRequest<'_>) -> CosResult<CosResponse<()>> {
         CosResponse::from_empty(self.send(&req).await?).await
+    }
+
+    /// 执行流式请求（无响应体），消费请求且不重试。
+    ///
+    /// 用于 `stream` body 的请求（如流式文件上传）：请求体无法克隆重放，
+    /// 因此只签名并发送一次，不进入 [`send`](Self::send) 的重试循环。
+    pub(crate) async fn execute_empty_streaming(
+        &self,
+        req: CosRequest<'_>,
+    ) -> CosResult<CosResponse<()>> {
+        CosResponse::from_empty(self.send_streaming(req).await?).await
     }
 
     /// 执行请求并从响应头解析为 `R`（不读取响应体）
@@ -288,6 +301,23 @@ impl CosClient {
             attempt += 1;
             tokio::time::sleep(self.retry_delay(attempt)).await;
         }
+    }
+
+    /// 发送流式请求：只签名并发送一次，不重试。
+    ///
+    /// 流式 body（`reqwest::Body`）无法克隆重放，无法像 [`send`](Self::send) 那样在
+    /// 重试循环中重新签名、重建请求，因此这里消费请求、单次发送。
+    async fn send_streaming(&self, req: CosRequest<'_>) -> CosResult<Response> {
+        #[cfg(feature = "tracing")]
+        tracing::trace!(method = %req.method, url = %req.url, query = ?req.query, "COS 流式请求");
+
+        let request = req.into_signed_request(&self.credential, self.config.sign_expire)?;
+        let resp = self.http_client.execute(request).await?;
+
+        #[cfg(feature = "tracing")]
+        tracing::debug!(status = %resp.status(), "COS 流式响应已返回");
+
+        Ok(resp)
     }
 
     /// 第 `attempt` 次重试前的等待时间：`retry_interval * 2^(attempt - 1)`

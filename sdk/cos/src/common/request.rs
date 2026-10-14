@@ -22,7 +22,14 @@ pub(crate) struct CosRequest<'a> {
 
     pub(crate) query: Option<&'a BTreeMap<String, String>>,
 
+    /// 内存请求体（可重试：克隆仅增加引用计数）
     pub(crate) body: Option<Bytes>,
+
+    /// 流式请求体（与 [`body`](Self::body) 二选一）。
+    ///
+    /// `reqwest::Body` 无法克隆、不可重放，因此设置后请求**只能发送一次、不可重试**，
+    /// 需通过 [`into_signed_request`](Self::into_signed_request) 消费式发送。
+    pub(crate) stream: Option<reqwest::Body>,
 }
 
 impl CosRequest<'_> {
@@ -38,6 +45,42 @@ impl CosRequest<'_> {
         let authorization = self.authorization(credential, expire)?;
 
         let mut request = reqwest::Request::try_from(self)?;
+        let headers = request.headers_mut();
+        headers.insert(AUTHORIZATION, authorization.parse()?);
+        if let Some(token) = credential.token().filter(|t| !t.is_empty()) {
+            headers.insert("x-cos-security-token", token.parse()?);
+        }
+
+        Ok(request)
+    }
+
+    /// 组装带签名的一次性 `reqwest::Request`，消费 `self`。
+    ///
+    /// 用于携带流式 body 的请求：`stream` 优先于 `body`。由于流式 body 无法克隆重放，
+    /// 该方法消费 `self` 且**不支持重试**（签名也只计算一次）。
+    pub(crate) fn into_signed_request(
+        self,
+        credential: &Credential,
+        expire: Duration,
+    ) -> CosResult<reqwest::Request> {
+        // 签名只用 method/url/headers/query，与 body 无关；先算好再 move 各字段。
+        let authorization = self.authorization(credential, expire)?;
+
+        let mut url = self.url;
+        if let Some(query) = self.query.filter(|q| !q.is_empty()) {
+            url.query_pairs_mut().extend_pairs(query);
+        }
+
+        let mut request = reqwest::Request::new(self.method, url);
+        if let Some(headers) = self.headers {
+            *request.headers_mut() = headers;
+        }
+        if let Some(stream) = self.stream {
+            *request.body_mut() = Some(stream);
+        } else if let Some(body) = self.body {
+            *request.body_mut() = Some(body.into());
+        }
+
         let headers = request.headers_mut();
         headers.insert(AUTHORIZATION, authorization.parse()?);
         if let Some(token) = credential.token().filter(|t| !t.is_empty()) {
