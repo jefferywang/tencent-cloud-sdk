@@ -3,7 +3,7 @@ use std::collections::BTreeMap;
 use bon::Builder;
 use tencent_cloud_cos_derive::CosOptions;
 
-use crate::AclHeaderOptions;
+use crate::{AclHeaderOptions, CosResult, RequestOptions, RequestParts};
 
 /// 下载对象的选项
 #[derive(Debug, Clone, Default, Builder, CosOptions)]
@@ -84,25 +84,33 @@ pub struct ObjectGetOptions {
     #[cos(query = "ci-process")]
     pub ci_process: Option<String>,
 
-    /// 服务端加密专用头部
+    /// SSE-C 服务端加密专用头部（下载 SSE-C 对象时必填；不可使用 SSE-COS / SSE-KMS 头）
     #[builder(into)]
     #[cos(flatten)]
-    pub sse: Option<SseHeaderOptions>,
+    pub sse_c: Option<SseCHeaderOptions>,
 }
 
-/// 服务端加密专用头部
+/// SSE-COS 服务端加密专用头部
 #[derive(Debug, Clone, Default, Builder, CosOptions)]
-pub struct SseHeaderOptions {
+pub struct SseCosHeaderOptions {
     /// 服务端加密算法。
     ///
     /// 使用 SSE-COS 时指定为：AES256 或 SM4。
     /// * `AES256` 代表使用 SSE-COS 模式，加密算法为 AES256。
     /// * `SM4` 代表使用 SSE-COS 模式，加密算法为 SM4。
     ///
-    /// 使用 SSE-KMS 时指定为：`cos/kms`。
+    /// > 上传或复制对象时携带此头部则使用 SSE-COS 加密；下载对象时不能指定此头部。
+    #[builder(into)]
+    #[cos(header = "x-cos-server-side-encryption")]
+    pub encryption: Option<String>,
+}
+
+/// SSE-KMS 服务端加密专用头部
+#[derive(Debug, Clone, Default, Builder, CosOptions)]
+pub struct SseKmsHeaderOptions {
+    /// 固定为 `cos/kms`。
     ///
-    /// > 上传或复制对象（包括简单上传/复制与分块上传/复制）时携带此头部则使用 SSE-COS 加密，不携带此头部会以存储桶加密配置来加密。
-    /// > 下载对象时不能指定此头部。
+    /// > 上传或复制对象时携带；下载对象时不能指定此头部。
     #[builder(into)]
     #[cos(header = "x-cos-server-side-encryption")]
     pub encryption: Option<String>,
@@ -124,7 +132,11 @@ pub struct SseHeaderOptions {
     #[builder(into)]
     #[cos(header = "x-cos-server-side-encryption-context")]
     pub context: Option<String>,
+}
 
+/// SSE-C 服务端加密专用头部
+#[derive(Debug, Clone, Default, Builder, CosOptions)]
+pub struct SseCHeaderOptions {
     /// SSE-C模式加密算法，目前支持 AES256、SM4（新增）
     #[builder(into)]
     #[cos(header = "x-cos-server-side-encryption-customer-algorithm")]
@@ -141,6 +153,30 @@ pub struct SseHeaderOptions {
     #[builder(into)]
     #[cos(header = "x-cos-server-side-encryption-customer-key-md5")]
     pub customer_key_md5: Option<String>,
+}
+
+/// 上传/复制时的服务端加密方式（三选一）
+///
+/// `CosOptions` 不能 derive 到 enum，因此手写 [`RequestOptions`]，
+/// 在 [`ObjectPutOptions::sse`] 上通过 `#[cos(flatten)]` 使用。
+#[derive(Debug, Clone)]
+pub enum SseHeaderOptions {
+    /// SSE-COS
+    Cos(SseCosHeaderOptions),
+    /// SSE-KMS
+    Kms(SseKmsHeaderOptions),
+    /// SSE-C
+    Customer(SseCHeaderOptions),
+}
+
+impl RequestOptions for SseHeaderOptions {
+    fn apply(&self, parts: &mut RequestParts) -> CosResult<()> {
+        match self {
+            Self::Cos(opt) => opt.apply(parts),
+            Self::Kms(opt) => opt.apply(parts),
+            Self::Customer(opt) => opt.apply(parts),
+        }
+    }
 }
 
 #[derive(Debug, Clone, Default, Builder, CosOptions)]
@@ -232,8 +268,73 @@ pub struct ObjectPutOptions {
     #[cos(header = "x-cos-forbid-overwrite")]
     pub forbid_overwrite: Option<bool>,
 
-    /// 服务端加密专用头部
+    /// 服务端加密方式（SSE-COS / SSE-KMS / SSE-C 三选一）
     #[builder(into)]
     #[cos(flatten)]
     pub sse: Option<SseHeaderOptions>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::CosResult;
+
+    #[test]
+    fn test_sse_enum_cos_applies_headers() -> CosResult<()> {
+        let opt = ObjectPutOptions::builder()
+            .sse(SseHeaderOptions::Cos(
+                SseCosHeaderOptions::builder().encryption("AES256").build(),
+            ))
+            .build();
+        let parts = RequestParts::from_options(Some(&opt))?;
+        assert_eq!(parts.headers["x-cos-server-side-encryption"], "AES256");
+        assert!(
+            !parts
+                .headers
+                .contains_key("x-cos-server-side-encryption-customer-key")
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn test_sse_enum_customer_applies_headers() -> CosResult<()> {
+        let opt = ObjectPutOptions::builder()
+            .sse(SseHeaderOptions::Customer(
+                SseCHeaderOptions::builder()
+                    .customer_algorithm("AES256")
+                    .customer_key("key")
+                    .customer_key_md5("md5")
+                    .build(),
+            ))
+            .build();
+        let parts = RequestParts::from_options(Some(&opt))?;
+        assert_eq!(
+            parts.headers["x-cos-server-side-encryption-customer-algorithm"],
+            "AES256"
+        );
+        assert_eq!(
+            parts.headers["x-cos-server-side-encryption-customer-key"],
+            "key"
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn test_get_options_only_sse_c() -> CosResult<()> {
+        let opt = ObjectGetOptions::builder()
+            .sse_c(
+                SseCHeaderOptions::builder()
+                    .customer_algorithm("AES256")
+                    .customer_key("key")
+                    .build(),
+            )
+            .build();
+        let parts = RequestParts::from_options(Some(&opt))?;
+        assert_eq!(
+            parts.headers["x-cos-server-side-encryption-customer-algorithm"],
+            "AES256"
+        );
+        assert!(!parts.headers.contains_key("x-cos-server-side-encryption"));
+        Ok(())
+    }
 }
