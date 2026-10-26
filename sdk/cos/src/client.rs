@@ -2,6 +2,7 @@ use std::sync::{Arc, RwLock};
 use std::time::Duration;
 
 use bytes::Bytes;
+use http::Method;
 use reqwest::Response;
 use serde::de::DeserializeOwned;
 use tencent_cloud_common::Credential;
@@ -9,6 +10,7 @@ use url::Url;
 
 use crate::{
     BaseUrl, CosConfig, CosError, CosRequest, CosResponse, CosResult, FromResponseHeaders, Region,
+    RequestParts, cos_bucket_domain,
     helper::{simplify_object_key, url_encode_path},
 };
 
@@ -87,6 +89,12 @@ impl CosClientBuilder {
         self
     }
 
+    /// 设置重试间隔（首次重试前的等待时间，后续按指数退避增长）
+    pub fn retry_interval(mut self, interval: std::time::Duration) -> Self {
+        self.config.retry_interval = interval;
+        self
+    }
+
     /// 构建 CosClient
     pub fn build(self) -> CosResult<CosClient> {
         let credential = self
@@ -137,34 +145,33 @@ impl CosClient {
     }
 
     /// 获取 Bucket URL
-    pub fn bucket_url(&self) -> CosResult<&str> {
+    pub fn bucket_url(&self) -> CosResult<&Url> {
         self.base_url
             .bucket_url
-            .as_deref()
+            .as_ref()
             .ok_or_else(|| CosError::InvalidConfig("bucket_url is not configured".into()))
     }
 
     /// 获取 Service URL
-    pub fn service_url(&self) -> &str {
-        self.base_url
-            .service_url
-            .as_deref()
-            .unwrap_or("https://service.cos.myqcloud.com")
+    pub fn service_url(&self) -> &Url {
+        static DEFAULT: std::sync::LazyLock<Url> =
+            std::sync::LazyLock::new(|| Url::parse("https://service.cos.myqcloud.com").unwrap());
+        self.base_url.service_url.as_ref().unwrap_or(&DEFAULT)
     }
 
     /// 获取 CI URL
-    pub fn ci_url(&self) -> CosResult<&str> {
+    pub fn ci_url(&self) -> CosResult<&Url> {
         self.base_url
             .ci_url
-            .as_deref()
+            .as_ref()
             .ok_or_else(|| CosError::InvalidConfig("ci_url is not configured".into()))
     }
 
     /// 获取 Fetch URL
-    pub fn fetch_url(&self) -> CosResult<&str> {
+    pub fn fetch_url(&self) -> CosResult<&Url> {
         self.base_url
             .fetch_url
-            .as_deref()
+            .as_ref()
             .ok_or_else(|| CosError::InvalidConfig("fetch_url is not configured".into()))
     }
 
@@ -183,7 +190,7 @@ impl CosClient {
     }
 
     /// 获取当前凭证快照（克隆）
-    pub fn get_credential(&self) -> CosResult<Credential> {
+    pub fn credential(&self) -> CosResult<Credential> {
         self.credential_snapshot()
     }
 
@@ -205,10 +212,7 @@ impl CosClient {
     /// 更新 Bucket URL
     pub fn set_bucket_url(&mut self, bucket_name: &str, region: Region, secure: bool) {
         let scheme = if secure { "https" } else { "http" };
-        self.base_url.bucket_url = Some(format!(
-            "{}://{}.cos.{}.myqcloud.com",
-            scheme, bucket_name, region
-        ));
+        self.base_url.bucket_url = Some(cos_bucket_domain(scheme, bucket_name, &region));
     }
 
     /// 构建指向 Bucket 的完整 URL
@@ -222,33 +226,59 @@ impl CosClient {
             path.trim_start_matches('/').to_string()
         };
         let encoded_path = url_encode_path(&clean_path);
-        let url_str = format!("{}/{}", base, encoded_path);
+        let url_str = format!("{}/{}", base.as_str().trim_end_matches('/'), encoded_path);
         Ok(Url::parse(&url_str)?)
     }
 
     /// 获取对象的访问 URL（不带签名）
     ///
     /// 仅返回对象的完整 URL，不包含任何签名参数
-    pub fn get_object_url(&self, key: &str) -> CosResult<String> {
+    pub fn object_url(&self, key: &str) -> CosResult<String> {
         Ok(self.make_bucket_url(key)?.to_string())
+    }
+
+    /// 从 URL、HTTP 方法和可选选项构建 [`CosRequest`]。
+    ///
+    /// 绝大多数 API 方法的样板代码都是「解析 options → 组装 CosRequest」这一步，
+    /// 此 helper 将其收敛到一处。对于需要覆盖 body（如 `put`）或附加 stream
+    /// （如 `put_file`）的场景，调用方可在返回值上进一步调整。
+    pub(crate) fn build_request<T: crate::RequestOptions>(
+        &self,
+        url: Url,
+        method: Method,
+        opt: Option<&T>,
+    ) -> CosResult<CosRequest> {
+        let RequestParts {
+            headers,
+            query,
+            body,
+        } = RequestParts::from_options(opt)?;
+
+        Ok(CosRequest::builder()
+            .url(url)
+            .method(method)
+            .headers(headers)
+            .query(query)
+            .maybe_body(body)
+            .build())
     }
 
     /// 执行请求并将 XML 响应体解析为 `R`
     pub(crate) async fn execute<R: DeserializeOwned>(
         &self,
-        req: CosRequest<'_>,
+        req: CosRequest,
     ) -> CosResult<CosResponse<R>> {
         CosResponse::from_xml(self.send(&req).await?).await
     }
 
     /// 执行请求并返回原始响应体字节
     #[allow(dead_code)]
-    pub(crate) async fn execute_bytes(&self, req: CosRequest<'_>) -> CosResult<CosResponse<Bytes>> {
+    pub(crate) async fn execute_bytes(&self, req: CosRequest) -> CosResult<CosResponse<Bytes>> {
         CosResponse::from_bytes(self.send(&req).await?).await
     }
 
     /// 执行无响应体的请求
-    pub(crate) async fn execute_empty(&self, req: CosRequest<'_>) -> CosResult<CosResponse<()>> {
+    pub(crate) async fn execute_empty(&self, req: CosRequest) -> CosResult<CosResponse<()>> {
         CosResponse::from_empty(self.send(&req).await?).await
     }
 
@@ -258,7 +288,7 @@ impl CosClient {
     /// 因此只签名并发送一次，不进入 [`send`](Self::send) 的重试循环。
     pub(crate) async fn execute_empty_streaming(
         &self,
-        req: CosRequest<'_>,
+        req: CosRequest,
     ) -> CosResult<CosResponse<()>> {
         CosResponse::from_empty(self.send_streaming(req).await?).await
     }
@@ -266,7 +296,7 @@ impl CosClient {
     /// 执行请求并从响应头解析为 `R`（不读取响应体）
     pub(crate) async fn execute_headers<R: FromResponseHeaders>(
         &self,
-        req: CosRequest<'_>,
+        req: CosRequest,
     ) -> CosResult<CosResponse<R>> {
         CosResponse::from_headers(self.send(&req).await?).await
     }
@@ -284,7 +314,7 @@ impl CosClient {
             fields(method = %req.method, url = %req.url),
         )
     )]
-    pub(crate) async fn send(&self, req: &CosRequest<'_>) -> CosResult<Response> {
+    pub(crate) async fn send(&self, req: &CosRequest) -> CosResult<Response> {
         #[cfg(feature = "tracing")]
         {
             let content_type = req
@@ -342,7 +372,7 @@ impl CosClient {
     ///
     /// 流式 body（`reqwest::Body`）无法克隆重放，无法像 [`send`](Self::send) 那样在
     /// 重试循环中重新签名、重建请求，因此这里消费请求、单次发送。
-    async fn send_streaming(&self, req: CosRequest<'_>) -> CosResult<Response> {
+    async fn send_streaming(&self, req: CosRequest) -> CosResult<Response> {
         #[cfg(feature = "tracing")]
         tracing::trace!(method = %req.method, url = %req.url, query = ?req.query, "COS 流式请求");
 
@@ -381,8 +411,8 @@ mod tests {
             .set_credential(Credential::new("id-2", "key-2"))
             .unwrap();
 
-        assert_eq!(cloned.get_credential().unwrap().secret_id(), "id-2");
-        assert_eq!(cloned.get_credential().unwrap().secret_key(), "key-2");
+        assert_eq!(cloned.credential().unwrap().secret_id(), "id-2");
+        assert_eq!(cloned.credential().unwrap().secret_key(), "key-2");
         assert!(Arc::ptr_eq(
             &client.credential_handle(),
             &cloned.credential_handle()
@@ -402,6 +432,6 @@ mod tests {
             .unwrap();
 
         a.set_credential(Credential::new("id-2", "key-2")).unwrap();
-        assert_eq!(b.get_credential().unwrap().secret_id(), "id-2");
+        assert_eq!(b.credential().unwrap().secret_id(), "id-2");
     }
 }

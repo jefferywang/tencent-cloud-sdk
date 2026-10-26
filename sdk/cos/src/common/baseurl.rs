@@ -1,6 +1,36 @@
+use url::Url;
+
 use crate::Region;
 
+/// 构建 COS bucket 域名：`{scheme}://{bucket}.cos.{region}.myqcloud.com`
+pub(crate) fn cos_bucket_domain(scheme: &str, bucket_name: &str, region: &Region) -> Url {
+    Url::parse(&format!(
+        "{}://{}.cos.{}.myqcloud.com",
+        scheme, bucket_name, region
+    ))
+    .expect("cos bucket domain must be a valid URL")
+}
+
+/// 构建 CI 域名：`{scheme}://{bucket}.ci.{region}.myqcloud.com`
+fn ci_domain(scheme: &str, bucket_name: &str, region: &Region) -> Url {
+    Url::parse(&format!(
+        "{}://{}.ci.{}.myqcloud.com",
+        scheme, bucket_name, region
+    ))
+    .expect("ci domain must be a valid URL")
+}
+
+/// 构建 Service 域名：`{scheme}://service.cos.myqcloud.com`
+fn service_domain(scheme: &str) -> Url {
+    Url::parse(&format!("{}://service.cos.myqcloud.com", scheme))
+        .expect("service domain must be a valid URL")
+}
+
+const DEFAULT_SERVICE_URL: &str = "https://service.cos.myqcloud.com";
+
 /// COS 基础 URL 配置
+///
+/// URL 在构造时一次性解析为 [`Url`]，后续使用无需重复 parse。
 ///
 /// 示例：
 /// ```
@@ -20,18 +50,18 @@ use crate::Region;
 pub struct BaseUrl {
     /// Bucket 和 Object 操作的基础 URL
     /// 格式: `https://{bucket-name}-{appid}.cos.{region}.myqcloud.com`
-    pub bucket_url: Option<String>,
+    pub bucket_url: Option<Url>,
     /// Service 操作的基础 URL
     /// 格式: `https://service.cos.myqcloud.com`
-    pub service_url: Option<String>,
+    pub service_url: Option<Url>,
     /// Batch 操作的基础 URL
-    pub batch_url: Option<String>,
+    pub batch_url: Option<Url>,
     /// CI（万象）操作的基础 URL
     /// 格式: `https://{bucket-name}-{appid}.ci.{region}.myqcloud.com`
-    pub ci_url: Option<String>,
+    pub ci_url: Option<Url>,
     /// 异步拉取（FetchURL）操作的基础 URL
     /// 格式: `https://{bucket-name}-{appid}.cos.{region}.myqcloud.com`
-    pub fetch_url: Option<String>,
+    pub fetch_url: Option<Url>,
 }
 
 impl BaseUrl {
@@ -45,20 +75,11 @@ impl BaseUrl {
         let scheme = if secure { "https" } else { "http" };
         let bucket_name = bucket_name.into();
         Self {
-            bucket_url: Some(format!(
-                "{}://{}.cos.{}.myqcloud.com",
-                scheme, bucket_name, region
-            )),
-            service_url: Some(format!("{}://service.cos.myqcloud.com", scheme)),
+            bucket_url: Some(cos_bucket_domain(scheme, &bucket_name, &region)),
+            service_url: Some(service_domain(scheme)),
             batch_url: None,
-            ci_url: Some(format!(
-                "{}://{}.ci.{}.myqcloud.com",
-                scheme, bucket_name, region
-            )),
-            fetch_url: Some(format!(
-                "{}://{}.cos.{}.myqcloud.com",
-                scheme, bucket_name, region
-            )),
+            ci_url: Some(ci_domain(scheme, &bucket_name, &region)),
+            fetch_url: Some(cos_bucket_domain(scheme, &bucket_name, &region)),
         }
     }
 
@@ -67,7 +88,7 @@ impl BaseUrl {
         let scheme = if secure { "https" } else { "http" };
         Self {
             bucket_url: None,
-            service_url: Some(format!("{}://service.cos.myqcloud.com", scheme)),
+            service_url: Some(service_domain(scheme)),
             batch_url: None,
             ci_url: None,
             fetch_url: None,
@@ -79,7 +100,7 @@ impl Default for BaseUrl {
     fn default() -> Self {
         Self {
             bucket_url: None,
-            service_url: Some("https://service.cos.myqcloud.com".to_string()),
+            service_url: Some(Url::parse(DEFAULT_SERVICE_URL).expect("default service url")),
             batch_url: None,
             ci_url: None,
             fetch_url: None,
@@ -95,41 +116,41 @@ mod tests {
     fn test_new_from_bucket_info() {
         let base = BaseUrl::from_bucket_info("examplebucket-1250000000", Region::Guangzhou, true);
         assert_eq!(
-            base.bucket_url,
-            Some("https://examplebucket-1250000000.cos.ap-guangzhou.myqcloud.com".to_string())
+            base.bucket_url.as_ref().map(|u| u.as_str()),
+            Some("https://examplebucket-1250000000.cos.ap-guangzhou.myqcloud.com/")
         );
         assert_eq!(
-            base.service_url,
-            Some("https://service.cos.myqcloud.com".to_string())
+            base.service_url.as_ref().map(|u| u.as_str()),
+            Some("https://service.cos.myqcloud.com/")
         );
-        assert_eq!(base.batch_url, None);
+        assert!(base.batch_url.is_none());
         assert_eq!(
-            base.ci_url,
-            Some("https://examplebucket-1250000000.ci.ap-guangzhou.myqcloud.com".to_string())
+            base.ci_url.as_ref().map(|u| u.as_str()),
+            Some("https://examplebucket-1250000000.ci.ap-guangzhou.myqcloud.com/")
         );
         assert_eq!(
-            base.fetch_url,
-            Some("https://examplebucket-1250000000.cos.ap-guangzhou.myqcloud.com".to_string())
+            base.fetch_url.as_ref().map(|u| u.as_str()),
+            Some("https://examplebucket-1250000000.cos.ap-guangzhou.myqcloud.com/")
         );
     }
 
     #[test]
     fn test_new_service_only() {
         let base = BaseUrl::service_only(true);
-        assert_eq!(base.bucket_url, None);
+        assert!(base.bucket_url.is_none());
         assert_eq!(
-            base.service_url,
-            Some("https://service.cos.myqcloud.com".to_string())
+            base.service_url.as_ref().map(|u| u.as_str()),
+            Some("https://service.cos.myqcloud.com/")
         );
     }
 
     #[test]
     fn test_new_default() {
         let base = BaseUrl::default();
-        assert_eq!(base.bucket_url, None);
+        assert!(base.bucket_url.is_none());
         assert_eq!(
-            base.service_url,
-            Some("https://service.cos.myqcloud.com".to_string())
+            base.service_url.as_ref().map(|u| u.as_str()),
+            Some("https://service.cos.myqcloud.com/")
         );
     }
 }

@@ -16,7 +16,8 @@ async fn main() -> Result<()> {
         .secret_id(secret_id)
         .secret_key(secret_key)
         .build();
-    let base_url = BaseUrl::from_bucket_info("debug-10000", Region::Chengdu, true);
+    let bucket_name = "not-exist-10000";
+    let base_url = BaseUrl::from_bucket_info(bucket_name, Region::Chengdu, true);
     let client = CosClient::builder()
         .credential(credential.clone())
         .base_url(base_url)
@@ -24,6 +25,7 @@ async fn main() -> Result<()> {
 
     // 判断存储桶是否存在
     let result = client.bucket().is_exist().await?;
+    println!("{bucket_name}: {:?}", result);
     assert!(!result);
     Ok(())
 }

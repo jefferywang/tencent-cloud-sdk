@@ -1,3 +1,5 @@
+use std::path::Path;
+
 use bytes::Bytes;
 use futures_util::StreamExt;
 use http::Method;
@@ -5,7 +7,7 @@ use reqwest::Response;
 use tokio::io::AsyncWriteExt;
 
 use crate::{
-    CosError, CosRequest, CosResponse, CosResult, ErrorResponse, RequestParts,
+    CosError, CosRequest, CosResponse, CosResult, RequestParts, ensure_success,
     helper::{get_content_length, get_crc64, get_etag, get_request_id},
     object::{ObjectGetOptions, ObjectPutOptions, ObjectService},
 };
@@ -24,25 +26,10 @@ impl<'a> ObjectService<'a> {
         opt: Option<ObjectGetOptions>,
     ) -> CosResult<Response> {
         let url = self.client.make_bucket_url(&key.into())?;
-        let RequestParts {
-            headers,
-            query,
-            body,
-        } = RequestParts::from_options(opt.as_ref())?;
-
-        let request = CosRequest::builder()
-            .url(url)
-            .method(Method::GET)
-            .headers(headers)
-            .query(&query)
-            .maybe_body(body)
-            .build();
+        let request = self.client.build_request(url, Method::GET, opt.as_ref())?;
 
         let resp = self.client.send(&request).await?;
-        if !resp.status().is_success() {
-            return Err(ErrorResponse::from_response(resp).await);
-        }
-        Ok(resp)
+        ensure_success(resp).await
     }
 
     /// 下载对象到本地文件（流式写入）
@@ -51,7 +38,7 @@ impl<'a> ObjectService<'a> {
     pub async fn get_to_file(
         &self,
         key: impl Into<String>,
-        local_path: impl Into<String>,
+        local_path: impl AsRef<Path>,
         opt: Option<ObjectGetOptions>,
     ) -> CosResult<CosResponse<()>> {
         let resp = self.get(key, opt).await?;
@@ -59,7 +46,7 @@ impl<'a> ObjectService<'a> {
         let resp_headers = resp.headers().clone();
 
         // 流式写入文件
-        let mut file = tokio::fs::File::create(local_path.into())
+        let mut file = tokio::fs::File::create(local_path.as_ref())
             .await
             .map_err(CosError::Io)?;
         let mut stream = resp.bytes_stream();
@@ -87,24 +74,12 @@ impl<'a> ObjectService<'a> {
     pub async fn put(
         &self,
         key: impl Into<String>,
-        data: Bytes,
+        data: impl Into<Bytes>,
         opt: Option<ObjectPutOptions>,
     ) -> CosResult<CosResponse<()>> {
         let url = self.client.make_bucket_url(&key.into())?;
-
-        let RequestParts {
-            headers,
-            query,
-            body: _,
-        } = RequestParts::from_options(opt.as_ref())?;
-
-        let request = CosRequest::builder()
-            .url(url)
-            .method(Method::PUT)
-            .headers(headers)
-            .query(&query)
-            .body(data)
-            .build();
+        let mut request = self.client.build_request(url, Method::PUT, opt.as_ref())?;
+        request.body = Some(data.into());
         self.client.execute_empty(request).await
     }
 
@@ -121,32 +96,26 @@ impl<'a> ObjectService<'a> {
     pub async fn put_file(
         &self,
         key: impl Into<String>,
-        local_path: &str,
+        local_path: impl AsRef<Path>,
         opt: Option<ObjectPutOptions>,
     ) -> CosResult<CosResponse<()>> {
+        let local_path = local_path.as_ref();
         let file = tokio::fs::File::open(local_path)
             .await
             .map_err(CosError::Io)?;
-        // 流式 body 长度未知，必须显式提供 Content-Length，否则 COS 简单上传会失败。
         let len = file.metadata().await.map_err(CosError::Io)?.len();
         let stream = tokio_util::io::ReaderStream::new(file);
         let body = reqwest::Body::wrap_stream(stream);
 
-        let mut opt = opt.unwrap_or_default();
-        opt.content_length = Some(len);
-
         let url = self.client.make_bucket_url(&key.into())?;
-        let RequestParts {
-            headers,
-            query,
-            body: _,
-        } = RequestParts::from_options(Some(&opt))?;
+        let mut parts = RequestParts::from_options(opt.as_ref())?;
+        parts.insert_header("content-length", &len)?;
 
         let request = CosRequest::builder()
             .url(url)
             .method(Method::PUT)
-            .headers(headers)
-            .query(&query)
+            .headers(parts.headers)
+            .query(parts.query)
             .stream(body)
             .build();
 

@@ -1,6 +1,6 @@
 use bytes::Bytes;
 use reqwest::Response;
-use serde::{Serialize, de::DeserializeOwned};
+use serde::de::DeserializeOwned;
 
 use crate::{
     CosResult, ErrorResponse, FromResponseHeaders,
@@ -8,7 +8,10 @@ use crate::{
 };
 
 /// COS 响应（包含 HTTP 响应元信息）
-#[derive(Debug, Clone, Serialize)]
+///
+/// SDK 内部从 HTTP 响应构造，不支持序列化/反序列化——如需持久化或传输，
+/// 请取出 [`data`](Self::data) 字段单独处理。
+#[derive(Debug, Clone)]
 pub struct CosResponse<T> {
     /// 解析后的响应数据
     pub data: T,
@@ -49,7 +52,10 @@ impl ResponseMeta {
 }
 
 /// 非 2xx 时转换为 COS 错误
-async fn ensure_success(resp: Response) -> CosResult<Response> {
+///
+/// 全 crate 统一的状态码校验入口——`CosResponse::parse_with`/`from_empty`/`from_headers`
+/// 以及 `ObjectService::get` 等流式方法共用此函数，确保错误解析路径唯一。
+pub(crate) async fn ensure_success(resp: Response) -> CosResult<Response> {
     if resp.status().is_success() {
         Ok(resp)
     } else {

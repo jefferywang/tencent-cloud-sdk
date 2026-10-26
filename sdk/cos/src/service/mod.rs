@@ -1,9 +1,8 @@
 mod models;
 use http::Method;
 pub use models::*;
-use url::Url;
 
-use crate::{CosClient, CosRequest, CosResponse, CosResult, RequestParts};
+use crate::{CosClient, CosResponse, CosResult};
 
 /// Service 服务 - 提供账号级别的 API
 ///
@@ -20,21 +19,8 @@ impl<'a> ServiceService<'a> {
         &self,
         opt: Option<ServiceGetOptions>,
     ) -> CosResult<CosResponse<ServiceGetResult>> {
-        let url = Url::parse(self.client.service_url())?;
-        let RequestParts {
-            headers,
-            query,
-            body,
-        } = RequestParts::from_options(opt.as_ref())?;
-
-        let request = CosRequest::builder()
-            .url(url)
-            .method(Method::GET)
-            .headers(headers)
-            .query(&query)
-            .maybe_body(body)
-            .build();
-
+        let url = self.client.service_url().clone();
+        let request = self.client.build_request(url, Method::GET, opt.as_ref())?;
         self.client.execute(request).await
     }
 }

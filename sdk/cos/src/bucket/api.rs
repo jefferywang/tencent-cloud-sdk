@@ -1,8 +1,7 @@
 use http::Method;
-use url::Url;
 
 use crate::{
-    CosError, CosRequest, CosResponse, CosResult, RequestParts,
+    CosError, CosRequest, CosResponse, CosResult,
     bucket::{
         BucketGetObjectVersionsOptions, BucketGetObjectVersionsResult, BucketGetObjectsOptions,
         BucketHeadResult, BucketPutOptions, BucketService, ListBucketResult,
@@ -19,20 +18,8 @@ impl<'a> BucketService<'a> {
     /// # Arguments
     /// * `opt` - 可选的创建选项（ACL 等）
     pub async fn put(&self, opt: Option<BucketPutOptions>) -> CosResult<CosResponse<()>> {
-        let url = Url::parse(self.client.bucket_url()?)?;
-        let RequestParts {
-            headers,
-            query,
-            body,
-        } = RequestParts::from_options(opt.as_ref())?;
-
-        let request = CosRequest::builder()
-            .url(url)
-            .method(Method::PUT)
-            .headers(headers)
-            .query(&query)
-            .maybe_body(body)
-            .build();
+        let url = self.client.bucket_url()?.clone();
+        let request = self.client.build_request(url, Method::PUT, opt.as_ref())?;
         self.client.execute_empty(request).await
     }
 
@@ -55,20 +42,8 @@ impl<'a> BucketService<'a> {
         &self,
         opt: Option<BucketGetObjectsOptions>,
     ) -> CosResult<CosResponse<ListBucketResult>> {
-        let url = Url::parse(self.client.bucket_url()?)?;
-        let RequestParts {
-            headers,
-            query,
-            body,
-        } = RequestParts::from_options(opt.as_ref())?;
-
-        let request = CosRequest::builder()
-            .url(url)
-            .method(Method::GET)
-            .headers(headers)
-            .query(&query)
-            .maybe_body(body)
-            .build();
+        let url = self.client.bucket_url()?.clone();
+        let request = self.client.build_request(url, Method::GET, opt.as_ref())?;
         self.client.execute(request).await
     }
 
@@ -83,8 +58,7 @@ impl<'a> BucketService<'a> {
     /// - 403: 存在但无权限
     /// - 404: 不存在
     pub async fn head(&self) -> CosResult<CosResponse<BucketHeadResult>> {
-        let url = Url::parse(self.client.bucket_url()?)?;
-
+        let url = self.client.bucket_url()?.clone();
         let request = CosRequest::builder().url(url).method(Method::HEAD).build();
         self.client.execute_headers(request).await
     }
@@ -108,8 +82,7 @@ impl<'a> BucketService<'a> {
     ///
     /// 注意：Bucket 必须为空才能删除
     pub async fn delete(&self) -> CosResult<CosResponse<()>> {
-        let url = Url::parse(self.client.bucket_url()?)?;
-
+        let url = self.client.bucket_url()?.clone();
         let request = CosRequest::builder()
             .url(url)
             .method(Method::DELETE)
@@ -137,20 +110,9 @@ impl<'a> BucketService<'a> {
         &self,
         opt: Option<BucketGetObjectVersionsOptions>,
     ) -> CosResult<CosResponse<BucketGetObjectVersionsResult>> {
-        let url = Url::parse(&format!("{}?versions", self.client.bucket_url()?))?;
-        let RequestParts {
-            headers,
-            query,
-            body,
-        } = RequestParts::from_options(opt.as_ref())?;
-
-        let request = CosRequest::builder()
-            .url(url)
-            .method(Method::GET)
-            .headers(headers)
-            .query(&query)
-            .maybe_body(body)
-            .build();
+        let mut url = self.client.bucket_url()?.clone();
+        url.query_pairs_mut().append_pair("versions", "");
+        let request = self.client.build_request(url, Method::GET, opt.as_ref())?;
         self.client.execute(request).await
     }
 }

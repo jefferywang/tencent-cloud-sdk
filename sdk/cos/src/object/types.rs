@@ -181,13 +181,6 @@ impl RequestOptions for SseHeaderOptions {
 
 #[derive(Debug, Clone, Default, Builder, CosOptions)]
 pub struct ObjectPutOptions {
-    /// RFC 2616中定义的 HTTP 请求内容长度（字节）
-    /// * 针对 PUT 和 POST 请求（指定 Transfer-Encoding 请求头部的 PUT Object 请求除外），强烈建议携带此头部
-    /// * 针对 GET、HEAD、DELETE 和 OPTIONS 请求，不能指定此头部
-    #[builder(into)]
-    #[cos(header = "content-length")]
-    pub(crate) content_length: Option<u64>,
-
     /// RFC 2616中定义的缓存指令，将作为对象元数据保存。
     #[builder(into)]
     #[cos(header = "cache-control")]

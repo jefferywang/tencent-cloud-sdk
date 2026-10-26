@@ -13,14 +13,15 @@ use crate::{
 };
 
 #[derive(Debug, Builder)]
-pub(crate) struct CosRequest<'a> {
+pub(crate) struct CosRequest {
     pub(crate) method: Method,
 
     pub(crate) url: Url,
 
     pub(crate) headers: Option<HeaderMap>,
 
-    pub(crate) query: Option<&'a BTreeMap<String, String>>,
+    #[builder(default)]
+    pub(crate) query: BTreeMap<String, String>,
 
     /// 内存请求体（可重试：克隆仅增加引用计数）
     pub(crate) body: Option<Bytes>,
@@ -32,7 +33,7 @@ pub(crate) struct CosRequest<'a> {
     pub(crate) stream: Option<reqwest::Body>,
 }
 
-impl CosRequest<'_> {
+impl CosRequest {
     /// 生成带签名的 `reqwest::Request`
     ///
     /// 不修改 `self`，每次调用都以当前时间重新签名，因此可在重试循环中反复调用，
@@ -67,8 +68,8 @@ impl CosRequest<'_> {
         let authorization = self.authorization(credential, expire)?;
 
         let mut url = self.url;
-        if let Some(query) = self.query.filter(|q| !q.is_empty()) {
-            url.query_pairs_mut().extend_pairs(query);
+        if !self.query.is_empty() {
+            url.query_pairs_mut().extend_pairs(&self.query);
         }
 
         let mut request = reqwest::Request::new(self.method, url);
@@ -113,9 +114,7 @@ impl CosRequest<'_> {
             .query_pairs()
             .map(|(k, v)| (k.into_owned(), v.into_owned()))
             .collect();
-        if let Some(query) = self.query {
-            sign_params.extend(query.iter().map(|(k, v)| (k.clone(), v.clone())));
-        }
+        sign_params.extend(self.query.iter().map(|(k, v)| (k.clone(), v.clone())));
 
         Ok(new_authorization(
             credential,
@@ -136,14 +135,14 @@ fn sign_uri_path(url: &Url) -> CosResult<String> {
     Ok(url_encode_path(&url_decode(url.path())?))
 }
 
-impl TryFrom<&CosRequest<'_>> for reqwest::Request {
+impl TryFrom<&CosRequest> for reqwest::Request {
     type Error = CosError;
 
     /// `Url`、`HeaderMap` 为浅层克隆，`Bytes` 克隆仅增加引用计数，开销很小
-    fn try_from(req: &CosRequest<'_>) -> Result<Self, Self::Error> {
+    fn try_from(req: &CosRequest) -> Result<Self, Self::Error> {
         let mut url = req.url.clone();
-        if let Some(query) = req.query.filter(|q| !q.is_empty()) {
-            url.query_pairs_mut().extend_pairs(query);
+        if !req.query.is_empty() {
+            url.query_pairs_mut().extend_pairs(&req.query);
         }
 
         let mut request = reqwest::Request::new(req.method.clone(), url);

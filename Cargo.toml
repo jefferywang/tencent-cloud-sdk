@@ -40,7 +40,7 @@ sha1 = "0.11"
 sha2 = "0.11"
 syn = "3"
 thiserror = "2.0"
-tokio = { version = "1.52", features = [
+tokio = { version = "1.54", features = [
     "macros",
     "rt",
     "rt-multi-thread",
