@@ -1,9 +1,94 @@
 use std::collections::BTreeMap;
 
 use bon::Builder;
-use tencent_cloud_cos_derive::CosOptions;
+use tencent_cloud_cos_derive::{CosOptions, FromResponseHeaders};
 
 use crate::{AclHeaderOptions, CosResult, RequestOptions, RequestParts};
+
+/// SSE 响应头部（三选一，根据响应头自动判别）
+///
+/// 判别逻辑：
+/// - 存在 `x-cos-server-side-encryption-customer-algorithm` → [`SseC`](Self::SseC)
+/// - 存在 `x-cos-server-side-encryption-cos-kms-key-id` → [`SseKms`](Self::SseKms)
+/// - 存在 `x-cos-server-side-encryption` → [`SseCos`](Self::SseCos)
+/// - 以上都不存在 → 未加密（外层 `Option` 为 `None`）
+#[derive(Debug, Clone)]
+pub enum SseRespHeaderEnum {
+    /// SSE-COS 响应头部
+    SseCos(SseCosRespHeaders),
+
+    /// SSE-KMS 响应头部
+    SseKms(SseKmsRespHeaders),
+
+    /// SSE-C 响应头部
+    SseC(SseCRespHeaders),
+}
+
+/// SSE-COS 响应头部
+#[derive(Debug, Clone, Default, FromResponseHeaders)]
+pub struct SseCosRespHeaders {
+    /// 当上传对象时使用了 SSE-COS，或者下载经过 SSE-COS 加密的对象时，请求的响应均会返回此头部，用于表明对象上传时使用的服务端加密算法。
+    #[cos(header = "x-cos-server-side-encryption")]
+    pub encryption: Option<String>,
+}
+
+/// SSE-KMS 响应头部
+#[derive(Debug, Clone, Default, FromResponseHeaders)]
+pub struct SseKmsRespHeaders {
+    /// 当上传对象时使用了 SSE-KMS，或者下载经过 SSE-KMS 加密的对象时，请求的响应均会返回此头部，用于表明对象上传时使用的服务端加密算法。
+    #[cos(header = "x-cos-server-side-encryption")]
+    pub encryption: Option<String>,
+
+    /// 返回 KMS（密钥管理系统）的用户主密钥 CMK。如未指定，则返回 COS 默认创建的 CMK。
+    #[cos(header = "x-cos-server-side-encryption-cos-kms-key-id")]
+    pub kms_key_id: Option<String>,
+}
+
+/// SSE-C 响应头部
+#[derive(Debug, Clone, Default, FromResponseHeaders)]
+pub struct SseCRespHeaders {
+    /// 当上传对象时使用了 SSE-C，或者下载经过 SSE-C 加密的对象时，请求的响应均会返回此头部，用于表明对象上传时使用的服务端加密算法。
+    #[cos(header = "x-cos-server-side-encryption-customer-algorithm")]
+    pub customer_algorithm: Option<String>,
+
+    /// 对象上传时使用的服务端加密密钥的 MD5 哈希值，使用 Base64 编码。例如`U5L61r7jcwdNvT7frmUG8g==`。
+    #[cos(header = "x-cos-server-side-encryption-customer-key-md5")]
+    pub customer_key_md5: Option<String>,
+}
+
+impl crate::FromResponseHeaders for SseRespHeaderEnum {
+    fn from_headers(headers: &http::HeaderMap) -> CosResult<Self> {
+        // SSE-C：特征 header 是 customer-algorithm
+        if headers.contains_key("x-cos-server-side-encryption-customer-algorithm") {
+            return Ok(Self::SseC(crate::FromResponseHeaders::from_headers(
+                headers,
+            )?));
+        }
+        // SSE-KMS：特征 header 是 kms-key-id
+        if headers.contains_key("x-cos-server-side-encryption-cos-kms-key-id") {
+            return Ok(Self::SseKms(crate::FromResponseHeaders::from_headers(
+                headers,
+            )?));
+        }
+        // SSE-COS：有通用 encryption header
+        Ok(Self::SseCos(crate::FromResponseHeaders::from_headers(
+            headers,
+        )?))
+    }
+}
+
+/// SSE 响应头部检测辅助函数
+///
+/// 根据响应头中 SSE 相关的特征头判别加密类型，返回 `Some` 或 `None`。
+pub fn detect_sse(headers: &http::HeaderMap) -> CosResult<Option<SseRespHeaderEnum>> {
+    if headers.contains_key("x-cos-server-side-encryption")
+        || headers.contains_key("x-cos-server-side-encryption-customer-algorithm")
+    {
+        Ok(Some(crate::FromResponseHeaders::from_headers(headers)?))
+    } else {
+        Ok(None)
+    }
+}
 
 /// 下载对象的选项
 #[derive(Debug, Clone, Default, Builder, CosOptions)]
@@ -267,6 +352,308 @@ pub struct ObjectPutOptions {
     pub sse: Option<SseHeaderOptions>,
 }
 
+#[derive(Debug, Clone, Default, Builder, CosOptions)]
+pub struct ObjectHeadOptions {
+    /// 当启用版本控制时，指定要查询的版本 ID，如不指定则查询对象的最新版本
+    #[builder(into)]
+    #[cos(query = "versionId")]
+    pub version_id: Option<String>,
+
+    /// 当对象在指定时间后被修改，则返回 HTTP 状态码为200（OK），否则返回 HTTP 状态码为304（Not Modified）
+    #[builder(into)]
+    #[cos(header = "if-modified-since")]
+    pub if_modified_since: Option<String>,
+
+    /// 当对象在指定时间后未被修改，则返回 HTTP 状态码为200（OK），否则返回 HTTP 状态码为412（Precondition Failed）
+    #[builder(into)]
+    #[cos(header = "if-unmodified-since")]
+    pub if_unmodified_since: Option<String>,
+
+    /// 当对象的 ETag 与指定的值一致，则返回 HTTP 状态码为200（OK），否则返回 HTTP 状态码为412（Precondition Failed）
+    #[builder(into)]
+    #[cos(header = "if-match")]
+    pub if_match: Option<String>,
+
+    /// 当对象的 ETag 与指定的值不一致，则返回 HTTP 状态码为200（OK），否则返回 HTTP 状态码为304（Not Modified）
+    #[builder(into)]
+    #[cos(header = "if-none-match")]
+    pub if_none_match: Option<String>,
+}
+
+/// HEAD Object 响应
+///
+/// 通用头部（`content-length`、`etag`、`crc64`、`request_id` 等）已统一放在
+/// [`CosResponse::headers`](crate::CosResponse::headers) 中，此结构体仅包含
+/// Object 特有的响应头。
+#[derive(Debug, Clone, Default, FromResponseHeaders)]
+pub struct ObjectHeadResponse {
+    /// RFC 2616 中定义的缓存指令，仅当对象元数据包含此项时才会返回该头部
+    #[cos(header = "cache-control")]
+    pub cache_control: Option<String>,
+
+    /// RFC 2616 中定义的文件名称，仅当对象元数据包含此项时才会返回该头部
+    #[cos(header = "content-disposition")]
+    pub content_disposition: Option<String>,
+
+    /// RFC 2616 中定义的编码格式，仅当对象元数据包含此项时才会返回该头部
+    #[cos(header = "content-encoding")]
+    pub content_encoding: Option<String>,
+
+    /// RFC 2616 中定义的缓存失效时间，仅当对象元数据包含此项时才会返回该头部
+    #[cos(header = "expires")]
+    pub expires: Option<String>,
+
+    /// 包括用户自定义元数据头部后缀和用户自定义元数据信息
+    #[cos(header_prefix = "x-cos-meta-")]
+    pub metadata: Option<BTreeMap<String, String>>,
+
+    /// 对象存储类型，枚举值请参见 存储类型 文档，例如 MAZ_STANDARD，MAZ_STANDARD_IA，
+    /// INTELLIGENT_TIERING，MAZ_INTELLIGENT_TIERING，STANDARD_IA，ARCHIVE，
+    /// DEEP_ARCHIVE。仅当对象不是标准存储（STANDARD）时才会返回该头部
+    #[cos(header = "x-cos-storage-class")]
+    pub storage_class: Option<String>,
+
+    /// 当对象的存储类型为智能分层存储时，该头部表示对象所处的存储层，有效值：
+    /// * FREQUENT
+    /// * INFREQUENT
+    /// * ARCHIVE_ACCESS
+    /// * DEEP_ARCHIVE_ACCESS
+    #[cos(header = "x-cos-storage-tier")]
+    pub storage_tier: Option<String>,
+
+    /// 指示当前恢复操作的状态：
+    /// * 当恢复操作正在进行中时，该响应头部的值为`ongoing-request="true"`
+    /// * 当对象已经恢复时，该响应头部包含 COS 即将删除临时副本的时间，例如`ongoing-request="false", expiry-date="Tue, 19 Nov 2019 16:00:00 GMT"`
+    #[cos(header = "x-cos-restore")]
+    pub restore: Option<String>,
+
+    /// 当恢复操作正在进行中时返回该响应头部，指示当前的恢复模式、恢复操作请求时间和恢复预期完成时间，
+    /// 例如`tier="standard"; request-date="Mon, 18 Nov 2019 09:34:50 GMT";expect-restore-date="Fri, 27 Dec 2019 08:20:00 GMT"`，
+    /// 有关恢复模式请参见 [POST Object restore](https://cloud.tencent.com/document/product/436/12633#.E8.AF.B7.E6.B1.82)
+    ///
+    /// > 说明：仅归档类型对象支持展示恢复预期完成时间，深度归档对象不支持展示恢复预期完成时间。
+    #[cos(header = "x-cos-restore-status")]
+    pub restore_status: Option<String>,
+
+    /// 对象的版本 ID，仅当对象是版本化存储桶时才会返回该头部
+    #[cos(header = "x-cos-version-id")]
+    pub version_id: Option<String>,
+
+    /// SSE 加密类型（自动识别），无加密时为 `None`
+    #[cos(skip)]
+    pub sse: Option<SseRespHeaderEnum>,
+}
+
+/// DELETE Object 响应
+#[derive(Debug, Clone, Default, FromResponseHeaders)]
+pub struct ObjectDeleteResponse {
+    /// 对象的版本 ID 或删除标记的版本 ID
+    #[cos(header = "x-cos-version-id")]
+    pub version_id: Option<String>,
+
+    /// * 当使用 versionId 请求参数指定删除标记的版本 ID 时，将返回此响应头部且值为 true，代表删除的版本 ID 对应的是一个删除标记
+    /// * 当未使用 versionId 请求参数，且指定对象所在的存储桶启用了版本控制时，将返回此响应头部且值为 true，代表该删除请求创建了一个删除标记作为对象的最新版本
+    #[cos(header = "x-cos-delete-marker")]
+    pub delete_marker: Option<bool>,
+}
+
+/// OPTIONS Object（CORS 预检）请求选项
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/436/8288>
+#[derive(Debug, Clone, Builder, CosOptions)]
+pub struct OptionsObjectOptions {
+    /// 发起 CORS 请求的来源域名
+    #[builder(into)]
+    #[cos(header = "origin")]
+    pub origin: String,
+
+    /// 发起 CORS 请求所用的 HTTP 方法
+    #[builder(into)]
+    #[cos(header = "access-control-request-method")]
+    pub access_control_request_method: String,
+
+    /// 发起 CORS 请求时使用的 HTTP 请求头部，不区分英文大小写，
+    /// 可使用英文逗号(,)分隔多个头部
+    #[builder(into)]
+    #[cos(header = "access-control-request-headers")]
+    pub access_control_request_headers: Option<String>,
+}
+
+/// OPTIONS Object（CORS 预检）响应
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/436/8288>
+#[derive(Debug, Clone, Default, FromResponseHeaders)]
+pub struct OptionsObjectResponse {
+    /// 允许发起 CORS 的域名，可能为 `*` 或请求头 Origin 中指定的域名
+    #[cos(header = "access-control-allow-origin")]
+    pub access_control_allow_origin: Option<String>,
+
+    /// 允许发起 CORS 请求所使用的方法，可使用英文逗号(,)分隔多个方法
+    #[cos(header = "access-control-allow-methods")]
+    pub access_control_allow_methods: Option<String>,
+
+    /// 允许浏览器获取的 CORS 请求中的 HTTP 响应头部，
+    /// 不区分英文大小写，可使用英文逗号(,)分隔多个头部
+    #[cos(header = "access-control-expose-headers")]
+    pub access_control_expose_headers: Option<String>,
+
+    /// CORS 配置有效时间（秒），在有效期内浏览器无须为同一请求再次发起预检请求
+    #[cos(header = "access-control-max-age")]
+    pub access_control_max_age: Option<u64>,
+
+    /// 允许发起 CORS 请求时使用的 HTTP 请求头部，
+    /// 不区分英文大小写，可使用英文逗号(,)分隔多个头部
+    #[cos(header = "access-control-allow-headers")]
+    pub access_control_allow_headers: Option<String>,
+}
+
+/// PUT Object - Copy 请求选项
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/436/10881>
+#[derive(Debug, Clone, Default, Builder, CosOptions)]
+pub struct ObjectCopyOptions {
+    /// 元数据处理方式。枚举值：
+    /// * `Copy`（默认）：复制源对象的元数据
+    /// * `Replaced`：使用本次请求中指定的新元数据
+    ///
+    /// 当目标与源为同一对象时，即用户试图修改元数据，必须为 `Replaced`。
+    #[builder(into)]
+    #[cos(header = "x-cos-metadata-directive")]
+    pub metadata_directive: Option<String>,
+
+    /// 当源对象在指定时间后被修改则执行复制，否则返回 412（Precondition Failed）
+    #[builder(into)]
+    #[cos(header = "x-cos-copy-source-if-modified-since")]
+    pub if_modified_since: Option<String>,
+
+    /// 当源对象在指定时间后未被修改则执行复制，否则返回 412（Precondition Failed）
+    #[builder(into)]
+    #[cos(header = "x-cos-copy-source-if-unmodified-since")]
+    pub if_unmodified_since: Option<String>,
+
+    /// 当源对象的 ETag 与指定值一致则执行复制，否则返回 412（Precondition Failed）
+    #[builder(into)]
+    #[cos(header = "x-cos-copy-source-if-match")]
+    pub if_match: Option<String>,
+
+    /// 当源对象的 ETag 与指定值不一致则执行复制，否则返回 412（Precondition Failed）
+    #[builder(into)]
+    #[cos(header = "x-cos-copy-source-if-none-match")]
+    pub if_none_match: Option<String>,
+
+    /// 对象存储类型（STANDARD / STANDARD_IA / ARCHIVE 等），默认值`STANDARD`
+    #[builder(into)]
+    #[cos(header = "x-cos-storage-class")]
+    pub storage_class: Option<String>,
+
+    /// 标签处理方式。枚举值：
+    /// * `Copy`（默认）：复制源对象的标签
+    /// * `Replaced`：使用本次请求中 `tagging` 指定的新标签
+    #[builder(into)]
+    #[cos(header = "x-cos-tagging-directive")]
+    pub tagging_directive: Option<String>,
+
+    /// 对象的标签集合（当 `tagging_directive` 为 `Replaced` 时生效），
+    /// 格式 `Key1=Value1&Key2=Value2`，Key 和 Value 需 URL 编码
+    #[builder(into)]
+    #[cos(header = "x-cos-tagging")]
+    pub tagging: Option<String>,
+
+    /// 针对未开启版本控制的存储桶，上传文件时，用于指定上传操作时是否禁止覆盖同名对象：
+    /// * 不携带 `x-cos-forbid-overwrite` 头部或指定为 `false` 时，默认覆盖同名 Object；
+    /// * 指定 `x-cos-forbid-overwrite` 为 `true` 时，表示禁止覆盖同名 Object。
+    ///
+    /// > 注意：
+    /// > 当存储桶的版本控制是开启状态时，`x-cos-forbid-overwrite` 请求头部设置无效，即允许覆盖同名对象。
+    #[cos(header = "x-cos-forbid-overwrite")]
+    pub forbid_overwrite: Option<bool>,
+
+    // —— 以下字段在 metadata_directive 为 Replaced 时生效 ——
+    /// RFC 2616 中定义的缓存指令，将作为目标对象元数据保存
+    #[builder(into)]
+    #[cos(header = "cache-control")]
+    pub cache_control: Option<String>,
+
+    /// RFC 2616 中定义的文件名称，将作为目标对象元数据保存
+    #[builder(into)]
+    #[cos(header = "content-disposition")]
+    pub content_disposition: Option<String>,
+
+    /// RFC 2616 中定义的编码格式，将作为目标对象元数据保存
+    #[builder(into)]
+    #[cos(header = "content-encoding")]
+    pub content_encoding: Option<String>,
+
+    /// RFC 2616 中定义的内容类型（MIME），将作为目标对象元数据保存
+    #[builder(into)]
+    #[cos(header = "content-type")]
+    pub content_type: Option<String>,
+
+    /// RFC 2616 中定义的缓存失效时间，将作为目标对象元数据保存
+    #[builder(into)]
+    #[cos(header = "expires")]
+    pub expires: Option<String>,
+
+    /// 自定义元数据：每个键值对写入 `x-cos-meta-{key}` 请求头
+    #[cos(header_prefix = "x-cos-meta-")]
+    pub metadata: Option<BTreeMap<String, String>>,
+
+    /// ACL 权限设置
+    #[builder(into)]
+    #[cos(flatten)]
+    pub acl: Option<AclHeaderOptions>,
+
+    /// 服务端加密方式（SSE-COS / SSE-KMS / SSE-C 三选一）
+    #[builder(into)]
+    #[cos(flatten)]
+    pub sse: Option<SseHeaderOptions>,
+
+    /// 服务端加密算法，目前仅支持 AES256
+    ///
+    /// > 如果源对象使用了服务端加密且加密方式为 SSE-C 时，则需要指定来解密源对象
+    #[builder(into)]
+    #[cos(header = "x-cos-copy-source-server-side-encryption-customer-algorithm")]
+    pub source_sse_custom_algorithm: Option<String>,
+
+    /// 服务端加密密钥的 Base64编码，例如`MDEyMzQ1Njc4OUFCQ0RFRjAxMjM0NTY3ODlBQkNERUY=`
+    ///
+    /// > 源对象使用 SSE-C 时，此头部是必选项
+    #[builder(into)]
+    #[cos(header = "x-cos-copy-source-server-side-encryption-customer-key")]
+    pub source_sse_custom_key: Option<String>,
+
+    /// 服务端加密密钥的 MD5哈希值，使用 Base64 编码。
+    /// 例如 `U5L61r7jcwdNvT7frmUG8g==`
+    ///
+    /// > 源对象使用 SSE-C 时，此头部是必选项
+    #[builder(into)]
+    #[cos(header = "x-cos-copy-source-server-side-encryption-customer-key-md5")]
+    pub source_sse_custom_key_md5: Option<String>,
+}
+
+/// PUT Object - Copy 响应体
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/436/10881>
+#[derive(Debug, Clone, Default, serde::Deserialize)]
+#[serde(rename = "CopyObjectResult")]
+pub struct CopyObjectResult {
+    /// 对象的 ETag，为对象内容的 MD5 摘要
+    #[serde(rename = "ETag", default)]
+    pub etag: String,
+
+    /// 对象的 CRC64 值
+    #[serde(rename = "CRC64", default)]
+    pub crc64: Option<String>,
+
+    /// 对象最后修改时间（ISO 8601 格式）
+    #[serde(rename = "LastModified", default)]
+    pub last_modified: String,
+
+    /// 对象的版本 ID（仅当目标存储桶启用版本控制时返回）
+    #[serde(rename = "VersionId", default)]
+    pub version_id: Option<String>,
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -328,6 +715,68 @@ mod tests {
             "AES256"
         );
         assert!(!parts.headers.contains_key("x-cos-server-side-encryption"));
+        Ok(())
+    }
+
+    #[test]
+    fn test_sse_resp_detect_cos() -> CosResult<()> {
+        let mut headers = http::HeaderMap::new();
+        headers.insert("x-cos-server-side-encryption", "AES256".parse().unwrap());
+
+        match detect_sse(&headers)? {
+            Some(SseRespHeaderEnum::SseCos(h)) => {
+                assert_eq!(h.encryption.as_deref(), Some("AES256"));
+            }
+            other => panic!("expected SseCos, got {other:?}"),
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn test_sse_resp_detect_kms() -> CosResult<()> {
+        let mut headers = http::HeaderMap::new();
+        headers.insert("x-cos-server-side-encryption", "cos/kms".parse().unwrap());
+        headers.insert(
+            "x-cos-server-side-encryption-cos-kms-key-id",
+            "key-123".parse().unwrap(),
+        );
+
+        match detect_sse(&headers)? {
+            Some(SseRespHeaderEnum::SseKms(h)) => {
+                assert_eq!(h.encryption.as_deref(), Some("cos/kms"));
+                assert_eq!(h.kms_key_id.as_deref(), Some("key-123"));
+            }
+            other => panic!("expected SseKms, got {other:?}"),
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn test_sse_resp_detect_customer() -> CosResult<()> {
+        let mut headers = http::HeaderMap::new();
+        headers.insert(
+            "x-cos-server-side-encryption-customer-algorithm",
+            "AES256".parse().unwrap(),
+        );
+        headers.insert(
+            "x-cos-server-side-encryption-customer-key-md5",
+            "md5hash".parse().unwrap(),
+        );
+
+        match detect_sse(&headers)? {
+            Some(SseRespHeaderEnum::SseC(h)) => {
+                assert_eq!(h.customer_algorithm.as_deref(), Some("AES256"));
+                assert_eq!(h.customer_key_md5.as_deref(), Some("md5hash"));
+            }
+            other => panic!("expected SseC, got {other:?}"),
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn test_sse_resp_none_when_no_sse_headers() -> CosResult<()> {
+        let headers = http::HeaderMap::new();
+        assert!(detect_sse(&headers)?.is_none());
         Ok(())
     }
 }

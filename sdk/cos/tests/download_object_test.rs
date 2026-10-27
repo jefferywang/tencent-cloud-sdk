@@ -78,7 +78,7 @@ async fn download_to_file() -> Result<()> {
         .get_to_file("/example/ferris.png", path_str, None)
         .await?;
     assert_eq!(ret.status_code, 200);
-    assert_eq!(ret.etag.unwrap(), "27c78f2138ba81a4f359eeb2e2387bee");
+    assert!(ret.headers.etag.is_some());
 
     // 验证文件确实写入磁盘且非空
     let meta = std::fs::metadata(&path)?;

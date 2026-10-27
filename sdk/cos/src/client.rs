@@ -263,6 +263,11 @@ impl CosClient {
             .build())
     }
 
+    /// 无选项版本的 [`build_request`](Self::build_request)，只需 URL 和方法。
+    pub(crate) fn simple_request(&self, url: Url, method: Method) -> CosRequest {
+        CosRequest::builder().url(url).method(method).build()
+    }
+
     /// 执行请求并将 XML 响应体解析为 `R`
     pub(crate) async fn execute<R: DeserializeOwned>(
         &self,
@@ -299,6 +304,14 @@ impl CosClient {
         req: CosRequest,
     ) -> CosResult<CosResponse<R>> {
         CosResponse::from_headers(self.send(&req).await?).await
+    }
+
+    /// 发送无签名请求（不带 Authorization / security-token）
+    ///
+    /// 用于 OPTIONS 预检请求等浏览器自动发起、不携带签名的场景。
+    pub(crate) async fn send_unsigned(&self, req: &CosRequest) -> CosResult<Response> {
+        let request = reqwest::Request::try_from(req)?;
+        Ok(self.http_client.execute(request).await?)
     }
 
     /// 发送请求（带重试）

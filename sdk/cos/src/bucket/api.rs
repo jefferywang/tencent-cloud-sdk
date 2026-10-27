@@ -1,7 +1,7 @@
 use http::Method;
 
 use crate::{
-    CosError, CosRequest, CosResponse, CosResult,
+    CosError, CosResponse, CosResult,
     bucket::{
         BucketGetObjectVersionsOptions, BucketGetObjectVersionsResult, BucketGetObjectsOptions,
         BucketHeadResult, BucketPutOptions, BucketService, ListBucketResult,
@@ -59,7 +59,7 @@ impl<'a> BucketService<'a> {
     /// - 404: 不存在
     pub async fn head(&self) -> CosResult<CosResponse<BucketHeadResult>> {
         let url = self.client.bucket_url()?.clone();
-        let request = CosRequest::builder().url(url).method(Method::HEAD).build();
+        let request = self.client.simple_request(url, Method::HEAD);
         self.client.execute_headers(request).await
     }
 
@@ -83,10 +83,7 @@ impl<'a> BucketService<'a> {
     /// 注意：Bucket 必须为空才能删除
     pub async fn delete(&self) -> CosResult<CosResponse<()>> {
         let url = self.client.bucket_url()?.clone();
-        let request = CosRequest::builder()
-            .url(url)
-            .method(Method::DELETE)
-            .build();
+        let request = self.client.simple_request(url, Method::DELETE);
         self.client.execute_empty(request).await
     }
 

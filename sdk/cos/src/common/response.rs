@@ -2,10 +2,60 @@ use bytes::Bytes;
 use reqwest::Response;
 use serde::de::DeserializeOwned;
 
-use crate::{
-    CosResult, ErrorResponse, FromResponseHeaders,
-    helper::{get_content_length, get_crc64, get_etag, get_request_id},
-};
+use crate::{CosResult, ErrorResponse, FromResponseHeaders};
+
+/// COS 响应通用头部信息
+///
+/// 通过 `FromResponseHeaders` 派生宏自动从 HTTP 响应头提取，涵盖 COS 所有 API
+/// 共有的标准 HTTP 头和 `x-cos-*` 扩展头。
+///
+/// 位于 [`CosResponse::headers`] 字段中，所有 API 的调用方均可访问。
+#[derive(Debug, Clone, Default, FromResponseHeaders)]
+pub struct ResponseMeta {
+    /// RFC 2616 中定义的 HTTP 响应内容长度（字节）
+    #[cos(header = "content-length")]
+    pub content_length: Option<u64>,
+
+    /// RFC 2616 中定义的 HTTP 响应内容类型（MIME）
+    #[cos(header = "content-type")]
+    pub content_type: Option<String>,
+
+    /// RFC 2616 中定义，表明响应完成后是否关闭网络连接（keep-alive / close）
+    #[cos(header = "connection")]
+    pub connection: Option<String>,
+
+    /// RFC 1123 中定义的 GMT 格式服务端响应时间
+    #[cos(header = "date")]
+    pub date: Option<String>,
+
+    /// 对象的 ETag（实体标签），格式为带双引号的 ASCII 字符串
+    #[cos(header = "etag")]
+    pub etag: Option<String>,
+
+    /// 对象最近一次上传的时间
+    #[cos(header = "last-modified")]
+    pub last_modified: Option<String>,
+
+    /// 服务器名称，默认为 `tencent-cos`
+    #[cos(header = "server")]
+    pub server: Option<String>,
+
+    /// RFC 2616 中定义的传输编码格式
+    #[cos(header = "transfer-encoding")]
+    pub transfer_encoding: Option<String>,
+
+    /// 对象的 CRC64 校验值
+    #[cos(header = "x-cos-hash-crc64ecma")]
+    pub crc64: Option<u64>,
+
+    /// 请求 ID，每次请求由服务端自动生成
+    #[cos(header = "x-cos-request-id")]
+    pub request_id: Option<String>,
+
+    /// 请求出错时的追踪 ID
+    #[cos(header = "x-cos-trace-id")]
+    pub trace_id: Option<String>,
+}
 
 /// COS 响应（包含 HTTP 响应元信息）
 ///
@@ -17,38 +67,8 @@ pub struct CosResponse<T> {
     pub data: T,
     /// HTTP 状态码
     pub status_code: u16,
-    /// 请求 ID
-    pub request_id: String,
-    /// 内容长度
-    pub content_length: Option<u64>,
-    /// ETag
-    pub etag: Option<String>,
-    /// CRC64
-    pub crc64: Option<String>,
-}
-
-/// 响应元信息
-///
-/// `Response::bytes()` 会消耗 `Response`，因此需在读取响应体之前先从响应头中提取。
-struct ResponseMeta {
-    status_code: u16,
-    request_id: String,
-    content_length: Option<u64>,
-    etag: Option<String>,
-    crc64: Option<String>,
-}
-
-impl ResponseMeta {
-    fn from_response(resp: &Response) -> Self {
-        let headers = resp.headers();
-        Self {
-            status_code: resp.status().as_u16(),
-            request_id: get_request_id(headers),
-            content_length: get_content_length(headers),
-            etag: get_etag(headers),
-            crc64: get_crc64(headers),
-        }
-    }
+    /// 响应头部元信息
+    pub headers: ResponseMeta,
 }
 
 /// 非 2xx 时转换为 COS 错误
@@ -64,14 +84,11 @@ pub(crate) async fn ensure_success(resp: Response) -> CosResult<Response> {
 }
 
 impl<T> CosResponse<T> {
-    fn new(meta: ResponseMeta, data: T) -> Self {
+    fn new(status_code: u16, headers: ResponseMeta, data: T) -> Self {
         Self {
             data,
-            status_code: meta.status_code,
-            request_id: meta.request_id,
-            content_length: meta.content_length,
-            etag: meta.etag,
-            crc64: meta.crc64,
+            status_code,
+            headers,
         }
     }
 
@@ -81,21 +98,22 @@ impl<T> CosResponse<T> {
         parse: impl FnOnce(Bytes) -> CosResult<T>,
     ) -> CosResult<Self> {
         let resp = ensure_success(resp).await?;
-        let meta = ResponseMeta::from_response(&resp);
+        let status_code = resp.status().as_u16();
+        let meta = ResponseMeta::from_headers(resp.headers())?;
         #[cfg(feature = "tracing")]
-        let headers = resp.headers().clone();
+        let raw_headers = resp.headers().clone();
         let body = resp.bytes().await?;
         #[cfg(feature = "tracing")]
         tracing::trace!(
-            status = meta.status_code,
-            headers = ?headers,
+            status = status_code,
+            headers = ?raw_headers,
             body = %crate::telemetry::body_log(
-                headers.get("content-type").and_then(|v| v.to_str().ok()),
+                raw_headers.get("content-type").and_then(|v| v.to_str().ok()),
                 &body,
             ),
             "COS 响应"
         );
-        Ok(Self::new(meta, parse(body)?))
+        Ok(Self::new(status_code, meta, parse(body)?))
     }
 
     /// 从响应头解析数据，不读取响应体，如 HeadBucket、HeadObject
@@ -107,14 +125,16 @@ impl<T> CosResponse<T> {
         T: FromResponseHeaders,
     {
         let resp = ensure_success(resp).await?;
+        let status_code = resp.status().as_u16();
+        let meta = ResponseMeta::from_headers(resp.headers())?;
         let data = T::from_headers(resp.headers())?;
         #[cfg(feature = "tracing")]
         tracing::trace!(
-            status = resp.status().as_u16(),
+            status = status_code,
             headers = ?resp.headers(),
             "COS 响应（仅头部）"
         );
-        Ok(Self::new(ResponseMeta::from_response(&resp), data))
+        Ok(Self::new(status_code, meta, data))
     }
 }
 
@@ -136,13 +156,24 @@ impl CosResponse<()> {
     /// 无响应体，如 PutObject、DeleteObject、HeadObject
     pub(crate) async fn from_empty(resp: Response) -> CosResult<Self> {
         let resp = ensure_success(resp).await?;
+        let status_code = resp.status().as_u16();
+        let meta = ResponseMeta::from_headers(resp.headers())?;
         #[cfg(feature = "tracing")]
         tracing::trace!(
-            status = resp.status().as_u16(),
+            status = status_code,
             headers = ?resp.headers(),
             "COS 响应（无响应体）"
         );
-        Ok(Self::new(ResponseMeta::from_response(&resp), ()))
+        Ok(Self::new(status_code, meta, ()))
+    }
+
+    /// 从已提取的 `HeaderMap` 构造（用于流式 API 等已消费响应体的场景）
+    pub(crate) fn from_header_map(
+        status_code: u16,
+        raw_headers: &http::HeaderMap,
+    ) -> CosResult<Self> {
+        let meta = ResponseMeta::from_headers(raw_headers)?;
+        Ok(Self::new(status_code, meta, ()))
     }
 }
 
@@ -174,10 +205,10 @@ mod tests {
 
     fn assert_meta<T>(resp: &CosResponse<T>, content_length: u64) {
         assert_eq!(resp.status_code, 200);
-        assert_eq!(resp.request_id, "req-123");
-        assert_eq!(resp.content_length, Some(content_length));
-        assert_eq!(resp.etag.as_deref(), Some("abc"));
-        assert_eq!(resp.crc64.as_deref(), Some("123456"));
+        assert_eq!(resp.headers.request_id.as_deref(), Some("req-123"));
+        assert_eq!(resp.headers.content_length, Some(content_length));
+        assert_eq!(resp.headers.etag.as_deref(), Some("\"abc\""));
+        assert_eq!(resp.headers.crc64, Some(123456));
     }
 
     #[tokio::test]
