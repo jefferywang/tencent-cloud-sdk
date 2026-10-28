@@ -1,11 +1,13 @@
 use anyhow::Result;
+use futures_util::StreamExt;
 use tencent_cloud_cos::{
     is_not_found_error,
     object::{
         CasJobParameters, DeleteMultipleObjectsRequest, DeleteObjectIdentifier, ObjectCopyOptions,
         ObjectGetOptions, ObjectPutOptions, RestoreObjectRequest, SelectCsvInput, SelectCsvOutput,
-        SelectInputSerialization, SelectJsonInput, SelectJsonOutput, SelectObjectContentRequest,
-        SelectOutputSerialization, SelectParquetInput,
+        SelectInputSerialization, SelectJsonInput, SelectJsonOutput, SelectObjectContentEvent,
+        SelectObjectContentRequest, SelectOutputSerialization, SelectParquetInput,
+        SelectRequestProgress,
     },
 };
 
@@ -214,6 +216,77 @@ async fn select_csv_object() -> Result<()> {
     let payload = String::from_utf8(resp.data.payload.to_vec())?;
     assert_select_alice_only(&payload);
     assert!(resp.data.stats.is_some());
+
+    client.object().delete(&key, None).await?;
+    Ok(())
+}
+
+/// 流式 Select：增量消费 Records / End。
+#[tokio::test]
+async fn select_csv_object_stream() -> Result<()> {
+    common::init_tracing();
+    let client = common::get_client()?;
+
+    let key = format!("example/select_stream_{}.csv", std::process::id());
+    client
+        .object()
+        .put_file(&key, common::fixture("example.csv"), None)
+        .await?;
+
+    let resp = client
+        .object()
+        .select_stream(
+            &key,
+            SelectObjectContentRequest::builder()
+                .expression("SELECT s.name, s.age FROM COSObject s WHERE cast(s.age as int) > 26")
+                .input_serialization(
+                    SelectInputSerialization::builder()
+                        .compression_type("NONE")
+                        .csv(
+                            SelectCsvInput::builder()
+                                .file_header_info("USE")
+                                .record_delimiter("\n")
+                                .field_delimiter(",")
+                                .build(),
+                        )
+                        .build(),
+                )
+                .output_serialization(
+                    SelectOutputSerialization::builder()
+                        .csv(
+                            SelectCsvOutput::builder()
+                                .quote_fields("ASNEEDED")
+                                .record_delimiter("\n")
+                                .field_delimiter(",")
+                                .build(),
+                        )
+                        .build(),
+                )
+                .request_progress(SelectRequestProgress::builder().enabled(true).build())
+                .build(),
+        )
+        .await?;
+
+    assert_eq!(resp.status_code, 200);
+
+    let mut payload = Vec::new();
+    let mut saw_end = false;
+    let mut stream = resp.data;
+    while let Some(ev) = stream.next().await {
+        match ev? {
+            SelectObjectContentEvent::Records(chunk) => payload.extend_from_slice(&chunk),
+            SelectObjectContentEvent::Progress(_) => {}
+            SelectObjectContentEvent::Stats(_) => {}
+            SelectObjectContentEvent::End => {
+                saw_end = true;
+                break;
+            }
+        }
+    }
+
+    assert!(saw_end);
+    let payload = String::from_utf8(payload)?;
+    assert_select_alice_only(&payload);
 
     client.object().delete(&key, None).await?;
     Ok(())

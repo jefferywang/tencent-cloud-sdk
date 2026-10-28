@@ -212,7 +212,7 @@ fn post_object_sign(secret_key: &str, key_time: &str, policy_json: &str) -> (Str
 
 /// POST Object 鉴权结果
 ///
-/// 包含所有需要注入到 multipart 表单的签名字段，可直接遍历 [`fields`] 写入表单。
+/// 包含所有需要注入到 multipart 表单的签名字段，可直接遍历 \[`fields`\] 写入表单。
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/436/14690>
 #[derive(Debug, Clone)]

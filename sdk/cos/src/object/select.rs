@@ -2,8 +2,15 @@
 //!
 //! 官方文档：<https://cloud.tencent.com/document/product/436/37641>
 
+use std::{
+    collections::HashMap,
+    pin::Pin,
+    task::{Context, Poll},
+};
+
 use bon::Builder;
-use bytes::{Buf, Bytes};
+use bytes::{Bytes, BytesMut};
+use futures_util::Stream;
 use serde::{Serialize, Serializer};
 
 use crate::{CosError, CosResult, helper::cal_crc32};
@@ -244,7 +251,7 @@ pub struct SelectStats {
     pub bytes_returned: u64,
 }
 
-/// SELECT Object Content 解析后的结果
+/// SELECT Object Content 解析后的结果（聚合全部事件）
 #[derive(Debug, Clone, Default)]
 pub struct SelectObjectContentResult {
     /// 所有 Records 事件拼接后的检索结果
@@ -255,25 +262,190 @@ pub struct SelectObjectContentResult {
     pub stats: Option<SelectStats>,
 }
 
-/// 解析 COS Select 事件流响应体
-pub(crate) fn parse_select_event_stream(body: &[u8]) -> CosResult<SelectObjectContentResult> {
-    let mut cursor = body;
-    let mut payload = Vec::new();
-    let mut progress = Vec::new();
-    let mut stats = None;
-    let mut ended = false;
+/// SELECT 事件流中的单条业务事件
+///
+/// Cont（保活）帧会被解码器静默跳过，不会出现在此枚举中。
+#[derive(Debug, Clone)]
+pub enum SelectObjectContentEvent {
+    /// 检索结果数据（可能是多行或部分行，需由调用方自行拼接）
+    Records(Bytes),
+    /// 周期性查询进度
+    Progress(SelectProgress),
+    /// 查询统计（通常出现在 End 之前）
+    Stats(SelectStats),
+    /// 查询正常结束
+    End,
+}
 
-    while !cursor.is_empty() {
-        if cursor.len() < 12 {
-            return Err(CosError::Internal(
-                "select event stream truncated at prelude".into(),
-            ));
+/// COS Select 事件流（边读边解析）
+///
+/// 由 [`ObjectService::select_stream`](crate::object::ObjectService::select_stream) 返回。
+///
+/// 实现 [`Stream`]，`Item = CosResult<SelectObjectContentEvent>`：
+/// * 成功时依次产出 Records / Progress / Stats / End
+/// * Cont（保活）帧不会出现在流中
+/// * 协议错误、CRC 失败或服务端 Select 错误以 `Err` 形式返回，之后流结束
+///
+/// 小结果或不需要增量处理时，可使用 [`collect_result`](Self::collect_result)
+/// 或 [`ObjectService::select`](crate::object::ObjectService::select) 一次取回聚合结果。
+pub struct SelectObjectContentStream {
+    body: Pin<Box<dyn Stream<Item = Result<Bytes, reqwest::Error>> + Send>>,
+    decoder: SelectFrameDecoder,
+    done: bool,
+}
+
+impl std::fmt::Debug for SelectObjectContentStream {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SelectObjectContentStream")
+            .field("done", &self.done)
+            .field("buffered", &self.decoder.buf.len())
+            .field("seen_end", &self.decoder.seen_end)
+            .finish_non_exhaustive()
+    }
+}
+
+impl SelectObjectContentStream {
+    pub(crate) fn new(
+        body: impl Stream<Item = Result<Bytes, reqwest::Error>> + Send + 'static,
+    ) -> Self {
+        Self {
+            body: Box::pin(body),
+            decoder: SelectFrameDecoder::new(),
+            done: false,
+        }
+    }
+
+    /// 消费本流并聚合为 [`SelectObjectContentResult`]
+    ///
+    /// 拼接全部 Records，收集 Progress，保留最后一次 Stats。
+    /// 等价于 [`ObjectService::select`](crate::object::ObjectService::select) 的结果部分。
+    pub async fn collect_result(mut self) -> CosResult<SelectObjectContentResult>
+    where
+        Self: Unpin,
+    {
+        use futures_util::StreamExt;
+
+        let mut payload = Vec::new();
+        let mut progress = Vec::new();
+        let mut stats = None;
+
+        while let Some(item) = self.next().await {
+            match item? {
+                SelectObjectContentEvent::Records(chunk) => payload.extend_from_slice(&chunk),
+                SelectObjectContentEvent::Progress(p) => progress.push(p),
+                SelectObjectContentEvent::Stats(s) => stats = Some(s),
+                SelectObjectContentEvent::End => break,
+            }
         }
 
-        let total_len = u32::from_be_bytes(cursor[0..4].try_into().unwrap()) as usize;
-        let headers_len = u32::from_be_bytes(cursor[4..8].try_into().unwrap()) as usize;
-        let prelude_crc = u32::from_be_bytes(cursor[8..12].try_into().unwrap());
-        let actual_prelude_crc = cal_crc32(&cursor[0..8]);
+        Ok(SelectObjectContentResult {
+            payload: Bytes::from(payload),
+            progress,
+            stats,
+        })
+    }
+}
+
+impl Stream for SelectObjectContentStream {
+    type Item = CosResult<SelectObjectContentEvent>;
+
+    fn poll_next(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Option<Self::Item>> {
+        let this = self.get_mut();
+        if this.done {
+            return Poll::Ready(None);
+        }
+
+        loop {
+            match this.decoder.try_next() {
+                Ok(DecodePoll::Event(ev)) => {
+                    if matches!(ev, SelectObjectContentEvent::End) {
+                        this.done = true;
+                    }
+                    return Poll::Ready(Some(Ok(ev)));
+                }
+                Ok(DecodePoll::NeedMore) => {}
+                Err(e) => {
+                    this.done = true;
+                    return Poll::Ready(Some(Err(e)));
+                }
+            }
+
+            match Pin::new(&mut this.body).poll_next(cx) {
+                Poll::Ready(Some(Ok(chunk))) => {
+                    this.decoder.push(chunk);
+                }
+                Poll::Ready(Some(Err(e))) => {
+                    this.done = true;
+                    return Poll::Ready(Some(Err(CosError::Http(e))));
+                }
+                Poll::Ready(None) => {
+                    this.done = true;
+                    return match this.decoder.finish_eof() {
+                        Ok(()) => Poll::Ready(None),
+                        Err(e) => Poll::Ready(Some(Err(e))),
+                    };
+                }
+                Poll::Pending => return Poll::Pending,
+            }
+        }
+    }
+}
+
+/// 帧解码结果
+enum DecodePoll {
+    NeedMore,
+    Event(SelectObjectContentEvent),
+}
+
+/// COS Select 事件流帧解码器（增量缓冲）
+#[derive(Debug, Default)]
+struct SelectFrameDecoder {
+    buf: BytesMut,
+    seen_end: bool,
+}
+
+impl SelectFrameDecoder {
+    fn new() -> Self {
+        Self::default()
+    }
+
+    fn push(&mut self, chunk: impl AsRef<[u8]>) {
+        self.buf.extend_from_slice(chunk.as_ref());
+    }
+
+    /// 尝试解码下一条业务事件；Cont 帧会被跳过。
+    ///
+    /// - [`DecodePoll::NeedMore`]：缓冲不足，需继续喂数据
+    /// - [`DecodePoll::Event`]：得到一条事件
+    fn try_next(&mut self) -> CosResult<DecodePoll> {
+        if self.seen_end {
+            return Ok(DecodePoll::NeedMore);
+        }
+
+        loop {
+            match self.try_decode_message()? {
+                None => return Ok(DecodePoll::NeedMore),
+                Some(None) => continue, // Cont
+                Some(Some(ev)) => {
+                    if matches!(ev, SelectObjectContentEvent::End) {
+                        self.seen_end = true;
+                    }
+                    return Ok(DecodePoll::Event(ev));
+                }
+            }
+        }
+    }
+
+    /// `Ok(None)` = 需要更多字节；`Ok(Some(None))` = Cont；`Ok(Some(Some(ev)))` = 业务事件
+    fn try_decode_message(&mut self) -> CosResult<Option<Option<SelectObjectContentEvent>>> {
+        if self.buf.len() < 12 {
+            return Ok(None);
+        }
+
+        let total_len = u32::from_be_bytes(self.buf[0..4].try_into().unwrap()) as usize;
+        let headers_len = u32::from_be_bytes(self.buf[4..8].try_into().unwrap()) as usize;
+        let prelude_crc = u32::from_be_bytes(self.buf[8..12].try_into().unwrap());
+        let actual_prelude_crc = cal_crc32(&self.buf[0..8]);
         if actual_prelude_crc != prelude_crc {
             return Err(CosError::Crc32Mismatch {
                 expected: prelude_crc,
@@ -281,14 +453,16 @@ pub(crate) fn parse_select_event_stream(body: &[u8]) -> CosResult<SelectObjectCo
             });
         }
 
-        if total_len < 16 || cursor.len() < total_len {
+        if total_len < 16 {
             return Err(CosError::Internal(format!(
-                "select event stream truncated: need {total_len} bytes, have {}",
-                cursor.len()
+                "select event stream invalid total length: {total_len}"
             )));
         }
+        if self.buf.len() < total_len {
+            return Ok(None);
+        }
 
-        let message = &cursor[..total_len];
+        let message = self.buf.split_to(total_len).freeze();
         let message_crc = u32::from_be_bytes(message[total_len - 4..].try_into().unwrap());
         let actual_message_crc = cal_crc32(&message[..total_len - 4]);
         if actual_message_crc != message_crc {
@@ -304,63 +478,92 @@ pub(crate) fn parse_select_event_stream(body: &[u8]) -> CosResult<SelectObjectCo
                 "select event stream header length overflows message".into(),
             ));
         }
+
         let headers = parse_headers(&message[12..headers_end])?;
-        let payload_bytes = &message[headers_end..total_len - 4];
+        let payload = message.slice(headers_end..total_len - 4);
+        message_to_event(&headers, payload).map(Some)
+    }
 
-        let message_type = headers
-            .get(":message-type")
-            .map(String::as_str)
-            .unwrap_or("");
-        match message_type {
-            "error" => {
-                return Err(CosError::Select {
-                    code: headers
-                        .get(":error-code")
-                        .cloned()
-                        .unwrap_or_else(|| "Unknown".into()),
-                    message: headers.get(":error-message").cloned().unwrap_or_default(),
-                });
-            }
-            "event" => match headers.get(":event-type").map(String::as_str) {
-                Some("Records") => payload.extend_from_slice(payload_bytes),
-                Some("Cont") => {}
-                Some("Progress") => {
-                    progress.push(quick_xml::de::from_reader(payload_bytes)?);
-                }
-                Some("Stats") => {
-                    stats = Some(quick_xml::de::from_reader(payload_bytes)?);
-                }
-                Some("End") => ended = true,
-                Some(other) => {
-                    return Err(CosError::Internal(format!(
-                        "unknown select event-type: {other}"
-                    )));
-                }
-                None => {
-                    return Err(CosError::Internal(
-                        "select event missing :event-type header".into(),
-                    ));
-                }
-            },
-            other => {
-                return Err(CosError::Internal(format!(
-                    "unknown select message-type: {other}"
-                )));
-            }
+    /// HTTP body EOF 后调用：缓冲必须为空，且必须已经见过 End
+    fn finish_eof(&self) -> CosResult<()> {
+        if !self.buf.is_empty() {
+            return Err(CosError::Internal(format!(
+                "select event stream truncated: {} leftover bytes",
+                self.buf.len()
+            )));
         }
+        if !self.seen_end {
+            return Err(CosError::Internal(
+                "select event stream ended without End message".into(),
+            ));
+        }
+        Ok(())
+    }
+}
 
-        cursor.advance(total_len);
-        if ended {
-            break;
+/// 将单帧 headers + payload 转为业务事件；Cont 返回 `Ok(None)`
+fn message_to_event(
+    headers: &HashMap<String, String>,
+    payload: Bytes,
+) -> CosResult<Option<SelectObjectContentEvent>> {
+    let message_type = headers
+        .get(":message-type")
+        .map(String::as_str)
+        .unwrap_or("");
+    match message_type {
+        "error" => Err(CosError::Select {
+            code: headers
+                .get(":error-code")
+                .cloned()
+                .unwrap_or_else(|| "Unknown".into()),
+            message: headers.get(":error-message").cloned().unwrap_or_default(),
+        }),
+        "event" => match headers.get(":event-type").map(String::as_str) {
+            Some("Records") => Ok(Some(SelectObjectContentEvent::Records(payload))),
+            Some("Cont") => Ok(None),
+            Some("Progress") => Ok(Some(SelectObjectContentEvent::Progress(
+                quick_xml::de::from_reader(payload.as_ref())?,
+            ))),
+            Some("Stats") => Ok(Some(SelectObjectContentEvent::Stats(
+                quick_xml::de::from_reader(payload.as_ref())?,
+            ))),
+            Some("End") => Ok(Some(SelectObjectContentEvent::End)),
+            Some(other) => Err(CosError::Internal(format!(
+                "unknown select event-type: {other}"
+            ))),
+            None => Err(CosError::Internal(
+                "select event missing :event-type header".into(),
+            )),
+        },
+        other => Err(CosError::Internal(format!(
+            "unknown select message-type: {other}"
+        ))),
+    }
+}
+
+/// 解析完整响应体（单元测试辅助）
+#[cfg(test)]
+fn parse_select_event_stream(body: &[u8]) -> CosResult<SelectObjectContentResult> {
+    let mut decoder = SelectFrameDecoder::new();
+    decoder.push(body);
+
+    let mut payload = Vec::new();
+    let mut progress = Vec::new();
+    let mut stats = None;
+
+    loop {
+        match decoder.try_next()? {
+            DecodePoll::NeedMore => break,
+            DecodePoll::Event(SelectObjectContentEvent::Records(chunk)) => {
+                payload.extend_from_slice(&chunk);
+            }
+            DecodePoll::Event(SelectObjectContentEvent::Progress(p)) => progress.push(p),
+            DecodePoll::Event(SelectObjectContentEvent::Stats(s)) => stats = Some(s),
+            DecodePoll::Event(SelectObjectContentEvent::End) => break,
         }
     }
 
-    if !ended {
-        return Err(CosError::Internal(
-            "select event stream ended without End message".into(),
-        ));
-    }
-
+    decoder.finish_eof()?;
     Ok(SelectObjectContentResult {
         payload: Bytes::from(payload),
         progress,
@@ -368,12 +571,9 @@ pub(crate) fn parse_select_event_stream(body: &[u8]) -> CosResult<SelectObjectCo
     })
 }
 
-fn parse_headers(mut data: &[u8]) -> CosResult<std::collections::HashMap<String, String>> {
-    let mut headers = std::collections::HashMap::new();
+fn parse_headers(mut data: &[u8]) -> CosResult<HashMap<String, String>> {
+    let mut headers = HashMap::new();
     while !data.is_empty() {
-        if data.is_empty() {
-            break;
-        }
         let name_len = data[0] as usize;
         data = &data[1..];
         if data.len() < name_len + 3 {
@@ -558,5 +758,79 @@ mod tests {
             }
             other => panic!("unexpected error: {other:?}"),
         }
+    }
+
+    #[test]
+    fn test_decoder_across_chunks() -> CosResult<()> {
+        let mut body = Vec::new();
+        body.extend(build_select_message(
+            &[
+                (":message-type", "event"),
+                (":event-type", "Records"),
+                (":content-type", "text/csv"),
+            ],
+            b"hello",
+        ));
+        body.extend(build_select_message(
+            &[
+                (":message-type", "event"),
+                (":event-type", "Progress"),
+                (":content-type", "application/xml"),
+            ],
+            br#"<Progress><BytesScanned>1</BytesScanned><BytesProcessed>2</BytesProcessed><BytesReturned>3</BytesReturned></Progress>"#,
+        ));
+        body.extend(build_select_message(
+            &[(":message-type", "event"), (":event-type", "End")],
+            b"",
+        ));
+
+        let mut decoder = SelectFrameDecoder::new();
+        let mut events = Vec::new();
+        for chunk in body.chunks(7) {
+            decoder.push(chunk);
+            loop {
+                match decoder.try_next()? {
+                    DecodePoll::NeedMore => break,
+                    DecodePoll::Event(ev) => events.push(ev),
+                }
+            }
+        }
+        decoder.finish_eof()?;
+
+        assert_eq!(events.len(), 3);
+        match &events[0] {
+            SelectObjectContentEvent::Records(b) => assert_eq!(b.as_ref(), b"hello"),
+            other => panic!("expected Records, got {other:?}"),
+        }
+        match &events[1] {
+            SelectObjectContentEvent::Progress(p) => {
+                assert_eq!(p.bytes_scanned, 1);
+                assert_eq!(p.bytes_processed, 2);
+                assert_eq!(p.bytes_returned, 3);
+            }
+            other => panic!("expected Progress, got {other:?}"),
+        }
+        assert!(matches!(events[2], SelectObjectContentEvent::End));
+        Ok(())
+    }
+
+    #[test]
+    fn test_decoder_eof_without_end() {
+        let mut decoder = SelectFrameDecoder::new();
+        decoder.push(build_select_message(
+            &[
+                (":message-type", "event"),
+                (":event-type", "Records"),
+                (":content-type", "text/csv"),
+            ],
+            b"x",
+        ));
+        assert!(matches!(
+            decoder.try_next().unwrap(),
+            DecodePoll::Event(SelectObjectContentEvent::Records(_))
+        ));
+        assert!(matches!(decoder.try_next().unwrap(), DecodePoll::NeedMore));
+        let err = decoder.finish_eof().unwrap_err();
+        assert!(matches!(err, CosError::Internal(_)));
     }
 }

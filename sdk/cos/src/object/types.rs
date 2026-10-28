@@ -898,25 +898,25 @@ pub struct PostObjectOptions {
     #[cos(form = "acl")]
     pub acl: Option<String>,
 
-    /// 赋予被授权者读取对象的权限，格式为 id="[OwnerUin]"，例如 id="100000000001"，
+    /// 赋予被授权者读取对象的权限，格式为 id="\[OwnerUin\]"，例如 id="100000000001"，
     /// 可使用半角逗号（,）分隔多组被授权者，例如 `id="100000000001",id="100000000002"`
     #[builder(into)]
     #[cos(form = "x-cos-grant-read")]
     pub grant_read: Option<String>,
 
-    /// 赋予被授权者读取对象的访问控制列表（ACL）的权限，格式为 id="[OwnerUin]"，例如 id="100000000001"，
+    /// 赋予被授权者读取对象的访问控制列表（ACL）的权限，格式为 id="\[OwnerUin\]"，例如 id="100000000001"，
     /// 可使用半角逗号（,）分隔多组被授权者，例如 `id="100000000001",id="100000000002"`
     #[builder(into)]
     #[cos(form = "x-cos-grant-read-acp")]
     pub grant_read_acp: Option<String>,
 
-    /// 赋予被授权者写入对象的访问控制列表（ACL）的权限，格式为 id="[OwnerUin]"，例如 id="100000000001"，
+    /// 赋予被授权者写入对象的访问控制列表（ACL）的权限，格式为 id="\[OwnerUin\]"，例如 id="100000000001"，
     /// 可使用半角逗号（,）分隔多组被授权者，例如 `id="100000000001",id="100000000002"`
     #[builder(into)]
     #[cos(form = "x-cos-grant-write-acp")]
     pub grant_write_acp: Option<String>,
 
-    /// 赋予被授权者操作对象的所有权限，格式为 id="[OwnerUin]"，例如 id="100000000001"，
+    /// 赋予被授权者操作对象的所有权限，格式为 id="\[OwnerUin\]"，例如 id="100000000001"，
     /// 可使用半角逗号（,）分隔多组被授权者，例如 `id="100000000001",id="100000000002"`
     #[builder(into)]
     #[cos(form = "x-cos-grant-full-control")]
