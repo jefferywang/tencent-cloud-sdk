@@ -28,6 +28,13 @@ pub(crate) fn sha1_hex(data: &[u8]) -> String {
     hex::encode(hasher.finalize())
 }
 
+/// 计算 MD5 哈希并返回 Base64 编码（用于 Content-MD5 请求头）
+pub(crate) fn md5_base64(data: &[u8]) -> String {
+    use md5::{Digest as _, Md5};
+    let digest = Md5::digest(data);
+    base64::engine::general_purpose::STANDARD.encode(digest)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -51,5 +58,12 @@ mod tests {
         assert!(!result.is_empty());
         // HmacSHA1 产生 20 字节，Base64 编码后 28 字符
         assert_eq!(result.len(), 28);
+    }
+
+    #[test]
+    fn test_md5_base64() {
+        // MD5("hello") = 5d41402abc4b2a76b9719d911017c592
+        // Base64 = XUFAKrxLKna5cZ2REBfFkg==
+        assert_eq!(md5_base64(b"hello"), "XUFAKrxLKna5cZ2REBfFkg==");
     }
 }

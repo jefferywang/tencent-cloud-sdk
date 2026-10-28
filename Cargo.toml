@@ -22,6 +22,7 @@ hex = "0.4"
 hmac = "0.13"
 http = "1"
 jiff = { version = "0.2", default-features = false, features = ["std"] }
+md-5 = "0.11"
 percent-encoding = "2"
 proc-macro2 = "1"
 quick-xml = { version = "0.42", features = ["serialize", "overlapped-lists"] }

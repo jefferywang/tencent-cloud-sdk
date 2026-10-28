@@ -252,6 +252,7 @@ impl CosClient {
             headers,
             query,
             body,
+            ..
         } = RequestParts::from_options(opt)?;
 
         Ok(CosRequest::builder()
@@ -397,6 +398,71 @@ impl CosClient {
         tracing::debug!(status = %resp.status(), "COS 流式响应已返回");
 
         Ok(resp)
+    }
+
+    /// 发送 POST Object 表单请求（带重试）
+    ///
+    /// POST Object 使用独立的 policy 签名机制，不走统一的 Authorization 签名。
+    /// 每次重试都重新计算 policy + 签名并构建新 form。
+    ///
+    /// - 网络错误与 5xx 响应会按指数退避重试，最多 `retry_count` 次
+    /// - 返回的响应需由调用方检查状态码（通过 [`crate::ensure_success`]）
+    #[cfg_attr(
+        feature = "tracing",
+        tracing::instrument(
+            name = "cos.send_post_form",
+            skip_all,
+            fields(url = %url),
+        )
+    )]
+    pub(crate) async fn send_post_form<F>(&self, url: Url, mut build_form: F) -> CosResult<Response>
+    where
+        F: FnMut(&Credential, &crate::AuthTime) -> CosResult<reqwest::multipart::Form>,
+    {
+        #[cfg(feature = "tracing")]
+        tracing::trace!("POST Object 表单请求");
+
+        let mut attempt = 0;
+        loop {
+            let credential = self.credential_snapshot()?;
+            let auth_time = crate::AuthTime::new(self.config.sign_expire);
+            let form = build_form(&credential, &auth_time)?;
+
+            let request = self
+                .http_client
+                .post(url.clone())
+                .multipart(form)
+                .build()
+                .map_err(CosError::Http)?;
+
+            let can_retry = attempt < self.config.retry_count;
+
+            match self.http_client.execute(request).await {
+                Ok(resp) if can_retry && resp.status().is_server_error() => {
+                    #[cfg(feature = "tracing")]
+                    tracing::warn!(
+                        status = %resp.status(),
+                        attempt,
+                        "POST 表单请求服务端错误，准备重试"
+                    );
+                }
+                Err(_e) if can_retry => {
+                    #[cfg(feature = "tracing")]
+                    tracing::warn!(error = %_e, attempt, "POST 表单请求失败，准备重试");
+                }
+                result => {
+                    #[cfg(feature = "tracing")]
+                    match &result {
+                        Ok(resp) => tracing::debug!(status = %resp.status(), "POST 表单响应已返回"),
+                        Err(e) => tracing::error!(error = %e, "POST 表单请求最终失败"),
+                    }
+                    return Ok(result?);
+                }
+            }
+
+            attempt += 1;
+            tokio::time::sleep(self.retry_delay(attempt)).await;
+        }
     }
 
     /// 第 `attempt` 次重试前的等待时间：`retry_interval * 2^(attempt - 1)`

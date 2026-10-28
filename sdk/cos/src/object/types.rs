@@ -457,6 +457,152 @@ pub struct ObjectDeleteResponse {
     pub delete_marker: Option<bool>,
 }
 
+/// 批量删除中的单个对象标识
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/436/8289>
+#[derive(Debug, Clone, Builder, serde::Serialize)]
+pub struct DeleteObjectIdentifier {
+    /// 要删除的对象键（无需以 `/` 开头）
+    #[builder(into)]
+    #[serde(rename = "Key")]
+    pub key: String,
+
+    /// 版本 ID。启用版本控制且要删除指定版本时填写；未开启版本控制或需插入删除标记时无需指定
+    #[builder(into)]
+    #[serde(rename = "VersionId", skip_serializing_if = "Option::is_none")]
+    pub version_id: Option<String>,
+}
+
+impl From<String> for DeleteObjectIdentifier {
+    fn from(key: String) -> Self {
+        Self {
+            key,
+            version_id: None,
+        }
+    }
+}
+
+impl From<&str> for DeleteObjectIdentifier {
+    fn from(key: &str) -> Self {
+        Self {
+            key: key.to_string(),
+            version_id: None,
+        }
+    }
+}
+
+/// DELETE Multiple Objects 请求体
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/436/8289>
+///
+/// 单次请求最多删除 1000 个对象。
+#[derive(Debug, Clone, Builder, serde::Serialize)]
+#[serde(rename = "Delete")]
+pub struct DeleteMultipleObjectsRequest {
+    /// Quiet 模式：`true` 时响应仅包含删除失败的对象；`false`（默认）为 Verbose 模式，包含每个对象的删除结果
+    #[builder(default)]
+    #[serde(rename = "Quiet")]
+    pub quiet: bool,
+
+    /// 要删除的对象列表（最多 1000 个）
+    #[serde(rename = "Object")]
+    pub objects: Vec<DeleteObjectIdentifier>,
+}
+
+/// DELETE Multiple Objects 响应体
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/436/8289>
+#[derive(Debug, Clone, Default, serde::Deserialize)]
+#[serde(rename = "DeleteResult")]
+pub struct DeleteMultipleObjectsResult {
+    /// 删除成功的对象条目（Quiet 模式下不返回）
+    #[serde(rename = "Deleted", default)]
+    pub deleted: Vec<DeletedObject>,
+
+    /// 删除失败的对象条目
+    #[serde(rename = "Error", default)]
+    pub errors: Vec<DeleteObjectError>,
+}
+
+/// 批量删除中删除成功的对象条目
+#[derive(Debug, Clone, Default, serde::Deserialize)]
+pub struct DeletedObject {
+    /// 删除成功的对象键
+    #[serde(rename = "Key", default)]
+    pub key: String,
+
+    /// 仅当对该对象的删除创建了一个删除标记，或删除的是该对象的一个删除标记时才返回，固定为 `true`
+    #[serde(rename = "DeleteMarker", default)]
+    pub delete_marker: Option<bool>,
+
+    /// 创建或删除的删除标记的版本 ID
+    #[serde(rename = "DeleteMarkerVersionId", default)]
+    pub delete_marker_version_id: Option<String>,
+
+    /// 删除成功的版本 ID（仅当请求中指定了要删除对象的版本 ID 时返回）
+    #[serde(rename = "VersionId", default)]
+    pub version_id: Option<String>,
+}
+
+/// 批量删除中删除失败的对象条目
+#[derive(Debug, Clone, Default, serde::Deserialize)]
+pub struct DeleteObjectError {
+    /// 删除失败的对象键
+    #[serde(rename = "Key", default)]
+    pub key: String,
+
+    /// 删除失败的版本 ID（仅当请求中指定了版本 ID 时返回）
+    #[serde(rename = "VersionId", default)]
+    pub version_id: Option<String>,
+
+    /// 删除失败的错误码
+    #[serde(rename = "Code", default)]
+    pub code: String,
+
+    /// 删除失败的具体错误信息
+    #[serde(rename = "Message", default)]
+    pub message: String,
+}
+
+/// POST Object restore 请求体
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/436/12633>
+///
+/// 对归档存储 / 深度归档存储对象发起恢复（解冻），或恢复智能分层归档层 / 深度归档层对象。
+#[derive(Debug, Clone, Default, Builder, serde::Serialize)]
+#[serde(rename = "RestoreRequest")]
+pub struct RestoreObjectRequest {
+    /// 临时副本有效天数，取值 1–365。
+    ///
+    /// 归档存储 / 深度归档存储对象必填；智能分层归档层或深度归档层对象不需要指定。
+    #[serde(rename = "Days", skip_serializing_if = "Option::is_none")]
+    pub days: Option<u32>,
+
+    /// 恢复工作参数（取回模式等）
+    #[serde(rename = "CASJobParameters", skip_serializing_if = "Option::is_none")]
+    pub cas_job_parameters: Option<CasJobParameters>,
+}
+
+/// 恢复工作参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/436/12633>
+#[derive(Debug, Clone, Default, Builder, serde::Serialize)]
+pub struct CasJobParameters {
+    /// 恢复模式。不指定时默认 `Standard`。
+    ///
+    /// 归档存储 / 智能分层归档层：
+    /// * `Expedited`：快速取回（约 1–5 分钟）
+    /// * `Standard`：标准取回（约 3–5 小时）
+    /// * `Bulk`：批量取回（约 5–12 小时）
+    ///
+    /// 深度归档存储 / 智能分层深度归档层：
+    /// * `Standard`：标准取回（约 12–24 小时）
+    /// * `Bulk`：批量取回（约 24–48 小时）
+    #[builder(into)]
+    #[serde(rename = "Tier", skip_serializing_if = "Option::is_none")]
+    pub tier: Option<String>,
+}
+
 /// OPTIONS Object（CORS 预检）请求选项
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/436/8288>
@@ -643,7 +789,7 @@ pub struct CopyObjectResult {
 
     /// 对象的 CRC64 值
     #[serde(rename = "CRC64", default)]
-    pub crc64: Option<String>,
+    pub crc64: u64,
 
     /// 对象最后修改时间（ISO 8601 格式）
     #[serde(rename = "LastModified", default)]
@@ -652,6 +798,182 @@ pub struct CopyObjectResult {
     /// 对象的版本 ID（仅当目标存储桶启用版本控制时返回）
     #[serde(rename = "VersionId", default)]
     pub version_id: Option<String>,
+}
+
+/// POST Object 请求选项
+///
+/// 通过 HTML 表单（multipart/form-data）上传对象。
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/436/14690>
+///
+/// 注意：POST Object 不使用 COS 统一的 Authorization 请求签名，而是通过
+/// 表单中的 policy / q-sign-algorithm / q-ak / q-key-time / q-signature 字段
+/// 完成鉴权，SDK 会自动处理签名计算。
+#[derive(Debug, Clone, Default, Builder, CosOptions)]
+pub struct PostObjectOptions {
+    /// RFC 2616 缓存指令，作为对象元数据保存
+    #[builder(into)]
+    #[cos(form = "Cache-Control")]
+    pub cache_control: Option<String>,
+
+    /// RFC 2616 文件名称，作为对象元数据保存
+    #[builder(into)]
+    #[cos(form = "Content-Disposition")]
+    pub content_disposition: Option<String>,
+
+    /// RFC 2616 编码格式，作为对象元数据保存
+    #[builder(into)]
+    #[cos(form = "Content-Encoding")]
+    pub content_encoding: Option<String>,
+
+    /// RFC 2616 内容类型（MIME），作为对象元数据保存。
+    /// 注意：浏览器自动携带的 MIME 类型不会被 COS 使用，需显式指定。
+    #[builder(into)]
+    #[cos(form = "Content-Type")]
+    pub content_type: Option<String>,
+
+    /// RFC 2616 缓存失效时间，作为对象元数据保存
+    #[builder(into)]
+    #[cos(form = "Expires")]
+    pub expires: Option<String>,
+
+    /// 上传成功时重定向的目标 URL 地址，如果设置，那么在上传成功时将返回 HTTP 状态码为303（Redirect）及 Location 响应头部，
+    /// Location 响应头部的值为该字段指定的 URL 地址，并附加 bucket、key 和 etag 参数
+    #[builder(into)]
+    #[cos(form = "success_action_redirect")]
+    pub success_action_redirect: Option<String>,
+
+    /// 上传成功时返回的 HTTP 状态码：
+    /// * `200` — 返回 200 + 空响应体
+    /// * `201` — 返回 201 + XML 响应体（PostResponse）
+    /// * `204`（默认）— 返回 204 + 空响应体
+    ///
+    /// > 注意：如果指定了 `success_action_redirect` 字段，则此字段会被忽略。
+    #[builder(into)]
+    #[cos(form = "success_action_status")]
+    pub success_action_status: Option<String>,
+
+    /// 自定义元数据键值对，将作为 `x-cos-meta-{key}` 表单字段
+    ///
+    /// > **注意：**
+    /// > * 用户自定义元数据头部固定格式为 `x-cos-meta-[自定义后缀]`，其中自定义后缀支持减号（-）、数字、英文（a～z）。
+    /// > 英文字符的大写字母会被转成小写字母，不支持下划线（_）在内的其他字符。
+    /// > * 用户自定义元数据头部没有数量限制，单条大小限制2KB，所有 `x-cos-meta-[自定义后缀]` 头部的总大小不超过4KB。
+    #[cos(form_prefix = "x-cos-meta-")]
+    pub metadata: Option<BTreeMap<String, String>>,
+
+    /// 对象存储类型。枚举值请参见 [存储类型](https://cloud.tencent.com/document/product/436/33417) 文档，
+    /// 例如：`MAZ_STANDARD`、`MAZ_STANDARD_IA`、`INTELLIGENT_TIERING`、`MAZ_INTELLIGENT_TIERING`、
+    /// `STANDARD_IA`、`ARCHIVE`、`DEEP_ARCHIVE`
+    ///
+    /// 默认值：如果是单 AZ 存储桶，则默认为 `STANDARD`；如果是多 AZ 存储桶，则默认为 `MAZ_STANDARD`
+    #[builder(into)]
+    #[cos(form = "x-cos-storage-class")]
+    pub storage_class: Option<String>,
+
+    /// 针对本次上传进行流量控制的限速值，必须为数字，单位默认为 bit/s。限速值设置范围为819200 - 838860800，
+    /// 即800Kb/s-800Mb/s，如果超出该范围将返回400错误
+    #[cos(form = "x-cos-traffic-limit")]
+    pub traffic_limit: Option<u32>,
+
+    /// **针对未开启版本控制的存储桶**，上传文件时，用于指定上传操作时是否禁止覆盖同名对象：
+    /// * 不指定 `x-cos-forbid-overwrite` 或指定为 `false` 时，默认覆盖同名 Object
+    /// * 指定 `x-cos-forbid-overwrite` 为 `true` 时，表示禁止覆盖同名 Object
+    ///
+    /// > 注意：当存储桶的版本控制是开启状态时，`x-cos-forbid-overwrite` 设置无效，即允许覆盖同名对象。
+    #[builder(into)]
+    #[cos(form = "x-cos-forbid-overwrite")]
+    pub forbid_overwrite: Option<bool>,
+
+    /// 经过 Base64编码的文件内容 MD5哈希值，用于完整性检查，验证文件内容在传输过程中是否发生变化
+    #[builder(into)]
+    #[cos(form = "Content-MD5")]
+    pub content_md5: Option<String>,
+
+    /// 定义对象的访问控制列表（ACL）属性。枚举值请参见 ACL 概述 文档中对象的预设 ACL 部分，
+    /// 例如 `default`，`private`，`public-read` 等，默认为 `default`
+    ///
+    /// > 注意：如果您不需要进行对象 ACL 控制，请设置为 default 或者此项不进行设置，默认继承存储桶权限。
+    #[builder(into)]
+    #[cos(form = "acl")]
+    pub acl: Option<String>,
+
+    /// 赋予被授权者读取对象的权限，格式为 id="[OwnerUin]"，例如 id="100000000001"，
+    /// 可使用半角逗号（,）分隔多组被授权者，例如 `id="100000000001",id="100000000002"`
+    #[builder(into)]
+    #[cos(form = "x-cos-grant-read")]
+    pub grant_read: Option<String>,
+
+    /// 赋予被授权者读取对象的访问控制列表（ACL）的权限，格式为 id="[OwnerUin]"，例如 id="100000000001"，
+    /// 可使用半角逗号（,）分隔多组被授权者，例如 `id="100000000001",id="100000000002"`
+    #[builder(into)]
+    #[cos(form = "x-cos-grant-read-acp")]
+    pub grant_read_acp: Option<String>,
+
+    /// 赋予被授权者写入对象的访问控制列表（ACL）的权限，格式为 id="[OwnerUin]"，例如 id="100000000001"，
+    /// 可使用半角逗号（,）分隔多组被授权者，例如 `id="100000000001",id="100000000002"`
+    #[builder(into)]
+    #[cos(form = "x-cos-grant-write-acp")]
+    pub grant_write_acp: Option<String>,
+
+    /// 赋予被授权者操作对象的所有权限，格式为 id="[OwnerUin]"，例如 id="100000000001"，
+    /// 可使用半角逗号（,）分隔多组被授权者，例如 `id="100000000001",id="100000000002"`
+    #[builder(into)]
+    #[cos(form = "x-cos-grant-full-control")]
+    pub grant_full_control: Option<String>,
+
+    /// 服务端加密算法，支持 AES256、cos/kms
+    ///
+    /// 使用 SSE-COS 或 SSE-KMS 时，此字段为必选项
+    #[builder(into)]
+    #[cos(form = "x-cos-server-side-encryption")]
+    pub sse: Option<String>,
+
+    /// 服务端加密算法，支持 AES256
+    ///
+    /// 使用 SSE-C 时，此字段为必选项
+    #[builder(into)]
+    #[cos(form = "x-cos-server-side-encryption-customer-algorithm")]
+    pub sse_customer_algorithm: Option<String>,
+
+    /// 当 x-cos-server-side-encryption 值为 cos/kms 时，用于指定加密上下文，
+    /// 值为 JSON 格式加密上下文键值对的 Base64编码
+    /// 例如 `eyJhIjoiYXNkZmEiLCJiIjoiMTIzMzIxIn0=`
+    #[builder(into)]
+    #[cos(form = "x-cos-server-side-encryption-context")]
+    pub sse_context: Option<String>,
+
+    /// 服务端加密密钥的 Base64编码
+    /// 例如 `MDEyMzQ1Njc4OUFCQ0RFRjAxMjM0NTY3ODlBQkNERUY=`
+    #[builder(into)]
+    #[cos(form = "x-cos-server-side-encryption-customer-key")]
+    pub sse_customer_key: Option<String>,
+
+    /// 服务端加密密钥的 MD5哈希值，使用 Base64编码
+    /// 例如 `U5L61r7jcwdNvT7frmUG8g==`
+    #[builder(into)]
+    #[cos(form = "x-cos-server-side-encryption-customer-key-MD5")]
+    pub sse_customer_key_md5: Option<String>,
+}
+
+/// POST Object 响应头部
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/436/14690>
+#[derive(Debug, Clone, Default, FromResponseHeaders)]
+pub struct PostObjectResponse {
+    /// * 当使用 success_action_redirect 表单字段时，此响应头部的值为 success_action_redirect 指定的 URL 地址，
+    ///   并附加 bucket、key 和 etag 参数
+    /// * 当未使用 success_action_redirect 表单字段时，此响应头部的值为完整的对象访问 URL 地址。
+    #[cos(header = "location")]
+    pub location: Option<String>,
+
+    /// 对象的版本 ID（在启用版本控制的存储桶中上传对象时返回）
+    #[cos(header = "x-cos-version-id")]
+    pub version_id: Option<String>,
+
+    /// SSE 加密类型（自动识别），无加密时为 `None`
+    #[cos(skip)]
+    pub sse: Option<SseRespHeaderEnum>,
 }
 
 #[cfg(test)]
@@ -777,6 +1099,117 @@ mod tests {
     fn test_sse_resp_none_when_no_sse_headers() -> CosResult<()> {
         let headers = http::HeaderMap::new();
         assert!(detect_sse(&headers)?.is_none());
+        Ok(())
+    }
+
+    #[test]
+    fn test_delete_multiple_request_xml() -> CosResult<()> {
+        let req = DeleteMultipleObjectsRequest::builder()
+            .quiet(false)
+            .objects(vec![
+                DeleteObjectIdentifier::from("example-object-1.jpg"),
+                DeleteObjectIdentifier::builder()
+                    .key("example-object-2.jpg")
+                    .version_id("MTg0NDUxNzc2ODcwMjYyNjIwMTM")
+                    .build(),
+            ])
+            .build();
+        let xml = quick_xml::se::to_string(&req)?;
+        assert_eq!(
+            xml,
+            concat!(
+                "<Delete>",
+                "<Quiet>false</Quiet>",
+                "<Object><Key>example-object-1.jpg</Key></Object>",
+                "<Object><Key>example-object-2.jpg</Key>",
+                "<VersionId>MTg0NDUxNzc2ODcwMjYyNjIwMTM</VersionId></Object>",
+                "</Delete>",
+            )
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn test_delete_multiple_result_xml() -> CosResult<()> {
+        let xml = r#"<DeleteResult>
+            <Deleted>
+                <Key>example-object-1.jpg</Key>
+                <DeleteMarker>true</DeleteMarker>
+                <DeleteMarkerVersionId>MTg0NDUxNzc2ODQ2NjU3ODM4NTc</DeleteMarkerVersionId>
+            </Deleted>
+            <Deleted>
+                <Key>example-object-2.jpg</Key>
+                <VersionId>MTg0NDUxNzc2ODcwMjYyNjIwMTM</VersionId>
+            </Deleted>
+            <Error>
+                <Key>example-object-4.jpg</Key>
+                <VersionId>MTg0NDUxNzc2ODQ2NjQ0NjI0MDQ</VersionId>
+                <Code>PathConflict</Code>
+                <Message>Path conflict.</Message>
+            </Error>
+        </DeleteResult>"#;
+        let result: DeleteMultipleObjectsResult = quick_xml::de::from_str(xml)?;
+        assert_eq!(result.deleted.len(), 2);
+        assert_eq!(result.deleted[0].key, "example-object-1.jpg");
+        assert_eq!(result.deleted[0].delete_marker, Some(true));
+        assert_eq!(
+            result.deleted[0].delete_marker_version_id.as_deref(),
+            Some("MTg0NDUxNzc2ODQ2NjU3ODM4NTc")
+        );
+        assert_eq!(result.deleted[1].key, "example-object-2.jpg");
+        assert_eq!(
+            result.deleted[1].version_id.as_deref(),
+            Some("MTg0NDUxNzc2ODcwMjYyNjIwMTM")
+        );
+        assert_eq!(result.errors.len(), 1);
+        assert_eq!(result.errors[0].key, "example-object-4.jpg");
+        assert_eq!(result.errors[0].code, "PathConflict");
+        assert_eq!(result.errors[0].message, "Path conflict.");
+        Ok(())
+    }
+
+    #[test]
+    fn test_delete_multiple_result_quiet_empty() -> CosResult<()> {
+        let result: DeleteMultipleObjectsResult = quick_xml::de::from_str("<DeleteResult/>")?;
+        assert!(result.deleted.is_empty());
+        assert!(result.errors.is_empty());
+        Ok(())
+    }
+
+    #[test]
+    fn test_restore_request_xml_archive() -> CosResult<()> {
+        let req = RestoreObjectRequest::builder()
+            .days(1)
+            .cas_job_parameters(CasJobParameters::builder().tier("Expedited").build())
+            .build();
+        let xml = quick_xml::se::to_string(&req)?;
+        assert_eq!(
+            xml,
+            concat!(
+                "<RestoreRequest>",
+                "<Days>1</Days>",
+                "<CASJobParameters><Tier>Expedited</Tier></CASJobParameters>",
+                "</RestoreRequest>",
+            )
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn test_restore_request_xml_intelligent_tiering() -> CosResult<()> {
+        // 智能分层归档层：只需 Tier，不指定 Days
+        let req = RestoreObjectRequest::builder()
+            .cas_job_parameters(CasJobParameters::builder().tier("Expedited").build())
+            .build();
+        let xml = quick_xml::se::to_string(&req)?;
+        assert_eq!(
+            xml,
+            concat!(
+                "<RestoreRequest>",
+                "<CASJobParameters><Tier>Expedited</Tier></CASJobParameters>",
+                "</RestoreRequest>",
+            )
+        );
         Ok(())
     }
 }

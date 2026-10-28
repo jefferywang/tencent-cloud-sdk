@@ -27,6 +27,7 @@ pub(crate) struct RequestParts {
     pub(crate) headers: HeaderMap,
     pub(crate) query: BTreeMap<String, String>,
     pub(crate) body: Option<Bytes>,
+    pub(crate) form: BTreeMap<String, String>,
 }
 
 impl RequestParts {
@@ -72,6 +73,23 @@ impl RequestParts {
     /// 写入查询参数
     pub(crate) fn insert_query(&mut self, name: &str, value: &impl Display) {
         self.query.insert(name.to_string(), value.to_string());
+    }
+
+    /// 写入表单字段（用于 POST Object 等 multipart 请求）
+    pub(crate) fn insert_form(&mut self, name: &str, value: &impl Display) {
+        self.form.insert(name.to_string(), value.to_string());
+    }
+
+    /// 写入 `{prefix}{key}` 表单字段，用于 `x-cos-meta-*` 等自定义元数据
+    #[allow(dead_code)]
+    pub(crate) fn insert_prefixed_form(
+        &mut self,
+        prefix: &str,
+        key: &impl Display,
+        value: &impl Display,
+    ) {
+        self.form
+            .insert(format!("{prefix}{key}"), value.to_string());
     }
 
     /// 序列化为 XML 作为请求体，并设置 `Content-Type: application/xml`

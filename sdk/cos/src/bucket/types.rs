@@ -370,6 +370,7 @@ mod tests {
             headers,
             query,
             body,
+            ..
         } = RequestParts::from_options(Some(&opt))?;
         assert!(query.is_empty());
         assert_eq!(headers.len(), 4);
@@ -408,6 +409,7 @@ mod tests {
             headers,
             query,
             body,
+            ..
         } = RequestParts::from_options(Some(&opt))?;
         assert!(headers.is_empty());
         assert!(query.is_empty());

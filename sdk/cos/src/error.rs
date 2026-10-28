@@ -32,9 +32,21 @@ pub enum CosError {
     #[error("CRC64 mismatch: expected {expected}, got {actual}")]
     CrcMismatch { expected: u64, actual: u64 },
 
+    /// CRC32 校验失败（如 COS Select 事件流）
+    #[error("CRC32 mismatch: expected {expected}, got {actual}")]
+    Crc32Mismatch { expected: u32, actual: u32 },
+
+    /// COS Select 请求级错误（事件流中的 error 消息）
+    #[error("COS Select error: [{code}] {message}")]
+    Select { code: String, message: String },
+
     /// 配置错误
     #[error("Invalid config: {0}")]
     InvalidConfig(String),
+
+    /// 无效的参数
+    #[error("Invalid parameter: {0}")]
+    InvalidParameter(String),
 
     /// 无效的请求头
     #[error("Invalid header value: {0}")]

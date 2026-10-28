@@ -9,11 +9,15 @@ use url::Url;
 
 use crate::{
     CosError, CosRequest, CosResponse, CosResult, FromResponseHeaders, RequestParts, ResponseMeta,
-    ensure_success,
+    build_post_object_auth, ensure_success,
+    helper::md5_base64,
     object::{
-        CopyObjectResult, ObjectCopyOptions, ObjectDeleteResponse, ObjectGetOptions,
-        ObjectHeadOptions, ObjectHeadResponse, ObjectPutOptions, ObjectService,
-        OptionsObjectOptions, OptionsObjectResponse, detect_sse,
+        CopyObjectResult, DeleteMultipleObjectsRequest, DeleteMultipleObjectsResult,
+        ObjectCopyOptions, ObjectDeleteResponse, ObjectGetOptions, ObjectHeadOptions,
+        ObjectHeadResponse, ObjectPutOptions, ObjectService, OptionsObjectOptions,
+        OptionsObjectResponse, PostObjectOptions, PostObjectResponse, RestoreObjectRequest,
+        SelectObjectContentRequest, SelectObjectContentResult, detect_sse,
+        parse_select_event_stream,
     },
 };
 
@@ -182,6 +186,149 @@ impl<'a> ObjectService<'a> {
         self.client.execute_headers(request).await
     }
 
+    /// 批量删除对象
+    ///
+    /// 对应 COS API: DELETE Multiple Objects
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/8289>
+    ///
+    /// 单次请求最多删除 1000 个对象。Quiet 模式下响应仅包含删除失败的对象；
+    /// Verbose 模式（默认）包含每个对象的删除结果。
+    ///
+    /// SDK 会自动计算并设置 `Content-MD5` 请求头。
+    pub async fn delete_multiple(
+        &self,
+        req: DeleteMultipleObjectsRequest,
+    ) -> CosResult<CosResponse<DeleteMultipleObjectsResult>> {
+        if req.objects.len() > 1000 {
+            return Err(CosError::InvalidParameter(
+                "delete_multiple supports at most 1000 objects per request".into(),
+            ));
+        }
+        if req.objects.is_empty() {
+            return Err(CosError::InvalidParameter(
+                "delete_multiple requires at least one object".into(),
+            ));
+        }
+
+        let mut url = self.client.bucket_url()?.clone();
+        url.query_pairs_mut().append_pair("delete", "");
+
+        let mut parts = RequestParts::default();
+        parts.set_xml_body(&req)?;
+        let content_md5 = md5_base64(parts.body.as_deref().unwrap_or_default());
+        parts.insert_header("content-md5", &content_md5)?;
+
+        let request = CosRequest::builder()
+            .url(url)
+            .method(Method::POST)
+            .headers(parts.headers)
+            .query(parts.query)
+            .maybe_body(parts.body)
+            .build();
+
+        self.client.execute(request).await
+    }
+
+    /// 恢复归档 / 深度归档 / 智能分层归档层对象
+    ///
+    /// 对应 COS API: POST Object restore
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/12633>
+    ///
+    /// 对归档存储或深度归档存储对象发起恢复（解冻），生成临时可读副本；
+    /// 也可用于恢复智能分层存储归档层或深度归档层对象（恢复后直接回到标准层，无需指定 `days`）。
+    ///
+    /// SDK 会自动计算并设置 `Content-MD5` 请求头。成功时通常返回 HTTP 202。
+    ///
+    /// # Arguments
+    /// * `key` - 对象键
+    /// * `req` - 恢复参数（天数、取回模式）
+    /// * `version_id` - 启用版本控制时指定要恢复的版本；不指定则恢复最新版本
+    pub async fn restore(
+        &self,
+        key: impl Into<String>,
+        req: RestoreObjectRequest,
+        version_id: Option<String>,
+    ) -> CosResult<CosResponse<()>> {
+        if let Some(days) = req.days
+            && !(1..=365).contains(&days)
+        {
+            return Err(CosError::InvalidParameter(
+                "restore days must be in range 1..=365".into(),
+            ));
+        }
+
+        let mut url = self.client.make_bucket_url(&key.into())?;
+        url.query_pairs_mut().append_pair("restore", "");
+        if let Some(version_id) = version_id {
+            url.query_pairs_mut().append_pair("versionId", &version_id);
+        }
+
+        let mut parts = RequestParts::default();
+        parts.set_xml_body(&req)?;
+        let content_md5 = md5_base64(parts.body.as_deref().unwrap_or_default());
+        parts.insert_header("content-md5", &content_md5)?;
+
+        let request = CosRequest::builder()
+            .url(url)
+            .method(Method::POST)
+            .headers(parts.headers)
+            .query(parts.query)
+            .maybe_body(parts.body)
+            .build();
+
+        self.client.execute_empty(request).await
+    }
+
+    /// 使用 SQL 从对象中检索内容（COS Select）
+    ///
+    /// 对应 COS API: SELECT Object Content
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/37641>
+    ///
+    /// 支持从 CSV / JSON / Parquet 对象中用 SQL 表达式检索内容，并将结果以
+    /// CSV 或 JSON 格式返回。SDK 会解析事件流，拼接所有 Records 载荷，并收集
+    /// Progress / Stats 信息。
+    ///
+    /// # Arguments
+    /// * `key` - 对象键
+    /// * `req` - Select 请求参数（表达式、输入/输出序列化等）
+    pub async fn select(
+        &self,
+        key: impl Into<String>,
+        req: SelectObjectContentRequest,
+    ) -> CosResult<CosResponse<SelectObjectContentResult>> {
+        let mut url = self.client.make_bucket_url(&key.into())?;
+        {
+            let mut pairs = url.query_pairs_mut();
+            pairs.append_pair("select", "");
+            pairs.append_pair("select-type", "2");
+        }
+
+        let mut parts = RequestParts::default();
+        parts.set_xml_body(&req)?;
+
+        let request = CosRequest::builder()
+            .url(url)
+            .method(Method::POST)
+            .headers(parts.headers)
+            .query(parts.query)
+            .maybe_body(parts.body)
+            .build();
+
+        let resp = ensure_success(self.client.send(&request).await?).await?;
+        let status_code = resp.status().as_u16();
+        let meta = ResponseMeta::from_headers(resp.headers())?;
+        let body = resp.bytes().await.map_err(CosError::Http)?;
+        let data = parse_select_event_stream(&body)?;
+        Ok(CosResponse {
+            data,
+            status_code,
+            headers: meta,
+        })
+    }
+
     /// CORS 预检请求
     ///
     /// 对应 COS API: OPTIONS Object
@@ -238,7 +385,6 @@ impl<'a> ObjectService<'a> {
     ) -> CosResult<CosResponse<CopyObjectResult>> {
         let url = self.client.make_bucket_url(&key.into())?;
         let mut request = self.client.build_request(url, Method::PUT, opt.as_ref())?;
-        // x-cos-copy-source 是必填头部，直接插入
         let headers = request.headers.get_or_insert_with(http::HeaderMap::new);
         headers.insert(
             "x-cos-copy-source",
@@ -248,5 +394,66 @@ impl<'a> ObjectService<'a> {
                 .map_err(|e| CosError::InvalidConfig(format!("invalid x-cos-copy-source: {e}")))?,
         );
         self.client.execute(request).await
+    }
+
+    /// 表单上传对象
+    ///
+    /// 对应 COS API: POST Object
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/14690>
+    ///
+    /// 以 HTML 表单（multipart/form-data）形式上传不超过 5GB 的对象。
+    /// POST Object 使用独立的 policy 签名方式（非 Authorization 头部签名）。
+    ///
+    /// # Arguments
+    /// * `key` - 对象键，支持 `${filename}` 占位符（会被实际文件名替换）
+    /// * `data` - 对象内容
+    /// * `filename` - 文件名（用于 multipart 中 file 字段的 filename）
+    /// * `opt` - 可选的上传选项
+    pub async fn post(
+        &self,
+        key: impl Into<String>,
+        data: impl Into<Bytes>,
+        filename: impl Into<String>,
+        opt: Option<PostObjectOptions>,
+    ) -> CosResult<CosResponse<PostObjectResponse>> {
+        let key = key.into();
+        let filename = filename.into();
+        let data: Bytes = data.into();
+        let parts = RequestParts::from_options(opt.as_ref())?;
+        let form_fields = parts.form;
+
+        let url = self.client.bucket_url()?.clone();
+        let resp = self
+            .client
+            .send_post_form(url, |credential, auth_time| {
+                let auth = build_post_object_auth(credential, auth_time, &form_fields)?;
+
+                let mut form = reqwest::multipart::Form::new().text("key", key.clone());
+                for (name, value) in auth.fields {
+                    form = form.text(name, value);
+                }
+                for (name, value) in &form_fields {
+                    form = form.text(name.clone(), value.clone());
+                }
+                let file_part =
+                    reqwest::multipart::Part::bytes(data.to_vec()).file_name(filename.clone());
+                form = form.part("file", file_part);
+
+                Ok(form)
+            })
+            .await?;
+
+        let resp = ensure_success(resp).await?;
+        let status_code = resp.status().as_u16();
+        let meta = ResponseMeta::from_headers(resp.headers())?;
+        let mut data = PostObjectResponse::from_headers(resp.headers())?;
+        data.sse = detect_sse(resp.headers())?;
+
+        Ok(CosResponse {
+            data,
+            status_code,
+            headers: meta,
+        })
     }
 }

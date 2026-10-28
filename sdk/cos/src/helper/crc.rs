@@ -1,5 +1,11 @@
 use tokio::io::AsyncReadExt;
 
+/// 计算 IEEE CRC32（COS Select 事件流使用）
+pub(crate) fn cal_crc32(data: &[u8]) -> u32 {
+    const CRC32_IEEE: crc::Crc<u32> = crc::Crc::<u32>::new(&crc::CRC_32_ISO_HDLC);
+    CRC32_IEEE.checksum(data)
+}
+
 /// 计算数据的 CRC64-ECMA 校验值
 pub fn cal_crc64(data: &[u8]) -> u64 {
     const CRC64_ECMA: crc::Crc<u64> = crc::Crc::<u64>::new(&crc::CRC_64_XZ);
@@ -97,6 +103,12 @@ fn gf2_matrix_square(square: &mut [u64; 64], mat: &[u64; 64]) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn test_cal_crc32() {
+        // CRC32("123456789") = 0xCBF43926
+        assert_eq!(cal_crc32(b"123456789"), 0xCBF4_3926);
+    }
 
     #[test]
     fn test_cal_crc64() {

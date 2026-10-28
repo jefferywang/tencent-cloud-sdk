@@ -3,7 +3,7 @@ use std::{collections::BTreeMap, time::Duration};
 use tencent_cloud_common::Credential;
 
 use crate::{
-    AuthTime,
+    AuthTime, CosError, CosResult,
     helper::{hmac_sha1_hex, sha1_hex, url_encode, url_encode_path},
 };
 
@@ -190,6 +190,103 @@ pub fn new_authorization(
         &param_list,
         &signature,
     )
+}
+
+/// POST Object 表单签名（底层密码学运算）
+///
+/// 签名算法：
+/// 1. 构建 policy JSON → Base64 编码
+/// 2. SignKey = HMAC-SHA1(SecretKey, KeyTime)
+/// 3. StringToSign = SHA1Hex(Policy JSON 原文)
+/// 4. Signature = HMAC-SHA1(SignKey, StringToSign)
+///
+/// 返回 `(policy_base64, signature)` 二元组。
+fn post_object_sign(secret_key: &str, key_time: &str, policy_json: &str) -> (String, String) {
+    use base64::Engine;
+    let policy_b64 = base64::engine::general_purpose::STANDARD.encode(policy_json.as_bytes());
+    let sign_key = cal_sign_key(secret_key, key_time);
+    let string_to_sign = sha1_hex(policy_json.as_bytes());
+    let signature = hmac_sha1_hex(sign_key.as_bytes(), string_to_sign.as_bytes());
+    (policy_b64, signature)
+}
+
+/// POST Object 鉴权结果
+///
+/// 包含所有需要注入到 multipart 表单的签名字段，可直接遍历 [`fields`] 写入表单。
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/436/14690>
+#[derive(Debug, Clone)]
+pub struct PostObjectAuth {
+    /// 需要写入表单的签名字段（有序），按 COS 要求的字段名和值。
+    ///
+    /// 包含：`policy`、`q-sign-algorithm`、`q-ak`、`q-key-time`、`q-signature`，
+    /// 以及（若有临时凭证）`x-cos-security-token`。
+    pub fields: Vec<(String, String)>,
+}
+
+/// 构建 POST Object 表单鉴权
+///
+/// 根据凭证、时间范围、业务表单字段和额外 policy 条件，自动：
+/// 1. 构建 policy JSON（含 expiration 和 conditions）
+/// 2. 计算签名
+/// 3. 返回 [`PostObjectAuth`]，调用方只需将 `fields` 注入 multipart form
+///
+/// # Arguments
+/// * `credential` - 腾讯云凭证
+/// * `auth_time` - 签名时间范围
+/// * `form_fields` - 业务表单字段（由 `RequestParts::from_options` 产生）
+/// * `extra_conditions` - 用户自定义的额外 policy conditions（原始 JSON 片段）
+pub fn build_post_object_auth(
+    credential: &Credential,
+    auth_time: &AuthTime,
+    form_fields: &BTreeMap<String, String>,
+) -> CosResult<PostObjectAuth> {
+    // 生成 KeyTime
+    let key_time = auth_time.key_time_str();
+
+    // 构建 expiration
+    let expiration = {
+        let ts = jiff::Timestamp::from_second(auth_time.sign_end_time)
+            .map_err(|e| CosError::Internal(format!("invalid timestamp: {e}")))?;
+        ts.strftime("%Y-%m-%dT%H:%M:%S%.3fZ").to_string()
+    };
+
+    // 构建 conditions
+    let mut conditions: Vec<String> = vec![
+        r#"{"q-sign-algorithm":"sha1"}"#.to_string(),
+        format!(r#"{{"q-ak":"{}"}}"#, credential.secret_id()),
+        format!(r#"{{"q-sign-time":"{}"}}"#, key_time),
+    ];
+    if let Some(token) = credential.token().filter(|t| !t.is_empty()) {
+        conditions.push(format!(r#"{{"x-cos-security-token":"{}"}}"#, token));
+    }
+    for (name, value) in form_fields {
+        conditions.push(format!(r#"{{"{}":{}}}"#, name, serde_json::json!(value)));
+    }
+
+    let policy_json = format!(
+        r#"{{"expiration":"{}","conditions":[{}]}}"#,
+        expiration,
+        conditions.join(",")
+    );
+
+    // 计算签名
+    let (policy_b64, signature) =
+        post_object_sign(credential.secret_key(), &key_time, &policy_json);
+
+    // 组装签名字段
+    let mut fields = vec![
+        ("policy".to_string(), policy_b64),
+        ("q-sign-algorithm".to_string(), "sha1".to_string()),
+        ("q-ak".to_string(), credential.secret_id().to_string()),
+        ("q-key-time".to_string(), key_time),
+        ("q-signature".to_string(), signature),
+    ];
+    if let Some(token) = credential.token().filter(|t| !t.is_empty()) {
+        fields.push(("x-cos-security-token".to_string(), token.to_string()));
+    }
+
+    Ok(PostObjectAuth { fields })
 }
 
 /// 预签名 URL 选项

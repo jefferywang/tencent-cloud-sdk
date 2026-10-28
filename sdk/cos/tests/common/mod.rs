@@ -6,9 +6,18 @@
 //! 并非每个测试文件都会用到全部 helper，故统一豁免 `dead_code`。
 #![allow(dead_code)]
 
+use std::path::{Path, PathBuf};
+
 use anyhow::Result;
 use tencent_cloud_common::Credential;
 use tencent_cloud_cos::{BaseUrl, CosClient, Region};
+
+/// 返回 `sdk/cos/fixtures/<name>` 的绝对路径。
+pub fn fixture(name: impl AsRef<Path>) -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("fixtures")
+        .join(name)
+}
 
 /// 初始化 tracing subscriber，读取 `RUST_LOG` 控制级别。
 ///

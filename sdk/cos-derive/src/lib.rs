@@ -12,6 +12,8 @@
 //! | `#[cos(header = "x-cos-acl")]` | 写入请求头，名称必须为小写的合法 HTTP token |
 //! | `#[cos(header_prefix = "x-cos-meta-")]` | 字段为 map，每个键值对写入 `{prefix}{key}` 请求头 |
 //! | `#[cos(query = "max-keys")]` | 写入查询参数 |
+//! | `#[cos(form = "Cache-Control")]` | 写入表单字段（用于 POST Object 等 multipart 请求），名称保留原始大小写 |
+//! | `#[cos(form_prefix = "x-cos-meta-")]` | 字段为 map，每个键值对写入 `{prefix}{key}` 表单字段 |
 //! | `#[cos(body = "xml")]` | 序列化为 XML 作为请求体，并设置 `Content-Type: application/xml` |
 //! | `#[cos(body = "raw")]` | 字段值（`Into<Bytes>`）直接作为请求体 |
 //! | `#[cos(flatten)]` | 字段类型同样实现了 `RequestOptions`，展开写入 |
@@ -67,6 +69,8 @@ enum Location {
     Header(LitStr),
     HeaderPrefix(LitStr),
     Query(LitStr),
+    Form(LitStr),
+    FormPrefix(LitStr),
     Body(BodyKind),
     Flatten,
     Skip,
@@ -99,6 +103,7 @@ fn expand(input: DeriveInput) -> syn::Result<TokenStream2> {
 
     let mut headers = HashSet::new();
     let mut queries = HashSet::new();
+    let mut forms = HashSet::new();
     let mut has_body = false;
     let mut stmts = Vec::with_capacity(fields.named.len());
 
@@ -110,6 +115,9 @@ fn expand(input: DeriveInput) -> syn::Result<TokenStream2> {
             }
             Location::Query(name) if !queries.insert(name.value()) => {
                 return Err(syn::Error::new(name.span(), "duplicate query name"));
+            }
+            Location::Form(name) if !forms.insert(name.value()) => {
+                return Err(syn::Error::new(name.span(), "duplicate form name"));
             }
             Location::Body(_) if has_body => {
                 return Err(syn::Error::new_spanned(
@@ -193,6 +201,18 @@ fn expand_response_headers(input: DeriveInput) -> syn::Result<TokenStream2> {
                     "#[cos(query = ...)] is not supported by FromResponseHeaders",
                 ));
             }
+            Location::Form(name) => {
+                return Err(syn::Error::new(
+                    name.span(),
+                    "#[cos(form = ...)] is not supported by FromResponseHeaders",
+                ));
+            }
+            Location::FormPrefix(prefix) => {
+                return Err(syn::Error::new(
+                    prefix.span(),
+                    "#[cos(form_prefix = ...)] is not supported by FromResponseHeaders",
+                ));
+            }
             Location::Body(_) => {
                 return Err(syn::Error::new_spanned(
                     ident,
@@ -234,6 +254,21 @@ fn parse_location(field: &Field) -> syn::Result<Location> {
                     return Err(syn::Error::new(name.span(), "query name must not be empty"));
                 }
                 Location::Query(name)
+            } else if meta.path.is_ident("form") {
+                let name: LitStr = meta.value()?.parse()?;
+                if name.value().is_empty() {
+                    return Err(syn::Error::new(name.span(), "form name must not be empty"));
+                }
+                Location::Form(name)
+            } else if meta.path.is_ident("form_prefix") {
+                let prefix: LitStr = meta.value()?.parse()?;
+                if prefix.value().is_empty() {
+                    return Err(syn::Error::new(
+                        prefix.span(),
+                        "form_prefix must not be empty",
+                    ));
+                }
+                Location::FormPrefix(prefix)
             } else if meta.path.is_ident("body") {
                 let kind: LitStr = meta.value()?.parse()?;
                 match kind.value().as_str() {
@@ -253,7 +288,7 @@ fn parse_location(field: &Field) -> syn::Result<Location> {
             } else {
                 return Err(meta.error(
                     "unknown cos attribute, expected one of: \
-                     header, header_prefix, query, body, flatten, skip",
+                     header, header_prefix, query, form, form_prefix, body, flatten, skip",
                 ));
             };
             if location.is_some() {
@@ -310,6 +345,12 @@ fn field_stmt(field: &Field, location: &Location) -> Option<TokenStream2> {
             }
         },
         Location::Query(name) => quote! { parts.insert_query(#name, __value); },
+        Location::Form(name) => quote! { parts.insert_form(#name, __value); },
+        Location::FormPrefix(prefix) => quote! {
+            for (__key, __val) in __value {
+                parts.insert_prefixed_form(#prefix, __key, __val);
+            }
+        },
         Location::Body(BodyKind::Xml) => quote! { parts.set_xml_body(__value)?; },
         Location::Body(BodyKind::Raw) => quote! {
             parts.set_raw_body(::core::clone::Clone::clone(__value))?;

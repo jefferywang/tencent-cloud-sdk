@@ -4,14 +4,14 @@
 //! 待相关 API 接入后移除此豁免。
 #![allow(dead_code)]
 
-mod crc64;
+mod crc;
 mod hash;
 mod header;
 mod url;
 
-// crc64 的项调用侧尚未接入，glob re-export 暂无使用方；接入后可移除本 allow。
+// crc 的部分项调用侧尚未接入，glob re-export 暂无使用方；接入后可移除本 allow。
 #[allow(unused_imports)]
-pub use crc64::*;
+pub use crc::*;
 #[allow(unused_imports)]
 pub use hash::*;
 #[allow(unused_imports)]
