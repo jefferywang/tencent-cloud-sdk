@@ -3,11 +3,13 @@ use futures_util::StreamExt;
 use tencent_cloud_cos::{
     is_not_found_error,
     object::{
-        CasJobParameters, DeleteMultipleObjectsRequest, DeleteObjectIdentifier, ObjectCopyOptions,
-        ObjectGetOptions, ObjectPutOptions, RestoreObjectRequest, SelectCsvInput, SelectCsvOutput,
+        CasJobParameters, CompleteMultipartUploadRequest, CompletedPart,
+        DeleteMultipleObjectsRequest, DeleteObjectIdentifier, InitiateMultipartUploadOptions,
+        ListMultipartUploadsOptions, ListPartsOptions, ObjectCopyOptions, ObjectGetOptions,
+        ObjectPutOptions, RestoreObjectRequest, SelectCsvInput, SelectCsvOutput,
         SelectInputSerialization, SelectJsonInput, SelectJsonOutput, SelectObjectContentEvent,
         SelectObjectContentRequest, SelectOutputSerialization, SelectParquetInput,
-        SelectRequestProgress,
+        SelectRequestProgress, UploadPartCopyOptions,
     },
 };
 
@@ -551,5 +553,202 @@ async fn copy_object() -> Result<()> {
     );
     assert_eq!(ret.data.crc64, 11759958861311569799);
 
+    Ok(())
+}
+
+/// 分块上传完整流程：Initiate → Upload Part → List Parts → Complete
+#[tokio::test]
+async fn multipart_upload() -> Result<()> {
+    common::init_tracing();
+    let client = common::get_client()?;
+    let key = "example/multipart_upload.txt";
+
+    let init = client
+        .object()
+        .initiate_multipart_upload(
+            key,
+            Some(
+                InitiateMultipartUploadOptions::builder()
+                    .content_type("text/plain")
+                    .build(),
+            ),
+        )
+        .await?;
+    assert_eq!(init.status_code, 200);
+    assert!(!init.data.upload_id.is_empty());
+    let upload_id = init.data.upload_id.clone();
+
+    // 非最后一块最小 1MB；最后一块可更小
+    let mut part1 = vec![b'a'; 1024 * 1024];
+    part1.extend_from_slice(b"\npart1-end\n");
+    let part2 = b"hello multipart part 2\n";
+    let r1 = client
+        .object()
+        .upload_part(key, &upload_id, 1, part1.clone(), None)
+        .await?;
+    let r2 = client
+        .object()
+        .upload_part(key, &upload_id, 2, part2.to_vec(), None)
+        .await?;
+    let etag1 = r1.headers.etag.clone().expect("part1 etag");
+    let etag2 = r2.headers.etag.clone().expect("part2 etag");
+
+    let listed = client
+        .object()
+        .list_parts(
+            key,
+            &upload_id,
+            Some(ListPartsOptions::builder().max_parts(10).build()),
+        )
+        .await?;
+    assert_eq!(listed.data.parts.len(), 2);
+    assert_eq!(listed.data.parts[0].part_number, 1);
+    assert_eq!(listed.data.parts[0].size, part1.len() as u64);
+    assert_eq!(listed.data.parts[1].part_number, 2);
+
+    let uploads = client
+        .object()
+        .list_multipart_uploads(Some(
+            ListMultipartUploadsOptions::builder()
+                .prefix("example/multipart_upload")
+                .build(),
+        ))
+        .await?;
+    assert!(
+        uploads
+            .data
+            .uploads
+            .iter()
+            .any(|u| u.upload_id == upload_id)
+    );
+
+    let complete = client
+        .object()
+        .complete_multipart_upload(
+            key,
+            &upload_id,
+            CompleteMultipartUploadRequest::builder()
+                .parts(vec![
+                    CompletedPart::new(1, etag1),
+                    CompletedPart::new(2, etag2),
+                ])
+                .build(),
+            None,
+        )
+        .await?;
+    assert_eq!(complete.status_code, 200);
+    assert!(!complete.data.etag.is_empty());
+    assert_eq!(complete.data.key, key.trim_start_matches('/'));
+
+    assert!(client.object().is_exist(key, None).await?);
+    let body = client.object().get(key, None).await?.bytes().await?;
+    let mut expected = part1;
+    expected.extend_from_slice(part2);
+    assert_eq!(body.as_ref(), expected.as_slice());
+
+    client.object().delete(key, None).await?;
+    Ok(())
+}
+
+/// 舍弃分块上传：Initiate → Upload Part → Abort
+#[tokio::test]
+async fn multipart_abort() -> Result<()> {
+    common::init_tracing();
+    let client = common::get_client()?;
+    let key = "example/multipart_abort.txt";
+
+    let init = client
+        .object()
+        .initiate_multipart_upload(
+            key,
+            Some(
+                InitiateMultipartUploadOptions::builder()
+                    .content_type("text/plain")
+                    .build(),
+            ),
+        )
+        .await?;
+    let upload_id = init.data.upload_id.clone();
+
+    client
+        .object()
+        .upload_part(key, &upload_id, 1, b"will abort".as_slice(), None)
+        .await?;
+
+    let abort = client
+        .object()
+        .abort_multipart_upload(key, &upload_id)
+        .await?;
+    assert!(abort.status_code == 204 || abort.status_code == 200);
+
+    // Abort 后 List Parts 应失败（NoSuchUpload）
+    let list = client.object().list_parts(key, &upload_id, None).await;
+    assert!(list.is_err());
+
+    Ok(())
+}
+
+/// Upload Part - Copy：从已有对象拷贝分块后完成上传
+#[tokio::test]
+async fn multipart_upload_part_copy() -> Result<()> {
+    common::init_tracing();
+    let client = common::get_client()?;
+    let key = "example/multipart_part_copy.bin";
+
+    let source = client
+        .object()
+        .get_object_url("example/ferris.png")
+        .await?
+        .to_string();
+    let source = source.strip_prefix("https://").unwrap();
+
+    let init = client
+        .object()
+        .initiate_multipart_upload(
+            key,
+            Some(
+                InitiateMultipartUploadOptions::builder()
+                    .content_type("image/png")
+                    .build(),
+            ),
+        )
+        .await?;
+    let upload_id = init.data.upload_id.clone();
+
+    // ferris.png 较小，整对象作为最后一块（允许 < 1MB）
+    let copy = client
+        .object()
+        .upload_part_copy(
+            key,
+            &upload_id,
+            1,
+            source,
+            Some(
+                UploadPartCopyOptions::builder()
+                    .copy_source_range("bytes=0-99")
+                    .build(),
+            ),
+        )
+        .await?;
+    assert_eq!(copy.status_code, 200);
+    assert!(!copy.data.etag.is_empty());
+
+    let complete = client
+        .object()
+        .complete_multipart_upload(
+            key,
+            &upload_id,
+            CompleteMultipartUploadRequest::builder()
+                .parts(vec![CompletedPart::new(1, copy.data.etag)])
+                .build(),
+            None,
+        )
+        .await?;
+    assert_eq!(complete.status_code, 200);
+
+    let head = client.object().head(key, None).await?;
+    assert_eq!(head.headers.content_length, Some(100));
+
+    client.object().delete(key, None).await?;
     Ok(())
 }

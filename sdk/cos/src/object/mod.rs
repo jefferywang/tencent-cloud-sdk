@@ -1,7 +1,9 @@
 mod api;
+mod multipart;
 mod select;
 mod types;
 
+pub use multipart::*;
 pub use select::*;
 pub use types::*;
 
