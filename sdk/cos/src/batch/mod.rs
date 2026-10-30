@@ -3,7 +3,7 @@
 //! Host 为 `{uin}.cos-control.{region}.myqcloud.com`，请求需携带 `x-cos-appid`。
 //! 通过 [`BaseUrl::with_batch`](crate::BaseUrl::with_batch) 或
 //! [`CosClient::set_batch_url`](crate::CosClient::set_batch_url) 配置域名后，
-//! 使用 [`CosClient::batch`](crate::CosClient::batch) 调用。
+//! 使用 [`CosClient::batch`](crate::CosClient::batch)（传入 `appid`）调用。
 
 mod types;
 
@@ -17,14 +17,15 @@ use super::CosClient;
 
 /// 批量处理服务
 ///
-/// 通过 `client.batch()` 获取。
+/// 通过 `client.batch(appid)` 获取；`appid` 会写入该服务下全部请求的 `x-cos-appid`。
 pub struct BatchService<'a> {
     pub(crate) client: &'a CosClient,
+    pub(crate) appid: String,
 }
 
 impl<'a> BatchService<'a> {
-    fn with_appid(&self, mut parts: RequestParts, appid: &str) -> CosResult<RequestParts> {
-        parts.insert_header("x-cos-appid", &appid)?;
+    fn with_appid(&self, mut parts: RequestParts) -> CosResult<RequestParts> {
+        parts.insert_header("x-cos-appid", &self.appid)?;
         Ok(parts)
     }
 
@@ -34,10 +35,9 @@ impl<'a> BatchService<'a> {
     ///
     /// 官方文档：<https://cloud.tencent.com/document/product/436/38608>
     ///
-    /// SDK 会自动计算并设置 `Content-MD5`。`appid` 写入 `x-cos-appid` 请求头。
+    /// SDK 会自动计算并设置 `Content-MD5`。
     pub async fn create_job(
         &self,
-        appid: impl Into<String>,
         req: CreateJobRequest,
     ) -> CosResult<CosResponse<CreateJobResult>> {
         if !(0..=i32::MAX).contains(&req.priority) {
@@ -57,7 +57,7 @@ impl<'a> BatchService<'a> {
         parts.set_xml_body(&req)?;
         let content_md5 = md5_base64(parts.body.as_deref().unwrap_or_default());
         parts.insert_header("content-md5", &content_md5)?;
-        let parts = self.with_appid(parts, &appid.into())?;
+        let parts = self.with_appid(parts)?;
 
         let request = CosRequest::builder()
             .url(url)
@@ -77,7 +77,6 @@ impl<'a> BatchService<'a> {
     /// 官方文档：<https://cloud.tencent.com/document/product/436/38609>
     pub async fn describe_job(
         &self,
-        appid: impl Into<String>,
         job_id: impl Into<String>,
     ) -> CosResult<CosResponse<DescribeJobResult>> {
         let job_id = job_id.into();
@@ -87,7 +86,7 @@ impl<'a> BatchService<'a> {
             ));
         }
         let url = self.client.make_batch_url(&format!("jobs/{job_id}"))?;
-        let parts = self.with_appid(RequestParts::default(), &appid.into())?;
+        let parts = self.with_appid(RequestParts::default())?;
         let request = CosRequest::builder()
             .url(url)
             .method(Method::GET)
@@ -103,7 +102,6 @@ impl<'a> BatchService<'a> {
     /// 官方文档：<https://cloud.tencent.com/document/product/436/38611>
     pub async fn list_jobs(
         &self,
-        appid: impl Into<String>,
         opt: Option<ListJobsOptions>,
     ) -> CosResult<CosResponse<ListJobsResult>> {
         if let Some(max) = opt.as_ref().and_then(|o| o.max_results)
@@ -116,7 +114,7 @@ impl<'a> BatchService<'a> {
 
         let url = self.client.make_batch_url("jobs")?;
         let mut parts = RequestParts::from_options(opt.as_ref())?;
-        parts = self.with_appid(parts, &appid.into())?;
+        parts = self.with_appid(parts)?;
         let request = CosRequest::builder()
             .url(url)
             .method(Method::GET)
@@ -133,7 +131,6 @@ impl<'a> BatchService<'a> {
     /// 官方文档：<https://cloud.tencent.com/document/product/436/38612>
     pub async fn update_job_priority(
         &self,
-        appid: impl Into<String>,
         job_id: impl Into<String>,
         priority: i32,
     ) -> CosResult<CosResponse<UpdateJobPriorityResult>> {
@@ -155,7 +152,7 @@ impl<'a> BatchService<'a> {
         url.query_pairs_mut()
             .append_pair("priority", &priority.to_string());
 
-        let parts = self.with_appid(RequestParts::default(), &appid.into())?;
+        let parts = self.with_appid(RequestParts::default())?;
         let request = CosRequest::builder()
             .url(url)
             .method(Method::POST)
@@ -173,7 +170,6 @@ impl<'a> BatchService<'a> {
     /// `requested_job_status` 仅支持 `Ready`（确认并执行）或 `Cancelled`（取消）。
     pub async fn update_job_status(
         &self,
-        appid: impl Into<String>,
         job_id: impl Into<String>,
         requested_job_status: impl Into<String>,
         status_update_reason: Option<String>,
@@ -209,7 +205,7 @@ impl<'a> BatchService<'a> {
             }
         }
 
-        let parts = self.with_appid(RequestParts::default(), &appid.into())?;
+        let parts = self.with_appid(RequestParts::default())?;
         let request = CosRequest::builder()
             .url(url)
             .method(Method::POST)

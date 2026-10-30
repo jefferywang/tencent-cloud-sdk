@@ -161,6 +161,10 @@ impl Operation {
 #[derive(Debug, Clone, Default, Builder, serde::Serialize, serde::Deserialize)]
 pub struct CosPutObjectCopy {
     /// ACL 复制方式：`Copy` / `Replaced` / `Add`
+    ///
+    /// * `Copy`：继承源对象ACL。
+    /// * `Replaced`：替换源 ACL。
+    /// * `Add`：在源 ACL 的基础上添加新的 ACL。
     #[builder(into)]
     #[serde(
         rename = "AccessControlDirective",
@@ -169,7 +173,7 @@ pub struct CosPutObjectCopy {
     )]
     pub access_control_directive: Option<String>,
 
-    /// 细粒度 ACL
+    /// 控制对象的具体访问权限
     #[serde(
         rename = "AccessControlGrants",
         default,
@@ -177,7 +181,7 @@ pub struct CosPutObjectCopy {
     )]
     pub access_control_grants: Option<AccessControlGrants>,
 
-    /// 预设 ACL：`private` / `public-read`
+    /// 定义对象的 ACL 属性。有效值：`private` / `public-read`
     #[builder(into)]
     #[serde(
         rename = "CannedAccessControlList",
@@ -231,6 +235,10 @@ pub struct CosPutObjectCopy {
     pub unmodified_since_constraint: Option<String>,
 
     /// 元数据复制方式：`Copy` / `Replaced` / `Add`
+    ///
+    /// * `Copy`：继承源对象元数据。
+    /// * `Replaced`：替换源元数据。
+    /// * `Add`：在源元数据的基础上添加新的元数据。
     #[builder(into)]
     #[serde(
         rename = "MetadataDirective",
@@ -248,6 +256,10 @@ pub struct CosPutObjectCopy {
     pub new_object_metadata: Option<NewObjectMetadata>,
 
     /// 标签复制方式：`Copy` / `Replaced` / `Add`
+    ///
+    /// * `Copy`：继承源对象标签。
+    /// * `Replaced`：替换源标签。
+    /// * `Add`：在源标签的基础上添加新的标签。
     #[builder(into)]
     #[serde(
         rename = "TaggingDirective",
@@ -264,7 +276,7 @@ pub struct CosPutObjectCopy {
     )]
     pub new_object_tagging: Option<NewObjectTagging>,
 
-    /// 存储类型，如 `STANDARD`、`STANDARD_IA`
+    /// 存储类型，如 `STANDARD`、`STANDARD_IA`。默认值为 `STANDARD`。
     #[builder(into)]
     #[serde(
         rename = "StorageClass",
@@ -301,6 +313,9 @@ pub struct CosDeleteObject {}
 #[derive(Debug, Clone, Default, Builder, serde::Serialize, serde::Deserialize)]
 pub struct CosPutObjectTagging {
     /// 标签处理方式：`Replaced` / `Add`
+    ///
+    /// * `Replaced`：替换源标签。
+    /// * `Add`：在源标签的基础上添加新的标签。
     #[builder(into)]
     #[serde(
         rename = "TaggingDirective",

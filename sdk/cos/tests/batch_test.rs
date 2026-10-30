@@ -49,11 +49,8 @@ async fn list_batch_jobs() -> Result<()> {
     };
 
     let resp = client
-        .batch()
-        .list_jobs(
-            &appid,
-            Some(ListJobsOptions::builder().max_results(10).build()),
-        )
+        .batch(&appid)
+        .list_jobs(Some(ListJobsOptions::builder().max_results(10).build()))
         .await?;
     assert_eq!(resp.status_code, 200);
     Ok(())

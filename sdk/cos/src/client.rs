@@ -145,8 +145,12 @@ impl CosClient {
     /// 获取批量处理（Batch）服务
     ///
     /// 需在 [`BaseUrl`] 中配置 `batch_url`（`{uin}.cos-control.{region}.myqcloud.com`）。
-    pub fn batch(&self) -> crate::batch::BatchService<'_> {
-        crate::batch::BatchService { client: self }
+    /// `appid` 会作为 `x-cos-appid` 写入该服务下的全部请求。
+    pub fn batch(&self, appid: impl Into<String>) -> crate::batch::BatchService<'_> {
+        crate::batch::BatchService {
+            client: self,
+            appid: appid.into(),
+        }
     }
 
     /// 获取 Bucket URL
