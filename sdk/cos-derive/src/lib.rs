@@ -36,6 +36,17 @@
 //! - `Option<T>` 字段：响应头缺失时为 `None`；`header_prefix` 没有匹配项时为 `None`
 //! - 非 `Option` 字段：`header` 缺失时返回错误；`header_prefix` 没有匹配项时为空 map
 //! - 不支持 `query`、`body`；`flatten` 字段不能是 `Option`
+//!
+//! # `#[derive(FromHttpResponse)]`：完整 HTTP 响应 → 结构体
+//!
+//! 实现 `crate::FromHttpResponse`。在结构体上用容器标注指定解析方式：
+//!
+//! | 标注 | 含义 |
+//! |---|---|
+//! | `#[cos(from_http = "xml")]` | 从响应 body 反序列化 XML（`quick_xml`） |
+//! | `#[cos(from_http = "headers")]` | 委托给 [`FromResponseHeaders`]（需同时 derive 或手写实现） |
+//!
+//! 需要结合 status / body / header 做额外逻辑时请手写 `FromHttpResponse`。
 
 use std::collections::HashSet;
 
@@ -60,6 +71,95 @@ pub fn derive_from_response_headers(input: TokenStream) -> TokenStream {
     expand_response_headers(input)
         .unwrap_or_else(syn::Error::into_compile_error)
         .into()
+}
+
+/// 根据容器级 `#[cos(from_http = ...)]` 实现 `FromHttpResponse`
+#[proc_macro_derive(FromHttpResponse, attributes(cos))]
+pub fn derive_from_http_response(input: TokenStream) -> TokenStream {
+    let input = parse_macro_input!(input as DeriveInput);
+    expand_from_http_response(input)
+        .unwrap_or_else(syn::Error::into_compile_error)
+        .into()
+}
+
+enum FromHttpMode {
+    Xml,
+    Headers,
+}
+
+fn parse_from_http_mode(input: &DeriveInput) -> syn::Result<FromHttpMode> {
+    let mut mode = None;
+    for attr in input.attrs.iter().filter(|a| a.path().is_ident("cos")) {
+        attr.parse_nested_meta(|meta| {
+            if meta.path.is_ident("from_http") {
+                let value: LitStr = meta.value()?.parse()?;
+                if mode.is_some() {
+                    return Err(meta.error("duplicate #[cos(from_http = ...)]"));
+                }
+                mode = Some(match value.value().as_str() {
+                    "xml" => FromHttpMode::Xml,
+                    "headers" => FromHttpMode::Headers,
+                    other => {
+                        return Err(syn::Error::new(
+                            value.span(),
+                            format!(r#"from_http must be "xml" or "headers", got "{other}""#),
+                        ));
+                    }
+                });
+                Ok(())
+            } else {
+                Err(meta.error(
+                    r#"unknown cos attribute for FromHttpResponse; expected from_http = "xml"|"headers""#,
+                ))
+            }
+        })?;
+    }
+    mode.ok_or_else(|| {
+        syn::Error::new_spanned(
+            &input.ident,
+            r#"FromHttpResponse requires #[cos(from_http = "xml")] or #[cos(from_http = "headers")]"#,
+        )
+    })
+}
+
+fn expand_from_http_response(input: DeriveInput) -> syn::Result<TokenStream2> {
+    if !matches!(input.data, Data::Struct(_)) {
+        return Err(syn::Error::new_spanned(
+            &input.ident,
+            "FromHttpResponse can only be derived for structs",
+        ));
+    }
+
+    let mode = parse_from_http_mode(&input)?;
+    let name = &input.ident;
+    let (impl_generics, ty_generics, where_clause) = input.generics.split_for_impl();
+
+    let body = match mode {
+        FromHttpMode::Xml => quote! {
+            fn from_http(
+                _: u16,
+                _: &::http::HeaderMap,
+                body: ::bytes::Bytes,
+            ) -> crate::CosResult<Self> {
+                ::core::result::Result::Ok(::quick_xml::de::from_reader(body.as_ref())?)
+            }
+        },
+        FromHttpMode::Headers => quote! {
+            fn from_http(
+                _: u16,
+                headers: &::http::HeaderMap,
+                _: ::bytes::Bytes,
+            ) -> crate::CosResult<Self> {
+                crate::FromResponseHeaders::from_headers(headers)
+            }
+        },
+    };
+
+    Ok(quote! {
+        impl #impl_generics crate::FromHttpResponse for #name #ty_generics #where_clause {
+            #body
+        }
+    })
 }
 
 /// HTTP header 名允许的符号（RFC 9110 token），字母数字另行判断
@@ -632,5 +732,68 @@ mod tests {
         assert!(is_option(&parse_quote!(std::option::Option<String>)));
         assert!(!is_option(&parse_quote!(String)));
         assert!(!is_option(&parse_quote!(Vec<Option<String>>)));
+    }
+
+    fn expand_http_err(input: DeriveInput) -> String {
+        match expand_from_http_response(input) {
+            Ok(tokens) => panic!("expected error, got: {tokens}"),
+            Err(e) => e.to_string(),
+        }
+    }
+
+    #[test]
+    fn test_expand_from_http_xml() {
+        let tokens = expand_from_http_response(parse_quote! {
+            #[cos(from_http = "xml")]
+            struct Demo {
+                name: String,
+            }
+        })
+        .unwrap()
+        .to_string();
+        assert!(tokens.contains("impl crate :: FromHttpResponse for Demo"));
+        assert!(tokens.contains("quick_xml :: de :: from_reader"));
+    }
+
+    #[test]
+    fn test_expand_from_http_headers() {
+        let tokens = expand_from_http_response(parse_quote! {
+            #[cos(from_http = "headers")]
+            struct Demo {
+                #[cos(header = "x-cos-request-id")]
+                request_id: String,
+            }
+        })
+        .unwrap()
+        .to_string();
+        assert!(tokens.contains("impl crate :: FromHttpResponse for Demo"));
+        assert!(tokens.contains("FromResponseHeaders :: from_headers"));
+    }
+
+    #[test]
+    fn test_from_http_requires_mode() {
+        let err = expand_http_err(parse_quote! { struct Demo { name: String } });
+        assert!(err.contains("requires #[cos(from_http"), "{err}");
+    }
+
+    #[test]
+    fn test_from_http_rejects_invalid_mode() {
+        let err = expand_http_err(parse_quote! {
+            #[cos(from_http = "json")]
+            struct Demo { name: String }
+        });
+        assert!(err.contains(r#"must be "xml" or "headers""#), "{err}");
+    }
+
+    #[test]
+    fn test_from_http_rejects_enum() {
+        let err = expand_http_err(parse_quote! {
+            #[cos(from_http = "xml")]
+            enum Demo { A }
+        });
+        assert!(
+            err.contains("FromHttpResponse can only be derived for structs"),
+            "{err}"
+        );
     }
 }

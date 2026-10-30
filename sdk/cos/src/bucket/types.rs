@@ -1,10 +1,13 @@
 use bon::Builder;
 use serde::{Deserialize, Serialize};
 
-use crate::{AclHeaderOptions, CosOptions, FromResponseHeaders, Region, service::Owner};
+use crate::{
+    AclHeaderOptions, CosOptions, FromHttpResponse, FromResponseHeaders, Region, service::Owner,
+};
 
 /// HEAD Bucket 的返回结果（来自响应头）
-#[derive(Debug, Clone, Default, PartialEq, FromResponseHeaders)]
+#[derive(Debug, Clone, Default, PartialEq, FromResponseHeaders, FromHttpResponse)]
+#[cos(from_http = "headers")]
 pub struct BucketHeadResult {
     /// 存储桶所在地域，如 `ap-beijing`
     #[cos(header = "x-cos-bucket-region")]
@@ -129,7 +132,8 @@ pub struct ObjectInfo {
 }
 
 /// 列出对象的返回结果
-#[derive(Debug, Clone, Default, Deserialize)]
+#[derive(Debug, Clone, Default, Deserialize, FromHttpResponse)]
+#[cos(from_http = "xml")]
 #[serde(rename = "ListBucketResult")]
 pub struct ListBucketResult {
     /// 存储桶名称
@@ -208,7 +212,8 @@ pub struct BucketGetObjectVersionsOptions {
 }
 
 /// 获取对象版本列表的返回结果
-#[derive(Debug, Clone, Default, Deserialize)]
+#[derive(Debug, Clone, Default, Deserialize, FromHttpResponse)]
+#[cos(from_http = "xml")]
 #[serde(rename = "ListVersionsResult")]
 pub struct BucketGetObjectVersionsResult {
     /// 编码格式，对应请求中的 encoding-type 参数，且仅当请求中指定了 encoding-type 参数才会返回该节点

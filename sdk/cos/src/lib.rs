@@ -1,3 +1,4 @@
+pub mod batch;
 pub mod bucket;
 mod client;
 mod common;

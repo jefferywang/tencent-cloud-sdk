@@ -1,6 +1,6 @@
 use bytes::Bytes;
+use http::HeaderMap;
 use reqwest::Response;
-use serde::de::DeserializeOwned;
 
 use crate::{CosResult, ErrorResponse, FromResponseHeaders};
 
@@ -57,6 +57,40 @@ pub struct ResponseMeta {
     pub trace_id: Option<String>,
 }
 
+pub(crate) use tencent_cloud_cos_derive::FromHttpResponse;
+
+/// 从完整 HTTP 响应（状态码 + 头 + body）一次性构造业务数据类型
+///
+/// 所有走 [`CosResponse::parse`] / [`CosClient::execute`](crate::CosClient::execute)
+/// 的接口均通过本 trait 统一解析，避免在 API 层分别拆 header / XML / JSON。
+///
+/// 纯 XML / 纯响应头场景可用 `#[derive(FromHttpResponse)]` +
+/// `#[cos(from_http = "xml"|"headers")]`；需要结合 status / SSE / ReturnBody
+/// 等额外逻辑时请手写实现。
+pub(crate) trait FromHttpResponse: Sized {
+    fn from_http(status: u16, headers: &HeaderMap, body: Bytes) -> CosResult<Self>;
+}
+
+impl FromHttpResponse for () {
+    fn from_http(_: u16, _: &HeaderMap, _: Bytes) -> CosResult<Self> {
+        Ok(())
+    }
+}
+
+impl FromHttpResponse for Bytes {
+    fn from_http(_: u16, _: &HeaderMap, body: Bytes) -> CosResult<Self> {
+        Ok(body)
+    }
+}
+
+/// 读取可选响应头字符串
+pub(crate) fn header_string(headers: &HeaderMap, name: &str) -> Option<String> {
+    headers
+        .get(name)
+        .and_then(|v| std::str::from_utf8(v.as_bytes()).ok())
+        .map(str::to_owned)
+}
+
 /// COS 响应（包含 HTTP 响应元信息）
 ///
 /// SDK 内部从 HTTP 响应构造，不支持序列化/反序列化——如需持久化或传输，
@@ -73,7 +107,7 @@ pub struct CosResponse<T> {
 
 /// 非 2xx 时转换为 COS 错误
 ///
-/// 全 crate 统一的状态码校验入口——`CosResponse::parse_with`/`from_empty`/`from_headers`
+/// 全 crate 统一的状态码校验入口——[`CosResponse::parse`] / [`from_header_map`](CosResponse::from_header_map)
 /// 以及 `ObjectService::get` 等流式方法共用此函数，确保错误解析路径唯一。
 pub(crate) async fn ensure_success(resp: Response) -> CosResult<Response> {
     if resp.status().is_success() {
@@ -92,16 +126,18 @@ impl<T> CosResponse<T> {
         }
     }
 
-    /// 统一流程：检查状态码 → 提取元信息 → 读取响应体 → 用 `parse` 解析
-    async fn parse_with(
-        resp: Response,
-        parse: impl FnOnce(Bytes) -> CosResult<T>,
-    ) -> CosResult<Self> {
+    /// 统一入口：检查状态码 → 提取 [`ResponseMeta`] → 用 [`FromHttpResponse`] 解析业务数据
+    pub(crate) async fn parse(resp: Response) -> CosResult<Self>
+    where
+        T: FromHttpResponse,
+    {
         let resp = ensure_success(resp).await?;
         let status_code = resp.status().as_u16();
         let meta = ResponseMeta::from_headers(resp.headers())?;
         #[cfg(feature = "tracing")]
         let raw_headers = resp.headers().clone();
+        // 先 clone headers：`bytes()` 会消费 Response
+        let headers = resp.headers().clone();
         let body = resp.bytes().await?;
         #[cfg(feature = "tracing")]
         tracing::trace!(
@@ -113,67 +149,21 @@ impl<T> CosResponse<T> {
             ),
             "COS 响应"
         );
-        Ok(Self::new(status_code, meta, parse(body)?))
-    }
-
-    /// 从响应头解析数据，不读取响应体，如 HeadBucket、HeadObject
-    ///
-    /// 约束写在方法上而非 impl 块上：`FromResponseHeaders` 是 crate 内部 trait，
-    /// 放在公开类型的 impl 块上会触发 `private_bounds` 警告
-    pub(crate) async fn from_headers(resp: Response) -> CosResult<Self>
-    where
-        T: FromResponseHeaders,
-    {
-        let resp = ensure_success(resp).await?;
-        let status_code = resp.status().as_u16();
-        let meta = ResponseMeta::from_headers(resp.headers())?;
-        let data = T::from_headers(resp.headers())?;
-        #[cfg(feature = "tracing")]
-        tracing::trace!(
-            status = status_code,
-            headers = ?resp.headers(),
-            "COS 响应（仅头部）"
-        );
-        Ok(Self::new(status_code, meta, data))
-    }
-}
-
-impl<T: DeserializeOwned> CosResponse<T> {
-    /// XML 响应体，如 ListObjects、InitiateMultipartUpload
-    pub(crate) async fn from_xml(resp: Response) -> CosResult<Self> {
-        Self::parse_with(resp, |body| Ok(quick_xml::de::from_reader(body.as_ref())?)).await
-    }
-}
-
-impl CosResponse<Bytes> {
-    /// 原始字节，如 GetObject
-    pub(crate) async fn from_bytes(resp: Response) -> CosResult<Self> {
-        Self::parse_with(resp, Ok).await
-    }
-}
-
-impl CosResponse<()> {
-    /// 无响应体，如 PutObject、DeleteObject、HeadObject
-    pub(crate) async fn from_empty(resp: Response) -> CosResult<Self> {
-        let resp = ensure_success(resp).await?;
-        let status_code = resp.status().as_u16();
-        let meta = ResponseMeta::from_headers(resp.headers())?;
-        #[cfg(feature = "tracing")]
-        tracing::trace!(
-            status = status_code,
-            headers = ?resp.headers(),
-            "COS 响应（无响应体）"
-        );
-        Ok(Self::new(status_code, meta, ()))
+        Ok(Self::new(
+            status_code,
+            meta,
+            T::from_http(status_code, &headers, body)?,
+        ))
     }
 
     /// 从已提取的 `HeaderMap` 构造（用于流式 API 等已消费响应体的场景）
-    pub(crate) fn from_header_map(
-        status_code: u16,
-        raw_headers: &http::HeaderMap,
-    ) -> CosResult<Self> {
+    pub(crate) fn from_header_map(status_code: u16, raw_headers: &HeaderMap) -> CosResult<Self>
+    where
+        T: FromHttpResponse,
+    {
         let meta = ResponseMeta::from_headers(raw_headers)?;
-        Ok(Self::new(status_code, meta, ()))
+        let data = T::from_http(status_code, raw_headers, Bytes::new())?;
+        Ok(Self::new(status_code, meta, data))
     }
 }
 
@@ -184,7 +174,8 @@ mod tests {
     use super::*;
     use crate::CosError;
 
-    #[derive(Debug, Deserialize, PartialEq)]
+    #[derive(Debug, Deserialize, PartialEq, crate::FromHttpResponse)]
+    #[cos(from_http = "xml")]
     #[serde(rename = "Demo")]
     struct Demo {
         #[serde(rename = "Name")]
@@ -212,9 +203,9 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_from_xml() {
+    async fn test_parse_xml() {
         let body = "<Demo><Name>bucket</Name></Demo>";
-        let resp = CosResponse::<Demo>::from_xml(build_response(200, body))
+        let resp = CosResponse::<Demo>::parse(build_response(200, body))
             .await
             .unwrap();
         assert_eq!(
@@ -227,17 +218,17 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_from_xml_invalid_body() {
-        let err = CosResponse::<Demo>::from_xml(build_response(200, "not xml"))
+    async fn test_parse_xml_invalid_body() {
+        let err = CosResponse::<Demo>::parse(build_response(200, "not xml"))
             .await
             .unwrap_err();
         assert!(matches!(err, CosError::Xml(_)));
     }
 
     #[tokio::test]
-    async fn test_from_bytes() {
+    async fn test_parse_bytes() {
         let body = "hello";
-        let resp = CosResponse::from_bytes(build_response(200, body))
+        let resp = CosResponse::<Bytes>::parse(build_response(200, body))
             .await
             .unwrap();
         assert_eq!(resp.data, Bytes::from_static(b"hello"));
@@ -245,15 +236,16 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_from_empty() {
-        let resp = CosResponse::from_empty(build_response(200, ""))
+    async fn test_parse_empty() {
+        let resp = CosResponse::<()>::parse(build_response(200, ""))
             .await
             .unwrap();
         assert_eq!(resp.data, ());
         assert_meta(&resp, 0);
     }
 
-    #[derive(Debug, PartialEq, crate::FromResponseHeaders)]
+    #[derive(Debug, PartialEq, crate::FromResponseHeaders, crate::FromHttpResponse)]
+    #[cos(from_http = "headers")]
     struct HeadDemo {
         #[cos(header = "x-cos-request-id")]
         request_id: String,
@@ -262,8 +254,8 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_from_headers() {
-        let resp = CosResponse::<HeadDemo>::from_headers(build_response(200, ""))
+    async fn test_parse_headers() {
+        let resp = CosResponse::<HeadDemo>::parse(build_response(200, ""))
             .await
             .unwrap();
         assert_eq!(
@@ -278,8 +270,8 @@ mod tests {
 
     /// 非 2xx 时优先返回服务端错误，而不是响应头解析错误
     #[tokio::test]
-    async fn test_from_headers_non_success() {
-        let err = CosResponse::<HeadDemo>::from_headers(build_response(404, ""))
+    async fn test_parse_non_success() {
+        let err = CosResponse::<HeadDemo>::parse(build_response(404, ""))
             .await
             .unwrap_err();
         assert!(matches!(err, CosError::Server(e) if e.status_code == 404));
@@ -288,7 +280,7 @@ mod tests {
     #[tokio::test]
     async fn test_non_success_returns_server_error() {
         let body = "<Error><Code>NoSuchKey</Code><Message>not found</Message></Error>";
-        let err = CosResponse::from_bytes(build_response(404, body))
+        let err = CosResponse::<Bytes>::parse(build_response(404, body))
             .await
             .unwrap_err();
         match err {

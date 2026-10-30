@@ -45,3 +45,15 @@ pub struct AclHeaderOptions {
     #[cos(header = "x-cos-grant-full-control")]
     pub x_cos_grant_full_control: Option<String>,
 }
+
+impl AclHeaderOptions {
+    /// 是否未设置任何 ACL 相关请求头
+    pub(crate) fn is_empty(&self) -> bool {
+        self.x_cos_acl.is_none()
+            && self.x_cos_grant_read.is_none()
+            && self.x_cos_grant_write.is_none()
+            && self.x_cos_grant_read_acp.is_none()
+            && self.x_cos_grant_write_acp.is_none()
+            && self.x_cos_grant_full_control.is_none()
+    }
+}

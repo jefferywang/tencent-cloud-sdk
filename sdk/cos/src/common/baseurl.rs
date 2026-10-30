@@ -26,6 +26,15 @@ fn service_domain(scheme: &str) -> Url {
         .expect("service domain must be a valid URL")
 }
 
+/// 构建批量处理域名：`{scheme}://{uin}.cos-control.{region}.myqcloud.com`
+pub(crate) fn cos_batch_domain(scheme: &str, uin: &str, region: &Region) -> Url {
+    Url::parse(&format!(
+        "{}://{}.cos-control.{}.myqcloud.com",
+        scheme, uin, region
+    ))
+    .expect("cos batch domain must be a valid URL")
+}
+
 const DEFAULT_SERVICE_URL: &str = "https://service.cos.myqcloud.com";
 
 /// COS 基础 URL 配置
@@ -54,7 +63,9 @@ pub struct BaseUrl {
     /// Service 操作的基础 URL
     /// 格式: `https://service.cos.myqcloud.com`
     pub service_url: Option<Url>,
-    /// Batch 操作的基础 URL
+    /// 批量处理（Batch）操作的基础 URL
+    ///
+    /// 格式: `https://{uin}.cos-control.{region}.myqcloud.com`
     pub batch_url: Option<Url>,
     /// CI（万象）操作的基础 URL
     /// 格式: `https://{bucket-name}-{appid}.ci.{region}.myqcloud.com`
@@ -90,6 +101,30 @@ impl BaseUrl {
             bucket_url: None,
             service_url: Some(service_domain(scheme)),
             batch_url: None,
+            ci_url: None,
+            fetch_url: None,
+        }
+    }
+
+    /// 设置批量处理 URL（`{uin}.cos-control.{region}.myqcloud.com`）
+    ///
+    /// # Arguments
+    /// * `uin` - 主账号 UIN（或已授权账号 UIN）
+    /// * `region` - 地域
+    /// * `secure` - 是否使用 HTTPS
+    pub fn with_batch(mut self, uin: impl Into<String>, region: Region, secure: bool) -> Self {
+        let scheme = if secure { "https" } else { "http" };
+        self.batch_url = Some(cos_batch_domain(scheme, &uin.into(), &region));
+        self
+    }
+
+    /// 仅包含 Batch URL 的配置（用于批量处理 API）
+    pub fn batch_only(uin: impl Into<String>, region: Region, secure: bool) -> Self {
+        let scheme = if secure { "https" } else { "http" };
+        Self {
+            bucket_url: None,
+            service_url: Some(service_domain(scheme)),
+            batch_url: Some(cos_batch_domain(scheme, &uin.into(), &region)),
             ci_url: None,
             fetch_url: None,
         }
@@ -141,6 +176,16 @@ mod tests {
         assert_eq!(
             base.service_url.as_ref().map(|u| u.as_str()),
             Some("https://service.cos.myqcloud.com/")
+        );
+    }
+
+    #[test]
+    fn test_with_batch() {
+        let base = BaseUrl::from_bucket_info("examplebucket-1250000000", Region::Chengdu, true)
+            .with_batch("100000000001", Region::Chengdu, true);
+        assert_eq!(
+            base.batch_url.as_ref().map(|u| u.as_str()),
+            Some("https://100000000001.cos-control.ap-chengdu.myqcloud.com/")
         );
     }
 

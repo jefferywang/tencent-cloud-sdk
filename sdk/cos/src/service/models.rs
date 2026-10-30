@@ -1,7 +1,7 @@
 use bon::Builder;
 use serde::{Deserialize, Serialize};
 
-use crate::{CosOptions, Region};
+use crate::{CosOptions, FromHttpResponse, Region};
 
 /// Get Service 请求选项
 ///
@@ -44,7 +44,8 @@ pub struct ServiceGetOptions {
 }
 
 /// Get Service 返回结果
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize, FromHttpResponse)]
+#[cos(from_http = "xml")]
 #[serde(rename = "ListAllMyBucketsResult")]
 pub struct ServiceGetResult {
     /// 存储桶持有者信息

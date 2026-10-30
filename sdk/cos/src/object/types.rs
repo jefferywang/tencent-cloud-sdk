@@ -1,9 +1,14 @@
 use std::collections::BTreeMap;
 
 use bon::Builder;
-use tencent_cloud_cos_derive::{CosOptions, FromResponseHeaders};
+use bytes::Bytes;
+use http::HeaderMap;
+use tencent_cloud_cos_derive::CosOptions;
 
-use crate::{AclHeaderOptions, CosResult, RequestOptions, RequestParts};
+use crate::{
+    AclHeaderOptions, CosResult, FromHttpResponse, FromResponseHeaders, RequestOptions,
+    RequestParts, service::Owner,
+};
 
 /// SSE 响应头部（三选一，根据响应头自动判别）
 ///
@@ -350,6 +355,38 @@ pub struct ObjectPutOptions {
     #[builder(into)]
     #[cos(flatten)]
     pub sse: Option<SseHeaderOptions>,
+
+    /// ReturnBody 模板的 Base64 编码（可用 [`encode_return_body`](crate::object::encode_return_body) 生成）
+    ///
+    /// 携带后响应体为 JSON（或 HTTP 203 时的错误信息）。
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/97529>
+    #[builder(into)]
+    #[cos(header = "x-cos-return-body")]
+    pub return_body: Option<String>,
+}
+
+/// PUT Object 响应
+///
+/// 无 ReturnBody 时响应体通常为空；携带 ReturnBody 时见
+/// [`return_body`](Self::return_body)。
+#[derive(Debug, Clone, Default, FromResponseHeaders)]
+pub struct ObjectPutResponse {
+    /// SSE 加密类型（自动识别），无加密时为 `None`
+    #[cos(skip)]
+    pub sse: Option<SseRespHeaderEnum>,
+
+    /// ReturnBody 解析结果；未携带 `x-cos-return-body` 或响应体为空时为 `None`
+    #[cos(skip)]
+    pub return_body: Option<super::ReturnBodyOutcome>,
+}
+
+impl FromHttpResponse for ObjectPutResponse {
+    fn from_http(status: u16, headers: &HeaderMap, body: Bytes) -> CosResult<Self> {
+        let mut data = Self::from_headers(headers)?;
+        data.sse = detect_sse(headers)?;
+        data.return_body = super::parse_put_post_return_body(status, &body)?;
+        Ok(data)
+    }
 }
 
 #[derive(Debug, Clone, Default, Builder, CosOptions)]
@@ -444,8 +481,17 @@ pub struct ObjectHeadResponse {
     pub sse: Option<SseRespHeaderEnum>,
 }
 
+impl FromHttpResponse for ObjectHeadResponse {
+    fn from_http(_: u16, headers: &HeaderMap, _: Bytes) -> CosResult<Self> {
+        let mut data = Self::from_headers(headers)?;
+        data.sse = detect_sse(headers)?;
+        Ok(data)
+    }
+}
+
 /// DELETE Object 响应
-#[derive(Debug, Clone, Default, FromResponseHeaders)]
+#[derive(Debug, Clone, Default, FromResponseHeaders, FromHttpResponse)]
+#[cos(from_http = "headers")]
 pub struct ObjectDeleteResponse {
     /// 对象的版本 ID 或删除标记的版本 ID
     #[cos(header = "x-cos-version-id")]
@@ -512,7 +558,8 @@ pub struct DeleteMultipleObjectsRequest {
 /// DELETE Multiple Objects 响应体
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/436/8289>
-#[derive(Debug, Clone, Default, serde::Deserialize)]
+#[derive(Debug, Clone, Default, serde::Deserialize, FromHttpResponse)]
+#[cos(from_http = "xml")]
 #[serde(rename = "DeleteResult")]
 pub struct DeleteMultipleObjectsResult {
     /// 删除成功的对象条目（Quiet 模式下不返回）
@@ -628,7 +675,8 @@ pub struct OptionsObjectOptions {
 /// OPTIONS Object（CORS 预检）响应
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/436/8288>
-#[derive(Debug, Clone, Default, FromResponseHeaders)]
+#[derive(Debug, Clone, Default, FromResponseHeaders, FromHttpResponse)]
+#[cos(from_http = "headers")]
 pub struct OptionsObjectResponse {
     /// 允许发起 CORS 的域名，可能为 `*` 或请求头 Origin 中指定的域名
     #[cos(header = "access-control-allow-origin")]
@@ -780,7 +828,8 @@ pub struct ObjectCopyOptions {
 /// PUT Object - Copy 响应体
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/436/10881>
-#[derive(Debug, Clone, Default, serde::Deserialize)]
+#[derive(Debug, Clone, Default, serde::Deserialize, FromHttpResponse)]
+#[cos(from_http = "xml")]
 #[serde(rename = "CopyObjectResult")]
 pub struct CopyObjectResult {
     /// 对象的 ETag，为对象内容的 MD5 摘要
@@ -954,6 +1003,13 @@ pub struct PostObjectOptions {
     #[builder(into)]
     #[cos(form = "x-cos-server-side-encryption-customer-key-MD5")]
     pub sse_customer_key_md5: Option<String>,
+
+    /// ReturnBody 模板的 Base64 编码（可用 [`encode_return_body`](crate::object::encode_return_body) 生成）
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/97529>
+    #[builder(into)]
+    #[cos(form = "x-cos-return-body")]
+    pub return_body: Option<String>,
 }
 
 /// POST Object 响应头部
@@ -974,6 +1030,217 @@ pub struct PostObjectResponse {
     /// SSE 加密类型（自动识别），无加密时为 `None`
     #[cos(skip)]
     pub sse: Option<SseRespHeaderEnum>,
+
+    /// ReturnBody 解析结果；未携带时为 `None`
+    #[cos(skip)]
+    pub return_body: Option<super::ReturnBodyOutcome>,
+}
+
+impl FromHttpResponse for PostObjectResponse {
+    fn from_http(status: u16, headers: &HeaderMap, body: Bytes) -> CosResult<Self> {
+        let mut data = Self::from_headers(headers)?;
+        data.sse = detect_sse(headers)?;
+        data.return_body = super::parse_put_post_return_body(status, &body)?;
+        Ok(data)
+    }
+}
+
+/// 预设用户组：所有用户（含匿名）
+///
+/// 用于 [`Grantee::group`] 的 `URI`。
+pub const ACL_GROUP_ALL_USERS: &str = "http://cam.qcloud.com/groups/global/AllUsers";
+
+/// 预设用户组：已认证用户
+///
+/// 用于 [`Grantee::group`] 的 `URI`。
+pub const ACL_GROUP_AUTHENTICATED_USERS: &str =
+    "http://cam.qcloud.com/groups/global/AuthenticatedUsers";
+
+/// 对象 ACL 策略（GET / PUT Object ACL 的 XML 体）
+///
+/// 官方文档：
+/// - GET：<https://cloud.tencent.com/document/product/436/7744>
+/// - PUT：<https://cloud.tencent.com/document/product/436/7748>
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize, FromHttpResponse)]
+#[cos(from_http = "xml")]
+#[serde(rename = "AccessControlPolicy")]
+pub struct AccessControlPolicy {
+    /// 对象持有者
+    #[serde(rename = "Owner", default)]
+    pub owner: Owner,
+
+    /// 授权列表
+    #[serde(rename = "AccessControlList", default)]
+    pub access_control_list: AccessControlList,
+}
+
+/// 授权列表容器
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
+pub struct AccessControlList {
+    /// 单条授权（最多 100 条）
+    #[serde(rename = "Grant", default)]
+    pub grants: Vec<Grant>,
+}
+
+/// 单条 ACL 授权
+#[derive(Debug, Clone, Default, Builder, serde::Serialize, serde::Deserialize)]
+pub struct Grant {
+    /// 被授权者
+    #[serde(rename = "Grantee")]
+    pub grantee: Grantee,
+
+    /// 权限，例如 `READ`、`WRITE`、`READ_ACP`、`WRITE_ACP`、`FULL_CONTROL`
+    #[builder(into)]
+    #[serde(rename = "Permission")]
+    pub permission: String,
+}
+
+/// 被授权者（`xsi:type` 为 `Group` 或 `CanonicalUser`）
+#[derive(Debug, Clone, Default, Builder, serde::Serialize, serde::Deserialize)]
+pub struct Grantee {
+    /// XML 命名空间，序列化时一般为
+    /// `http://www.w3.org/2001/XMLSchema-instance`
+    #[builder(into)]
+    #[serde(
+        rename = "@xmlns:xsi",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub xmlns_xsi: Option<String>,
+
+    /// `Group` 或 `CanonicalUser`
+    ///
+    /// 反序列化时 quick-xml 使用属性 local name（`@type`）；
+    /// 序列化时写出 `xsi:type` 以符合 COS 请求格式。
+    #[builder(into)]
+    #[serde(
+        rename = "@xsi:type",
+        alias = "@type",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub xsi_type: Option<String>,
+
+    /// 预设用户组 URI（`xsi:type = Group` 时使用）
+    #[builder(into)]
+    #[serde(rename = "URI", default, skip_serializing_if = "Option::is_none")]
+    pub uri: Option<String>,
+
+    /// 被授权者完整 ID（`xsi:type = CanonicalUser` 时使用）
+    #[builder(into)]
+    #[serde(rename = "ID", default, skip_serializing_if = "Option::is_none")]
+    pub id: Option<String>,
+
+    /// 被授权者显示名（响应中常见；请求时可选）
+    #[builder(into)]
+    #[serde(
+        rename = "DisplayName",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub display_name: Option<String>,
+}
+
+impl Grantee {
+    /// 构造预设用户组被授权者（`xsi:type = Group`）
+    pub fn group(uri: impl Into<String>) -> Self {
+        Self {
+            xmlns_xsi: Some("http://www.w3.org/2001/XMLSchema-instance".into()),
+            xsi_type: Some("Group".into()),
+            uri: Some(uri.into()),
+            id: None,
+            display_name: None,
+        }
+    }
+
+    /// 构造主账号 / 用户被授权者（`xsi:type = CanonicalUser`）
+    pub fn canonical_user(id: impl Into<String>, display_name: Option<String>) -> Self {
+        Self {
+            xmlns_xsi: Some("http://www.w3.org/2001/XMLSchema-instance".into()),
+            xsi_type: Some("CanonicalUser".into()),
+            uri: None,
+            id: Some(id.into()),
+            display_name,
+        }
+    }
+}
+
+/// PUT Object ACL 请求选项
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/436/7748>
+///
+/// 通过请求头（[`acl`](Self::acl)）或请求体（[`access_control_policy`](Self::access_control_policy)）
+/// 设置 ACL，**二者只能选其一**。
+#[derive(Debug, Clone, Default, Builder, CosOptions)]
+pub struct ObjectPutAclOptions {
+    /// 通过 `x-cos-acl` / `x-cos-grant-*` 请求头设置 ACL
+    #[cos(flatten)]
+    pub acl: Option<AclHeaderOptions>,
+
+    /// 通过 XML 请求体设置完整 ACL 策略
+    #[cos(body = "xml")]
+    pub access_control_policy: Option<AccessControlPolicy>,
+}
+
+/// 对象标签集合（PUT / GET Object tagging 的 XML 体）
+///
+/// 官方文档：
+/// - PUT：<https://cloud.tencent.com/document/product/436/42997>
+/// - GET：<https://cloud.tencent.com/document/product/436/42998>
+///
+/// 单个对象最多 10 个标签；PUT 为覆盖写。
+#[derive(
+    Debug, Clone, Default, Builder, serde::Serialize, serde::Deserialize, FromHttpResponse,
+)]
+#[cos(from_http = "xml")]
+#[serde(rename = "Tagging")]
+pub struct Tagging {
+    /// 标签集合
+    #[serde(rename = "TagSet", default)]
+    pub tag_set: TagSet,
+}
+
+impl Tagging {
+    /// 由标签列表构造
+    pub fn from_tags(tags: impl IntoIterator<Item = Tag>) -> Self {
+        Self {
+            tag_set: TagSet {
+                tags: tags.into_iter().collect(),
+            },
+        }
+    }
+}
+
+/// 标签集合容器
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
+pub struct TagSet {
+    /// 标签列表（最多 10 个）
+    #[serde(rename = "Tag", default)]
+    pub tags: Vec<Tag>,
+}
+
+/// 单个对象标签（键值对）
+#[derive(Debug, Clone, Default, Builder, serde::Serialize, serde::Deserialize)]
+pub struct Tag {
+    /// 标签键，不可为空，长度小于 128 字节
+    #[builder(into)]
+    #[serde(rename = "Key")]
+    pub key: String,
+
+    /// 标签值，长度小于 256 字节
+    #[builder(into)]
+    #[serde(rename = "Value")]
+    pub value: String,
+}
+
+impl Tag {
+    /// 构造标签
+    pub fn new(key: impl Into<String>, value: impl Into<String>) -> Self {
+        Self {
+            key: key.into(),
+            value: value.into(),
+        }
+    }
 }
 
 #[cfg(test)]
@@ -1210,6 +1477,144 @@ mod tests {
                 "</RestoreRequest>",
             )
         );
+        Ok(())
+    }
+
+    #[test]
+    fn test_acl_policy_xml_roundtrip() -> CosResult<()> {
+        let xml = concat!(
+            r#"<AccessControlPolicy>"#,
+            r#"<Owner>"#,
+            r#"<ID>qcs::cam::uin/100000000001:uin/100000000001</ID>"#,
+            r#"<DisplayName>100000000001</DisplayName>"#,
+            r#"</Owner>"#,
+            r#"<AccessControlList>"#,
+            r#"<Grant>"#,
+            r#"<Grantee xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="Group">"#,
+            r#"<URI>http://cam.qcloud.com/groups/global/AllUsers</URI>"#,
+            r#"</Grantee>"#,
+            r#"<Permission>READ</Permission>"#,
+            r#"</Grant>"#,
+            r#"<Grant>"#,
+            r#"<Grantee xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="CanonicalUser">"#,
+            r#"<ID>qcs::cam::uin/100000000001:uin/100000000001</ID>"#,
+            r#"<DisplayName>100000000001</DisplayName>"#,
+            r#"</Grantee>"#,
+            r#"<Permission>FULL_CONTROL</Permission>"#,
+            r#"</Grant>"#,
+            r#"</AccessControlList>"#,
+            r#"</AccessControlPolicy>"#,
+        );
+        let policy: AccessControlPolicy = quick_xml::de::from_str(xml)?;
+        assert_eq!(
+            policy.owner.id,
+            "qcs::cam::uin/100000000001:uin/100000000001"
+        );
+        assert_eq!(policy.access_control_list.grants.len(), 2);
+        assert_eq!(
+            policy.access_control_list.grants[0]
+                .grantee
+                .xsi_type
+                .as_deref(),
+            Some("Group")
+        );
+        assert_eq!(
+            policy.access_control_list.grants[0].grantee.uri.as_deref(),
+            Some(ACL_GROUP_ALL_USERS)
+        );
+        assert_eq!(policy.access_control_list.grants[0].permission, "READ");
+        assert_eq!(
+            policy.access_control_list.grants[1]
+                .grantee
+                .xsi_type
+                .as_deref(),
+            Some("CanonicalUser")
+        );
+        assert_eq!(
+            policy.access_control_list.grants[1].permission,
+            "FULL_CONTROL"
+        );
+
+        let encoded = quick_xml::se::to_string(&policy)?;
+        let again: AccessControlPolicy = quick_xml::de::from_str(&encoded)?;
+        assert_eq!(again.owner.id, policy.owner.id);
+        assert_eq!(
+            again.access_control_list.grants.len(),
+            policy.access_control_list.grants.len()
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn test_put_acl_options_headers() -> CosResult<()> {
+        let opt = ObjectPutAclOptions::builder()
+            .acl(
+                AclHeaderOptions::builder()
+                    .x_cos_acl("public-read")
+                    .x_cos_grant_read_acp(r#"id="100000000002""#)
+                    .build(),
+            )
+            .build();
+        let parts = RequestParts::from_options(Some(&opt))?;
+        assert_eq!(parts.headers["x-cos-acl"], "public-read");
+        assert_eq!(
+            parts.headers["x-cos-grant-read-acp"],
+            r#"id="100000000002""#
+        );
+        assert!(parts.body.is_none());
+        Ok(())
+    }
+
+    #[test]
+    fn test_put_acl_options_body() -> CosResult<()> {
+        let policy = AccessControlPolicy {
+            owner: Owner {
+                id: "qcs::cam::uin/100000000001:uin/100000000001".into(),
+                display_name: "100000000001".into(),
+            },
+            access_control_list: AccessControlList {
+                grants: vec![
+                    Grant::builder()
+                        .grantee(Grantee::group(ACL_GROUP_ALL_USERS))
+                        .permission("READ")
+                        .build(),
+                ],
+            },
+        };
+        let opt = ObjectPutAclOptions::builder()
+            .access_control_policy(policy)
+            .build();
+        let parts = RequestParts::from_options(Some(&opt))?;
+        let body = std::str::from_utf8(parts.body.as_deref().unwrap_or_default()).unwrap();
+        assert!(body.contains("<AccessControlPolicy>"));
+        assert!(body.contains("<Permission>READ</Permission>"));
+        assert!(body.contains("xsi:type"));
+        assert!(parts.headers.get("x-cos-acl").is_none());
+        Ok(())
+    }
+
+    #[test]
+    fn test_tagging_xml_roundtrip() -> CosResult<()> {
+        let xml = concat!(
+            "<Tagging>",
+            "<TagSet>",
+            "<Tag><Key>age</Key><Value>18</Value></Tag>",
+            "<Tag><Key>name</Key><Value>xiaoming</Value></Tag>",
+            "</TagSet>",
+            "</Tagging>",
+        );
+        let tagging: Tagging = quick_xml::de::from_str(xml)?;
+        assert_eq!(tagging.tag_set.tags.len(), 2);
+        assert_eq!(tagging.tag_set.tags[0].key, "age");
+        assert_eq!(tagging.tag_set.tags[0].value, "18");
+        assert_eq!(tagging.tag_set.tags[1].key, "name");
+        assert_eq!(tagging.tag_set.tags[1].value, "xiaoming");
+
+        let encoded = quick_xml::se::to_string(&Tagging::from_tags([
+            Tag::new("age", "18"),
+            Tag::new("name", "xiaoming"),
+        ]))?;
+        assert_eq!(encoded, xml);
         Ok(())
     }
 }

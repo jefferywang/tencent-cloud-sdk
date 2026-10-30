@@ -12,11 +12,16 @@
 use std::collections::BTreeMap;
 
 use bon::Builder;
-use tencent_cloud_cos_derive::{CosOptions, FromResponseHeaders};
+use bytes::Bytes;
+use http::HeaderMap;
+use tencent_cloud_cos_derive::CosOptions;
 
-use crate::{AclHeaderOptions, service::Owner};
+use crate::{
+    AclHeaderOptions, CosResult, FromHttpResponse, FromResponseHeaders, header_string,
+    service::Owner,
+};
 
-use super::{SseCHeaderOptions, SseHeaderOptions, SseRespHeaderEnum};
+use super::{SseCHeaderOptions, SseHeaderOptions, SseRespHeaderEnum, detect_sse};
 
 /// Initiate Multipart Upload 请求选项
 ///
@@ -102,6 +107,14 @@ pub struct InitiateMultipartUploadResult {
     pub sse: Option<SseRespHeaderEnum>,
 }
 
+impl FromHttpResponse for InitiateMultipartUploadResult {
+    fn from_http(_: u16, headers: &HeaderMap, body: Bytes) -> CosResult<Self> {
+        let mut data: Self = quick_xml::de::from_reader(body.as_ref())?;
+        data.sse = detect_sse(headers)?;
+        Ok(data)
+    }
+}
+
 /// Upload Part 请求选项
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/436/7750>
@@ -146,6 +159,14 @@ pub struct UploadPartResponse {
     /// SSE 加密类型（自动识别），无加密时为 `None`
     #[cos(skip)]
     pub sse: Option<SseRespHeaderEnum>,
+}
+
+impl FromHttpResponse for UploadPartResponse {
+    fn from_http(_: u16, headers: &HeaderMap, _: Bytes) -> CosResult<Self> {
+        let mut data = Self::from_headers(headers)?;
+        data.sse = detect_sse(headers)?;
+        Ok(data)
+    }
 }
 
 /// Upload Part - Copy 请求选项
@@ -215,6 +236,14 @@ pub struct CopyPartResult {
     pub copy_source_version_id: Option<String>,
 }
 
+impl FromHttpResponse for CopyPartResult {
+    fn from_http(_: u16, headers: &HeaderMap, body: Bytes) -> CosResult<Self> {
+        let mut data: Self = quick_xml::de::from_reader(body.as_ref())?;
+        data.copy_source_version_id = header_string(headers, "x-cos-copy-source-version-id");
+        Ok(data)
+    }
+}
+
 /// Complete Multipart Upload 中单个分块信息
 #[derive(Debug, Clone, Builder, serde::Serialize)]
 pub struct CompletedPart {
@@ -265,6 +294,13 @@ pub struct CompleteMultipartUploadOptions {
     /// 限定上传分块数量最小值
     #[cos(header = "x-cos-pnum-min")]
     pub pnum_min: Option<u32>,
+
+    /// ReturnBody 模板的 Base64 编码（可用 [`crate::object::encode_return_body`] 生成）
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/97529>
+    #[builder(into)]
+    #[cos(header = "x-cos-return-body")]
+    pub return_body: Option<String>,
 }
 
 /// Complete Multipart Upload 响应体
@@ -289,6 +325,10 @@ pub struct CompleteMultipartUploadResult {
     #[serde(rename = "ETag", default)]
     pub etag: String,
 
+    /// 请求携带 ReturnBody 时返回；见 [ReturnBody](https://cloud.tencent.com/document/product/436/97529)
+    #[serde(rename = "ReturnBodyResult", default)]
+    pub return_body_result: Option<super::ReturnBodyResult>,
+
     /// 对象版本 ID（来自 `x-cos-version-id` 响应头）
     #[serde(skip)]
     pub version_id: Option<String>,
@@ -296,6 +336,15 @@ pub struct CompleteMultipartUploadResult {
     /// SSE 加密类型（从响应头解析）
     #[serde(skip)]
     pub sse: Option<SseRespHeaderEnum>,
+}
+
+impl FromHttpResponse for CompleteMultipartUploadResult {
+    fn from_http(_: u16, headers: &HeaderMap, body: Bytes) -> CosResult<Self> {
+        let mut data: Self = quick_xml::de::from_reader(body.as_ref())?;
+        data.version_id = header_string(headers, "x-cos-version-id");
+        data.sse = detect_sse(headers)?;
+        Ok(data)
+    }
 }
 
 /// List Multipart Uploads 请求选项
@@ -336,7 +385,8 @@ pub struct ListMultipartUploadsOptions {
 /// List Multipart Uploads 响应体
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/436/7736>
-#[derive(Debug, Clone, Default, serde::Deserialize)]
+#[derive(Debug, Clone, Default, serde::Deserialize, FromHttpResponse)]
+#[cos(from_http = "xml")]
 #[serde(rename = "ListMultipartUploadsResult")]
 pub struct ListMultipartUploadsResult {
     /// 存储桶名称
@@ -447,7 +497,8 @@ pub struct ListPartsOptions {
 /// List Parts 响应体
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/436/7747>
-#[derive(Debug, Clone, Default, serde::Deserialize)]
+#[derive(Debug, Clone, Default, serde::Deserialize, FromHttpResponse)]
+#[cos(from_http = "xml")]
 #[serde(rename = "ListPartsResult")]
 pub struct ListPartsResult {
     /// 存储桶名称

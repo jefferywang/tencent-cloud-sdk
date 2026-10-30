@@ -18,4 +18,5 @@ pub(crate) use options::*;
 pub use region::*;
 pub(crate) use request::*;
 pub use response::*;
+pub(crate) use response::{FromHttpResponse, ensure_success, header_string};
 pub use sign::*;

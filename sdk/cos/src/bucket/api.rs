@@ -20,7 +20,7 @@ impl<'a> BucketService<'a> {
     pub async fn put(&self, opt: Option<BucketPutOptions>) -> CosResult<CosResponse<()>> {
         let url = self.client.bucket_url()?.clone();
         let request = self.client.build_request(url, Method::PUT, opt.as_ref())?;
-        self.client.execute_empty(request).await
+        self.client.execute(request).await
     }
 
     /// 列出存储桶中的对象
@@ -60,7 +60,7 @@ impl<'a> BucketService<'a> {
     pub async fn head(&self) -> CosResult<CosResponse<BucketHeadResult>> {
         let url = self.client.bucket_url()?.clone();
         let request = self.client.simple_request(url, Method::HEAD);
-        self.client.execute_headers(request).await
+        self.client.execute(request).await
     }
 
     /// 判断存储桶是否存在
@@ -84,7 +84,7 @@ impl<'a> BucketService<'a> {
     pub async fn delete(&self) -> CosResult<CosResponse<()>> {
         let url = self.client.bucket_url()?.clone();
         let request = self.client.simple_request(url, Method::DELETE);
-        self.client.execute_empty(request).await
+        self.client.execute(request).await
     }
 
     /// 获取对象版本列表

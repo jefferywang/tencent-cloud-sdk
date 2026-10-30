@@ -1,15 +1,18 @@
 use anyhow::Result;
 use futures_util::StreamExt;
 use tencent_cloud_cos::{
-    is_not_found_error,
+    AclHeaderOptions, is_not_found_error,
     object::{
-        CasJobParameters, CompleteMultipartUploadRequest, CompletedPart,
-        DeleteMultipleObjectsRequest, DeleteObjectIdentifier, InitiateMultipartUploadOptions,
-        ListMultipartUploadsOptions, ListPartsOptions, ObjectCopyOptions, ObjectGetOptions,
-        ObjectPutOptions, RestoreObjectRequest, SelectCsvInput, SelectCsvOutput,
-        SelectInputSerialization, SelectJsonInput, SelectJsonOutput, SelectObjectContentEvent,
-        SelectObjectContentRequest, SelectOutputSerialization, SelectParquetInput,
-        SelectRequestProgress, UploadPartCopyOptions,
+        ACL_GROUP_ALL_USERS, AccessControlList, AccessControlPolicy, CasJobParameters,
+        CompleteMultipartUploadOptions, CompleteMultipartUploadRequest, CompletedPart,
+        DeleteMultipleObjectsRequest, DeleteObjectIdentifier, Grant, Grantee,
+        InitiateMultipartUploadOptions, ListMultipartUploadsOptions, ListPartsOptions,
+        ObjectCopyOptions, ObjectGetOptions, ObjectPutAclOptions, ObjectPutOptions,
+        PostObjectOptions, RestoreObjectRequest, ReturnBodyOutcome, SelectCsvInput,
+        SelectCsvOutput, SelectInputSerialization, SelectJsonInput, SelectJsonOutput,
+        SelectObjectContentEvent, SelectObjectContentRequest, SelectOutputSerialization,
+        SelectParquetInput, SelectRequestProgress, Tag, Tagging, UploadPartCopyOptions,
+        encode_return_body,
     },
 };
 
@@ -750,5 +753,278 @@ async fn multipart_upload_part_copy() -> Result<()> {
     assert_eq!(head.headers.content_length, Some(100));
 
     client.object().delete(key, None).await?;
+    Ok(())
+}
+
+fn basic_return_body_template() -> String {
+    encode_return_body(
+        r#"{"bucket":"${bucket}","key":"${object}","filesize":"${size}","mime_type":"${mimeType}"}"#,
+    )
+}
+
+/// PUT Object + ReturnBody（仅基础元信息，不依赖 CI）
+#[tokio::test]
+async fn put_with_return_body() -> Result<()> {
+    common::init_tracing();
+    let client = common::get_client()?;
+    let key = "example/return_body_put.txt";
+    let body = b"return-body-put-content";
+
+    let resp = client
+        .object()
+        .put(
+            key,
+            body.as_slice(),
+            Some(
+                ObjectPutOptions::builder()
+                    .content_type("text/plain")
+                    .return_body(basic_return_body_template())
+                    .build(),
+            ),
+        )
+        .await?;
+    assert_eq!(resp.status_code, 200);
+    let rb = resp.data.return_body.expect("return_body");
+    match rb {
+        ReturnBodyOutcome::Ok(v) => {
+            assert!(v["bucket"].as_str().unwrap().contains('-'));
+            assert_eq!(v["key"], key);
+            assert_eq!(v["filesize"], body.len().to_string());
+            assert_eq!(v["mime_type"], "text/plain");
+        }
+        other => panic!("expected Ok, got {other:?}"),
+    }
+
+    client.object().delete(key, None).await?;
+    Ok(())
+}
+
+/// POST Object + ReturnBody
+#[tokio::test]
+async fn post_with_return_body() -> Result<()> {
+    common::init_tracing();
+    let client = common::get_client()?;
+    let key = "example/return_body_post.txt";
+    let body = b"return-body-post-content";
+
+    let resp = client
+        .object()
+        .post(
+            key,
+            body.to_vec(),
+            "return_body_post.txt",
+            Some(
+                PostObjectOptions::builder()
+                    .content_type("text/plain")
+                    .return_body(basic_return_body_template())
+                    .build(),
+            ),
+        )
+        .await?;
+    assert!(resp.status_code == 200 || resp.status_code == 201);
+    let rb = resp.data.return_body.expect("return_body");
+    match rb {
+        ReturnBodyOutcome::Ok(v) => {
+            assert_eq!(v["key"], key);
+            assert_eq!(v["filesize"], body.len().to_string());
+        }
+        other => panic!("expected Ok, got {other:?}"),
+    }
+
+    client.object().delete(key, None).await?;
+    Ok(())
+}
+
+/// Complete Multipart Upload + ReturnBody
+#[tokio::test]
+async fn multipart_complete_with_return_body() -> Result<()> {
+    common::init_tracing();
+    let client = common::get_client()?;
+    let key = "example/return_body_multipart.txt";
+
+    let init = client
+        .object()
+        .initiate_multipart_upload(
+            key,
+            Some(
+                InitiateMultipartUploadOptions::builder()
+                    .content_type("text/plain")
+                    .build(),
+            ),
+        )
+        .await?;
+    let upload_id = init.data.upload_id.clone();
+
+    let part = b"multipart-return-body-part";
+    let up = client
+        .object()
+        .upload_part(key, &upload_id, 1, part.to_vec(), None)
+        .await?;
+    let etag = up.headers.etag.expect("etag");
+
+    let complete = client
+        .object()
+        .complete_multipart_upload(
+            key,
+            &upload_id,
+            CompleteMultipartUploadRequest::builder()
+                .parts(vec![CompletedPart::new(1, etag)])
+                .build(),
+            Some(
+                CompleteMultipartUploadOptions::builder()
+                    .return_body(basic_return_body_template())
+                    .build(),
+            ),
+        )
+        .await?;
+    assert_eq!(complete.status_code, 200);
+    let rb = complete
+        .data
+        .return_body_result
+        .expect("return_body_result");
+    assert!(rb.is_ok(), "status={}, err={:?}", rb.status, rb.error);
+    let json = rb.decoded_json()?.expect("decoded json");
+    assert_eq!(json["key"], key);
+    assert_eq!(json["filesize"], part.len().to_string());
+
+    client.object().delete(key, None).await?;
+    Ok(())
+}
+
+/// GET / PUT Object ACL：请求头与 XML 体两种设置方式
+#[tokio::test]
+async fn object_acl() -> Result<()> {
+    common::init_tracing();
+    let client = common::get_client()?;
+
+    let key = format!("example/acl_{}.txt", std::process::id());
+    client
+        .object()
+        .put(&key, b"acl-test".to_vec(), None)
+        .await?;
+
+    // 通过请求头设置为 public-read
+    let put = client
+        .object()
+        .put_acl(
+            &key,
+            ObjectPutAclOptions::builder()
+                .acl(AclHeaderOptions::builder().x_cos_acl("public-read").build())
+                .build(),
+        )
+        .await?;
+    assert_eq!(put.status_code, 200);
+
+    let get = client.object().get_acl(&key).await?;
+    assert_eq!(get.status_code, 200);
+    assert!(!get.data.owner.id.is_empty());
+    let has_public_read =
+        get.data.access_control_list.grants.iter().any(|g| {
+            g.permission == "READ" && g.grantee.uri.as_deref() == Some(ACL_GROUP_ALL_USERS)
+        });
+    assert!(
+        has_public_read,
+        "expected AllUsers READ grant, got {:?}",
+        get.data.access_control_list.grants
+    );
+
+    // 通过 XML 体覆盖为仅 owner FULL_CONTROL
+    let owner = get.data.owner.clone();
+    let policy = AccessControlPolicy {
+        owner: owner.clone(),
+        access_control_list: AccessControlList {
+            grants: vec![
+                Grant::builder()
+                    .grantee(Grantee::canonical_user(
+                        owner.id.clone(),
+                        Some(owner.display_name.clone()),
+                    ))
+                    .permission("FULL_CONTROL")
+                    .build(),
+            ],
+        },
+    };
+    let put_xml = client
+        .object()
+        .put_acl(
+            &key,
+            ObjectPutAclOptions::builder()
+                .access_control_policy(policy)
+                .build(),
+        )
+        .await?;
+    assert_eq!(put_xml.status_code, 200);
+
+    let get2 = client.object().get_acl(&key).await?;
+    assert!(
+        get2.data
+            .access_control_list
+            .grants
+            .iter()
+            .all(|g| g.grantee.uri.as_deref() != Some(ACL_GROUP_ALL_USERS)),
+        "AllUsers grant should be removed after XML put_acl"
+    );
+
+    client.object().delete(&key, None).await?;
+    Ok(())
+}
+
+/// PUT / GET / DELETE Object tagging
+#[tokio::test]
+async fn object_tagging() -> Result<()> {
+    common::init_tracing();
+    let client = common::get_client()?;
+
+    let key = format!("example/tagging_{}.txt", std::process::id());
+    client
+        .object()
+        .put(&key, b"tagging-test".to_vec(), None)
+        .await?;
+
+    let put = client
+        .object()
+        .put_tagging(
+            &key,
+            Tagging::from_tags([Tag::new("age", "18"), Tag::new("name", "xiaoming")]),
+            None,
+        )
+        .await?;
+    assert_eq!(put.status_code, 200);
+
+    let get = client.object().get_tagging(&key, None).await?;
+    assert_eq!(get.status_code, 200);
+    assert_eq!(get.data.tag_set.tags.len(), 2);
+    assert!(
+        get.data
+            .tag_set
+            .tags
+            .iter()
+            .any(|t| t.key == "age" && t.value == "18")
+    );
+    assert!(
+        get.data
+            .tag_set
+            .tags
+            .iter()
+            .any(|t| t.key == "name" && t.value == "xiaoming")
+    );
+
+    // 覆盖为单个标签
+    client
+        .object()
+        .put_tagging(&key, Tagging::from_tags([Tag::new("env", "test")]), None)
+        .await?;
+    let get2 = client.object().get_tagging(&key, None).await?;
+    assert_eq!(get2.data.tag_set.tags.len(), 1);
+    assert_eq!(get2.data.tag_set.tags[0].key, "env");
+    assert_eq!(get2.data.tag_set.tags[0].value, "test");
+
+    let del = client.object().delete_tagging(&key, None).await?;
+    assert_eq!(del.status_code, 204);
+
+    let get3 = client.object().get_tagging(&key, None).await?;
+    assert!(get3.data.tag_set.tags.is_empty());
+
+    client.object().delete(&key, None).await?;
     Ok(())
 }

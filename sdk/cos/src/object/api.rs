@@ -12,16 +12,16 @@ use crate::{
     build_post_object_auth, ensure_success,
     helper::md5_base64,
     object::{
-        CompleteMultipartUploadOptions, CompleteMultipartUploadRequest,
+        AccessControlPolicy, CompleteMultipartUploadOptions, CompleteMultipartUploadRequest,
         CompleteMultipartUploadResult, CopyObjectResult, CopyPartResult,
         DeleteMultipleObjectsRequest, DeleteMultipleObjectsResult, InitiateMultipartUploadOptions,
         InitiateMultipartUploadResult, ListMultipartUploadsOptions, ListMultipartUploadsResult,
         ListPartsOptions, ListPartsResult, ObjectCopyOptions, ObjectDeleteResponse,
-        ObjectGetOptions, ObjectHeadOptions, ObjectHeadResponse, ObjectPutOptions, ObjectService,
-        OptionsObjectOptions, OptionsObjectResponse, PostObjectOptions, PostObjectResponse,
-        RestoreObjectRequest, SelectObjectContentRequest, SelectObjectContentResult,
-        SelectObjectContentStream, UploadPartCopyOptions, UploadPartOptions, UploadPartResponse,
-        detect_sse,
+        ObjectGetOptions, ObjectHeadOptions, ObjectHeadResponse, ObjectPutAclOptions,
+        ObjectPutOptions, ObjectPutResponse, ObjectService, OptionsObjectOptions,
+        OptionsObjectResponse, PostObjectOptions, PostObjectResponse, RestoreObjectRequest,
+        SelectObjectContentRequest, SelectObjectContentResult, SelectObjectContentStream, Tagging,
+        UploadPartCopyOptions, UploadPartOptions, UploadPartResponse,
     },
 };
 
@@ -83,16 +83,20 @@ impl<'a> ObjectService<'a> {
     /// 对应 COS API: PUT Object
     ///
     /// 官方文档：<https://cloud.tencent.com/document/product/436/7749>
+    ///
+    /// 可通过 [`ObjectPutOptions::return_body`] 携带
+    /// [ReturnBody](https://cloud.tencent.com/document/product/436/97529)；成功时
+    /// [`ObjectPutResponse::return_body`] 为 JSON，HTTP 203 表示上传成功但 ReturnBody 失败。
     pub async fn put(
         &self,
         key: impl Into<String>,
         data: impl Into<Bytes>,
         opt: Option<ObjectPutOptions>,
-    ) -> CosResult<CosResponse<()>> {
+    ) -> CosResult<CosResponse<ObjectPutResponse>> {
         let url = self.client.make_bucket_url(&key.into())?;
         let mut request = self.client.build_request(url, Method::PUT, opt.as_ref())?;
         request.body = Some(data.into());
-        self.client.execute_empty(request).await
+        self.client.execute(request).await
     }
 
     /// 流式上传本地文件
@@ -110,7 +114,7 @@ impl<'a> ObjectService<'a> {
         key: impl Into<String>,
         local_path: impl AsRef<Path>,
         opt: Option<ObjectPutOptions>,
-    ) -> CosResult<CosResponse<()>> {
+    ) -> CosResult<CosResponse<ObjectPutResponse>> {
         let local_path = local_path.as_ref();
         let file = tokio::fs::File::open(local_path)
             .await
@@ -131,7 +135,7 @@ impl<'a> ObjectService<'a> {
             .stream(body)
             .build();
 
-        self.client.execute_empty_streaming(request).await
+        self.client.execute_streaming(request).await
     }
 
     /// HEAD Object 接口请求可以判断指定对象是否存在和有权限，并在指定对象可访问时获取其元数据。
@@ -147,16 +151,7 @@ impl<'a> ObjectService<'a> {
         let request = self
             .client
             .build_request(url, Method::HEAD, opts.as_ref())?;
-        let resp = ensure_success(self.client.send(&request).await?).await?;
-        let status_code = resp.status().as_u16();
-        let meta = ResponseMeta::from_headers(resp.headers())?;
-        let mut data = ObjectHeadResponse::from_headers(resp.headers())?;
-        data.sse = detect_sse(resp.headers())?;
-        Ok(CosResponse {
-            data,
-            status_code,
-            headers: meta,
-        })
+        self.client.execute(request).await
     }
 
     /// 判断对象是否存在
@@ -187,7 +182,7 @@ impl<'a> ObjectService<'a> {
             url.query_pairs_mut().append_pair("versionId", &version_id);
         }
         let request = self.client.simple_request(url, Method::DELETE);
-        self.client.execute_headers(request).await
+        self.client.execute(request).await
     }
 
     /// 批量删除对象
@@ -282,7 +277,7 @@ impl<'a> ObjectService<'a> {
             .maybe_body(parts.body)
             .build();
 
-        self.client.execute_empty(request).await
+        self.client.execute(request).await
     }
 
     /// 使用 SQL 从对象中检索内容（COS Select），并聚合全部事件。
@@ -437,15 +432,7 @@ impl<'a> ObjectService<'a> {
             .client
             .build_request(url, Method::OPTIONS, Some(&opts))?;
 
-        let resp = ensure_success(self.client.send_unsigned(&request).await?).await?;
-        let status_code = resp.status().as_u16();
-        let meta = ResponseMeta::from_headers(resp.headers())?;
-        let data = OptionsObjectResponse::from_headers(resp.headers())?;
-        Ok(CosResponse {
-            data,
-            status_code,
-            headers: meta,
-        })
+        CosResponse::parse(self.client.send_unsigned(&request).await?).await
     }
 
     /// 复制对象
@@ -530,17 +517,7 @@ impl<'a> ObjectService<'a> {
             })
             .await?;
 
-        let resp = ensure_success(resp).await?;
-        let status_code = resp.status().as_u16();
-        let meta = ResponseMeta::from_headers(resp.headers())?;
-        let mut data = PostObjectResponse::from_headers(resp.headers())?;
-        data.sse = detect_sse(resp.headers())?;
-
-        Ok(CosResponse {
-            data,
-            status_code,
-            headers: meta,
-        })
+        CosResponse::parse(resp).await
     }
 
     /// 初始化分块上传
@@ -563,18 +540,7 @@ impl<'a> ObjectService<'a> {
         url.query_pairs_mut().append_pair("uploads", "");
 
         let request = self.client.build_request(url, Method::POST, opt.as_ref())?;
-        let resp = ensure_success(self.client.send(&request).await?).await?;
-        let status_code = resp.status().as_u16();
-        let meta = ResponseMeta::from_headers(resp.headers())?;
-        let sse = detect_sse(resp.headers())?;
-        let body = resp.bytes().await?;
-        let mut data: InitiateMultipartUploadResult = quick_xml::de::from_reader(body.as_ref())?;
-        data.sse = sse;
-        Ok(CosResponse {
-            data,
-            status_code,
-            headers: meta,
-        })
+        self.client.execute(request).await
     }
 
     /// 上传分块
@@ -615,17 +581,7 @@ impl<'a> ObjectService<'a> {
 
         let mut request = self.client.build_request(url, Method::PUT, opt.as_ref())?;
         request.body = Some(data.into());
-
-        let resp = ensure_success(self.client.send(&request).await?).await?;
-        let status_code = resp.status().as_u16();
-        let meta = ResponseMeta::from_headers(resp.headers())?;
-        let mut data = UploadPartResponse::from_headers(resp.headers())?;
-        data.sse = detect_sse(resp.headers())?;
-        Ok(CosResponse {
-            data,
-            status_code,
-            headers: meta,
-        })
+        self.client.execute(request).await
     }
 
     /// 分块拷贝
@@ -671,23 +627,7 @@ impl<'a> ObjectService<'a> {
                 .parse()
                 .map_err(|e| CosError::InvalidConfig(format!("invalid x-cos-copy-source: {e}")))?,
         );
-
-        let resp = ensure_success(self.client.send(&request).await?).await?;
-        let status_code = resp.status().as_u16();
-        let meta = ResponseMeta::from_headers(resp.headers())?;
-        let copy_source_version_id = resp
-            .headers()
-            .get("x-cos-copy-source-version-id")
-            .and_then(|v| v.to_str().ok())
-            .map(str::to_owned);
-        let body = resp.bytes().await?;
-        let mut data: CopyPartResult = quick_xml::de::from_reader(body.as_ref())?;
-        data.copy_source_version_id = copy_source_version_id;
-        Ok(CosResponse {
-            data,
-            status_code,
-            headers: meta,
-        })
+        self.client.execute(request).await
     }
 
     /// 完成分块上传
@@ -699,11 +639,15 @@ impl<'a> ObjectService<'a> {
     /// 提交所有分块的 PartNumber 与 ETag 以合并为完整对象。
     /// SDK 会按 PartNumber 升序排序，并自动设置 `Content-MD5`。
     ///
+    /// 可通过 [`CompleteMultipartUploadOptions::return_body`] 携带
+    /// [ReturnBody](https://cloud.tencent.com/document/product/436/97529)；
+    /// 结果在 [`CompleteMultipartUploadResult::return_body_result`]。
+    ///
     /// # Arguments
     /// * `key` - 对象键
     /// * `upload_id` - Initiate 返回的 UploadId
     /// * `req` - 分块列表
-    /// * `opt` - 禁止覆盖、分块数量限制等
+    /// * `opt` - 禁止覆盖、分块数量限制、ReturnBody 等
     pub async fn complete_multipart_upload(
         &self,
         key: impl Into<String>,
@@ -740,24 +684,7 @@ impl<'a> ObjectService<'a> {
             .maybe_body(parts.body)
             .build();
 
-        let resp = ensure_success(self.client.send(&request).await?).await?;
-        let status_code = resp.status().as_u16();
-        let meta = ResponseMeta::from_headers(resp.headers())?;
-        let version_id = resp
-            .headers()
-            .get("x-cos-version-id")
-            .and_then(|v| v.to_str().ok())
-            .map(str::to_owned);
-        let sse = detect_sse(resp.headers())?;
-        let body = resp.bytes().await?;
-        let mut data: CompleteMultipartUploadResult = quick_xml::de::from_reader(body.as_ref())?;
-        data.version_id = version_id;
-        data.sse = sse;
-        Ok(CosResponse {
-            data,
-            status_code,
-            headers: meta,
-        })
+        self.client.execute(request).await
     }
 
     /// 舍弃分块上传
@@ -776,7 +703,7 @@ impl<'a> ObjectService<'a> {
         url.query_pairs_mut()
             .append_pair("uploadId", &upload_id.into());
         let request = self.client.simple_request(url, Method::DELETE);
-        self.client.execute_empty(request).await
+        self.client.execute(request).await
     }
 
     /// 列出进行中的分块上传
@@ -829,6 +756,159 @@ impl<'a> ObjectService<'a> {
         url.query_pairs_mut()
             .append_pair("uploadId", &upload_id.into());
         let request = self.client.build_request(url, Method::GET, opt.as_ref())?;
+        self.client.execute(request).await
+    }
+
+    /// 获取对象 ACL
+    ///
+    /// 对应 COS API: GET Object acl
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/7744>
+    pub async fn get_acl(
+        &self,
+        key: impl Into<String>,
+    ) -> CosResult<CosResponse<AccessControlPolicy>> {
+        let mut url = self.client.make_bucket_url(&key.into())?;
+        url.query_pairs_mut().append_pair("acl", "");
+        let request = self.client.simple_request(url, Method::GET);
+        self.client.execute(request).await
+    }
+
+    /// 设置对象 ACL
+    ///
+    /// 对应 COS API: PUT Object acl
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/7748>
+    ///
+    /// 通过请求头或 XML 请求体设置 ACL，二者只能选其一。使用请求体时 SDK 会自动计算
+    /// `Content-MD5`。这是覆盖操作，新 ACL 会替换原有 ACL。
+    pub async fn put_acl(
+        &self,
+        key: impl Into<String>,
+        opt: ObjectPutAclOptions,
+    ) -> CosResult<CosResponse<()>> {
+        let has_policy = opt.access_control_policy.is_some();
+        let has_headers = opt.acl.as_ref().is_some_and(|a| !a.is_empty());
+        if has_policy == has_headers {
+            return Err(CosError::InvalidParameter(
+                "put_acl requires either ACL headers or AccessControlPolicy body, exclusive".into(),
+            ));
+        }
+        if let Some(policy) = opt.access_control_policy.as_ref()
+            && policy.access_control_list.grants.len() > 100
+        {
+            return Err(CosError::InvalidParameter(
+                "AccessControlList supports at most 100 Grant entries".into(),
+            ));
+        }
+
+        let mut url = self.client.make_bucket_url(&key.into())?;
+        url.query_pairs_mut().append_pair("acl", "");
+
+        let mut parts = RequestParts::from_options(Some(&opt))?;
+        if has_policy {
+            let content_md5 = md5_base64(parts.body.as_deref().unwrap_or_default());
+            parts.insert_header("content-md5", &content_md5)?;
+        }
+
+        let request = CosRequest::builder()
+            .url(url)
+            .method(Method::PUT)
+            .headers(parts.headers)
+            .query(parts.query)
+            .maybe_body(parts.body)
+            .build();
+
+        self.client.execute(request).await
+    }
+
+    /// 设置对象标签
+    ///
+    /// 对应 COS API: PUT Object tagging
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/42997>
+    ///
+    /// 为已存在对象设置标签（最多 10 个）。若对象已有标签，本接口会**覆盖**全部标签。
+    /// SDK 会自动计算并设置 `Content-MD5`。启用版本控制时可通过 `version_id` 指定版本。
+    pub async fn put_tagging(
+        &self,
+        key: impl Into<String>,
+        tagging: Tagging,
+        version_id: Option<String>,
+    ) -> CosResult<CosResponse<()>> {
+        if tagging.tag_set.tags.len() > 10 {
+            return Err(CosError::InvalidParameter(
+                "put_tagging supports at most 10 tags".into(),
+            ));
+        }
+        if tagging.tag_set.tags.iter().any(|t| t.key.is_empty()) {
+            return Err(CosError::InvalidParameter(
+                "tag key must not be empty".into(),
+            ));
+        }
+
+        let mut url = self.client.make_bucket_url(&key.into())?;
+        url.query_pairs_mut().append_pair("tagging", "");
+        if let Some(version_id) = version_id {
+            url.query_pairs_mut().append_pair("versionId", &version_id);
+        }
+
+        let mut parts = RequestParts::default();
+        parts.set_xml_body(&tagging)?;
+        let content_md5 = md5_base64(parts.body.as_deref().unwrap_or_default());
+        parts.insert_header("content-md5", &content_md5)?;
+
+        let request = CosRequest::builder()
+            .url(url)
+            .method(Method::PUT)
+            .headers(parts.headers)
+            .query(parts.query)
+            .maybe_body(parts.body)
+            .build();
+
+        self.client.execute(request).await
+    }
+
+    /// 获取对象标签
+    ///
+    /// 对应 COS API: GET Object tagging
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/42998>
+    ///
+    /// 启用版本控制时可通过 `version_id` 查询指定版本的标签。
+    pub async fn get_tagging(
+        &self,
+        key: impl Into<String>,
+        version_id: Option<String>,
+    ) -> CosResult<CosResponse<Tagging>> {
+        let mut url = self.client.make_bucket_url(&key.into())?;
+        url.query_pairs_mut().append_pair("tagging", "");
+        if let Some(version_id) = version_id {
+            url.query_pairs_mut().append_pair("versionId", &version_id);
+        }
+        let request = self.client.simple_request(url, Method::GET);
+        self.client.execute(request).await
+    }
+
+    /// 删除对象标签
+    ///
+    /// 对应 COS API: DELETE Object tagging
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/42999>
+    ///
+    /// 删除指定对象下的全部标签。成功时通常返回 HTTP 204。
+    /// 启用版本控制时可通过 `version_id` 删除指定版本的标签。
+    pub async fn delete_tagging(
+        &self,
+        key: impl Into<String>,
+        version_id: Option<String>,
+    ) -> CosResult<CosResponse<()>> {
+        let mut url = self.client.make_bucket_url(&key.into())?;
+        url.query_pairs_mut().append_pair("tagging", "");
+        if let Some(version_id) = version_id {
+            url.query_pairs_mut().append_pair("versionId", &version_id);
+        }
+        let request = self.client.simple_request(url, Method::DELETE);
         self.client.execute(request).await
     }
 }
