@@ -1056,16 +1056,18 @@ pub const ACL_GROUP_ALL_USERS: &str = "http://cam.qcloud.com/groups/global/AllUs
 pub const ACL_GROUP_AUTHENTICATED_USERS: &str =
     "http://cam.qcloud.com/groups/global/AuthenticatedUsers";
 
-/// 对象 ACL 策略（GET / PUT Object ACL 的 XML 体）
+/// ACL 策略（Object / Bucket ACL 共用 XML 体）
 ///
 /// 官方文档：
-/// - GET：<https://cloud.tencent.com/document/product/436/7744>
-/// - PUT：<https://cloud.tencent.com/document/product/436/7748>
+/// - GET Object：<https://cloud.tencent.com/document/product/436/7744>
+/// - PUT Object：<https://cloud.tencent.com/document/product/436/7748>
+/// - GET Bucket：<https://cloud.tencent.com/document/product/436/7733>
+/// - PUT Bucket：<https://cloud.tencent.com/document/product/436/7737>
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize, FromHttpResponse)]
 #[cos(from_http = "xml")]
 #[serde(rename = "AccessControlPolicy")]
 pub struct AccessControlPolicy {
-    /// 对象持有者
+    /// 持有者信息
     #[serde(rename = "Owner", default)]
     pub owner: Owner,
 

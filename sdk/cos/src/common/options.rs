@@ -101,6 +101,15 @@ impl RequestParts {
         Ok(())
     }
 
+    /// 序列化为 JSON 作为请求体，并设置 `Content-Type: application/json`
+    pub(crate) fn set_json_body(&mut self, value: &impl Serialize) -> CosResult<()> {
+        let json = serde_json::to_vec(value)?;
+        self.set_body(Bytes::from(json))?;
+        self.headers
+            .insert(CONTENT_TYPE, HeaderValue::from_static("application/json"));
+        Ok(())
+    }
+
     /// 直接作为请求体
     #[allow(dead_code)]
     pub(crate) fn set_raw_body(&mut self, value: impl Into<Bytes>) -> CosResult<()> {

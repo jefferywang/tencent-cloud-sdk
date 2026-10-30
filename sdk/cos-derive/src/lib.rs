@@ -44,6 +44,7 @@
 //! | 标注 | 含义 |
 //! |---|---|
 //! | `#[cos(from_http = "xml")]` | 从响应 body 反序列化 XML（`quick_xml`） |
+//! | `#[cos(from_http = "json")]` | 从响应 body 反序列化 JSON（`serde_json`） |
 //! | `#[cos(from_http = "headers")]` | 委托给 [`FromResponseHeaders`]（需同时 derive 或手写实现） |
 //!
 //! 需要结合 status / body / header 做额外逻辑时请手写 `FromHttpResponse`。
@@ -84,6 +85,7 @@ pub fn derive_from_http_response(input: TokenStream) -> TokenStream {
 
 enum FromHttpMode {
     Xml,
+    Json,
     Headers,
 }
 
@@ -98,18 +100,21 @@ fn parse_from_http_mode(input: &DeriveInput) -> syn::Result<FromHttpMode> {
                 }
                 mode = Some(match value.value().as_str() {
                     "xml" => FromHttpMode::Xml,
+                    "json" => FromHttpMode::Json,
                     "headers" => FromHttpMode::Headers,
                     other => {
                         return Err(syn::Error::new(
                             value.span(),
-                            format!(r#"from_http must be "xml" or "headers", got "{other}""#),
+                            format!(
+                                r#"from_http must be "xml", "json", or "headers", got "{other}""#
+                            ),
                         ));
                     }
                 });
                 Ok(())
             } else {
                 Err(meta.error(
-                    r#"unknown cos attribute for FromHttpResponse; expected from_http = "xml"|"headers""#,
+                    r#"unknown cos attribute for FromHttpResponse; expected from_http = "xml"|"json"|"headers""#,
                 ))
             }
         })?;
@@ -117,7 +122,7 @@ fn parse_from_http_mode(input: &DeriveInput) -> syn::Result<FromHttpMode> {
     mode.ok_or_else(|| {
         syn::Error::new_spanned(
             &input.ident,
-            r#"FromHttpResponse requires #[cos(from_http = "xml")] or #[cos(from_http = "headers")]"#,
+            r#"FromHttpResponse requires #[cos(from_http = "xml"|"json"|"headers")]"#,
         )
     })
 }
@@ -142,6 +147,15 @@ fn expand_from_http_response(input: DeriveInput) -> syn::Result<TokenStream2> {
                 body: ::bytes::Bytes,
             ) -> crate::CosResult<Self> {
                 ::core::result::Result::Ok(::quick_xml::de::from_reader(body.as_ref())?)
+            }
+        },
+        FromHttpMode::Json => quote! {
+            fn from_http(
+                _: u16,
+                _: &::http::HeaderMap,
+                body: ::bytes::Bytes,
+            ) -> crate::CosResult<Self> {
+                ::core::result::Result::Ok(::serde_json::from_slice(body.as_ref())?)
             }
         },
         FromHttpMode::Headers => quote! {
@@ -779,10 +793,27 @@ mod tests {
     #[test]
     fn test_from_http_rejects_invalid_mode() {
         let err = expand_http_err(parse_quote! {
-            #[cos(from_http = "json")]
+            #[cos(from_http = "yaml")]
             struct Demo { name: String }
         });
-        assert!(err.contains(r#"must be "xml" or "headers""#), "{err}");
+        assert!(
+            err.contains(r#"must be "xml", "json", or "headers""#),
+            "{err}"
+        );
+    }
+
+    #[test]
+    fn test_expand_from_http_json() {
+        let tokens = expand_from_http_response(parse_quote! {
+            #[cos(from_http = "json")]
+            struct Demo {
+                name: String,
+            }
+        })
+        .unwrap()
+        .to_string();
+        assert!(tokens.contains("impl crate :: FromHttpResponse for Demo"));
+        assert!(tokens.contains("serde_json :: from_slice"));
     }
 
     #[test]

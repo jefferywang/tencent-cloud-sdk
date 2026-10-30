@@ -64,8 +64,8 @@ pub(crate) use tencent_cloud_cos_derive::FromHttpResponse;
 /// 所有走 [`CosResponse::parse`] / [`CosClient::execute`](crate::CosClient::execute)
 /// 的接口均通过本 trait 统一解析，避免在 API 层分别拆 header / XML / JSON。
 ///
-/// 纯 XML / 纯响应头场景可用 `#[derive(FromHttpResponse)]` +
-/// `#[cos(from_http = "xml"|"headers")]`；需要结合 status / SSE / ReturnBody
+/// 纯 XML / JSON / 纯响应头场景可用 `#[derive(FromHttpResponse)]` +
+/// `#[cos(from_http = "xml"|"json"|"headers")]`；需要结合 status / SSE / ReturnBody
 /// 等额外逻辑时请手写实现。
 pub(crate) trait FromHttpResponse: Sized {
     fn from_http(status: u16, headers: &HeaderMap, body: Bytes) -> CosResult<Self>;
