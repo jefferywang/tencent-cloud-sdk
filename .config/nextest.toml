@@ -1,0 +1,11 @@
+# nextest 配置
+#
+# COS 集成测试共用同一存储桶；Bucket 级配置接口（cors/lifecycle/referer/...）
+# 均对路径 `/` 发起 PUT/DELETE。毫秒级并发会返回 409 PathConflict。
+
+[test-groups]
+cos-bucket-config = { max-threads = 1 }
+
+[[profile.default.overrides]]
+filter = 'package(tencent-cloud-cos) & test(/^bucket_/)'
+test-group = 'cos-bucket-config'
