@@ -1,0 +1,239 @@
+//! 媒体任务查询 / 取消 API 类型
+//!
+//! 官方文档：
+//! - 取消：<https://cloud.tencent.com/document/product/436/120620>
+//! - 查询指定任务：<https://cloud.tencent.com/document/product/436/120621>
+//! - 任务列表：<https://cloud.tencent.com/document/product/436/120622>
+
+use bon::Builder;
+use tencent_cloud_cos_derive::CosOptions;
+
+use crate::FromHttpResponse;
+
+use super::shared::{CallBackMqConfig, CiMediaOutput};
+
+/// 拉取媒体任务列表选项
+///
+/// `tag` 必填。
+#[derive(Debug, Clone, Builder, CosOptions)]
+pub struct DescribeMediaJobsOptions {
+    /// 任务 Tag（如 `Transcode`）
+    #[builder(into)]
+    #[cos(query = "tag")]
+    pub tag: String,
+
+    #[builder(into)]
+    #[cos(query = "queueId")]
+    pub queue_id: Option<String>,
+
+    #[builder(into)]
+    #[cos(query = "queueType")]
+    pub queue_type: Option<String>,
+
+    #[builder(into)]
+    #[cos(query = "workflowId")]
+    pub workflow_id: Option<String>,
+
+    #[builder(into)]
+    #[cos(query = "inventoryTriggerJobId")]
+    pub inventory_trigger_job_id: Option<String>,
+
+    #[builder(into)]
+    #[cos(query = "inputObject")]
+    pub input_object: Option<String>,
+
+    #[builder(into)]
+    #[cos(query = "orderByTime")]
+    pub order_by_time: Option<String>,
+
+    #[builder(into)]
+    #[cos(query = "nextToken")]
+    pub next_token: Option<String>,
+
+    #[cos(query = "size")]
+    pub size: Option<i32>,
+
+    #[builder(into)]
+    #[cos(query = "states")]
+    pub states: Option<String>,
+
+    #[builder(into)]
+    #[cos(query = "startCreationTime")]
+    pub start_creation_time: Option<String>,
+
+    #[builder(into)]
+    #[cos(query = "endCreationTime")]
+    pub end_creation_time: Option<String>,
+}
+
+/// 媒体任务公共详情（各 Tag 的 Operation 细项按需扩展）
+#[derive(Debug, Clone, Default, serde::Deserialize)]
+pub struct MediaJobDetail {
+    #[serde(rename = "Code", default)]
+    pub code: Option<String>,
+
+    #[serde(rename = "Message", default)]
+    pub message: Option<String>,
+
+    #[serde(rename = "JobId", default)]
+    pub job_id: Option<String>,
+
+    #[serde(rename = "Tag", default)]
+    pub tag: Option<String>,
+
+    #[serde(rename = "State", default)]
+    pub state: Option<String>,
+
+    #[serde(rename = "Progress", default)]
+    pub progress: Option<String>,
+
+    #[serde(rename = "CreationTime", default)]
+    pub creation_time: Option<String>,
+
+    #[serde(rename = "StartTime", default)]
+    pub start_time: Option<String>,
+
+    #[serde(rename = "EndTime", default)]
+    pub end_time: Option<String>,
+
+    #[serde(rename = "QueueId", default)]
+    pub queue_id: Option<String>,
+
+    #[serde(rename = "QueueType", default)]
+    pub queue_type: Option<String>,
+
+    #[serde(rename = "Input", default)]
+    pub input: Option<MediaJobInput>,
+
+    #[serde(rename = "Operation", default)]
+    pub operation: Option<MediaJobOperation>,
+}
+
+/// 媒体任务输入
+#[derive(Debug, Clone, Default, serde::Deserialize)]
+pub struct MediaJobInput {
+    #[serde(rename = "BucketId", default)]
+    pub bucket_id: Option<String>,
+
+    #[serde(rename = "Object", default)]
+    pub object: Option<String>,
+
+    #[serde(rename = "Region", default)]
+    pub region: Option<String>,
+
+    #[serde(rename = "Url", default)]
+    pub url: Option<String>,
+}
+
+/// 媒体任务操作（公共字段；Tag 专属子节点可后续扩展）
+#[derive(Debug, Clone, Default, serde::Deserialize)]
+pub struct MediaJobOperation {
+    #[serde(rename = "TemplateId", default)]
+    pub template_id: Option<String>,
+
+    #[serde(rename = "TemplateName", default)]
+    pub template_name: Option<String>,
+
+    #[serde(rename = "UserData", default)]
+    pub user_data: Option<String>,
+
+    #[serde(rename = "JobLevel", default)]
+    pub job_level: Option<String>,
+
+    #[serde(rename = "Output", default)]
+    pub output: Option<CiMediaOutput>,
+
+    #[serde(rename = "CallBack", default)]
+    pub call_back: Option<String>,
+
+    #[serde(rename = "CallBackFormat", default)]
+    pub call_back_format: Option<String>,
+
+    #[serde(rename = "CallBackType", default)]
+    pub call_back_type: Option<String>,
+
+    #[serde(rename = "CallBackMqConfig", default)]
+    pub call_back_mq_config: Option<CallBackMqConfig>,
+}
+
+/// 查询指定媒体任务响应
+#[derive(Debug, Clone, Default, serde::Deserialize, FromHttpResponse)]
+#[cos(from_http = "xml")]
+#[serde(rename = "Response")]
+pub struct DescribeMediaJobResult {
+    #[serde(rename = "JobsDetail", default)]
+    pub jobs_detail: Vec<MediaJobDetail>,
+
+    #[serde(rename = "NonExistJobIds", default)]
+    pub non_exist_job_ids: Option<String>,
+}
+
+/// 媒体任务列表响应
+#[derive(Debug, Clone, Default, serde::Deserialize, FromHttpResponse)]
+#[cos(from_http = "xml")]
+#[serde(rename = "Response")]
+pub struct DescribeMediaJobsResult {
+    #[serde(rename = "JobsDetail", default)]
+    pub jobs_detail: Vec<MediaJobDetail>,
+
+    #[serde(rename = "NextToken", default)]
+    pub next_token: Option<String>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use anyhow::Result;
+
+    #[test]
+    fn test_describe_media_job_result_xml() -> Result<()> {
+        let xml = concat!(
+            "<Response>",
+            "<JobsDetail>",
+            "<Code>Success</Code>",
+            "<JobId>j1</JobId>",
+            "<State>Running</State>",
+            "<Progress>30</Progress>",
+            "<Tag>Transcode</Tag>",
+            "<QueueId>p1</QueueId>",
+            "<Input><BucketId>b</BucketId><Object>in.mp4</Object><Region>ap-chongqing</Region></Input>",
+            "<Operation><TemplateId>t1</TemplateId>",
+            "<Output><Region>ap-chongqing</Region><Bucket>b</Bucket><Object>out.mp4</Object></Output>",
+            "</Operation>",
+            "</JobsDetail>",
+            "<NonExistJobIds>x,y</NonExistJobIds>",
+            "</Response>",
+        );
+        let resp: DescribeMediaJobResult = quick_xml::de::from_str(xml)?;
+        assert_eq!(resp.jobs_detail.len(), 1);
+        assert_eq!(resp.jobs_detail[0].job_id.as_deref(), Some("j1"));
+        assert_eq!(resp.jobs_detail[0].tag.as_deref(), Some("Transcode"));
+        assert_eq!(resp.non_exist_job_ids.as_deref(), Some("x,y"));
+        assert_eq!(
+            resp.jobs_detail[0]
+                .operation
+                .as_ref()
+                .and_then(|o| o.template_id.as_deref()),
+            Some("t1")
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn test_describe_media_jobs_options_query() -> Result<()> {
+        use crate::RequestParts;
+        let opt = DescribeMediaJobsOptions::builder()
+            .tag("Transcode")
+            .queue_id("p1")
+            .size(20)
+            .build();
+        let parts = RequestParts::from_options(Some(&opt))?;
+        assert_eq!(
+            parts.query.get("tag").map(String::as_str),
+            Some("Transcode")
+        );
+        assert_eq!(parts.query.get("queueId").map(String::as_str), Some("p1"));
+        assert_eq!(parts.query.get("size").map(String::as_str), Some("20"));
+        Ok(())
+    }
+}

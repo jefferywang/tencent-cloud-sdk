@@ -71,7 +71,7 @@ impl RequestParts {
     }
 
     /// 写入查询参数
-    pub(crate) fn insert_query(&mut self, name: &str, value: &impl Display) {
+    pub(crate) fn insert_query(&mut self, name: &str, value: &(impl Display + ?Sized)) {
         self.query.insert(name.to_string(), value.to_string());
     }
 

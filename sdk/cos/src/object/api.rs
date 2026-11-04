@@ -9,7 +9,7 @@ use url::Url;
 
 use crate::{
     CosError, CosRequest, CosResponse, CosResult, FromResponseHeaders, RequestParts, ResponseMeta,
-    build_post_object_auth, ensure_success,
+    Validate, build_post_object_auth, ensure_in_range, ensure_success,
     helper::md5_base64,
     object::{
         AccessControlPolicy, CompleteMultipartUploadOptions, CompleteMultipartUploadRequest,
@@ -199,19 +199,10 @@ impl<'a> ObjectService<'a> {
         &self,
         req: DeleteMultipleObjectsRequest,
     ) -> CosResult<CosResponse<DeleteMultipleObjectsResult>> {
-        if req.objects.len() > 1000 {
-            return Err(CosError::InvalidParameter(
-                "delete_multiple supports at most 1000 objects per request".into(),
-            ));
-        }
-        if req.objects.is_empty() {
-            return Err(CosError::InvalidParameter(
-                "delete_multiple requires at least one object".into(),
-            ));
-        }
+        req.validate()?;
 
         let mut url = self.client.bucket_url()?.clone();
-        url.query_pairs_mut().append_pair("delete", "");
+        url.query_pairs_mut().append_key_only("delete");
 
         let mut parts = RequestParts::default();
         parts.set_xml_body(&req)?;
@@ -250,16 +241,10 @@ impl<'a> ObjectService<'a> {
         req: RestoreObjectRequest,
         version_id: Option<String>,
     ) -> CosResult<CosResponse<()>> {
-        if let Some(days) = req.days
-            && !(1..=365).contains(&days)
-        {
-            return Err(CosError::InvalidParameter(
-                "restore days must be in range 1..=365".into(),
-            ));
-        }
+        req.validate()?;
 
         let mut url = self.client.make_bucket_url(&key.into())?;
-        url.query_pairs_mut().append_pair("restore", "");
+        url.query_pairs_mut().append_key_only("restore");
         if let Some(version_id) = version_id {
             url.query_pairs_mut().append_pair("versionId", &version_id);
         }
@@ -384,7 +369,7 @@ impl<'a> ObjectService<'a> {
         let mut url = self.client.make_bucket_url(&key.into())?;
         {
             let mut pairs = url.query_pairs_mut();
-            pairs.append_pair("select", "");
+            pairs.append_key_only("select");
             pairs.append_pair("select-type", "2");
         }
 
@@ -537,7 +522,7 @@ impl<'a> ObjectService<'a> {
         opt: Option<InitiateMultipartUploadOptions>,
     ) -> CosResult<CosResponse<InitiateMultipartUploadResult>> {
         let mut url = self.client.make_bucket_url(&key.into())?;
-        url.query_pairs_mut().append_pair("uploads", "");
+        url.query_pairs_mut().append_key_only("uploads");
 
         let request = self.client.build_request(url, Method::POST, opt.as_ref())?;
         self.client.execute(request).await
@@ -568,11 +553,7 @@ impl<'a> ObjectService<'a> {
         data: impl Into<Bytes>,
         opt: Option<UploadPartOptions>,
     ) -> CosResult<CosResponse<UploadPartResponse>> {
-        if !(1..=10000).contains(&part_number) {
-            return Err(CosError::InvalidParameter(
-                "part_number must be in range 1..=10000".into(),
-            ));
-        }
+        ensure_in_range(&part_number, 1..=10000, "part_number")?;
 
         let mut url = self.client.make_bucket_url(&key.into())?;
         url.query_pairs_mut()
@@ -607,11 +588,7 @@ impl<'a> ObjectService<'a> {
         copy_source: impl Into<String>,
         opt: Option<UploadPartCopyOptions>,
     ) -> CosResult<CosResponse<CopyPartResult>> {
-        if !(1..=10000).contains(&part_number) {
-            return Err(CosError::InvalidParameter(
-                "part_number must be in range 1..=10000".into(),
-            ));
-        }
+        ensure_in_range(&part_number, 1..=10000, "part_number")?;
 
         let mut url = self.client.make_bucket_url(&key.into())?;
         url.query_pairs_mut()
@@ -655,16 +632,7 @@ impl<'a> ObjectService<'a> {
         mut req: CompleteMultipartUploadRequest,
         opt: Option<CompleteMultipartUploadOptions>,
     ) -> CosResult<CosResponse<CompleteMultipartUploadResult>> {
-        if req.parts.is_empty() {
-            return Err(CosError::InvalidParameter(
-                "complete_multipart_upload requires at least one part".into(),
-            ));
-        }
-        if req.parts.len() > 10000 {
-            return Err(CosError::InvalidParameter(
-                "complete_multipart_upload supports at most 10000 parts".into(),
-            ));
-        }
+        req.validate()?;
         req.parts.sort_by_key(|p| p.part_number);
 
         let mut url = self.client.make_bucket_url(&key.into())?;
@@ -717,16 +685,12 @@ impl<'a> ObjectService<'a> {
         &self,
         opt: Option<ListMultipartUploadsOptions>,
     ) -> CosResult<CosResponse<ListMultipartUploadsResult>> {
-        if let Some(max) = opt.as_ref().and_then(|o| o.max_uploads)
-            && !(1..=1000).contains(&max)
-        {
-            return Err(CosError::InvalidParameter(
-                "max_uploads must be in range 1..=1000".into(),
-            ));
+        if let Some(opt) = opt.as_ref() {
+            opt.validate()?;
         }
 
         let mut url = self.client.bucket_url()?.clone();
-        url.query_pairs_mut().append_pair("uploads", "");
+        url.query_pairs_mut().append_key_only("uploads");
         let request = self.client.build_request(url, Method::GET, opt.as_ref())?;
         self.client.execute(request).await
     }
@@ -744,12 +708,8 @@ impl<'a> ObjectService<'a> {
         upload_id: impl Into<String>,
         opt: Option<ListPartsOptions>,
     ) -> CosResult<CosResponse<ListPartsResult>> {
-        if let Some(max) = opt.as_ref().and_then(|o| o.max_parts)
-            && !(1..=1000).contains(&max)
-        {
-            return Err(CosError::InvalidParameter(
-                "max_parts must be in range 1..=1000".into(),
-            ));
+        if let Some(opt) = opt.as_ref() {
+            opt.validate()?;
         }
 
         let mut url = self.client.make_bucket_url(&key.into())?;
@@ -769,7 +729,7 @@ impl<'a> ObjectService<'a> {
         key: impl Into<String>,
     ) -> CosResult<CosResponse<AccessControlPolicy>> {
         let mut url = self.client.make_bucket_url(&key.into())?;
-        url.query_pairs_mut().append_pair("acl", "");
+        url.query_pairs_mut().append_key_only("acl");
         let request = self.client.simple_request(url, Method::GET);
         self.client.execute(request).await
     }
@@ -787,23 +747,11 @@ impl<'a> ObjectService<'a> {
         key: impl Into<String>,
         opt: ObjectPutAclOptions,
     ) -> CosResult<CosResponse<()>> {
+        opt.validate()?;
         let has_policy = opt.access_control_policy.is_some();
-        let has_headers = opt.acl.as_ref().is_some_and(|a| !a.is_empty());
-        if has_policy == has_headers {
-            return Err(CosError::InvalidParameter(
-                "put_acl requires either ACL headers or AccessControlPolicy body, exclusive".into(),
-            ));
-        }
-        if let Some(policy) = opt.access_control_policy.as_ref()
-            && policy.access_control_list.grants.len() > 100
-        {
-            return Err(CosError::InvalidParameter(
-                "AccessControlList supports at most 100 Grant entries".into(),
-            ));
-        }
 
         let mut url = self.client.make_bucket_url(&key.into())?;
-        url.query_pairs_mut().append_pair("acl", "");
+        url.query_pairs_mut().append_key_only("acl");
 
         let mut parts = RequestParts::from_options(Some(&opt))?;
         if has_policy {
@@ -836,19 +784,10 @@ impl<'a> ObjectService<'a> {
         tagging: Tagging,
         version_id: Option<String>,
     ) -> CosResult<CosResponse<()>> {
-        if tagging.tag_set.tags.len() > 10 {
-            return Err(CosError::InvalidParameter(
-                "put_tagging supports at most 10 tags".into(),
-            ));
-        }
-        if tagging.tag_set.tags.iter().any(|t| t.key.is_empty()) {
-            return Err(CosError::InvalidParameter(
-                "tag key must not be empty".into(),
-            ));
-        }
+        tagging.validate(10)?;
 
         let mut url = self.client.make_bucket_url(&key.into())?;
-        url.query_pairs_mut().append_pair("tagging", "");
+        url.query_pairs_mut().append_key_only("tagging");
         if let Some(version_id) = version_id {
             url.query_pairs_mut().append_pair("versionId", &version_id);
         }
@@ -882,7 +821,7 @@ impl<'a> ObjectService<'a> {
         version_id: Option<String>,
     ) -> CosResult<CosResponse<Tagging>> {
         let mut url = self.client.make_bucket_url(&key.into())?;
-        url.query_pairs_mut().append_pair("tagging", "");
+        url.query_pairs_mut().append_key_only("tagging");
         if let Some(version_id) = version_id {
             url.query_pairs_mut().append_pair("versionId", &version_id);
         }
@@ -904,7 +843,7 @@ impl<'a> ObjectService<'a> {
         version_id: Option<String>,
     ) -> CosResult<CosResponse<()>> {
         let mut url = self.client.make_bucket_url(&key.into())?;
-        url.query_pairs_mut().append_pair("tagging", "");
+        url.query_pairs_mut().append_key_only("tagging");
         if let Some(version_id) = version_id {
             url.query_pairs_mut().append_pair("versionId", &version_id);
         }

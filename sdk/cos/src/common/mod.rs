@@ -8,6 +8,7 @@ mod region;
 mod request;
 mod response;
 mod sign;
+mod validate;
 
 pub use acl::*;
 pub use auth::*;
@@ -20,3 +21,4 @@ pub(crate) use request::*;
 pub use response::*;
 pub(crate) use response::{FromHttpResponse, ensure_success, header_string};
 pub use sign::*;
+pub use validate::*;

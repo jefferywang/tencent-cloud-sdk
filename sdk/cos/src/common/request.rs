@@ -68,9 +68,7 @@ impl CosRequest {
         let authorization = self.authorization(credential, expire)?;
 
         let mut url = self.url;
-        if !self.query.is_empty() {
-            url.query_pairs_mut().extend_pairs(&self.query);
-        }
+        apply_query_pairs(&mut url, &self.query);
 
         let mut request = reqwest::Request::new(self.method, url);
         if let Some(headers) = self.headers {
@@ -127,6 +125,24 @@ impl CosRequest {
     }
 }
 
+/// 将查询参数写入 URL。
+///
+/// 空值参数按 COS 惯例序列化为仅 key（`?referer`），而非 `?referer=`，
+/// 避免个别子资源接口路由异常。
+fn apply_query_pairs(url: &mut Url, query: &BTreeMap<String, String>) {
+    if query.is_empty() {
+        return;
+    }
+    let mut pairs = url.query_pairs_mut();
+    for (k, v) in query {
+        if v.is_empty() {
+            pairs.append_key_only(k);
+        } else {
+            pairs.append_pair(k, v);
+        }
+    }
+}
+
 /// 计算签名用的 URI 路径
 ///
 /// `Url::path()` 返回的是已编码路径，且编码规则与 COS 不同（如保留 `(`、`)`、`!`），
@@ -141,9 +157,7 @@ impl TryFrom<&CosRequest> for reqwest::Request {
     /// `Url`、`HeaderMap` 为浅层克隆，`Bytes` 克隆仅增加引用计数，开销很小
     fn try_from(req: &CosRequest) -> Result<Self, Self::Error> {
         let mut url = req.url.clone();
-        if !req.query.is_empty() {
-            url.query_pairs_mut().extend_pairs(&req.query);
-        }
+        apply_query_pairs(&mut url, &req.query);
 
         let mut request = reqwest::Request::new(req.method.clone(), url);
         if let Some(headers) = &req.headers {
@@ -160,6 +174,20 @@ impl TryFrom<&CosRequest> for reqwest::Request {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn test_apply_query_pairs_key_only_for_empty_value() {
+        let mut url = Url::parse("https://example.cos.ap-guangzhou.myqcloud.com/").unwrap();
+        let query = BTreeMap::from([
+            ("referer".into(), String::new()),
+            ("id".into(), "abc".into()),
+        ]);
+        apply_query_pairs(&mut url, &query);
+        let q = url.query().unwrap_or_default();
+        assert!(q.contains("referer"), "{q}");
+        assert!(!q.contains("referer="), "{q}");
+        assert!(q.contains("id=abc"), "{q}");
+    }
 
     const BASE: &str = "https://examplebucket-1250000000.cos.ap-guangzhou.myqcloud.com";
 

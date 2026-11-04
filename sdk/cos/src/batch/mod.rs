@@ -6,12 +6,16 @@
 //! 使用 [`CosClient::batch`](crate::CosClient::batch)（传入 `appid`）调用。
 
 mod types;
+mod validate;
 
 pub use types::*;
 
 use http::Method;
 
-use crate::{CosError, CosRequest, CosResponse, CosResult, RequestParts, helper::md5_base64};
+use crate::{
+    CosRequest, CosResponse, CosResult, RequestParts, Validate, ensure_in_range,
+    ensure_max_str_len, ensure_non_empty_str, ensure_one_of, helper::md5_base64,
+};
 
 use super::CosClient;
 
@@ -40,17 +44,7 @@ impl<'a> BatchService<'a> {
         &self,
         req: CreateJobRequest,
     ) -> CosResult<CosResponse<CreateJobResult>> {
-        if !(0..=i32::MAX).contains(&req.priority) {
-            return Err(CosError::InvalidParameter(
-                "priority must be in range 0..=2147483647".into(),
-            ));
-        }
-        let token = req.client_request_token.as_str();
-        if token.is_empty() || token.len() > 64 {
-            return Err(CosError::InvalidParameter(
-                "client_request_token length must be 1..=64".into(),
-            ));
-        }
+        req.validate()?;
 
         let url = self.client.make_batch_url("jobs")?;
         let mut parts = RequestParts::default();
@@ -80,11 +74,7 @@ impl<'a> BatchService<'a> {
         job_id: impl Into<String>,
     ) -> CosResult<CosResponse<DescribeJobResult>> {
         let job_id = job_id.into();
-        if job_id.is_empty() {
-            return Err(CosError::InvalidParameter(
-                "job_id must not be empty".into(),
-            ));
-        }
+        ensure_non_empty_str(&job_id, "job_id")?;
         let url = self.client.make_batch_url(&format!("jobs/{job_id}"))?;
         let parts = self.with_appid(RequestParts::default())?;
         let request = CosRequest::builder()
@@ -104,12 +94,8 @@ impl<'a> BatchService<'a> {
         &self,
         opt: Option<ListJobsOptions>,
     ) -> CosResult<CosResponse<ListJobsResult>> {
-        if let Some(max) = opt.as_ref().and_then(|o| o.max_results)
-            && !(1..=1000).contains(&max)
-        {
-            return Err(CosError::InvalidParameter(
-                "max_results must be in range 1..=1000".into(),
-            ));
+        if let Some(opt) = opt.as_ref() {
+            opt.validate()?;
         }
 
         let url = self.client.make_batch_url("jobs")?;
@@ -135,16 +121,8 @@ impl<'a> BatchService<'a> {
         priority: i32,
     ) -> CosResult<CosResponse<UpdateJobPriorityResult>> {
         let job_id = job_id.into();
-        if job_id.is_empty() {
-            return Err(CosError::InvalidParameter(
-                "job_id must not be empty".into(),
-            ));
-        }
-        if priority < 0 {
-            return Err(CosError::InvalidParameter(
-                "priority must be in range 0..=2147483647".into(),
-            ));
-        }
+        ensure_non_empty_str(&job_id, "job_id")?;
+        ensure_in_range(&priority, 0..=i32::MAX, "priority")?;
 
         let mut url = self
             .client
@@ -175,23 +153,11 @@ impl<'a> BatchService<'a> {
         status_update_reason: Option<String>,
     ) -> CosResult<CosResponse<UpdateJobStatusResult>> {
         let job_id = job_id.into();
-        if job_id.is_empty() {
-            return Err(CosError::InvalidParameter(
-                "job_id must not be empty".into(),
-            ));
-        }
+        ensure_non_empty_str(&job_id, "job_id")?;
         let status = requested_job_status.into();
-        if status != "Ready" && status != "Cancelled" {
-            return Err(CosError::InvalidParameter(
-                "requested_job_status must be Ready or Cancelled".into(),
-            ));
-        }
-        if let Some(reason) = status_update_reason.as_ref()
-            && reason.len() > 256
-        {
-            return Err(CosError::InvalidParameter(
-                "status_update_reason length must be <= 256".into(),
-            ));
+        ensure_one_of(&status, &["Ready", "Cancelled"], "requested_job_status")?;
+        if let Some(reason) = status_update_reason.as_ref() {
+            ensure_max_str_len(reason, 256, "status_update_reason")?;
         }
 
         let mut url = self

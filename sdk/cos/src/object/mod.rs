@@ -3,6 +3,7 @@ mod multipart;
 mod return_body;
 mod select;
 mod types;
+mod validate;
 
 pub use multipart::*;
 pub use return_body::*;

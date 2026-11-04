@@ -8,7 +8,7 @@ use url::Url;
 
 use crate::{
     BaseUrl, CosConfig, CosError, CosRequest, CosResponse, CosResult, FromHttpResponse, Region,
-    RequestParts, cos_batch_domain, cos_bucket_domain,
+    RequestParts, ci_domain, cos_batch_domain, cos_bucket_domain,
     helper::{simplify_object_key, url_encode_path},
 };
 
@@ -153,6 +153,14 @@ impl CosClient {
         }
     }
 
+    /// 获取数据万象（CI）服务
+    ///
+    /// 需在 [`BaseUrl`] 中配置 `ci_url`（`{bucket}.ci.{region}.myqcloud.com`），
+    /// [`BaseUrl::from_bucket_info`] 会自动设置。
+    pub fn ci(&self) -> crate::ci::CiService<'_> {
+        crate::ci::CiService { client: self }
+    }
+
     /// 获取 Bucket URL
     pub fn bucket_url(&self) -> CosResult<&Url> {
         self.base_url
@@ -226,10 +234,12 @@ impl CosClient {
             .map_err(|e| CosError::Internal(format!("credential lock poisoned: {e}")))
     }
 
-    /// 更新 Bucket URL
+    /// 更新 Bucket URL（同时更新 CI / Fetch URL）
     pub fn set_bucket_url(&mut self, bucket_name: &str, region: Region, secure: bool) {
         let scheme = if secure { "https" } else { "http" };
         self.base_url.bucket_url = Some(cos_bucket_domain(scheme, bucket_name, &region));
+        self.base_url.ci_url = Some(ci_domain(scheme, bucket_name, &region));
+        self.base_url.fetch_url = Some(cos_bucket_domain(scheme, bucket_name, &region));
     }
 
     /// 更新批量处理 URL
@@ -241,6 +251,14 @@ impl CosClient {
     /// 构建指向 Batch 的完整 URL（如 `/jobs`、`/jobs/{id}`）
     pub(crate) fn make_batch_url(&self, path: &str) -> CosResult<Url> {
         let base = self.batch_url()?;
+        let path = path.trim_start_matches('/');
+        let url_str = format!("{}/{}", base.as_str().trim_end_matches('/'), path);
+        Ok(Url::parse(&url_str)?)
+    }
+
+    /// 构建指向 CI 的完整 URL（如 `/virus/detect`）
+    pub(crate) fn make_ci_url(&self, path: &str) -> CosResult<Url> {
+        let base = self.ci_url()?;
         let path = path.trim_start_matches('/');
         let url_str = format!("{}/{}", base.as_str().trim_end_matches('/'), path);
         Ok(Url::parse(&url_str)?)

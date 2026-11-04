@@ -1,5 +1,6 @@
 pub mod batch;
 pub mod bucket;
+pub mod ci;
 mod client;
 mod common;
 mod error;

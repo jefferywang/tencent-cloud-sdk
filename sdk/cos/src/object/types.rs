@@ -1184,13 +1184,15 @@ pub struct ObjectPutAclOptions {
     pub access_control_policy: Option<AccessControlPolicy>,
 }
 
-/// 对象标签集合（PUT / GET Object tagging 的 XML 体）
+/// 标签集合 XML 体（Object / Bucket tagging 共用）
 ///
 /// 官方文档：
-/// - PUT：<https://cloud.tencent.com/document/product/436/42997>
-/// - GET：<https://cloud.tencent.com/document/product/436/42998>
+/// - Object PUT：<https://cloud.tencent.com/document/product/436/42997>
+/// - Object GET：<https://cloud.tencent.com/document/product/436/42998>
+/// - Bucket PUT：<https://cloud.tencent.com/document/product/436/34838>
+/// - Bucket GET：<https://cloud.tencent.com/document/product/436/34837>
 ///
-/// 单个对象最多 10 个标签；PUT 为覆盖写。
+/// 对象最多 10 个标签，存储桶最多 50 个；PUT 为覆盖写。
 #[derive(
     Debug, Clone, Default, Builder, serde::Serialize, serde::Deserialize, FromHttpResponse,
 )]
@@ -1216,12 +1218,12 @@ impl Tagging {
 /// 标签集合容器
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct TagSet {
-    /// 标签列表（最多 10 个）
+    /// 标签列表（对象最多 10 个，存储桶最多 50 个）
     #[serde(rename = "Tag", default)]
     pub tags: Vec<Tag>,
 }
 
-/// 单个对象标签（键值对）
+/// 单个标签（键值对）
 #[derive(Debug, Clone, Default, Builder, serde::Serialize, serde::Deserialize)]
 pub struct Tag {
     /// 标签键，不可为空，长度小于 128 字节

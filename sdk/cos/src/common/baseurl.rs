@@ -12,7 +12,7 @@ pub(crate) fn cos_bucket_domain(scheme: &str, bucket_name: &str, region: &Region
 }
 
 /// 构建 CI 域名：`{scheme}://{bucket}.ci.{region}.myqcloud.com`
-fn ci_domain(scheme: &str, bucket_name: &str, region: &Region) -> Url {
+pub(crate) fn ci_domain(scheme: &str, bucket_name: &str, region: &Region) -> Url {
     Url::parse(&format!(
         "{}://{}.ci.{}.myqcloud.com",
         scheme, bucket_name, region
