@@ -203,7 +203,8 @@ impl CosClient {
     /// 更新凭证（用于临时密钥刷新）
     ///
     /// 不需要 `&mut self`。通过 [`Clone`] 得到的客户端、以及通过
-    /// [`credential_handle`](Self::credential_handle) / [`CosClientBuilder::credential_handle`]
+    /// [`credential_handle`](Self::credential_handle) /
+    /// [`CosClientBuilder::credential_handle`](crate::CosClientBuilder::credential_handle)
     /// 共享同一句柄的客户端，都会立即使用新凭证。
     pub fn set_credential(&self, credential: Credential) -> CosResult<()> {
         let mut guard = self
@@ -221,7 +222,8 @@ impl CosClient {
 
     /// 获取可共享的凭证句柄
     ///
-    /// 可交给另一个 [`CosClientBuilder::credential_handle`]，或在外部自行刷新后写回。
+    /// 可交给另一个 [`CosClientBuilder::credential_handle`](crate::CosClientBuilder::credential_handle)，
+    /// 或在外部自行刷新后写回。
     pub fn credential_handle(&self) -> CredentialHandle {
         Arc::clone(&self.credential)
     }
