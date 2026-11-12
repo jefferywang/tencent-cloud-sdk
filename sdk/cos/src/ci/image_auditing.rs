@@ -44,6 +44,9 @@ pub struct AuditImageOptions {
     pub max_frames: Option<i32>,
 
     /// 大于 5MB 的图片：`0` 不处理，`1` 压缩。默认 0
+    ///
+    /// > 注意：最大可支持的图片大小为32MB，使用该参数且会收取 [图片基础处理费用](https://cloud.tencent.com/document/product/460/58117#3c009736-907d-4767-8fc8-a6d100c891bb)。
+    /// > 对于 GIF 等动态图过大时，压缩时间较长，可能会导致审核超时失败。
     #[cos(query = "large-image-detect")]
     pub large_image_detect: Option<i32>,
 
@@ -63,26 +66,176 @@ pub struct AuditImageOptions {
 }
 
 /// 图片单次审核响应（根节点 `RecognitionResult`）
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, Deserialize, FromHttpResponse)]
+#[cos(from_http = "xml")]
+#[serde(rename = "RecognitionResult")]
 pub struct AuditImageResult {
-    /// 审核任务详情
-    pub job: ImageAuditingJobDetail,
+    /// 图片标识，审核结果会返回原始内容，长度限制为512字节。
+    #[serde(rename = "DataId", default)]
+    pub data_id: Option<String>,
+
+    /// 图片审核任务的 ID。
+    #[serde(rename = "JobId", default)]
+    pub job_id: Option<String>,
+
+    /// 审核任务的状态。
+    #[serde(rename = "State", default)]
+    pub state: Option<String>,
+
+    /// 存储在 COS 桶中的图片名称，创建任务使用 ObjectKey 时返回。
+    #[serde(rename = "Object", default)]
+    pub object: Option<String>,
+
+    /// 图片文件的链接地址，创建任务使用 detect-url 时返回。
+    #[serde(rename = "Url", default)]
+    pub url: Option<String>,
+
+    /// 图片是否被压缩处理，值为 0（未压缩），1（正常压缩）。
+    #[serde(rename = "CompressionResult", default)]
+    pub compression_result: Option<i32>,
+
+    /// 该字段表示本次判定的审核结果，您可以根据该结果，进行后续的操作；建议您按照业务所需，对不同的审核结果进行相应处理。
+    /// 有效值：
+    /// * `0`: 审核正常
+    /// * `1`: 判定为违规敏感文件
+    /// * `2`: 疑似敏感，建议人工复核
+    #[serde(rename = "Result", default)]
+    pub result: Option<i32>,
+
+    /// 该字段用于返回检测结果中所对应的优先级最高的恶意标签，表示模型推荐的审核结果，建议您按照业务所需，对不同违规类型与建议值进行处理。
+    /// 返回值：
+    /// * `Normal`: 正常
+    /// * `Porn`: 色情
+    /// * `Ads`: 广告
+    /// * `Quality`: 低质量
+    /// * 其他不安全或不适宜的类型
+    #[serde(rename = "Label", default)]
+    pub label: Option<String>,
+
+    /// 该字段为 `Label` 的子集，表示审核命中的具体审核类别。例如 Sexy，表示色情标签中的性感类别。
+    #[serde(rename = "Category", default)]
+    pub category: Option<String>,
+
+    /// 该图命中的二级标签结果。
+    #[serde(rename = "SubLabel", default)]
+    pub sub_label: Option<String>,
+
+    /// 该字段表示审核结果命中审核信息的置信度，取值范围：0（置信度最低）-100（置信度最高 ），
+    /// 越高代表该内容越有可能属于当前返回审核信息例如：色情99，则表明该内容非常有可能属于色情内容。
+    #[serde(rename = "Score", default)]
+    pub score: Option<i32>,
+
+    /// 该图里的文字内容（OCR），当审核策略开启文本内容检测时返回。
+    #[serde(rename = "Text", default)]
+    pub text: Option<String>,
+
+    /// 审核场景为色情性感的审核结果信息
+    #[serde(rename = "PornInfo", default)]
+    pub porn_info: Option<ImageAuditingSceneInfo>,
+
+    /// 审核场景为广告引导的审核结果信息
+    #[serde(rename = "AdsInfo", default)]
+    pub ads_info: Option<ImageAuditingSceneInfo>,
+
+    /// 审核场景为图片质量差不清晰的审核结果信息
+    #[serde(rename = "QualityInfo", default)]
+    pub quality_info: Option<ImageAuditingSceneInfo>,
 }
 
-impl FromHttpResponse for AuditImageResult {
-    fn from_http(_: u16, _: &http::HeaderMap, body: bytes::Bytes) -> crate::CosResult<Self> {
-        // 与批量/查询共用 [`ImageAuditingJobDetail`]，仅根节点名不同。
-        let xml = std::str::from_utf8(body.as_ref()).map_err(|err| {
-            crate::CosError::Xml(quick_xml::DeError::Custom(format!(
-                "response is not utf-8: {err}"
-            )))
-        })?;
-        let xml = xml
-            .replacen("<RecognitionResult", "<ImageAuditingJobDetail", 1)
-            .replacen("</RecognitionResult>", "</ImageAuditingJobDetail>", 1);
-        let job = quick_xml::de::from_str(&xml)?;
-        Ok(Self { job })
-    }
+/// 审核场景的审核结果信息
+#[derive(Debug, Clone, Default, Deserialize)]
+pub struct ImageAuditingSceneInfo {
+    /// 错误码，0为正确，其他数字对应相应错误。详情请参见 [错误码](https://cloud.tencent.com/document/product/460/8523#.E5.86.85.E5.AE.B9.E5.AE.A1.E6.A0.B8.E9.94.99.E8.AF.AF.E7.A0.81)。
+    #[serde(rename = "Code", default)]
+    pub code: Option<i32>,
+
+    /// 具体错误信息，如正常则为 OK。
+    #[serde(rename = "Msg", default)]
+    pub msg: Option<String>,
+
+    /// 用于返回该审核场景的审核结果，返回值：0：正常。1：确认为当前场景的违规内容。2：疑似为当前场景的违规内容。
+    #[serde(rename = "HitFlag", default)]
+    pub hit_flag: Option<i32>,
+
+    /// 该字段表示审核结果命中审核信息的置信度，取值范围：0（置信度最低）-100（置信度最高），越高代表该内容越有可能属于当前返回审核信息。
+    /// 其中0 - 60分表示图片正常，61 - 90分表示图片疑似敏感，91 - 100分表示图片确定敏感。
+    /// 例如：色情99，表明该内容非常有可能属于色情内容。
+    #[serde(rename = "Score", default)]
+    pub score: Option<i32>,
+
+    /// 该字段表示该截图的综合结果标签（可能为 SubLabel，可能为人物名字等）。
+    #[serde(rename = "Label", default)]
+    pub label: Option<String>,
+
+    /// 该字段为 `Label` 的子集，表示审核命中的具体审核类别。例如 Sexy，表示色情标签中的性感类别。
+    #[serde(rename = "Category", default)]
+    pub category: Option<String>,
+
+    /// 该字段表示审核命中的具体子标签，例如：Porn 下的 SexBehavior 子标签。
+    /// 注意：该字段可能返回空，表示未命中具体的子标签。
+    #[serde(rename = "SubLabel", default)]
+    pub sub_label: Option<String>,
+
+    /// 该字段表示 OCR 文本识别的详细检测结果，包括文本识别结果、命中的关键词等信息，有相关违规内容时返回。
+    #[serde(rename = "OcrResults", default)]
+    pub ocr_results: Option<Vec<ImageAuditingOcrResult>>,
+
+    /// 基于风险库识别的结果。注意：未命中风险库中样本时，此字段不返回。
+    #[serde(rename = "LibResults", default)]
+    pub lib_results: Option<Vec<ImageAuditingLibResult>>,
+}
+
+/// OCR 文本识别结果
+#[derive(Debug, Clone, Default, Deserialize)]
+pub struct ImageAuditingOcrResult {
+    /// 图片 OCR 文本识别出的具体文本内容
+    #[serde(rename = "Text", default)]
+    pub text: Option<String>,
+
+    /// 在当前审核场景下命中的关键词
+    #[serde(rename = "Keywords", default)]
+    pub keywords: Option<Vec<String>>,
+
+    /// 该参数用于返回 OCR 检测框在图片中的位置（左上角 x y 坐标、长宽、旋转角度），以方便快速定位识别文字的相关信息。
+    #[serde(rename = "Location", default)]
+    pub location: Option<ImageAuditingLocation>,
+}
+
+/// OCR 文本识别位置
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+pub struct ImageAuditingLocation {
+    /// 该参数用于返回检测框左上角位置的横坐标（x）所在的像素位置，结合剩余参数可唯一确定检测框的大小和位置。
+    #[serde(rename = "X", default)]
+    pub x: Option<f64>,
+
+    /// 该参数用于返回检测框左上角位置的纵坐标（y）所在的像素位置，结合剩余参数可唯一确定检测框的大小和位置。
+    #[serde(rename = "Y", default)]
+    pub y: Option<f64>,
+
+    /// 该参数用于返回检测框的宽度（由左上角出发在 x 轴向右延伸的长度），结合剩余参数可唯一确定检测框的大小和位置。
+    #[serde(rename = "Width", default)]
+    pub width: Option<f64>,
+
+    /// 该参数用于返回检测框的高度（由左上角出发在 y 轴向下延伸的长度），结合剩余参数可唯一确定检测框的大小和位置。
+    #[serde(rename = "Height", default)]
+    pub height: Option<f64>,
+
+    /// 该参数用于返回检测框的旋转角度，该参数结合 X 和 Y 两个坐标参数可唯一确定检测框的具体位置；取值：0-360（角度制），方向为逆时针旋转。
+    #[serde(rename = "Rotate", default)]
+    pub rotate: Option<f64>,
+}
+
+/// 风险库的识别结果信息
+#[derive(Debug, Clone, Default, Deserialize)]
+pub struct ImageAuditingLibResult {
+    /// 该字段表示命中的风险库中的图片样本 ID
+    #[serde(rename = "ImageId", default)]
+    pub image_id: Option<String>,
+
+    /// 该字段用于返回当前标签下的置信度，取值范围：0（置信度最低）-100（置信度最高 ），越高代表当前的图片越有可能命中库中的样本。
+    /// 例如：色情99，表明该数据非常有可能命中库中的色情样本。
+    #[serde(rename = "Score", default)]
+    pub score: Option<i32>,
 }
 
 /// 图片批量审核请求
@@ -238,196 +391,110 @@ pub struct AuditImagesResult {
     pub jobs_detail: Vec<ImageAuditingJobDetail>,
 }
 
-/// 查询图片审核任务响应
-#[derive(Debug, Clone, Default, Deserialize, FromHttpResponse)]
-#[cos(from_http = "xml")]
-#[serde(rename = "Response")]
-pub struct DescribeImageAuditingJobResult {
-    #[serde(rename = "RequestId", default)]
-    pub request_id: Option<String>,
-
-    #[serde(rename = "JobsDetail", default)]
-    pub jobs_detail: ImageAuditingJobDetail,
-}
-
-/// 图片审核任务详情（同步结果、异步受理、查询结果共用）
-#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+#[derive(Debug, Clone, Default, Deserialize)]
 pub struct ImageAuditingJobDetail {
+    /// 错误码，只有失败时返回。详情请查看 [错误码列表](https://cloud.tencent.com/document/product/460/42867#.E9.94.99.E8.AF.AF.E7.A0.81.E5.88.97.E8.A1.A8)。
     #[serde(rename = "Code", default)]
     pub code: Option<String>,
 
+    /// 错误描述，只有失败时返回。
     #[serde(rename = "Message", default)]
     pub message: Option<String>,
 
+    /// 图片标识，审核结果会返回原始内容，长度限制为512字节。
     #[serde(rename = "DataId", default)]
     pub data_id: Option<String>,
 
+    /// 本次审核任务的 ID
     #[serde(rename = "JobId", default)]
     pub job_id: Option<String>,
 
-    /// `Submitted` / `Auditing` / `Success` / `Failed`
+    /// 审核任务的状态，值为 Submitted（已提交审核）、Failed（审核失败）其中一个
     #[serde(rename = "State", default)]
     pub state: Option<String>,
 
+    /// 审核任务的创建时间
     #[serde(rename = "CreationTime", default)]
     pub creation_time: Option<String>,
 
+    /// 存储在 COS 存储桶中的图片文件名称，创建任务使用 Object 时返回
     #[serde(rename = "Object", default)]
     pub object: Option<String>,
 
+    /// 图片文件的链接地址，创建任务使用Url时返回
     #[serde(rename = "Url", default)]
     pub url: Option<String>,
 
-    /// `0` 未压缩，`1` 已压缩
+    /// 图片是否被压缩处理，值为 0（未压缩），1（正常压缩）。
     #[serde(rename = "CompressionResult", default)]
     pub compression_result: Option<i32>,
 
-    /// `0` 正常，`1` 违规，`2` 疑似
+    /// 该字段用于返回检测结果中所对应的优先级最高的恶意标签，表示模型推荐的审核结果，建议您按照业务所需，对不同违规类型与建议值进行处理。
+    /// 返回值：
+    /// * `Normal`: 正常
+    /// * `Porn`: 色情
+    /// * `Ads`: 广告
+    /// * `Quality`: 低质量
+    /// * 其他不安全或不适宜的类型
+    #[serde(rename = "Label", default)]
+    pub label: Option<String>,
+
+    /// 该字段表示本次判定的审核结果，您可以根据该结果，进行后续的操作；建议您按照业务所需，对不同的审核结果进行相应处理。
+    /// 有效值：
+    /// * `0`: 审核正常
+    /// * `1`: 判定为违规敏感文件
+    /// * `2`: 疑似敏感，建议人工复核
     #[serde(rename = "Result", default)]
     pub result: Option<i32>,
 
-    #[serde(rename = "Label", default)]
-    pub label: Option<String>,
-
-    #[serde(rename = "Category", default)]
-    pub category: Option<String>,
-
-    #[serde(rename = "SubLabel", default)]
-    pub sub_label: Option<String>,
-
+    /// 该字段表示审核结果命中审核信息的置信度，取值范围：0（置信度最低）-100（置信度最高 ），
+    /// 越高代表该内容越有可能属于当前返回审核信息例如：色情99，则表明该内容非常有可能属于色情内容。
     #[serde(rename = "Score", default)]
     pub score: Option<i32>,
 
+    /// 该字段为 `Label` 的子集，表示审核命中的具体审核类别。例如 Sexy，表示色情标签中的性感类别。
+    #[serde(rename = "Category", default)]
+    pub category: Option<String>,
+
+    /// 该图命中的二级标签结果。
+    #[serde(rename = "SubLabel", default)]
+    pub sub_label: Option<String>,
+
+    /// 该图里的文字内容（OCR），当审核策略开启文本内容检测时返回。
     #[serde(rename = "Text", default)]
     pub text: Option<String>,
 
+    /// 审核场景为色情性感的审核结果信息
     #[serde(rename = "PornInfo", default)]
     pub porn_info: Option<ImageAuditingSceneInfo>,
 
+    /// 审核场景为广告引导的审核结果信息
     #[serde(rename = "AdsInfo", default)]
     pub ads_info: Option<ImageAuditingSceneInfo>,
 
+    /// 审核场景为图片质量差不清晰的审核结果信息
     #[serde(rename = "QualityInfo", default)]
     pub quality_info: Option<ImageAuditingSceneInfo>,
 
+    /// 审核场景为政治敏感的审核结果信息
     #[serde(rename = "PoliticsInfo", default)]
     pub politics_info: Option<ImageAuditingSceneInfo>,
 
+    /// 审核场景为暴恐涉政的审核结果信息
     #[serde(rename = "TerrorismInfo", default)]
     pub terrorism_info: Option<ImageAuditingSceneInfo>,
 
+    /// 请求中设置的 UserInfo 原样返回
     #[serde(rename = "UserInfo", default)]
     pub user_info: Option<ImageAuditingUserInfo>,
 
+    /// 账号黑白名单结果
     #[serde(rename = "ListInfo", default)]
     pub list_info: Option<ImageAuditingListInfo>,
 
-    /// `0` 未冻结，`1` 已冻结，`2` 已转移
+    /// 若您在请求时设置了自动冻结，该字段表示图片的冻结状态。0：未冻结，1：已被冻结。
     #[serde(rename = "ForbidState", default)]
     pub forbid_state: Option<i32>,
-
-    #[serde(rename = "BucketId", default)]
-    pub bucket_id: Option<String>,
-
-    #[serde(rename = "Region", default)]
-    pub region: Option<String>,
-
-    /// 上传时的自定义 Header（详细回调）
-    #[serde(rename = "CosHeaders", default)]
-    pub cos_headers: Option<BTreeMap<String, String>>,
-}
-
-/// 单个审核场景的结果
-#[derive(Debug, Clone, Default, Deserialize, Serialize)]
-pub struct ImageAuditingSceneInfo {
-    #[serde(rename = "Code", default)]
-    pub code: Option<i32>,
-
-    #[serde(rename = "Msg", default)]
-    pub msg: Option<String>,
-
-    /// `0` 正常，`1` 确认违规，`2` 疑似
-    #[serde(rename = "HitFlag", default)]
-    pub hit_flag: Option<i32>,
-
-    #[serde(rename = "Score", default)]
-    pub score: Option<i32>,
-
-    #[serde(rename = "Label", default)]
-    pub label: Option<String>,
-
-    #[serde(rename = "Category", default)]
-    pub category: Option<String>,
-
-    #[serde(rename = "SubLabel", default)]
-    pub sub_label: Option<String>,
-
-    #[serde(rename = "OcrResults", default)]
-    pub ocr_results: Vec<ImageAuditingOcrResult>,
-
-    #[serde(rename = "LibResults", default)]
-    pub lib_results: Vec<ImageAuditingLibResult>,
-
-    #[serde(rename = "ObjectResults", default)]
-    pub object_results: Vec<ImageAuditingObjectResult>,
-}
-
-/// OCR 命中片段
-#[derive(Debug, Clone, Default, Deserialize, Serialize)]
-pub struct ImageAuditingOcrResult {
-    #[serde(rename = "Text", default)]
-    pub text: Option<String>,
-
-    #[serde(rename = "Keywords", default)]
-    pub keywords: Vec<String>,
-
-    #[serde(rename = "SubLabel", default)]
-    pub sub_label: Option<String>,
-
-    #[serde(rename = "Location", default)]
-    pub location: Option<ImageAuditingLocation>,
-}
-
-/// 风险库命中
-#[derive(Debug, Clone, Default, Deserialize, Serialize)]
-pub struct ImageAuditingLibResult {
-    #[serde(rename = "ImageId", default)]
-    pub image_id: Option<String>,
-
-    #[serde(rename = "Score", default)]
-    pub score: Option<i32>,
-}
-
-/// 物体检测命中（详细回调）
-#[derive(Debug, Clone, Default, Deserialize, Serialize)]
-pub struct ImageAuditingObjectResult {
-    #[serde(rename = "Name", default)]
-    pub name: Option<String>,
-
-    #[serde(rename = "SubLabel", default)]
-    pub sub_label: Option<String>,
-
-    #[serde(rename = "Location", default)]
-    pub location: Option<ImageAuditingLocation>,
-}
-
-/// 检测框位置
-#[derive(Debug, Clone, Default, Deserialize, Serialize)]
-pub struct ImageAuditingLocation {
-    #[serde(rename = "X", default)]
-    pub x: Option<f64>,
-
-    #[serde(rename = "Y", default)]
-    pub y: Option<f64>,
-
-    #[serde(rename = "Width", default)]
-    pub width: Option<f64>,
-
-    #[serde(rename = "Height", default)]
-    pub height: Option<f64>,
-
-    #[serde(rename = "Rotate", default)]
-    pub rotate: Option<f64>,
 }
 
 /// 账号黑白名单结果
@@ -444,11 +511,38 @@ pub struct ImageAuditingListResult {
     #[serde(rename = "ListType", default)]
     pub list_type: Option<i32>,
 
+    /// 命中的名单名称
     #[serde(rename = "ListName", default)]
     pub list_name: Option<String>,
 
+    /// 命中了名单中的哪条内容
     #[serde(rename = "Entity", default)]
     pub entity: Option<String>,
+}
+
+/// 查询图片审核任务响应
+#[derive(Debug, Clone, Default, Deserialize, FromHttpResponse)]
+#[cos(from_http = "xml")]
+#[serde(rename = "Response")]
+pub struct DescribeImageAuditingJobResult {
+    #[serde(rename = "RequestId", default)]
+    pub request_id: Option<String>,
+
+    #[serde(rename = "JobsDetail", default)]
+    pub jobs_detail: ImageAuditingJobDetail,
+}
+
+/// 物体检测命中（详细回调）
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+pub struct ImageAuditingObjectResult {
+    #[serde(rename = "Name", default)]
+    pub name: Option<String>,
+
+    #[serde(rename = "SubLabel", default)]
+    pub sub_label: Option<String>,
+
+    #[serde(rename = "Location", default)]
+    pub location: Option<ImageAuditingLocation>,
 }
 
 /// 图片审核简洁回调（`X-Ci-Content-Version: Simple`，JSON）
@@ -519,7 +613,26 @@ pub struct ImageAuditingDetailCallback {
     pub event_name: String,
 
     #[serde(rename = "JobsDetail", default)]
-    pub jobs_detail: ImageAuditingJobDetail,
+    pub jobs_detail: ImageAuditingDetailCallbackJob,
+}
+
+/// 详细回调中的任务详情
+///
+/// 在 \[`ImageAuditingJobResult`\] 基础上增加存储桶与自定义 Header 字段。
+#[derive(Debug, Clone, Default, Deserialize)]
+pub struct ImageAuditingDetailCallbackJob {
+    #[serde(flatten)]
+    pub job: ImageAuditingJobDetail,
+
+    #[serde(rename = "BucketId", default)]
+    pub bucket_id: Option<String>,
+
+    #[serde(rename = "Region", default)]
+    pub region: Option<String>,
+
+    /// 上传时的自定义 Header；未设置则不返回
+    #[serde(rename = "CosHeaders", default)]
+    pub cos_headers: Option<BTreeMap<String, String>>,
 }
 
 /// 图片审核结果反馈请求（`ContentType` 固定为 `2`）
@@ -624,13 +737,59 @@ mod tests {
             "</RecognitionResult>",
         );
         let resp = AuditImageResult::from_http(200, &http::HeaderMap::new(), xml.into())?;
-        assert_eq!(resp.job.job_id.as_deref(), Some("job-1"));
-        assert_eq!(resp.job.result, Some(1));
-        assert_eq!(resp.job.label.as_deref(), Some("Porn"));
-        let porn = resp.job.porn_info.as_ref().unwrap();
+        assert_eq!(resp.job_id.as_deref(), Some("job-1"));
+        assert_eq!(resp.result, Some(1));
+        assert_eq!(resp.label.as_deref(), Some("Porn"));
+        let porn = resp.porn_info.as_ref().unwrap();
         assert_eq!(porn.hit_flag, Some(1));
-        assert_eq!(porn.ocr_results[0].keywords, vec!["foo", "bar"]);
-        assert_eq!(porn.ocr_results[0].location.as_ref().unwrap().x, Some(1.0));
+        let ocr = &porn.ocr_results.as_ref().unwrap()[0];
+        assert_eq!(
+            ocr.keywords.as_ref().unwrap(),
+            &vec!["foo".to_string(), "bar".to_string()]
+        );
+        assert_eq!(ocr.location.as_ref().unwrap().x, Some(1.0));
+        Ok(())
+    }
+
+    #[test]
+    fn test_audit_image_accepted_xml() -> Result<()> {
+        let xml = concat!(
+            "<RecognitionResult>",
+            "<JobId>job-async</JobId>",
+            "<State>Submitted</State>",
+            "<Object>picture.jpg</Object>",
+            "</RecognitionResult>",
+        );
+        let resp = AuditImageResult::from_http(200, &http::HeaderMap::new(), xml.into())?;
+        assert_eq!(resp.job_id.as_deref(), Some("job-async"));
+        assert_eq!(resp.state.as_deref(), Some("Submitted"));
+        assert_eq!(resp.object.as_deref(), Some("picture.jpg"));
+        assert!(resp.result.is_none());
+        assert!(resp.porn_info.is_none());
+        Ok(())
+    }
+
+    #[test]
+    fn test_audit_images_mixed_jobs_xml() -> Result<()> {
+        let xml = concat!(
+            "<Response><RequestId>req</RequestId>",
+            "<JobsDetail>",
+            "<JobId>ok</JobId><State>Success</State><Result>0</Result><Label>Normal</Label>",
+            "</JobsDetail>",
+            "<JobsDetail>",
+            "<Code>400</Code><Message>bad</Message>",
+            "<JobId>bad</JobId><State>Failed</State>",
+            "</JobsDetail>",
+            "</Response>",
+        );
+        let resp: AuditImagesResult = quick_xml::de::from_str(xml)?;
+        assert_eq!(resp.jobs_detail.len(), 2);
+        assert_eq!(resp.jobs_detail[0].job_id.as_deref(), Some("ok"));
+        assert_eq!(resp.jobs_detail[0].result, Some(0));
+        assert_eq!(resp.jobs_detail[0].label.as_deref(), Some("Normal"));
+        assert_eq!(resp.jobs_detail[1].code.as_deref(), Some("400"));
+        assert_eq!(resp.jobs_detail[1].message.as_deref(), Some("bad"));
+        assert_eq!(resp.jobs_detail[1].state.as_deref(), Some("Failed"));
         Ok(())
     }
 
@@ -644,12 +803,33 @@ mod tests {
             "</JobsDetail></Response>",
         );
         let resp: DescribeImageAuditingJobResult = quick_xml::de::from_str(xml)?;
-        assert_eq!(resp.jobs_detail.job_id.as_deref(), Some("job-2"));
-        assert_eq!(resp.jobs_detail.forbid_state, Some(0));
+        let job = &resp.jobs_detail;
+        assert_eq!(job.job_id.as_deref(), Some("job-2"));
+        assert_eq!(job.forbid_state, Some(0));
         assert_eq!(
-            resp.jobs_detail.list_info.as_ref().unwrap().list_results[0].list_type,
+            job.list_info.as_ref().unwrap().list_results[0].list_type,
             Some(1)
         );
+        Ok(())
+    }
+
+    #[test]
+    fn test_describe_image_auditing_pending_xml() -> Result<()> {
+        let xml = concat!(
+            "<Response><RequestId>req</RequestId><JobsDetail>",
+            "<JobId>job-3</JobId><State>Auditing</State>",
+            "<CreationTime>2021-08-10T21:01:10+08:00</CreationTime>",
+            "<Object>example.jpg</Object>",
+            "</JobsDetail></Response>",
+        );
+        let resp: DescribeImageAuditingJobResult = quick_xml::de::from_str(xml)?;
+        let job = &resp.jobs_detail;
+        assert_eq!(job.state.as_deref(), Some("Auditing"));
+        assert_eq!(
+            job.creation_time.as_deref(),
+            Some("2021-08-10T21:01:10+08:00")
+        );
+        assert!(job.result.is_none());
         Ok(())
     }
 
@@ -693,11 +873,23 @@ mod tests {
                 "Label": "Normal",
                 "Result": 0,
                 "ForbidState": 0,
-                "CosHeaders": {"x-cos-meta-id": "xxxx"}
+                "BucketId": "examplebucket-1250000000",
+                "Region": "ap-chongqing",
+                "CosHeaders": {"x-cos-meta-id": "xxxx"},
+                "PornInfo": {
+                    "HitFlag": 0,
+                    "Score": 0
+                }
             }
         }"#;
         let parsed: ImageAuditingDetailCallback = serde_json::from_str(detail)?;
         assert_eq!(parsed.event_name, "ReviewImage");
+        assert_eq!(parsed.jobs_detail.job.job_id.as_deref(), Some("job"));
+        assert_eq!(parsed.jobs_detail.job.label.as_deref(), Some("Normal"));
+        assert_eq!(
+            parsed.jobs_detail.bucket_id.as_deref(),
+            Some("examplebucket-1250000000")
+        );
         assert_eq!(
             parsed
                 .jobs_detail
@@ -707,6 +899,10 @@ mod tests {
                 .get("x-cos-meta-id")
                 .map(String::as_str),
             Some("xxxx")
+        );
+        assert_eq!(
+            parsed.jobs_detail.job.porn_info.as_ref().unwrap().hit_flag,
+            Some(0)
         );
         Ok(())
     }
