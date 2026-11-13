@@ -198,12 +198,14 @@ pub struct ImageAuditingOcrResult {
 
     /// 该参数用于返回 OCR 检测框在图片中的位置（左上角 x y 坐标、长宽、旋转角度），以方便快速定位识别文字的相关信息。
     #[serde(rename = "Location", default)]
-    pub location: Option<ImageAuditingLocation>,
+    pub location: Option<CiAuditingLocation>,
 }
 
-/// OCR 文本识别位置
+/// CI 内容审核共用的检测框位置
+///
+/// OCR、物体检测等结果中的 `Location` 均使用本结构。
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]
-pub struct ImageAuditingLocation {
+pub struct CiAuditingLocation {
     /// 该参数用于返回检测框左上角位置的横坐标（x）所在的像素位置，结合剩余参数可唯一确定检测框的大小和位置。
     #[serde(rename = "X", default)]
     pub x: Option<f64>,
@@ -292,12 +294,14 @@ pub struct ImageAuditingInput {
 
     /// 业务用户信息
     #[serde(rename = "UserInfo", default, skip_serializing_if = "Option::is_none")]
-    pub user_info: Option<ImageAuditingUserInfo>,
+    pub user_info: Option<CiAuditingUserInfo>,
 }
 
-/// 审核请求中的用户业务字段（各项最长 128 字节）
+/// CI 内容审核共用的用户业务字段（各项最长 128 字节）
+///
+/// 图片审核、视频审核等接口的 `UserInfo` 均使用本结构。
 #[derive(Debug, Clone, Default, Builder, Serialize, Deserialize)]
-pub struct ImageAuditingUserInfo {
+pub struct CiAuditingUserInfo {
     #[builder(into)]
     #[serde(rename = "TokenId", default, skip_serializing_if = "Option::is_none")]
     pub token_id: Option<String>,
@@ -486,27 +490,29 @@ pub struct ImageAuditingJobDetail {
 
     /// 请求中设置的 UserInfo 原样返回
     #[serde(rename = "UserInfo", default)]
-    pub user_info: Option<ImageAuditingUserInfo>,
+    pub user_info: Option<CiAuditingUserInfo>,
 
     /// 账号黑白名单结果
     #[serde(rename = "ListInfo", default)]
-    pub list_info: Option<ImageAuditingListInfo>,
+    pub list_info: Option<CiAuditingListInfo>,
 
     /// 若您在请求时设置了自动冻结，该字段表示图片的冻结状态。0：未冻结，1：已被冻结。
     #[serde(rename = "ForbidState", default)]
     pub forbid_state: Option<i32>,
 }
 
-/// 账号黑白名单结果
+/// CI 内容审核共用的账号黑白名单结果
+///
+/// 图片审核、视频审核等接口的 `ListInfo` 均使用本结构。
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]
-pub struct ImageAuditingListInfo {
+pub struct CiAuditingListInfo {
     #[serde(rename = "ListResults", default)]
-    pub list_results: Vec<ImageAuditingListResult>,
+    pub list_results: Vec<CiAuditingListResult>,
 }
 
-/// 单条名单命中
+/// CI 内容审核共用的单条名单命中
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]
-pub struct ImageAuditingListResult {
+pub struct CiAuditingListResult {
     /// `0` 白名单，`1` 黑名单
     #[serde(rename = "ListType", default)]
     pub list_type: Option<i32>,
@@ -532,9 +538,11 @@ pub struct DescribeImageAuditingJobResult {
     pub jobs_detail: ImageAuditingJobDetail,
 }
 
-/// 物体检测命中（详细回调）
+/// CI 内容审核共用的物体检测命中
+///
+/// 详细回调等结果中的 `ObjectResults` 使用本结构。
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]
-pub struct ImageAuditingObjectResult {
+pub struct CiAuditingObjectResult {
     #[serde(rename = "Name", default)]
     pub name: Option<String>,
 
@@ -542,7 +550,7 @@ pub struct ImageAuditingObjectResult {
     pub sub_label: Option<String>,
 
     #[serde(rename = "Location", default)]
-    pub location: Option<ImageAuditingLocation>,
+    pub location: Option<CiAuditingLocation>,
 }
 
 /// 图片审核简洁回调（`X-Ci-Content-Version: Simple`，JSON）
@@ -697,7 +705,7 @@ mod tests {
                     .data_id("id-1")
                     .interval(5)
                     .max_frames(5)
-                    .user_info(ImageAuditingUserInfo::builder().token_id("user-1").build())
+                    .user_info(CiAuditingUserInfo::builder().token_id("user-1").build())
                     .build(),
             ])
             .conf(

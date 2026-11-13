@@ -3,11 +3,16 @@
 use crate::{
     CosResult, Validate,
     ci::{
-        AuditImageOptions, AuditImagesRequest, CreateInventoryTriggerJobRequest,
-        CreateMediaWorkflowRequest, CreateVirusJobRequest, DescribeInventoryTriggerJobsOptions,
+        AudioAuditingInput, AuditImageOptions, AuditImagesRequest, AuditTextRequest,
+        CiAuditingUserInfo, CreateAudioAuditingJobRequest, CreateDocumentAuditingJobRequest,
+        CreateInventoryTriggerJobRequest, CreateLiveAuditingJobRequest, CreateMediaWorkflowRequest,
+        CreateTextAuditingJobRequest, CreateVideoAuditingJobRequest, CreateVirusJobRequest,
+        CreateWebpageAuditingJobRequest, DescribeInventoryTriggerJobsOptions,
         DescribeMediaJobsOptions, DescribeMediaTemplatesOptions,
-        DescribeMediaWorkflowExecutionsOptions, ImageAuditingInput,
-        ReportImageAuditingBadCaseRequest, TriggerMediaWorkflowOptions,
+        DescribeMediaWorkflowExecutionsOptions, DocumentAuditingConf, DocumentAuditingInput,
+        ImageAuditingInput, LiveAuditingConf, LiveAuditingInput, ReportImageAuditingBadCaseRequest,
+        ReportTextAuditingBadCaseRequest, TextAuditingConf, TextAuditingInput, TextAuditingJobConf,
+        TriggerMediaWorkflowOptions, VideoAuditingInput, WebpageAuditingConf, WebpageAuditingInput,
     },
     ensure_exclusive, ensure_in_range, ensure_max_str_len, ensure_non_empty_str, ensure_one_of,
 };
@@ -292,6 +297,330 @@ impl Validate for ReportImageAuditingBadCaseRequest {
     }
 }
 
+impl Validate for CreateVideoAuditingJobRequest {
+    fn validate(&self) -> CosResult<()> {
+        validate_video_input(&self.input)?;
+
+        let snapshot = &self.conf.snapshot;
+        ensure_in_range(&snapshot.count, 1..=10000, "Conf.Snapshot.Count")?;
+        if let Some(mode) = snapshot.mode.as_deref() {
+            ensure_one_of(mode, &["Interval", "Average", "Fps"], "Conf.Snapshot.Mode")?;
+        }
+        if let Some(interval) = snapshot.time_interval
+            && !(interval > 0.0 && interval <= 60.0)
+        {
+            return Err(crate::CosError::InvalidParameter(
+                "Conf.Snapshot.TimeInterval must be in (0, 60]".into(),
+            ));
+        }
+
+        if let Some(callback) = self.conf.callback.as_deref() {
+            ensure_http_callback(callback, "Conf.Callback")?;
+        }
+        if let Some(version) = self.conf.callback_version.as_deref() {
+            ensure_one_of(version, &["Simple", "Detail"], "Conf.CallbackVersion")?;
+        }
+        if let Some(detect) = self.conf.detect_content {
+            ensure_in_range(&detect, 0..=1, "Conf.DetectContent")?;
+        }
+        if let Some(callback_type) = self.conf.callback_type {
+            ensure_in_range(&callback_type, 1..=2, "Conf.CallbackType")?;
+        }
+        if let Some(freeze) = &self.conf.freeze {
+            if let Some(score) = freeze.porn_score {
+                ensure_in_range(&score, 0..=100, "Conf.Freeze.PornScore")?;
+            }
+            if let Some(score) = freeze.ads_score {
+                ensure_in_range(&score, 0..=100, "Conf.Freeze.AdsScore")?;
+            }
+        }
+        Ok(())
+    }
+}
+
+fn validate_video_input(input: &VideoAuditingInput) -> CosResult<()> {
+    let has_object = input.object.as_ref().is_some_and(|s| !s.is_empty());
+    let has_url = input.url.as_ref().is_some_and(|s| !s.is_empty());
+    ensure_exclusive(
+        has_object,
+        has_url,
+        "Input requires either Object or Url, exclusive",
+    )?;
+    ensure_opt_max_len(input.data_id.as_deref(), 512, "Input.DataId")?;
+    if let Some(info) = &input.user_info {
+        validate_auditing_user_info(info, "Input.UserInfo")?;
+    }
+    Ok(())
+}
+
+impl Validate for CreateLiveAuditingJobRequest {
+    fn validate(&self) -> CosResult<()> {
+        ensure_one_of(&self.r#type, &["live_video"], "Type")?;
+        validate_live_input(&self.input)?;
+        validate_live_conf(&self.conf)?;
+        Ok(())
+    }
+}
+
+fn validate_live_input(input: &LiveAuditingInput) -> CosResult<()> {
+    ensure_non_empty_str(&input.url, "Input.Url")?;
+    ensure_opt_max_len(input.data_id.as_deref(), 512, "Input.DataId")?;
+    if let Some(info) = &input.user_info {
+        validate_auditing_user_info(info, "Input.UserInfo")?;
+    }
+    Ok(())
+}
+
+fn validate_live_conf(conf: &LiveAuditingConf) -> CosResult<()> {
+    ensure_non_empty_str(&conf.biz_type, "Conf.BizType")?;
+    if let Some(callback) = conf.callback.as_deref() {
+        ensure_http_callback(callback, "Conf.Callback")?;
+    }
+    if let Some(callback_type) = conf.callback_type {
+        ensure_in_range(&callback_type, 1..=2, "Conf.CallbackType")?;
+    }
+    Ok(())
+}
+
+impl Validate for CreateAudioAuditingJobRequest {
+    fn validate(&self) -> CosResult<()> {
+        validate_audio_input(&self.input)?;
+        if let Some(conf) = &self.conf {
+            if let Some(callback) = conf.callback.as_deref() {
+                ensure_http_callback(callback, "Conf.Callback")?;
+            }
+            if let Some(version) = conf.callback_version.as_deref() {
+                ensure_one_of(version, &["Simple", "Detail"], "Conf.CallbackVersion")?;
+            }
+            if let Some(callback_type) = conf.callback_type {
+                ensure_in_range(&callback_type, 1..=2, "Conf.CallbackType")?;
+            }
+            if let Some(freeze) = &conf.freeze {
+                if let Some(score) = freeze.porn_score {
+                    ensure_in_range(&score, 0..=100, "Conf.Freeze.PornScore")?;
+                }
+                if let Some(score) = freeze.ads_score {
+                    ensure_in_range(&score, 0..=100, "Conf.Freeze.AdsScore")?;
+                }
+            }
+        }
+        Ok(())
+    }
+}
+
+fn validate_audio_input(input: &AudioAuditingInput) -> CosResult<()> {
+    let has_object = input.object.as_ref().is_some_and(|s| !s.is_empty());
+    let has_url = input.url.as_ref().is_some_and(|s| !s.is_empty());
+    ensure_exclusive(
+        has_object,
+        has_url,
+        "Input requires either Object or Url, exclusive",
+    )?;
+    ensure_opt_max_len(input.data_id.as_deref(), 512, "Input.DataId")?;
+    if let Some(info) = &input.user_info {
+        validate_auditing_user_info(info, "Input.UserInfo")?;
+    }
+    Ok(())
+}
+
+impl Validate for AuditTextRequest {
+    fn validate(&self) -> CosResult<()> {
+        ensure_non_empty_str(&self.input.content, "Input.Content")?;
+        ensure_opt_max_len(self.input.data_id.as_deref(), 512, "Input.DataId")?;
+        if let Some(info) = &self.input.user_info {
+            validate_auditing_user_info(info, "Input.UserInfo")?;
+        }
+        if let Some(conf) = &self.conf {
+            validate_text_conf(conf)?;
+        }
+        Ok(())
+    }
+}
+
+impl Validate for CreateTextAuditingJobRequest {
+    fn validate(&self) -> CosResult<()> {
+        validate_text_job_input(&self.input)?;
+        if let Some(conf) = &self.conf {
+            validate_text_job_conf(conf)?;
+        }
+        Ok(())
+    }
+}
+
+fn validate_text_job_input(input: &TextAuditingInput) -> CosResult<()> {
+    let has_object = input.object.as_ref().is_some_and(|s| !s.is_empty());
+    let has_url = input.url.as_ref().is_some_and(|s| !s.is_empty());
+    ensure_exclusive(
+        has_object,
+        has_url,
+        "Input requires either Object or Url, exclusive",
+    )?;
+    ensure_opt_max_len(input.data_id.as_deref(), 512, "Input.DataId")?;
+    if let Some(info) = &input.user_info {
+        validate_auditing_user_info(info, "Input.UserInfo")?;
+    }
+    Ok(())
+}
+
+fn validate_text_conf(conf: &TextAuditingConf) -> CosResult<()> {
+    if let Some(callback) = conf.callback.as_deref() {
+        ensure_http_callback(callback, "Conf.Callback")?;
+    }
+    if let Some(version) = conf.callback_version.as_deref() {
+        ensure_one_of(version, &["Simple", "Detail"], "Conf.CallbackVersion")?;
+    }
+    if let Some(callback_type) = conf.callback_type {
+        ensure_in_range(&callback_type, 1..=2, "Conf.CallbackType")?;
+    }
+    Ok(())
+}
+
+fn validate_text_job_conf(conf: &TextAuditingJobConf) -> CosResult<()> {
+    if let Some(callback) = conf.callback.as_deref() {
+        ensure_http_callback(callback, "Conf.Callback")?;
+    }
+    if let Some(version) = conf.callback_version.as_deref() {
+        ensure_one_of(version, &["Simple", "Detail"], "Conf.CallbackVersion")?;
+    }
+    if let Some(callback_type) = conf.callback_type {
+        ensure_in_range(&callback_type, 1..=2, "Conf.CallbackType")?;
+    }
+    if let Some(freeze) = &conf.freeze {
+        if let Some(score) = freeze.porn_score {
+            ensure_in_range(&score, 0..=100, "Conf.Freeze.PornScore")?;
+        }
+        if let Some(score) = freeze.ads_score {
+            ensure_in_range(&score, 0..=100, "Conf.Freeze.AdsScore")?;
+        }
+        if let Some(score) = freeze.illegal_score {
+            ensure_in_range(&score, 0..=100, "Conf.Freeze.IllegalScore")?;
+        }
+        if let Some(score) = freeze.abuse_score {
+            ensure_in_range(&score, 0..=100, "Conf.Freeze.AbuseScore")?;
+        }
+    }
+    Ok(())
+}
+
+impl Validate for ReportTextAuditingBadCaseRequest {
+    fn validate(&self) -> CosResult<()> {
+        if self.content_type != 1 {
+            return Err(crate::CosError::InvalidParameter(
+                "ContentType must be 1 for text bad case".into(),
+            ));
+        }
+        let text = self.text.as_deref().unwrap_or("");
+        ensure_non_empty_str(text, "Text")?;
+        ensure_non_empty_str(&self.label, "Label")?;
+        ensure_non_empty_str(&self.suggested_label, "SuggestedLabel")?;
+        Ok(())
+    }
+}
+
+impl Validate for CreateDocumentAuditingJobRequest {
+    fn validate(&self) -> CosResult<()> {
+        validate_document_input(&self.input)?;
+        if let Some(conf) = &self.conf {
+            validate_document_conf(conf)?;
+        }
+        Ok(())
+    }
+}
+
+fn validate_document_input(input: &DocumentAuditingInput) -> CosResult<()> {
+    let has_object = input.object.as_ref().is_some_and(|s| !s.is_empty());
+    let has_url = input.url.as_ref().is_some_and(|s| !s.is_empty());
+    ensure_exclusive(
+        has_object,
+        has_url,
+        "Input requires either Object or Url, exclusive",
+    )?;
+    ensure_opt_max_len(input.data_id.as_deref(), 512, "Input.DataId")?;
+    if let Some(info) = &input.user_info {
+        validate_auditing_user_info(info, "Input.UserInfo")?;
+    }
+    Ok(())
+}
+
+fn validate_document_conf(conf: &DocumentAuditingConf) -> CosResult<()> {
+    if let Some(callback) = conf.callback.as_deref() {
+        ensure_http_callback(callback, "Conf.Callback")?;
+    }
+    if let Some(callback_type) = conf.callback_type {
+        ensure_in_range(&callback_type, 1..=2, "Conf.CallbackType")?;
+    }
+    if let Some(freeze) = &conf.freeze {
+        if let Some(score) = freeze.porn_score {
+            ensure_in_range(&score, 0..=100, "Conf.Freeze.PornScore")?;
+        }
+        if let Some(score) = freeze.ads_score {
+            ensure_in_range(&score, 0..=100, "Conf.Freeze.AdsScore")?;
+        }
+    }
+    Ok(())
+}
+
+impl Validate for CreateWebpageAuditingJobRequest {
+    fn validate(&self) -> CosResult<()> {
+        validate_webpage_input(&self.input)?;
+        if let Some(conf) = &self.conf {
+            validate_webpage_conf(conf)?;
+        }
+        Ok(())
+    }
+}
+
+fn validate_webpage_input(input: &WebpageAuditingInput) -> CosResult<()> {
+    ensure_non_empty_str(&input.url, "Input.Url")?;
+    ensure_opt_max_len(input.data_id.as_deref(), 512, "Input.DataId")?;
+    if let Some(info) = &input.user_info {
+        validate_auditing_user_info(info, "Input.UserInfo")?;
+    }
+    Ok(())
+}
+
+fn validate_webpage_conf(conf: &WebpageAuditingConf) -> CosResult<()> {
+    if let Some(callback) = conf.callback.as_deref() {
+        ensure_http_callback(callback, "Conf.Callback")?;
+    }
+    Ok(())
+}
+
+fn validate_auditing_user_info(info: &CiAuditingUserInfo, prefix: &str) -> CosResult<()> {
+    for (field, value) in [
+        ("TokenId", info.token_id.as_deref()),
+        ("Nickname", info.nickname.as_deref()),
+        ("DeviceId", info.device_id.as_deref()),
+        ("AppId", info.app_id.as_deref()),
+        ("Room", info.room.as_deref()),
+        ("IP", info.ip.as_deref()),
+        ("Type", info.r#type.as_deref()),
+        ("ReceiveTokenId", info.receive_token_id.as_deref()),
+        ("Gender", info.gender.as_deref()),
+        ("Level", info.level.as_deref()),
+        ("Role", info.role.as_deref()),
+    ] {
+        ensure_opt_max_len(value, 128, &format!("{prefix}.{field}"))?;
+    }
+    Ok(())
+}
+
+/// 校验查询视频审核任务的 `jobId`（逗号分隔，1..=10 个）
+pub(crate) fn validate_video_auditing_job_ids(job_id: &str) -> CosResult<()> {
+    ensure_non_empty_str(job_id, "job_id")?;
+    let count = job_id
+        .split(',')
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .count();
+    if !(1..=10).contains(&count) {
+        return Err(crate::CosError::InvalidParameter(
+            "job_id must contain 1 to 10 ids separated by commas".into(),
+        ));
+    }
+    Ok(())
+}
+
 impl Validate for DescribeInventoryTriggerJobsOptions {
     fn validate(&self) -> CosResult<()> {
         if let Some(t) = self.r#type.as_deref() {
@@ -465,6 +794,267 @@ mod tests {
             .suggested_label("Normal")
             .build();
         assert!(bad.validate().is_err());
+    }
+
+    #[test]
+    fn test_create_video_auditing_job_validate() {
+        use crate::ci::{
+            CreateVideoAuditingJobRequest, VideoAuditingConf, VideoAuditingInput,
+            VideoAuditingSnapshot,
+        };
+
+        let ok = CreateVideoAuditingJobRequest::builder()
+            .input(VideoAuditingInput::builder().object("a.mp4").build())
+            .conf(
+                VideoAuditingConf::builder()
+                    .snapshot(VideoAuditingSnapshot::builder().count(10).build())
+                    .callback("https://callback.example.com/")
+                    .build(),
+            )
+            .build();
+        assert!(ok.validate().is_ok());
+
+        let both = CreateVideoAuditingJobRequest::builder()
+            .input(
+                VideoAuditingInput::builder()
+                    .object("a.mp4")
+                    .url("https://example.com/a.mp4")
+                    .build(),
+            )
+            .conf(
+                VideoAuditingConf::builder()
+                    .snapshot(VideoAuditingSnapshot::builder().count(10).build())
+                    .build(),
+            )
+            .build();
+        assert!(both.validate().is_err());
+
+        let bad_count = CreateVideoAuditingJobRequest::builder()
+            .input(VideoAuditingInput::builder().object("a.mp4").build())
+            .conf(
+                VideoAuditingConf::builder()
+                    .snapshot(VideoAuditingSnapshot::builder().count(0).build())
+                    .build(),
+            )
+            .build();
+        assert!(bad_count.validate().is_err());
+
+        assert!(validate_video_auditing_job_ids("a,b,c").is_ok());
+        assert!(validate_video_auditing_job_ids("").is_err());
+        assert!(validate_video_auditing_job_ids(&["x"; 11].join(",")).is_err());
+    }
+
+    #[test]
+    fn test_create_live_auditing_job_validate() {
+        use crate::ci::{CreateLiveAuditingJobRequest, LiveAuditingConf, LiveAuditingInput};
+
+        let ok = CreateLiveAuditingJobRequest::builder()
+            .input(
+                LiveAuditingInput::builder()
+                    .url("rtmp://example.com/live/123")
+                    .build(),
+            )
+            .conf(
+                LiveAuditingConf::builder()
+                    .biz_type("biz")
+                    .callback("https://callback.example.com/")
+                    .callback_type(1)
+                    .build(),
+            )
+            .build();
+        assert!(ok.validate().is_ok());
+
+        let empty_url = CreateLiveAuditingJobRequest::builder()
+            .input(LiveAuditingInput::builder().url("").build())
+            .conf(LiveAuditingConf::builder().biz_type("biz").build())
+            .build();
+        assert!(empty_url.validate().is_err());
+
+        let empty_biz = CreateLiveAuditingJobRequest::builder()
+            .input(
+                LiveAuditingInput::builder()
+                    .url("rtmp://example.com/live/123")
+                    .build(),
+            )
+            .conf(LiveAuditingConf::builder().biz_type("").build())
+            .build();
+        assert!(empty_biz.validate().is_err());
+
+        let bad_type = CreateLiveAuditingJobRequest::builder()
+            .r#type("video")
+            .input(
+                LiveAuditingInput::builder()
+                    .url("rtmp://example.com/live/123")
+                    .build(),
+            )
+            .conf(LiveAuditingConf::builder().biz_type("biz").build())
+            .build();
+        assert!(bad_type.validate().is_err());
+    }
+
+    #[test]
+    fn test_create_audio_auditing_job_validate() {
+        use crate::ci::{AudioAuditingConf, AudioAuditingInput, CreateAudioAuditingJobRequest};
+
+        let ok = CreateAudioAuditingJobRequest::builder()
+            .input(AudioAuditingInput::builder().object("a.mp3").build())
+            .conf(
+                AudioAuditingConf::builder()
+                    .callback("https://callback.example.com/")
+                    .callback_type(1)
+                    .build(),
+            )
+            .build();
+        assert!(ok.validate().is_ok());
+
+        let both = CreateAudioAuditingJobRequest::builder()
+            .input(
+                AudioAuditingInput::builder()
+                    .object("a.mp3")
+                    .url("https://example.com/a.mp3")
+                    .build(),
+            )
+            .build();
+        assert!(both.validate().is_err());
+
+        let bad_callback = CreateAudioAuditingJobRequest::builder()
+            .input(AudioAuditingInput::builder().object("a.mp3").build())
+            .conf(
+                AudioAuditingConf::builder()
+                    .callback("ftp://callback.example.com/")
+                    .build(),
+            )
+            .build();
+        assert!(bad_callback.validate().is_err());
+    }
+
+    #[test]
+    fn test_text_auditing_validate() {
+        use crate::ci::{
+            AuditTextInput, AuditTextRequest, CreateTextAuditingJobRequest,
+            ReportTextAuditingBadCaseRequest, TextAuditingInput, TextAuditingJobConf,
+        };
+
+        let ok = AuditTextRequest::builder()
+            .input(AuditTextInput::builder().content("aGVsbG8=").build())
+            .build();
+        assert!(ok.validate().is_ok());
+        assert!(AuditTextRequest::default().validate().is_err());
+
+        let job_ok = CreateTextAuditingJobRequest::builder()
+            .input(TextAuditingInput::builder().object("a.txt").build())
+            .conf(
+                TextAuditingJobConf::builder()
+                    .callback("https://callback.example.com/")
+                    .build(),
+            )
+            .build();
+        assert!(job_ok.validate().is_ok());
+
+        let both = CreateTextAuditingJobRequest::builder()
+            .input(
+                TextAuditingInput::builder()
+                    .object("a.txt")
+                    .url("https://example.com/a.txt")
+                    .build(),
+            )
+            .build();
+        assert!(both.validate().is_err());
+
+        let report_ok = ReportTextAuditingBadCaseRequest::builder()
+            .content_type(1)
+            .text("aGVsbG8=")
+            .label("Porn")
+            .suggested_label("Normal")
+            .build();
+        assert!(report_ok.validate().is_ok());
+
+        let report_bad = ReportTextAuditingBadCaseRequest::builder()
+            .content_type(2)
+            .text("aGVsbG8=")
+            .label("Porn")
+            .suggested_label("Normal")
+            .build();
+        assert!(report_bad.validate().is_err());
+    }
+
+    #[test]
+    fn test_create_document_auditing_job_validate() {
+        use crate::ci::{
+            CreateDocumentAuditingJobRequest, DocumentAuditingConf, DocumentAuditingInput,
+        };
+
+        let ok = CreateDocumentAuditingJobRequest::builder()
+            .input(DocumentAuditingInput::builder().object("a.doc").build())
+            .conf(
+                DocumentAuditingConf::builder()
+                    .callback("https://callback.example.com/")
+                    .callback_type(1)
+                    .build(),
+            )
+            .build();
+        assert!(ok.validate().is_ok());
+
+        let both = CreateDocumentAuditingJobRequest::builder()
+            .input(
+                DocumentAuditingInput::builder()
+                    .object("a.doc")
+                    .url("https://example.com/a.doc")
+                    .build(),
+            )
+            .build();
+        assert!(both.validate().is_err());
+
+        let bad_callback = CreateDocumentAuditingJobRequest::builder()
+            .input(DocumentAuditingInput::builder().object("a.doc").build())
+            .conf(
+                DocumentAuditingConf::builder()
+                    .callback("ftp://callback.example.com/")
+                    .build(),
+            )
+            .build();
+        assert!(bad_callback.validate().is_err());
+    }
+
+    #[test]
+    fn test_create_webpage_auditing_job_validate() {
+        use crate::ci::{
+            CreateWebpageAuditingJobRequest, WebpageAuditingConf, WebpageAuditingInput,
+        };
+
+        let ok = CreateWebpageAuditingJobRequest::builder()
+            .input(
+                WebpageAuditingInput::builder()
+                    .url("https://example.com/")
+                    .build(),
+            )
+            .conf(
+                WebpageAuditingConf::builder()
+                    .callback("https://callback.example.com/")
+                    .return_highlight_html(true)
+                    .build(),
+            )
+            .build();
+        assert!(ok.validate().is_ok());
+
+        let empty_url = CreateWebpageAuditingJobRequest::builder()
+            .input(WebpageAuditingInput::builder().url("").build())
+            .build();
+        assert!(empty_url.validate().is_err());
+
+        let bad_callback = CreateWebpageAuditingJobRequest::builder()
+            .input(
+                WebpageAuditingInput::builder()
+                    .url("https://example.com/")
+                    .build(),
+            )
+            .conf(
+                WebpageAuditingConf::builder()
+                    .callback("ftp://callback.example.com/")
+                    .build(),
+            )
+            .build();
+        assert!(bad_callback.validate().is_err());
     }
 
     #[test]

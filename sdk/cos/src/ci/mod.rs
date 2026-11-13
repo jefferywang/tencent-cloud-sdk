@@ -3,22 +3,34 @@
 //! Host 为 `{bucket}.ci.{region}.myqcloud.com`，由 [`BaseUrl::from_bucket_info`](crate::BaseUrl::from_bucket_info)
 //! 自动配置 `ci_url`。通过 [`CosClient::ci`](crate::CosClient::ci) 调用。
 
+mod audio_auditing;
+mod document_auditing;
 mod image_auditing;
 mod inventory_trigger;
 mod job;
+mod live_auditing;
 mod shared;
 mod template;
+mod text_auditing;
 mod types;
 mod validate;
+mod video_auditing;
+mod webpage_auditing;
 mod workflow;
 mod xml_map;
 
+pub use audio_auditing::*;
+pub use document_auditing::*;
 pub use image_auditing::*;
 pub use inventory_trigger::*;
 pub use job::*;
+pub use live_auditing::*;
 pub use shared::*;
 pub use template::*;
+pub use text_auditing::*;
 pub use types::*;
+pub use video_auditing::*;
+pub use webpage_auditing::*;
 pub use workflow::*;
 pub use xml_map::XmlNameMap;
 
@@ -28,6 +40,8 @@ use crate::{
     CosRequest, CosResponse, CosResult, RequestParts, Validate, ensure_non_empty_str,
     helper::md5_base64,
 };
+
+use self::validate::validate_video_auditing_job_ids;
 
 use super::CosClient;
 
@@ -574,6 +588,358 @@ impl<'a> CiService<'a> {
             .query(parts.query)
             .maybe_body(parts.body)
             .build();
+        self.client.execute(request).await
+    }
+
+    // -----------------------------------------------------------------------
+    // 视频审核
+    // -----------------------------------------------------------------------
+
+    /// 提交视频审核任务
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/119485>
+    ///
+    /// 异步接口；提交后通过 [`describe_video_auditing_job`](Self::describe_video_auditing_job)
+    /// 或回调获取结果。
+    pub async fn create_video_auditing_job(
+        &self,
+        req: CreateVideoAuditingJobRequest,
+    ) -> CosResult<CosResponse<CreateVideoAuditingJobResult>> {
+        req.validate()?;
+
+        let url = self.client.make_ci_url("video/auditing")?;
+        let mut parts = RequestParts::default();
+        parts.set_xml_body(&req)?;
+
+        let request = CosRequest::builder()
+            .url(url)
+            .method(Method::POST)
+            .headers(parts.headers)
+            .query(parts.query)
+            .maybe_body(parts.body)
+            .build();
+        self.client.execute(request).await
+    }
+
+    /// 查询视频审核任务结果
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/119486>
+    ///
+    /// `job_id` 支持逗号分隔传入多个任务 ID，最多 10 个。
+    pub async fn describe_video_auditing_job(
+        &self,
+        job_id: impl Into<String>,
+    ) -> CosResult<CosResponse<DescribeVideoAuditingJobResult>> {
+        let job_id = job_id.into();
+        validate_video_auditing_job_ids(&job_id)?;
+
+        let url = self
+            .client
+            .make_ci_url(&format!("video/auditing/{job_id}"))?;
+        let request = self.client.simple_request(url, Method::GET);
+        self.client.execute(request).await
+    }
+
+    // -----------------------------------------------------------------------
+    // 直播审核
+    // -----------------------------------------------------------------------
+
+    /// 提交直播审核任务
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/121181>
+    ///
+    /// `POST /video/auditing`，`Type` 固定为 `live_video`。提交后通过
+    /// [`describe_live_auditing_job`](Self::describe_live_auditing_job) 或回调获取结果；
+    /// 可用 [`cancel_live_auditing_job`](Self::cancel_live_auditing_job) 取消进行中的任务。
+    pub async fn create_live_auditing_job(
+        &self,
+        req: CreateLiveAuditingJobRequest,
+    ) -> CosResult<CosResponse<CreateLiveAuditingJobResult>> {
+        req.validate()?;
+
+        let url = self.client.make_ci_url("video/auditing")?;
+        let mut parts = RequestParts::default();
+        parts.set_xml_body(&req)?;
+
+        let request = CosRequest::builder()
+            .url(url)
+            .method(Method::POST)
+            .headers(parts.headers)
+            .query(parts.query)
+            .maybe_body(parts.body)
+            .build();
+        self.client.execute(request).await
+    }
+
+    /// 取消直播审核任务
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/121182>
+    pub async fn cancel_live_auditing_job(
+        &self,
+        job_id: impl Into<String>,
+    ) -> CosResult<CosResponse<CancelLiveAuditingJobResult>> {
+        let job_id = job_id.into();
+        ensure_non_empty_str(&job_id, "job_id")?;
+
+        let url = self
+            .client
+            .make_ci_url(&format!("video/cancel_auditing/{job_id}"))?;
+        let request = self.client.simple_request(url, Method::POST);
+        self.client.execute(request).await
+    }
+
+    /// 查询直播审核任务结果
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/121183>
+    pub async fn describe_live_auditing_job(
+        &self,
+        job_id: impl Into<String>,
+    ) -> CosResult<CosResponse<DescribeLiveAuditingJobResult>> {
+        let job_id = job_id.into();
+        ensure_non_empty_str(&job_id, "job_id")?;
+
+        let url = self
+            .client
+            .make_ci_url(&format!("video/auditing/{job_id}"))?;
+        let request = self.client.simple_request(url, Method::GET);
+        self.client.execute(request).await
+    }
+
+    // -----------------------------------------------------------------------
+    // 音频审核
+    // -----------------------------------------------------------------------
+
+    /// 提交音频审核任务
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/119488>
+    ///
+    /// 异步接口；提交后通过 [`describe_audio_auditing_job`](Self::describe_audio_auditing_job)
+    /// 或回调获取结果。
+    pub async fn create_audio_auditing_job(
+        &self,
+        req: CreateAudioAuditingJobRequest,
+    ) -> CosResult<CosResponse<CreateAudioAuditingJobResult>> {
+        req.validate()?;
+
+        let url = self.client.make_ci_url("audio/auditing")?;
+        let mut parts = RequestParts::default();
+        parts.set_xml_body(&req)?;
+
+        let request = CosRequest::builder()
+            .url(url)
+            .method(Method::POST)
+            .headers(parts.headers)
+            .query(parts.query)
+            .maybe_body(parts.body)
+            .build();
+        self.client.execute(request).await
+    }
+
+    /// 查询音频审核任务结果
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/119489>
+    pub async fn describe_audio_auditing_job(
+        &self,
+        job_id: impl Into<String>,
+    ) -> CosResult<CosResponse<DescribeAudioAuditingJobResult>> {
+        let job_id = job_id.into();
+        ensure_non_empty_str(&job_id, "job_id")?;
+
+        let url = self
+            .client
+            .make_ci_url(&format!("audio/auditing/{job_id}"))?;
+        let request = self.client.simple_request(url, Method::GET);
+        self.client.execute(request).await
+    }
+
+    // -----------------------------------------------------------------------
+    // 文本审核
+    // -----------------------------------------------------------------------
+
+    /// 文本内容同步审核
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/121170>
+    ///
+    /// `POST /text/auditing`，`Input.Content` 为 Base64 文本，结果同步返回。
+    pub async fn audit_text(
+        &self,
+        req: AuditTextRequest,
+    ) -> CosResult<CosResponse<AuditTextResult>> {
+        req.validate()?;
+
+        let url = self.client.make_ci_url("text/auditing")?;
+        let mut parts = RequestParts::default();
+        parts.set_xml_body(&req)?;
+
+        let request = CosRequest::builder()
+            .url(url)
+            .method(Method::POST)
+            .headers(parts.headers)
+            .query(parts.query)
+            .maybe_body(parts.body)
+            .build();
+        self.client.execute(request).await
+    }
+
+    /// 提交文本审核任务
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/121171>
+    ///
+    /// 异步接口；审核 COS 对象或 URL，提交后通过
+    /// [`describe_text_auditing_job`](Self::describe_text_auditing_job) 或回调获取结果。
+    pub async fn create_text_auditing_job(
+        &self,
+        req: CreateTextAuditingJobRequest,
+    ) -> CosResult<CosResponse<CreateTextAuditingJobResult>> {
+        req.validate()?;
+
+        let url = self.client.make_ci_url("text/auditing")?;
+        let mut parts = RequestParts::default();
+        parts.set_xml_body(&req)?;
+
+        let request = CosRequest::builder()
+            .url(url)
+            .method(Method::POST)
+            .headers(parts.headers)
+            .query(parts.query)
+            .maybe_body(parts.body)
+            .build();
+        self.client.execute(request).await
+    }
+
+    /// 查询文本审核任务结果
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/121172>
+    pub async fn describe_text_auditing_job(
+        &self,
+        job_id: impl Into<String>,
+    ) -> CosResult<CosResponse<DescribeTextAuditingJobResult>> {
+        let job_id = job_id.into();
+        ensure_non_empty_str(&job_id, "job_id")?;
+
+        let url = self
+            .client
+            .make_ci_url(&format!("text/auditing/{job_id}"))?;
+        let request = self.client.simple_request(url, Method::GET);
+        self.client.execute(request).await
+    }
+
+    /// 反馈与预期不符的文本审核结果
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/121173>
+    ///
+    /// 本接口不会直接改写审核结果。
+    pub async fn report_text_auditing_bad_case(
+        &self,
+        req: ReportTextAuditingBadCaseRequest,
+    ) -> CosResult<CosResponse<ReportTextAuditingBadCaseResult>> {
+        req.validate()?;
+
+        let url = self.client.make_ci_url("report/badcase")?;
+        let mut parts = RequestParts::default();
+        parts.set_xml_body(&req)?;
+
+        let request = CosRequest::builder()
+            .url(url)
+            .method(Method::POST)
+            .headers(parts.headers)
+            .query(parts.query)
+            .maybe_body(parts.body)
+            .build();
+        self.client.execute(request).await
+    }
+
+    // -----------------------------------------------------------------------
+    // 文档审核
+    // -----------------------------------------------------------------------
+
+    /// 提交文档审核任务
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/121175>
+    ///
+    /// 异步接口；审核 COS 对象或 URL，提交后通过
+    /// [`describe_document_auditing_job`](Self::describe_document_auditing_job) 或回调获取结果。
+    pub async fn create_document_auditing_job(
+        &self,
+        req: CreateDocumentAuditingJobRequest,
+    ) -> CosResult<CosResponse<CreateDocumentAuditingJobResult>> {
+        req.validate()?;
+
+        let url = self.client.make_ci_url("document/auditing")?;
+        let mut parts = RequestParts::default();
+        parts.set_xml_body(&req)?;
+
+        let request = CosRequest::builder()
+            .url(url)
+            .method(Method::POST)
+            .headers(parts.headers)
+            .query(parts.query)
+            .maybe_body(parts.body)
+            .build();
+        self.client.execute(request).await
+    }
+
+    /// 查询文档审核任务结果
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/121176>
+    pub async fn describe_document_auditing_job(
+        &self,
+        job_id: impl Into<String>,
+    ) -> CosResult<CosResponse<DescribeDocumentAuditingJobResult>> {
+        let job_id = job_id.into();
+        ensure_non_empty_str(&job_id, "job_id")?;
+
+        let url = self
+            .client
+            .make_ci_url(&format!("document/auditing/{job_id}"))?;
+        let request = self.client.simple_request(url, Method::GET);
+        self.client.execute(request).await
+    }
+
+    // -----------------------------------------------------------------------
+    // 网页审核
+    // -----------------------------------------------------------------------
+
+    /// 提交网页审核任务
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/121178>
+    ///
+    /// 异步接口；审核网页 URL，提交后通过
+    /// [`describe_webpage_auditing_job`](Self::describe_webpage_auditing_job) 或回调获取结果。
+    pub async fn create_webpage_auditing_job(
+        &self,
+        req: CreateWebpageAuditingJobRequest,
+    ) -> CosResult<CosResponse<CreateWebpageAuditingJobResult>> {
+        req.validate()?;
+
+        let url = self.client.make_ci_url("webpage/auditing")?;
+        let mut parts = RequestParts::default();
+        parts.set_xml_body(&req)?;
+
+        let request = CosRequest::builder()
+            .url(url)
+            .method(Method::POST)
+            .headers(parts.headers)
+            .query(parts.query)
+            .maybe_body(parts.body)
+            .build();
+        self.client.execute(request).await
+    }
+
+    /// 查询网页审核任务结果
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/121179>
+    pub async fn describe_webpage_auditing_job(
+        &self,
+        job_id: impl Into<String>,
+    ) -> CosResult<CosResponse<DescribeWebpageAuditingJobResult>> {
+        let job_id = job_id.into();
+        ensure_non_empty_str(&job_id, "job_id")?;
+
+        let url = self
+            .client
+            .make_ci_url(&format!("webpage/auditing/{job_id}"))?;
+        let request = self.client.simple_request(url, Method::GET);
         self.client.execute(request).await
     }
 }
