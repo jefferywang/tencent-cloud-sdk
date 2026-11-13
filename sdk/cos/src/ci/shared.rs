@@ -148,18 +148,23 @@ pub struct TimeInterval {
 /// 工作流 / 任务结果对象信息
 #[derive(Debug, Clone, Default, Deserialize)]
 pub struct CiObjectInfo {
+    /// 输出对象名
     #[serde(rename = "ObjectName", default)]
     pub object_name: Option<String>,
+    /// 输出对象 URL
 
     #[serde(rename = "ObjectUrl", default)]
     pub object_url: Option<String>,
+    /// 输入对象名
 
     #[serde(rename = "InputObjectName", default)]
     pub input_object_name: Option<String>,
 
+    /// 错误码；仅失败时返回
     #[serde(rename = "Code", default)]
     pub code: Option<String>,
 
+    /// 错误描述；仅失败时返回
     #[serde(rename = "Message", default)]
     pub message: Option<String>,
 }
@@ -167,14 +172,18 @@ pub struct CiObjectInfo {
 /// 任务结果详情
 #[derive(Debug, Clone, Default, Deserialize)]
 pub struct CiResultInfo {
+    /// 输出对象数量
     #[serde(rename = "ObjectCount", default)]
     pub object_count: Option<String>,
+    /// 雪碧图对象数量
 
     #[serde(rename = "SpriteObjectCount", default)]
     pub sprite_object_count: Option<String>,
+    /// 对象信息
 
     #[serde(rename = "ObjectInfo", default)]
     pub object_info: Vec<CiObjectInfo>,
+    /// 雪碧图对象信息
 
     #[serde(rename = "SpriteObjectInfo", default)]
     pub sprite_object_info: Vec<CiObjectInfo>,
@@ -187,12 +196,15 @@ pub struct ExtFilter {
     #[builder(into)]
     #[serde(rename = "State", default, skip_serializing_if = "Option::is_none")]
     pub state: Option<String>,
+    /// 视频信息
 
     #[serde(rename = "Video", default, skip_serializing_if = "Option::is_none")]
     pub video: Option<bool>,
+    /// 音频信息
 
     #[serde(rename = "Audio", default, skip_serializing_if = "Option::is_none")]
     pub audio: Option<bool>,
+    /// 图片信息
 
     #[serde(rename = "Image", default, skip_serializing_if = "Option::is_none")]
     pub image: Option<bool>,
@@ -202,7 +214,9 @@ pub struct ExtFilter {
         default,
         skip_serializing_if = "Option::is_none"
     )]
+    /// 是否按 Content-Type 过滤
     pub content_type: Option<bool>,
+    /// 是否启用自定义后缀
 
     #[serde(rename = "Custom", default, skip_serializing_if = "Option::is_none")]
     pub custom: Option<bool>,
@@ -214,7 +228,9 @@ pub struct ExtFilter {
         default,
         skip_serializing_if = "Option::is_none"
     )]
+    /// 自定义后缀，逗号分隔
     pub custom_exts: Option<String>,
+    /// 是否匹配全部文件
 
     #[serde(rename = "AllFile", default, skip_serializing_if = "Option::is_none")]
     pub all_file: Option<bool>,

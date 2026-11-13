@@ -115,9 +115,11 @@ pub struct BucketInfo {
     #[serde(rename = "Type", default, skip_serializing_if = "Option::is_none")]
     pub type_field: Option<String>,
 
+    /// OFS 类型标记
     #[serde(rename = "OFSType", default, skip_serializing_if = "Option::is_none")]
     pub ofs_type: Option<bool>,
 
+    /// 可用区类型
     #[serde(rename = "AZType", default, skip_serializing_if = "Option::is_none")]
     pub az_type: Option<String>,
 }

@@ -105,6 +105,7 @@ pub struct SelectCsvInput {
         rename = "QuoteEscapeCharacter",
         skip_serializing_if = "Option::is_none"
     )]
+    /// 转义字符
     pub quote_escape_character: Option<String>,
 
     /// 指定某行记录为注释行，该字符会被添加到该行记录的首字符。
@@ -121,6 +122,7 @@ pub struct SelectCsvInput {
         skip_serializing_if = "Option::is_none",
         serialize_with = "serialize_opt_bool_upper"
     )]
+    /// 是否允许引号内记录分隔符
     pub allow_quoted_record_delimiter: Option<bool>,
 }
 
@@ -193,6 +195,7 @@ pub struct SelectCsvOutput {
         rename = "QuoteEscapeCharacter",
         skip_serializing_if = "Option::is_none"
     )]
+    /// 转义字符
     pub quote_escape_character: Option<String>,
 }
 
@@ -231,10 +234,13 @@ fn serialize_opt_bool_upper<S: Serializer>(v: &Option<bool>, s: S) -> Result<S::
 #[derive(Debug, Clone, Default, PartialEq, Eq, serde::Deserialize)]
 #[serde(rename = "Progress")]
 pub struct SelectProgress {
+    /// 已扫描字节数
     #[serde(rename = "BytesScanned", default)]
     pub bytes_scanned: u64,
+    /// 已处理字节数
     #[serde(rename = "BytesProcessed", default)]
     pub bytes_processed: u64,
+    /// 已返回字节数
     #[serde(rename = "BytesReturned", default)]
     pub bytes_returned: u64,
 }
@@ -243,10 +249,13 @@ pub struct SelectProgress {
 #[derive(Debug, Clone, Default, PartialEq, Eq, serde::Deserialize)]
 #[serde(rename = "Stats")]
 pub struct SelectStats {
+    /// 已扫描字节数
     #[serde(rename = "BytesScanned", default)]
     pub bytes_scanned: u64,
+    /// 已处理字节数
     #[serde(rename = "BytesProcessed", default)]
     pub bytes_processed: u64,
+    /// 已返回字节数
     #[serde(rename = "BytesReturned", default)]
     pub bytes_returned: u64,
 }

@@ -4,6 +4,59 @@
 //! 通过 [`BaseUrl::with_batch`](crate::BaseUrl::with_batch) 或
 //! [`CosClient::set_batch_url`](crate::CosClient::set_batch_url) 配置域名后，
 //! 使用 [`CosClient::batch`](crate::CosClient::batch)（传入 `appid`）调用。
+//!
+//! # 能力清单
+//!
+//! | 方法 | 说明 |
+//! |------|------|
+//! | [`BatchService::create_job`] | 创建批量处理任务 |
+//! | [`BatchService::describe_job`] | 查询任务详情 |
+//! | [`BatchService::list_jobs`] | 列出任务 |
+//! | [`BatchService::update_job_priority`] | 更新任务优先级 |
+//! | [`BatchService::update_job_status`] | 更新任务状态（如取消） |
+//!
+//! # 简单用法
+//!
+//! ```no_run
+//! use tencent_cloud_common::Credential;
+//! use tencent_cloud_cos::batch::ListJobsOptions;
+//! use tencent_cloud_cos::{BaseUrl, CosClient, Region};
+//!
+//! # async fn example() -> tencent_cloud_cos::CosResult<()> {
+//! let base_url = BaseUrl::from_bucket_info(
+//!     "examplebucket-1250000000",
+//!     Region::Shanghai,
+//!     true,
+//! )
+//! .with_batch("100000000001", Region::Shanghai, true);
+//!
+//! let client = CosClient::builder()
+//!     .credential(
+//!         Credential::builder()
+//!             .secret_id("AKIDxxxxxxxx")
+//!             .secret_key("xxxxxxxx")
+//!             .build(),
+//!     )
+//!     .base_url(base_url)
+//!     .build()?;
+//!
+//! // appid 会写入该服务下全部请求的 `x-cos-appid`
+//! let jobs = client
+//!     .batch("1250000000")
+//!     .list_jobs(Some(ListJobsOptions::builder().max_results(10).build()))
+//!     .await?;
+//! let count = jobs
+//!     .data
+//!     .jobs
+//!     .as_ref()
+//!     .map(|j| j.members.len())
+//!     .unwrap_or(0);
+//! println!("jobs: {count}");
+//! # Ok(())
+//! # }
+//! ```
+//!
+//! 官方文档：<https://cloud.tencent.com/document/product/436/38604>
 
 mod types;
 mod validate;

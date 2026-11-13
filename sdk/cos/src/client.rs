@@ -31,7 +31,11 @@ pub struct CosClient {
     pub(crate) config: CosConfig,
 }
 
-/// CosClient 构建器
+/// [`CosClient`] 构建器
+///
+/// 至少需要设置 [`credential`](Self::credential)（或
+/// [`credential_handle`](Self::credential_handle)）；未设置 [`base_url`](Self::base_url)
+/// 时使用空的 [`BaseUrl`]（仅适合随后再配置域名，或只调用账号级 Service API）。
 pub struct CosClientBuilder {
     credential: Option<CredentialHandle>,
     base_url: Option<BaseUrl>,

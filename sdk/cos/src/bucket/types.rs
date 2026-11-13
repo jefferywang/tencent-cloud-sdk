@@ -36,6 +36,7 @@ pub struct BucketPutOptions {
     pub x_cos_tagging: Option<String>,
 }
 
+/// 创建存储桶时的配置体
 #[derive(Debug, Clone, Builder, Serialize)]
 pub struct CreateBucketConfiguration {
     /// 多 AZ 配置
@@ -164,6 +165,7 @@ pub struct LifecycleRule {
         default,
         skip_serializing_if = "Option::is_none"
     )]
+    /// 过期规则
     pub expiration: Option<LifecycleExpiration>,
 
     /// 存储类型转换（可多条）
@@ -177,6 +179,7 @@ pub struct LifecycleRule {
         default,
         skip_serializing_if = "Option::is_none"
     )]
+    /// 终止未完成分片上传
     pub abort_incomplete_multipart_upload: Option<AbortIncompleteMultipartUpload>,
 
     /// 非当前版本过期
@@ -185,6 +188,7 @@ pub struct LifecycleRule {
         default,
         skip_serializing_if = "Option::is_none"
     )]
+    /// 非当前版本过期规则
     pub noncurrent_version_expiration: Option<NoncurrentVersionExpiration>,
 
     /// 非当前版本转换（可多条）
@@ -194,6 +198,7 @@ pub struct LifecycleRule {
         default,
         skip_serializing_if = "Vec::is_empty"
     )]
+    /// 非当前版本转换规则
     pub noncurrent_version_transitions: Vec<NoncurrentVersionTransition>,
 }
 
@@ -217,6 +222,7 @@ pub struct LifecycleFilter {
 /// 组合筛选条件
 #[derive(Debug, Clone, Default, Builder, Serialize, Deserialize)]
 pub struct LifecycleAndOperator {
+    /// 对象键前缀
     #[builder(into)]
     #[serde(rename = "Prefix", default, skip_serializing_if = "Option::is_none")]
     pub prefix: Option<String>,
@@ -227,6 +233,7 @@ pub struct LifecycleAndOperator {
         default,
         skip_serializing_if = "Option::is_none"
     )]
+    /// 对象键前缀不等于该值
     pub prefix_not_equals: Option<String>,
 
     /// 对象大小必须大于该值（字节），且 ≥ 65536
@@ -254,9 +261,11 @@ pub struct LifecycleAndOperator {
 /// 生命周期标签筛选
 #[derive(Debug, Clone, Default, Builder, Serialize, Deserialize)]
 pub struct LifecycleTag {
+    /// 键名
     #[builder(into)]
     #[serde(rename = "Key")]
     pub key: String,
+    /// 值
 
     #[builder(into)]
     #[serde(rename = "Value")]
@@ -281,12 +290,14 @@ pub struct LifecycleExpiration {
         default,
         skip_serializing_if = "Option::is_none"
     )]
+    /// 是否删除过期删除标记
     pub expired_object_delete_marker: Option<bool>,
 }
 
 /// 当前版本存储类型转换
 #[derive(Debug, Clone, Default, Builder, Serialize, Deserialize)]
 pub struct LifecycleTransition {
+    /// 日期（ISO8601）
     #[builder(into)]
     #[serde(rename = "Date", default, skip_serializing_if = "Option::is_none")]
     pub date: Option<String>,
@@ -302,6 +313,7 @@ pub struct LifecycleTransition {
         default,
         skip_serializing_if = "Option::is_none"
     )]
+    /// 存储类型
     pub storage_class: Option<String>,
 
     /// 基于访问时间的规则（与 Days 互斥）
@@ -310,6 +322,7 @@ pub struct LifecycleTransition {
         default,
         skip_serializing_if = "Option::is_none"
     )]
+    /// 访问频率
     pub access_frequency: Option<AccessFrequency>,
 }
 
@@ -341,6 +354,7 @@ pub struct NoncurrentVersionExpiration {
         default,
         skip_serializing_if = "Option::is_none"
     )]
+    /// 非当前版本天数
     pub noncurrent_days: Option<i32>,
 }
 
@@ -352,6 +366,7 @@ pub struct NoncurrentVersionTransition {
         default,
         skip_serializing_if = "Option::is_none"
     )]
+    /// 非当前版本天数
     pub noncurrent_days: Option<i32>,
 
     #[builder(into)]
@@ -360,6 +375,7 @@ pub struct NoncurrentVersionTransition {
         default,
         skip_serializing_if = "Option::is_none"
     )]
+    /// 存储类型
     pub storage_class: Option<String>,
 
     #[serde(
@@ -367,6 +383,7 @@ pub struct NoncurrentVersionTransition {
         default,
         skip_serializing_if = "Option::is_none"
     )]
+    /// 访问频率
     pub access_frequency: Option<AccessFrequency>,
 }
 
@@ -621,6 +638,7 @@ pub struct WebsiteRoutingCondition {
         default,
         skip_serializing_if = "Option::is_none"
     )]
+    /// 匹配的 HTTP 错误码
     pub http_error_code_returned_equals: Option<i32>,
 
     /// 对象键前缀匹配
@@ -630,6 +648,7 @@ pub struct WebsiteRoutingCondition {
         default,
         skip_serializing_if = "Option::is_none"
     )]
+    /// 键前缀等于
     pub key_prefix_equals: Option<String>,
 }
 
@@ -648,6 +667,7 @@ pub struct WebsiteRoutingRedirect {
         default,
         skip_serializing_if = "Option::is_none"
     )]
+    /// 替换键为
     pub replace_key_with: Option<String>,
 
     /// 仅替换匹配到的前缀（需配合 `KeyPrefixEquals`）
@@ -657,6 +677,7 @@ pub struct WebsiteRoutingRedirect {
         default,
         skip_serializing_if = "Option::is_none"
     )]
+    /// 替换键前缀为
     pub replace_key_prefix_with: Option<String>,
 
     /// URL 是否跟随替换：`Enabled` / `Disabled`，默认 `Enabled`
@@ -716,9 +737,11 @@ pub struct IntelligentTieringFilter {
 /// 智能分层组合筛选
 #[derive(Debug, Clone, Default, Builder, Serialize, Deserialize)]
 pub struct IntelligentTieringAndOperator {
+    /// 对象键前缀
     #[builder(into)]
     #[serde(rename = "Prefix", default, skip_serializing_if = "Option::is_none")]
     pub prefix: Option<String>,
+    /// 标签列表
 
     #[builder(default)]
     #[serde(rename = "Tag", default, skip_serializing_if = "Vec::is_empty")]
@@ -728,9 +751,11 @@ pub struct IntelligentTieringAndOperator {
 /// 智能分层标签筛选
 #[derive(Debug, Clone, Default, Builder, Serialize, Deserialize)]
 pub struct IntelligentTieringTag {
+    /// 键名
     #[builder(into)]
     #[serde(rename = "Key")]
     pub key: String,
+    /// 值
 
     #[builder(into)]
     #[serde(rename = "Value")]
@@ -907,9 +932,11 @@ pub struct InventoryFilter {
 /// 清单组合筛选（前缀 + 标签）
 #[derive(Debug, Clone, Default, Builder, Serialize, Deserialize)]
 pub struct InventoryAndOperator {
+    /// 对象键前缀
     #[builder(into)]
     #[serde(rename = "Prefix", default, skip_serializing_if = "Option::is_none")]
     pub prefix: Option<String>,
+    /// 标签列表
 
     #[builder(default)]
     #[serde(rename = "Tag", default, skip_serializing_if = "Vec::is_empty")]
@@ -919,9 +946,11 @@ pub struct InventoryAndOperator {
 /// 清单标签筛选
 #[derive(Debug, Clone, Default, Builder, Serialize, Deserialize)]
 pub struct InventoryTag {
+    /// 键名
     #[builder(into)]
     #[serde(rename = "Key")]
     pub key: String,
+    /// 值
 
     #[builder(into)]
     #[serde(rename = "Value")]
@@ -931,9 +960,11 @@ pub struct InventoryTag {
 /// 清单对象创建时间范围（秒级时间戳）
 #[derive(Debug, Clone, Default, Builder, Serialize, Deserialize)]
 pub struct InventoryPeriod {
+    /// 开始时间
     #[builder(into)]
     #[serde(rename = "StartTime", default, skip_serializing_if = "Option::is_none")]
     pub start_time: Option<String>,
+    /// 结束时间
 
     #[builder(into)]
     #[serde(rename = "EndTime", default, skip_serializing_if = "Option::is_none")]
@@ -1086,9 +1117,11 @@ pub struct ReplicationRule {
 /// 复制对象筛选
 #[derive(Debug, Clone, Default, Builder, Serialize, Deserialize)]
 pub struct ReplicationFilter {
+    /// 对象键前缀
     #[builder(into)]
     #[serde(rename = "Prefix", default, skip_serializing_if = "Option::is_none")]
     pub prefix: Option<String>,
+    /// 组合条件
 
     #[serde(rename = "And", default, skip_serializing_if = "Option::is_none")]
     pub and: Option<ReplicationAndOperator>,
@@ -1097,6 +1130,7 @@ pub struct ReplicationFilter {
 /// 复制组合筛选（前缀 + 多标签）
 #[derive(Debug, Clone, Default, Builder, Serialize, Deserialize)]
 pub struct ReplicationAndOperator {
+    /// 对象键前缀
     #[builder(into)]
     #[serde(rename = "Prefix", default, skip_serializing_if = "Option::is_none")]
     pub prefix: Option<String>,
@@ -1110,9 +1144,11 @@ pub struct ReplicationAndOperator {
 /// 复制标签筛选
 #[derive(Debug, Clone, Default, Builder, Serialize, Deserialize)]
 pub struct ReplicationTag {
+    /// 键名
     #[builder(into)]
     #[serde(rename = "Key")]
     pub key: String,
+    /// 值
 
     #[builder(into)]
     #[serde(rename = "Value")]
@@ -1134,6 +1170,7 @@ pub struct ReplicationDestination {
         default,
         skip_serializing_if = "Option::is_none"
     )]
+    /// 存储类型
     pub storage_class: Option<String>,
 
     /// 复制 KMS 对象时的密钥配置
@@ -1367,6 +1404,7 @@ pub struct ObjectInfo {
         default,
         skip_serializing_if = "Option::is_none"
     )]
+    /// 恢复状态
     pub restore_status: Option<String>,
 
     /// 版本 ID

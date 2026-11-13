@@ -269,6 +269,7 @@ impl RequestOptions for SseHeaderOptions {
     }
 }
 
+/// PUT Object 请求选项
 #[derive(Debug, Clone, Default, Builder, CosOptions)]
 pub struct ObjectPutOptions {
     /// RFC 2616中定义的缓存指令，将作为对象元数据保存。
@@ -389,6 +390,7 @@ impl FromHttpResponse for ObjectPutResponse {
     }
 }
 
+/// HEAD Object 请求选项
 #[derive(Debug, Clone, Default, Builder, CosOptions)]
 pub struct ObjectHeadOptions {
     /// 当启用版本控制时，指定要查询的版本 ID，如不指定则查询对象的最新版本
@@ -1140,6 +1142,7 @@ pub struct Grantee {
         default,
         skip_serializing_if = "Option::is_none"
     )]
+    /// 显示名称
     pub display_name: Option<String>,
 }
 

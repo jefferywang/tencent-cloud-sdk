@@ -78,6 +78,7 @@ pub struct DocumentAuditingConf {
         default,
         skip_serializing_if = "Option::is_none"
     )]
+    /// 回调片段类型：`1` 全部，`2` 仅违规
     pub callback_type: Option<i32>,
 
     /// 按分数自动冻结（仅 `Input.Object` 有效）
@@ -88,9 +89,11 @@ pub struct DocumentAuditingConf {
 /// 自动冻结阈值，取值 `[0, 100]`
 #[derive(Debug, Clone, Default, Builder, Serialize, Deserialize)]
 pub struct DocumentAuditingFreeze {
+    /// 色情分数阈值 `[0, 100]`，达到则自动冻结
     #[serde(rename = "PornScore", default, skip_serializing_if = "Option::is_none")]
     pub porn_score: Option<i32>,
 
+    /// 广告分数阈值 `[0, 100]`，达到则自动冻结
     #[serde(rename = "AdsScore", default, skip_serializing_if = "Option::is_none")]
     pub ads_score: Option<i32>,
 }
@@ -100,9 +103,11 @@ pub struct DocumentAuditingFreeze {
 #[cos(from_http = "xml")]
 #[serde(rename = "Response")]
 pub struct CreateDocumentAuditingJobResult {
+    /// 每次请求的服务端 RequestId，排障时使用
     #[serde(rename = "RequestId", default)]
     pub request_id: Option<String>,
 
+    /// 任务详情
     #[serde(rename = "JobsDetail", default)]
     pub jobs_detail: DocumentAuditingJobAccepted,
 }
@@ -110,9 +115,11 @@ pub struct CreateDocumentAuditingJobResult {
 /// 文档审核任务受理信息（提交任务回包）
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]
 pub struct DocumentAuditingJobAccepted {
+    /// 业务标识，提交时传入则原样返回
     #[serde(rename = "DataId", default)]
     pub data_id: Option<String>,
 
+    /// 任务 ID
     #[serde(rename = "JobId", default)]
     pub job_id: Option<String>,
 
@@ -120,12 +127,15 @@ pub struct DocumentAuditingJobAccepted {
     #[serde(rename = "State", default)]
     pub state: Option<String>,
 
+    /// 任务创建时间
     #[serde(rename = "CreationTime", default)]
     pub creation_time: Option<String>,
 
+    /// COS 对象键
     #[serde(rename = "Object", default)]
     pub object: Option<String>,
 
+    /// 资源 URL
     #[serde(rename = "Url", default)]
     pub url: Option<String>,
 }
@@ -135,9 +145,11 @@ pub struct DocumentAuditingJobAccepted {
 #[cos(from_http = "xml")]
 #[serde(rename = "Response")]
 pub struct DescribeDocumentAuditingJobResult {
+    /// 每次请求的服务端 RequestId，排障时使用
     #[serde(rename = "RequestId", default)]
     pub request_id: Option<String>,
 
+    /// 任务详情
     #[serde(rename = "JobsDetail", default)]
     pub jobs_detail: DocumentAuditingJobDetail,
 }
@@ -149,12 +161,15 @@ pub struct DocumentAuditingJobDetail {
     #[serde(rename = "Code", default)]
     pub code: Option<String>,
 
+    /// 错误描述；仅失败时返回
     #[serde(rename = "Message", default)]
     pub message: Option<String>,
 
+    /// 业务标识，提交时传入则原样返回
     #[serde(rename = "DataId", default)]
     pub data_id: Option<String>,
 
+    /// 任务 ID
     #[serde(rename = "JobId", default)]
     pub job_id: Option<String>,
 
@@ -166,15 +181,19 @@ pub struct DocumentAuditingJobDetail {
     #[serde(rename = "Suggestion", default)]
     pub suggestion: Option<i32>,
 
+    /// 优先级最高的恶意标签，如 `Normal` / `Porn` / `Ads`
     #[serde(rename = "Label", default)]
     pub label: Option<String>,
 
+    /// 任务创建时间
     #[serde(rename = "CreationTime", default)]
     pub creation_time: Option<String>,
 
+    /// COS 对象键
     #[serde(rename = "Object", default)]
     pub object: Option<String>,
 
+    /// 资源 URL
     #[serde(rename = "Url", default)]
     pub url: Option<String>,
 
@@ -186,15 +205,19 @@ pub struct DocumentAuditingJobDetail {
     #[serde(rename = "Score", default)]
     pub score: Option<i32>,
 
+    /// 各审核场景汇总结果
     #[serde(rename = "Labels", default)]
     pub labels: Option<DocumentAuditingLabels>,
 
+    /// 文档分页审核结果
     #[serde(rename = "PageSegment", default)]
     pub page_segment: Option<DocumentAuditingPageSegment>,
 
+    /// 业务用户信息
     #[serde(rename = "UserInfo", default)]
     pub user_info: Option<CiAuditingUserInfo>,
 
+    /// 账号黑白名单结果
     #[serde(rename = "ListInfo", default)]
     pub list_info: Option<CiAuditingListInfo>,
 
@@ -206,15 +229,19 @@ pub struct DocumentAuditingJobDetail {
 /// 任务级场景汇总（`Labels`）
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]
 pub struct DocumentAuditingLabels {
+    /// 涉黄场景审核结果
     #[serde(rename = "PornInfo", default)]
     pub porn_info: Option<DocumentAuditingSummarySceneInfo>,
 
+    /// 广告场景审核结果
     #[serde(rename = "AdsInfo", default)]
     pub ads_info: Option<DocumentAuditingSummarySceneInfo>,
 
+    /// 政治场景审核结果
     #[serde(rename = "PoliticsInfo", default)]
     pub politics_info: Option<DocumentAuditingSummarySceneInfo>,
 
+    /// 暴恐场景审核结果
     #[serde(rename = "TerrorismInfo", default)]
     pub terrorism_info: Option<DocumentAuditingSummarySceneInfo>,
 }
@@ -226,6 +253,7 @@ pub struct DocumentAuditingSummarySceneInfo {
     #[serde(rename = "HitFlag", default)]
     pub hit_flag: Option<i32>,
 
+    /// 命中审核信息的置信度最高值，范围 `[0, 100]`
     #[serde(rename = "Score", default)]
     pub score: Option<i32>,
 }
@@ -233,6 +261,7 @@ pub struct DocumentAuditingSummarySceneInfo {
 /// 文档分页审核结果
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]
 pub struct DocumentAuditingPageSegment {
+    /// 明细结果列表
     #[serde(rename = "Results", default)]
     pub results: Vec<DocumentAuditingPageResult>,
 }
@@ -256,6 +285,7 @@ pub struct DocumentAuditingPageResult {
     #[serde(rename = "SheetNumber", default)]
     pub sheet_number: Option<i32>,
 
+    /// 优先级最高的恶意标签，如 `Normal` / `Porn` / `Ads`
     #[serde(rename = "Label", default)]
     pub label: Option<String>,
 
@@ -263,15 +293,19 @@ pub struct DocumentAuditingPageResult {
     #[serde(rename = "Suggestion", default)]
     pub suggestion: Option<i32>,
 
+    /// 涉黄场景审核结果
     #[serde(rename = "PornInfo", default)]
     pub porn_info: Option<DocumentAuditingPageSceneInfo>,
 
+    /// 广告场景审核结果
     #[serde(rename = "AdsInfo", default)]
     pub ads_info: Option<DocumentAuditingPageSceneInfo>,
 
+    /// 政治场景审核结果
     #[serde(rename = "PoliticsInfo", default)]
     pub politics_info: Option<DocumentAuditingPageSceneInfo>,
 
+    /// 暴恐场景审核结果
     #[serde(rename = "TerrorismInfo", default)]
     pub terrorism_info: Option<DocumentAuditingPageSceneInfo>,
 }
@@ -279,24 +313,31 @@ pub struct DocumentAuditingPageResult {
 /// 分页场景审核详情
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]
 pub struct DocumentAuditingPageSceneInfo {
+    /// `0` 正常，`1` 确认违规，`2` 疑似
     #[serde(rename = "HitFlag", default)]
     pub hit_flag: Option<i32>,
 
+    /// 命中的具体审核类别
     #[serde(rename = "Category", default)]
     pub category: Option<String>,
 
+    /// 命中的子标签
     #[serde(rename = "SubLabel", default)]
     pub sub_label: Option<String>,
 
+    /// 命中审核信息的置信度最高值，范围 `[0, 100]`
     #[serde(rename = "Score", default)]
     pub score: Option<i32>,
 
+    /// OCR 文本识别命中详情
     #[serde(rename = "OcrResults", default)]
     pub ocr_results: Vec<DocumentAuditingOcrResult>,
 
+    /// 风险库命中详情
     #[serde(rename = "LibResults", default)]
     pub lib_results: Vec<DocumentAuditingImageLibResult>,
 
+    /// 物体检测命中详情
     #[serde(rename = "ObjectResults", default)]
     pub object_results: Vec<CiAuditingObjectResult>,
 }
@@ -304,12 +345,15 @@ pub struct DocumentAuditingPageSceneInfo {
 /// OCR 命中片段
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]
 pub struct DocumentAuditingOcrResult {
+    /// 识别出的文本内容
     #[serde(rename = "Text", default)]
     pub text: Option<String>,
 
+    /// 命中的关键词
     #[serde(rename = "Keywords", default)]
     pub keywords: Vec<String>,
 
+    /// 检测框位置
     #[serde(rename = "Location", default)]
     pub location: Option<CiAuditingLocation>,
 }
@@ -317,9 +361,11 @@ pub struct DocumentAuditingOcrResult {
 /// 图片风险库命中
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]
 pub struct DocumentAuditingImageLibResult {
+    /// 命中的风险库图片样本 ID
     #[serde(rename = "ImageId", default)]
     pub image_id: Option<String>,
 
+    /// 命中审核信息的置信度最高值，范围 `[0, 100]`
     #[serde(rename = "Score", default)]
     pub score: Option<i32>,
 }
@@ -329,9 +375,11 @@ pub struct DocumentAuditingImageLibResult {
 /// 官方文档：<https://cloud.tencent.com/document/product/436/116558>
 #[derive(Debug, Clone, Default, Deserialize)]
 pub struct DocumentAuditingCallback {
+    /// 回调事件名
     #[serde(rename = "EventName", default)]
     pub event_name: String,
 
+    /// 任务详情
     #[serde(rename = "JobsDetail", default)]
     pub jobs_detail: DocumentAuditingCallbackJob,
 }
@@ -339,12 +387,15 @@ pub struct DocumentAuditingCallback {
 /// 回调中的任务详情
 #[derive(Debug, Clone, Default, Deserialize)]
 pub struct DocumentAuditingCallbackJob {
+    /// 任务详情主体
     #[serde(flatten)]
     pub job: DocumentAuditingJobDetail,
 
+    /// 存储桶名称
     #[serde(rename = "BucketId", default)]
     pub bucket_id: Option<String>,
 
+    /// 地域
     #[serde(rename = "Region", default)]
     pub region: Option<String>,
 

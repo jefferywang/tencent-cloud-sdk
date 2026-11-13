@@ -53,6 +53,7 @@ pub struct MediaWorkflow {
         default,
         skip_serializing_if = "Option::is_none"
     )]
+    /// 工作流 ID
     pub workflow_id: Option<String>,
 
     /// 创建时间（响应返回）
@@ -62,6 +63,7 @@ pub struct MediaWorkflow {
         default,
         skip_serializing_if = "Option::is_none"
     )]
+    /// 创建时间
     pub create_time: Option<String>,
 
     /// 更新时间（响应返回）
@@ -71,6 +73,7 @@ pub struct MediaWorkflow {
         default,
         skip_serializing_if = "Option::is_none"
     )]
+    /// 更新时间
     pub update_time: Option<String>,
 }
 
@@ -121,6 +124,7 @@ pub struct MediaWorkflowNodeInput {
         default,
         skip_serializing_if = "Option::is_none"
     )]
+    /// 通知配置
     pub notify_config: Option<NotifyConfig>,
 
     /// 后缀过滤
@@ -149,6 +153,7 @@ pub struct MediaWorkflowNodeOperation {
         default,
         skip_serializing_if = "Option::is_none"
     )]
+    /// 模板 ID
     pub template_id: Option<String>,
 
     /// 输出位置
@@ -176,8 +181,10 @@ pub struct MediaWorkflowNodeOperation {
 #[cos(from_http = "xml")]
 #[serde(rename = "Response")]
 pub struct CreateMediaWorkflowResult {
+    /// 每次请求的服务端 RequestId，排障时使用
     #[serde(rename = "RequestId", default)]
     pub request_id: Option<String>,
+    /// 媒体工作流
 
     #[serde(rename = "MediaWorkflow", default)]
     pub media_workflow: MediaWorkflow,
@@ -210,17 +217,22 @@ pub struct DescribeMediaWorkflowsOptions {
 #[cos(from_http = "xml")]
 #[serde(rename = "Response")]
 pub struct DescribeMediaWorkflowsResult {
+    /// 每次请求的服务端 RequestId，排障时使用
     #[serde(rename = "RequestId", default)]
     pub request_id: Option<String>,
+    /// 总数
 
     #[serde(rename = "TotalCount", default)]
     pub total_count: Option<i32>,
 
+    /// 文档页码
     #[serde(rename = "PageNumber", default)]
     pub page_number: Option<i32>,
+    /// 每页数量
 
     #[serde(rename = "PageSize", default)]
     pub page_size: Option<i32>,
+    /// 媒体工作流列表
 
     #[serde(rename = "MediaWorkflowList", default)]
     pub media_workflow_list: Vec<MediaWorkflow>,
@@ -235,8 +247,10 @@ pub struct DescribeMediaWorkflowsResult {
 #[cos(from_http = "xml")]
 #[serde(rename = "Response")]
 pub struct DeleteMediaWorkflowResult {
+    /// 每次请求的服务端 RequestId，排障时使用
     #[serde(rename = "RequestId", default)]
     pub request_id: Option<String>,
+    /// 工作流 ID
 
     #[serde(rename = "WorkflowId", default)]
     pub workflow_id: String,
@@ -266,6 +280,7 @@ pub struct TriggerMediaWorkflowOptions {
 #[cos(from_http = "xml")]
 #[serde(rename = "Response")]
 pub struct TriggerMediaWorkflowResult {
+    /// 每次请求的服务端 RequestId，排障时使用
     #[serde(rename = "RequestId", default)]
     pub request_id: Option<String>,
 
@@ -280,8 +295,10 @@ pub struct TriggerMediaWorkflowResult {
 #[derive(Debug, Clone, Default, serde::Deserialize)]
 #[serde(rename = "Response")]
 pub struct MediaWorkflowCallback {
+    /// 回调事件名
     #[serde(rename = "EventName", default)]
     pub event_name: String,
+    /// 工作流执行信息
 
     #[serde(rename = "WorkflowExecution", default)]
     pub workflow_execution: WorkflowExecution,
@@ -290,32 +307,42 @@ pub struct MediaWorkflowCallback {
 /// 工作流实例详情
 #[derive(Debug, Clone, Default, serde::Deserialize)]
 pub struct WorkflowExecution {
+    /// 工作流 ID
     #[serde(rename = "WorkflowId", default)]
     pub workflow_id: Option<String>,
+    /// 工作流名称
 
     #[serde(rename = "WorkflowName", default)]
     pub workflow_name: Option<String>,
+    /// 运行 ID
 
     #[serde(rename = "RunId", default)]
     pub run_id: Option<String>,
 
+    /// 存储桶名称
     #[serde(rename = "BucketId", default)]
     pub bucket_id: Option<String>,
 
+    /// COS 对象键
     #[serde(rename = "Object", default)]
     pub object: Option<String>,
+    /// 创建时间
 
     #[serde(rename = "CreateTime", default)]
     pub create_time: Option<String>,
 
+    /// 任务状态
     #[serde(rename = "State", default)]
     pub state: Option<String>,
+    /// 拓扑
 
     #[serde(rename = "Topology", default)]
     pub topology: Option<MediaWorkflowTopology>,
 
+    /// 上传时设置的自定义 Header
     #[serde(rename = "CosHeaders", default)]
     pub cos_headers: Vec<WorkflowCosHeader>,
+    /// 任务列表
 
     #[serde(rename = "Tasks", default)]
     pub tasks: Vec<WorkflowExecutionTask>,
@@ -324,8 +351,10 @@ pub struct WorkflowExecution {
 /// 对象自定义 Header
 #[derive(Debug, Clone, Default, serde::Deserialize)]
 pub struct WorkflowCosHeader {
+    /// 键名
     #[serde(rename = "Key", default)]
     pub key: Option<String>,
+    /// 值
 
     #[serde(rename = "Value", default)]
     pub value: Option<String>,
@@ -334,38 +363,50 @@ pub struct WorkflowCosHeader {
 /// 工作流实例中的任务
 #[derive(Debug, Clone, Default, serde::Deserialize)]
 pub struct WorkflowExecutionTask {
+    /// 类型
     #[serde(rename = "Type", default)]
     pub r#type: Option<String>,
+    /// 创建时间
 
     #[serde(rename = "CreateTime", default)]
     pub create_time: Option<String>,
+    /// 开始时间
 
     #[serde(rename = "StartTime", default)]
     pub start_time: Option<String>,
+    /// 结束时间
 
     #[serde(rename = "EndTime", default)]
     pub end_time: Option<String>,
 
+    /// 任务状态
     #[serde(rename = "State", default)]
     pub state: Option<String>,
 
+    /// 任务 ID
     #[serde(rename = "JobId", default)]
     pub job_id: Option<String>,
 
+    /// 识别出的实体名称
     #[serde(rename = "Name", default)]
     pub name: Option<String>,
+    /// 模板 ID
 
     #[serde(rename = "TemplateId", default)]
     pub template_id: Option<String>,
+    /// 模板名
 
     #[serde(rename = "TemplateName", default)]
     pub template_name: Option<String>,
 
+    /// 错误码；仅失败时返回
     #[serde(rename = "Code", default)]
     pub code: Option<String>,
 
+    /// 错误描述；仅失败时返回
     #[serde(rename = "Message", default)]
     pub message: Option<String>,
+    /// 结果信息
 
     #[serde(rename = "ResultInfo", default)]
     pub result_info: Option<CiResultInfo>,
@@ -376,8 +417,10 @@ pub struct WorkflowExecutionTask {
 #[cos(from_http = "xml")]
 #[serde(rename = "Response")]
 pub struct DescribeMediaWorkflowExecutionResult {
+    /// 每次请求的服务端 RequestId，排障时使用
     #[serde(rename = "RequestId", default)]
     pub request_id: Option<String>,
+    /// 工作流执行信息
 
     #[serde(rename = "WorkflowExecution", default)]
     pub workflow_execution: WorkflowExecution,
@@ -386,10 +429,12 @@ pub struct DescribeMediaWorkflowExecutionResult {
 /// 工作流实例列表查询选项
 #[derive(Debug, Clone, Default, Builder, CosOptions)]
 pub struct DescribeMediaWorkflowExecutionsOptions {
+    /// 工作流 ID
     #[builder(into)]
     #[cos(query = "workflowId")]
     pub workflow_id: Option<String>,
 
+    /// 识别出的实体名称
     #[builder(into)]
     #[cos(query = "name")]
     pub name: Option<String>,
@@ -408,14 +453,17 @@ pub struct DescribeMediaWorkflowExecutionsOptions {
     #[builder(into)]
     #[cos(query = "states")]
     pub states: Option<String>,
+    /// 创建时间起点
 
     #[builder(into)]
     #[cos(query = "startCreationTime")]
     pub start_creation_time: Option<String>,
+    /// 创建时间终点
 
     #[builder(into)]
     #[cos(query = "endCreationTime")]
     pub end_creation_time: Option<String>,
+    /// 分页标记
 
     #[builder(into)]
     #[cos(query = "nextToken")]
@@ -430,18 +478,23 @@ pub struct DescribeMediaWorkflowExecutionsOptions {
 /// 工作流实例列表项
 #[derive(Debug, Clone, Default, serde::Deserialize)]
 pub struct WorkflowExecutionListItem {
+    /// 运行 ID
     #[serde(rename = "RunId", default)]
     pub run_id: Option<String>,
+    /// 工作流 ID
 
     #[serde(rename = "WorkflowId", default)]
     pub workflow_id: Option<String>,
 
+    /// 任务状态
     #[serde(rename = "State", default)]
     pub state: Option<String>,
+    /// 创建时间
 
     #[serde(rename = "CreateTime", default)]
     pub create_time: Option<String>,
 
+    /// COS 对象键
     #[serde(rename = "Object", default)]
     pub object: Option<String>,
 }
@@ -451,11 +504,14 @@ pub struct WorkflowExecutionListItem {
 #[cos(from_http = "xml")]
 #[serde(rename = "Response")]
 pub struct DescribeMediaWorkflowExecutionsResult {
+    /// 每次请求的服务端 RequestId，排障时使用
     #[serde(rename = "RequestId", default)]
     pub request_id: Option<String>,
+    /// 分页标记
 
     #[serde(rename = "NextToken", default)]
     pub next_token: Option<String>,
+    /// 工作流执行列表
 
     #[serde(rename = "WorkflowExecutionList", default)]
     pub workflow_execution_list: Vec<WorkflowExecutionListItem>,

@@ -30,15 +30,30 @@ pub enum CosError {
 
     /// CRC64 校验失败
     #[error("CRC64 mismatch: expected {expected}, got {actual}")]
-    CrcMismatch { expected: u64, actual: u64 },
+    CrcMismatch {
+        /// 期望的 CRC64
+        expected: u64,
+        /// 实际计算得到的 CRC64
+        actual: u64,
+    },
 
     /// CRC32 校验失败（如 COS Select 事件流）
     #[error("CRC32 mismatch: expected {expected}, got {actual}")]
-    Crc32Mismatch { expected: u32, actual: u32 },
+    Crc32Mismatch {
+        /// 期望的 CRC32
+        expected: u32,
+        /// 实际计算得到的 CRC32
+        actual: u32,
+    },
 
     /// COS Select 请求级错误（事件流中的 error 消息）
     #[error("COS Select error: [{code}] {message}")]
-    Select { code: String, message: String },
+    Select {
+        /// 错误码
+        code: String,
+        /// 错误描述
+        message: String,
+    },
 
     /// 配置错误
     #[error("Invalid config: {0}")]
@@ -54,7 +69,12 @@ pub enum CosError {
 
     /// 响应头缺失或无法解析
     #[error("Invalid response header `{name}`: {reason}")]
-    InvalidResponseHeader { name: String, reason: String },
+    InvalidResponseHeader {
+        /// 响应头名称
+        name: String,
+        /// 无法解析的原因
+        reason: String,
+    },
 
     /// URL 解析错误
     #[error("URL parse error: {0}")]

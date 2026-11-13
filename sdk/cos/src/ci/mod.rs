@@ -2,6 +2,55 @@
 //!
 //! Host 为 `{bucket}.ci.{region}.myqcloud.com`，由 [`BaseUrl::from_bucket_info`](crate::BaseUrl::from_bucket_info)
 //! 自动配置 `ci_url`。通过 [`CosClient::ci`](crate::CosClient::ci) 调用。
+//!
+//! # 能力清单
+//!
+//! | 类别 | 方法 |
+//! |------|------|
+//! | 病毒检测 | [`create_virus_job`](CiService::create_virus_job) / [`describe_virus_job`](CiService::describe_virus_job) |
+//! | 媒体工作流 | [`create_media_workflow`](CiService::create_media_workflow) / [`describe_media_workflows`](CiService::describe_media_workflows) / [`update_media_workflow`](CiService::update_media_workflow) / [`delete_media_workflow`](CiService::delete_media_workflow) / [`pause_media_workflow`](CiService::pause_media_workflow) / [`active_media_workflow`](CiService::active_media_workflow) / [`trigger_media_workflow`](CiService::trigger_media_workflow) / [`describe_media_workflow_execution`](CiService::describe_media_workflow_execution) / [`describe_media_workflow_executions`](CiService::describe_media_workflow_executions) |
+//! | 媒体任务 / 模板 | [`describe_media_job`](CiService::describe_media_job) / [`describe_media_jobs`](CiService::describe_media_jobs) / [`cancel_media_job`](CiService::cancel_media_job) / [`describe_media_templates`](CiService::describe_media_templates) / [`delete_media_template`](CiService::delete_media_template) |
+//! | 清单触发 | [`create_inventory_trigger_job`](CiService::create_inventory_trigger_job) / [`describe_inventory_trigger_job`](CiService::describe_inventory_trigger_job) / [`describe_inventory_trigger_jobs`](CiService::describe_inventory_trigger_jobs) / [`cancel_inventory_trigger_job`](CiService::cancel_inventory_trigger_job) |
+//! | 图片审核 | [`audit_image`](CiService::audit_image) / [`audit_images`](CiService::audit_images) / [`describe_image_auditing_job`](CiService::describe_image_auditing_job) / [`report_image_auditing_bad_case`](CiService::report_image_auditing_bad_case) |
+//! | 视频 / 直播审核 | [`create_video_auditing_job`](CiService::create_video_auditing_job) / [`describe_video_auditing_job`](CiService::describe_video_auditing_job) / [`create_live_auditing_job`](CiService::create_live_auditing_job) / [`cancel_live_auditing_job`](CiService::cancel_live_auditing_job) / [`describe_live_auditing_job`](CiService::describe_live_auditing_job) |
+//! | 音频 / 文本审核 | [`create_audio_auditing_job`](CiService::create_audio_auditing_job) / [`describe_audio_auditing_job`](CiService::describe_audio_auditing_job) / [`audit_text`](CiService::audit_text) / [`create_text_auditing_job`](CiService::create_text_auditing_job) / [`describe_text_auditing_job`](CiService::describe_text_auditing_job) / [`report_text_auditing_bad_case`](CiService::report_text_auditing_bad_case) |
+//! | 文档 / 网页审核 | [`create_document_auditing_job`](CiService::create_document_auditing_job) / [`describe_document_auditing_job`](CiService::describe_document_auditing_job) / [`create_webpage_auditing_job`](CiService::create_webpage_auditing_job) / [`describe_webpage_auditing_job`](CiService::describe_webpage_auditing_job) |
+//!
+//! 审核回调类型（Simple / Detail）定义在各 `*_auditing` 模块中，供业务侧反序列化回调体。
+//!
+//! # 简单用法
+//!
+//! ```no_run
+//! use tencent_cloud_common::Credential;
+//! use tencent_cloud_cos::ci::{AuditTextInput, AuditTextRequest};
+//! use tencent_cloud_cos::{BaseUrl, CosClient, Region};
+//!
+//! # async fn example() -> tencent_cloud_cos::CosResult<()> {
+//! let client = CosClient::builder()
+//!     .credential(
+//!         Credential::builder()
+//!             .secret_id("AKIDxxxxxxxx")
+//!             .secret_key("xxxxxxxx")
+//!             .build(),
+//!     )
+//!     .base_url(BaseUrl::from_bucket_info(
+//!         "examplebucket-1250000000",
+//!         Region::Shanghai,
+//!         true,
+//!     ))
+//!     .build()?;
+//!
+//! // 文本同步审核（Content 为 Base64）
+//! let req = AuditTextRequest::builder()
+//!     .input(AuditTextInput::builder().content("aGVsbG8=").build())
+//!     .build();
+//! let resp = client.ci().audit_text(req).await?;
+//! println!("state = {:?}", resp.data.jobs_detail.state);
+//! # Ok(())
+//! # }
+//! ```
+//!
+//! 官方文档：<https://cloud.tencent.com/document/product/460>
 
 mod audio_auditing;
 mod document_auditing;

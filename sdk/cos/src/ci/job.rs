@@ -21,45 +21,56 @@ pub struct DescribeMediaJobsOptions {
     #[builder(into)]
     #[cos(query = "tag")]
     pub tag: String,
+    /// 队列 ID
 
     #[builder(into)]
     #[cos(query = "queueId")]
     pub queue_id: Option<String>,
+    /// 队列类型
 
     #[builder(into)]
     #[cos(query = "queueType")]
     pub queue_type: Option<String>,
+    /// 工作流 ID
 
     #[builder(into)]
     #[cos(query = "workflowId")]
     pub workflow_id: Option<String>,
+    /// 清单触发任务 ID
 
     #[builder(into)]
     #[cos(query = "inventoryTriggerJobId")]
     pub inventory_trigger_job_id: Option<String>,
+    /// 输入对象键
 
     #[builder(into)]
     #[cos(query = "inputObject")]
     pub input_object: Option<String>,
+    /// 按时间排序：`Desc` / `Asc`
 
     #[builder(into)]
     #[cos(query = "orderByTime")]
     pub order_by_time: Option<String>,
+    /// 分页标记
 
     #[builder(into)]
     #[cos(query = "nextToken")]
     pub next_token: Option<String>,
+    /// 大小
 
     #[cos(query = "size")]
     pub size: Option<i32>,
+    /// 状态过滤
 
     #[builder(into)]
     #[cos(query = "states")]
     pub states: Option<String>,
+    /// 创建时间起点
 
     #[builder(into)]
     #[cos(query = "startCreationTime")]
     pub start_creation_time: Option<String>,
+    /// 创建时间终点
 
     #[builder(into)]
     #[cos(query = "endCreationTime")]
@@ -69,41 +80,54 @@ pub struct DescribeMediaJobsOptions {
 /// 媒体任务公共详情（各 Tag 的 Operation 细项按需扩展）
 #[derive(Debug, Clone, Default, serde::Deserialize)]
 pub struct MediaJobDetail {
+    /// 错误码；仅失败时返回
     #[serde(rename = "Code", default)]
     pub code: Option<String>,
 
+    /// 错误描述；仅失败时返回
     #[serde(rename = "Message", default)]
     pub message: Option<String>,
 
+    /// 任务 ID
     #[serde(rename = "JobId", default)]
     pub job_id: Option<String>,
+    /// 标签
 
     #[serde(rename = "Tag", default)]
     pub tag: Option<String>,
 
+    /// 任务状态
     #[serde(rename = "State", default)]
     pub state: Option<String>,
+    /// 进度
 
     #[serde(rename = "Progress", default)]
     pub progress: Option<String>,
 
+    /// 任务创建时间
     #[serde(rename = "CreationTime", default)]
     pub creation_time: Option<String>,
+    /// 开始时间
 
     #[serde(rename = "StartTime", default)]
     pub start_time: Option<String>,
+    /// 结束时间
 
     #[serde(rename = "EndTime", default)]
     pub end_time: Option<String>,
+    /// 队列 ID
 
     #[serde(rename = "QueueId", default)]
     pub queue_id: Option<String>,
+    /// 队列类型
 
     #[serde(rename = "QueueType", default)]
     pub queue_type: Option<String>,
 
+    /// 待处理输入
     #[serde(rename = "Input", default)]
     pub input: Option<MediaJobInput>,
+    /// 操作
 
     #[serde(rename = "Operation", default)]
     pub operation: Option<MediaJobOperation>,
@@ -112,15 +136,19 @@ pub struct MediaJobDetail {
 /// 媒体任务输入
 #[derive(Debug, Clone, Default, serde::Deserialize)]
 pub struct MediaJobInput {
+    /// 存储桶名称
     #[serde(rename = "BucketId", default)]
     pub bucket_id: Option<String>,
 
+    /// COS 对象键
     #[serde(rename = "Object", default)]
     pub object: Option<String>,
 
+    /// 地域
     #[serde(rename = "Region", default)]
     pub region: Option<String>,
 
+    /// 资源 URL
     #[serde(rename = "Url", default)]
     pub url: Option<String>,
 }
@@ -128,29 +156,38 @@ pub struct MediaJobInput {
 /// 媒体任务操作（公共字段；Tag 专属子节点可后续扩展）
 #[derive(Debug, Clone, Default, serde::Deserialize)]
 pub struct MediaJobOperation {
+    /// 模板 ID
     #[serde(rename = "TemplateId", default)]
     pub template_id: Option<String>,
+    /// 模板名
 
     #[serde(rename = "TemplateName", default)]
     pub template_name: Option<String>,
+    /// 用户数据
 
     #[serde(rename = "UserData", default)]
     pub user_data: Option<String>,
+    /// 任务级别
 
     #[serde(rename = "JobLevel", default)]
     pub job_level: Option<String>,
+    /// 输出
 
     #[serde(rename = "Output", default)]
     pub output: Option<CiMediaOutput>,
+    /// 回调地址
 
     #[serde(rename = "CallBack", default)]
     pub call_back: Option<String>,
+    /// 回调格式
 
     #[serde(rename = "CallBackFormat", default)]
     pub call_back_format: Option<String>,
+    /// 回调类型
 
     #[serde(rename = "CallBackType", default)]
     pub call_back_type: Option<String>,
+    /// 回调消息队列配置
 
     #[serde(rename = "CallBackMqConfig", default)]
     pub call_back_mq_config: Option<CallBackMqConfig>,
@@ -161,8 +198,10 @@ pub struct MediaJobOperation {
 #[cos(from_http = "xml")]
 #[serde(rename = "Response")]
 pub struct DescribeMediaJobResult {
+    /// 任务详情
     #[serde(rename = "JobsDetail", default)]
     pub jobs_detail: Vec<MediaJobDetail>,
+    /// 不存在的任务 ID
 
     #[serde(rename = "NonExistJobIds", default)]
     pub non_exist_job_ids: Option<String>,
@@ -173,8 +212,10 @@ pub struct DescribeMediaJobResult {
 #[cos(from_http = "xml")]
 #[serde(rename = "Response")]
 pub struct DescribeMediaJobsResult {
+    /// 任务详情
     #[serde(rename = "JobsDetail", default)]
     pub jobs_detail: Vec<MediaJobDetail>,
+    /// 分页标记
 
     #[serde(rename = "NextToken", default)]
     pub next_token: Option<String>,

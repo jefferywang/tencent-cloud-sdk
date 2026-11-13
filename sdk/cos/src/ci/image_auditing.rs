@@ -290,6 +290,7 @@ pub struct ImageAuditingInput {
         default,
         skip_serializing_if = "Option::is_none"
     )]
+    /// 是否开启大图检测
     pub large_image_detect: Option<i32>,
 
     /// 业务用户信息
@@ -302,30 +303,37 @@ pub struct ImageAuditingInput {
 /// 图片审核、视频审核等接口的 `UserInfo` 均使用本结构。
 #[derive(Debug, Clone, Default, Builder, Serialize, Deserialize)]
 pub struct CiAuditingUserInfo {
+    /// 用户业务 TokenId，最长 128 字节
     #[builder(into)]
     #[serde(rename = "TokenId", default, skip_serializing_if = "Option::is_none")]
     pub token_id: Option<String>,
 
+    /// 用户昵称，最长 128 字节
     #[builder(into)]
     #[serde(rename = "Nickname", default, skip_serializing_if = "Option::is_none")]
     pub nickname: Option<String>,
 
+    /// 设备 ID，最长 128 字节
     #[builder(into)]
     #[serde(rename = "DeviceId", default, skip_serializing_if = "Option::is_none")]
     pub device_id: Option<String>,
 
+    /// App 唯一标识，最长 128 字节
     #[builder(into)]
     #[serde(rename = "AppId", default, skip_serializing_if = "Option::is_none")]
     pub app_id: Option<String>,
 
+    /// 房间号，最长 128 字节
     #[builder(into)]
     #[serde(rename = "Room", default, skip_serializing_if = "Option::is_none")]
     pub room: Option<String>,
 
+    /// IP 地址，最长 128 字节
     #[builder(into)]
     #[serde(rename = "IP", default, skip_serializing_if = "Option::is_none")]
     pub ip: Option<String>,
 
+    /// 类型
     #[builder(into)]
     #[serde(rename = "Type", default, skip_serializing_if = "Option::is_none")]
     pub r#type: Option<String>,
@@ -336,16 +344,20 @@ pub struct CiAuditingUserInfo {
         default,
         skip_serializing_if = "Option::is_none"
     )]
+    /// 接收方用户账号，最长 128 字节
     pub receive_token_id: Option<String>,
 
+    /// 性别，最长 128 字节
     #[builder(into)]
     #[serde(rename = "Gender", default, skip_serializing_if = "Option::is_none")]
     pub gender: Option<String>,
 
+    /// 等级，最长 128 字节
     #[builder(into)]
     #[serde(rename = "Level", default, skip_serializing_if = "Option::is_none")]
     pub level: Option<String>,
 
+    /// 角色，最长 128 字节
     #[builder(into)]
     #[serde(rename = "Role", default, skip_serializing_if = "Option::is_none")]
     pub role: Option<String>,
@@ -376,9 +388,11 @@ pub struct ImageAuditingConf {
 /// 自动冻结阈值，取值 `[0, 100]`
 #[derive(Debug, Clone, Default, Builder, Serialize, Deserialize)]
 pub struct ImageAuditingFreeze {
+    /// 色情分数阈值 `[0, 100]`，达到则自动冻结
     #[serde(rename = "PornScore", default, skip_serializing_if = "Option::is_none")]
     pub porn_score: Option<i32>,
 
+    /// 广告分数阈值 `[0, 100]`，达到则自动冻结
     #[serde(rename = "AdsScore", default, skip_serializing_if = "Option::is_none")]
     pub ads_score: Option<i32>,
 }
@@ -388,13 +402,16 @@ pub struct ImageAuditingFreeze {
 #[cos(from_http = "xml")]
 #[serde(rename = "Response")]
 pub struct AuditImagesResult {
+    /// 每次请求的服务端 RequestId，排障时使用
     #[serde(rename = "RequestId", default)]
     pub request_id: Option<String>,
 
+    /// 任务详情
     #[serde(rename = "JobsDetail", default)]
     pub jobs_detail: Vec<ImageAuditingJobDetail>,
 }
 
+/// 图片审核任务详情（批量/查询结果）
 #[derive(Debug, Clone, Default, Deserialize)]
 pub struct ImageAuditingJobDetail {
     /// 错误码，只有失败时返回。详情请查看 [错误码列表](https://cloud.tencent.com/document/product/460/42867#.E9.94.99.E8.AF.AF.E7.A0.81.E5.88.97.E8.A1.A8)。
@@ -506,6 +523,7 @@ pub struct ImageAuditingJobDetail {
 /// 图片审核、视频审核等接口的 `ListInfo` 均使用本结构。
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]
 pub struct CiAuditingListInfo {
+    /// 命中的名单结果列表
     #[serde(rename = "ListResults", default)]
     pub list_results: Vec<CiAuditingListResult>,
 }
@@ -531,9 +549,11 @@ pub struct CiAuditingListResult {
 #[cos(from_http = "xml")]
 #[serde(rename = "Response")]
 pub struct DescribeImageAuditingJobResult {
+    /// 每次请求的服务端 RequestId，排障时使用
     #[serde(rename = "RequestId", default)]
     pub request_id: Option<String>,
 
+    /// 任务详情
     #[serde(rename = "JobsDetail", default)]
     pub jobs_detail: ImageAuditingJobDetail,
 }
@@ -543,12 +563,15 @@ pub struct DescribeImageAuditingJobResult {
 /// 详细回调等结果中的 `ObjectResults` 使用本结构。
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]
 pub struct CiAuditingObjectResult {
+    /// 识别出的实体名称
     #[serde(rename = "Name", default)]
     pub name: Option<String>,
 
+    /// 命中的子标签
     #[serde(rename = "SubLabel", default)]
     pub sub_label: Option<String>,
 
+    /// 检测框位置
     #[serde(rename = "Location", default)]
     pub location: Option<CiAuditingLocation>,
 }
@@ -558,11 +581,14 @@ pub struct CiAuditingObjectResult {
 /// 官方文档：<https://cloud.tencent.com/document/product/436/116575>
 #[derive(Debug, Clone, Default, Deserialize)]
 pub struct ImageAuditingSimpleCallback {
+    /// 错误码；仅失败时返回
     pub code: i32,
 
+    /// 错误描述；仅失败时返回
     #[serde(default)]
     pub message: Option<String>,
 
+    /// 回调数据
     #[serde(default)]
     pub data: Option<ImageAuditingSimpleCallbackData>,
 }
@@ -570,33 +596,43 @@ pub struct ImageAuditingSimpleCallback {
 /// 简洁回调中的 `data`
 #[derive(Debug, Clone, Default, Deserialize)]
 pub struct ImageAuditingSimpleCallbackData {
+    /// 请求追踪 ID（异步任务多为 JobId）
     #[serde(default)]
     pub trace_id: Option<String>,
 
+    /// 资源 URL
     #[serde(default)]
     pub url: Option<String>,
 
+    /// 触发的事件名
     #[serde(default)]
     pub event: Option<String>,
 
+    /// `0` 正常，`1` 违规，`2` 疑似
     #[serde(default)]
     pub result: Option<i32>,
 
+    /// 冻结状态；未设置自动冻结时多为 `0`
     #[serde(default)]
     pub forbidden_status: Option<i32>,
 
+    /// 业务标识，提交时传入则原样返回
     #[serde(default)]
     pub data_id: Option<String>,
 
+    /// 上传时设置的自定义 Header
     #[serde(default)]
     pub cos_headers: Option<BTreeMap<String, String>>,
 
+    /// 涉黄场景审核结果
     #[serde(default)]
     pub porn_info: Option<ImageAuditingSimpleSceneInfo>,
 
+    /// 广告场景审核结果
     #[serde(default)]
     pub ads_info: Option<ImageAuditingSimpleSceneInfo>,
 
+    /// 低质量场景审核结果
     #[serde(default)]
     pub quality_info: Option<ImageAuditingSimpleSceneInfo>,
 }
@@ -604,12 +640,15 @@ pub struct ImageAuditingSimpleCallbackData {
 /// 简洁回调中的单个场景
 #[derive(Debug, Clone, Default, Deserialize)]
 pub struct ImageAuditingSimpleSceneInfo {
+    /// `0` 正常，`1` 确认违规，`2` 疑似
     #[serde(default)]
     pub hit_flag: Option<i32>,
 
+    /// 命中审核信息的置信度最高值，范围 `[0, 100]`
     #[serde(default)]
     pub score: Option<i32>,
 
+    /// 优先级最高的恶意标签，如 `Normal` / `Porn` / `Ads`
     #[serde(default)]
     pub label: Option<String>,
 }
@@ -617,9 +656,11 @@ pub struct ImageAuditingSimpleSceneInfo {
 /// 图片审核详细回调（`X-Ci-Content-Version: Detail`，JSON）
 #[derive(Debug, Clone, Default, Deserialize)]
 pub struct ImageAuditingDetailCallback {
+    /// 回调事件名
     #[serde(rename = "EventName", default)]
     pub event_name: String,
 
+    /// 任务详情
     #[serde(rename = "JobsDetail", default)]
     pub jobs_detail: ImageAuditingDetailCallbackJob,
 }
@@ -629,12 +670,15 @@ pub struct ImageAuditingDetailCallback {
 /// 在 \[`ImageAuditingJobResult`\] 基础上增加存储桶与自定义 Header 字段。
 #[derive(Debug, Clone, Default, Deserialize)]
 pub struct ImageAuditingDetailCallbackJob {
+    /// 任务详情主体
     #[serde(flatten)]
     pub job: ImageAuditingJobDetail,
 
+    /// 存储桶名称
     #[serde(rename = "BucketId", default)]
     pub bucket_id: Option<String>,
 
+    /// 地域
     #[serde(rename = "Region", default)]
     pub region: Option<String>,
 
@@ -686,6 +730,7 @@ pub struct ReportImageAuditingBadCaseRequest {
 #[cos(from_http = "xml")]
 #[serde(rename = "Response")]
 pub struct ReportImageAuditingBadCaseResult {
+    /// 每次请求的服务端 RequestId，排障时使用
     #[serde(rename = "RequestId", default)]
     pub request_id: Option<String>,
 }

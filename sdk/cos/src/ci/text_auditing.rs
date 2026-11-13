@@ -90,6 +90,7 @@ pub struct TextAuditingInput {
 /// 同步审核规则（无自动冻结）
 #[derive(Debug, Clone, Default, Builder, Serialize, Deserialize)]
 pub struct TextAuditingConf {
+    /// 审核策略标识
     #[builder(into)]
     #[serde(rename = "BizType", default, skip_serializing_if = "Option::is_none")]
     pub biz_type: Option<String>,
@@ -106,6 +107,7 @@ pub struct TextAuditingConf {
         default,
         skip_serializing_if = "Option::is_none"
     )]
+    /// 回调结构：`Simple` / `Detail`
     pub callback_version: Option<String>,
 
     /// `1` 全部片段，`2` 仅违规，默认 1
@@ -114,16 +116,19 @@ pub struct TextAuditingConf {
         default,
         skip_serializing_if = "Option::is_none"
     )]
+    /// 回调片段类型：`1` 全部，`2` 仅违规
     pub callback_type: Option<i32>,
 }
 
 /// 异步文本审核规则
 #[derive(Debug, Clone, Default, Builder, Serialize, Deserialize)]
 pub struct TextAuditingJobConf {
+    /// 审核策略标识
     #[builder(into)]
     #[serde(rename = "BizType", default, skip_serializing_if = "Option::is_none")]
     pub biz_type: Option<String>,
 
+    /// 回调地址（`http://` 或 `https://`）
     #[builder(into)]
     #[serde(rename = "Callback", default, skip_serializing_if = "Option::is_none")]
     pub callback: Option<String>,
@@ -134,6 +139,7 @@ pub struct TextAuditingJobConf {
         default,
         skip_serializing_if = "Option::is_none"
     )]
+    /// 回调结构：`Simple` / `Detail`
     pub callback_version: Option<String>,
 
     #[serde(
@@ -141,6 +147,7 @@ pub struct TextAuditingJobConf {
         default,
         skip_serializing_if = "Option::is_none"
     )]
+    /// 回调片段类型：`1` 全部，`2` 仅违规
     pub callback_type: Option<i32>,
 
     /// 按分数自动冻结（仅 `Input.Object` 有效）
@@ -151,9 +158,11 @@ pub struct TextAuditingJobConf {
 /// 自动冻结阈值，取值 `[0, 100]`
 #[derive(Debug, Clone, Default, Builder, Serialize, Deserialize)]
 pub struct TextAuditingFreeze {
+    /// 色情分数阈值 `[0, 100]`，达到则自动冻结
     #[serde(rename = "PornScore", default, skip_serializing_if = "Option::is_none")]
     pub porn_score: Option<i32>,
 
+    /// 广告分数阈值 `[0, 100]`，达到则自动冻结
     #[serde(rename = "AdsScore", default, skip_serializing_if = "Option::is_none")]
     pub ads_score: Option<i32>,
 
@@ -162,6 +171,7 @@ pub struct TextAuditingFreeze {
         default,
         skip_serializing_if = "Option::is_none"
     )]
+    /// 违法分数阈值 `[0, 100]`，达到则自动冻结
     pub illegal_score: Option<i32>,
 
     #[serde(
@@ -169,6 +179,7 @@ pub struct TextAuditingFreeze {
         default,
         skip_serializing_if = "Option::is_none"
     )]
+    /// 谩骂分数阈值 `[0, 100]`，达到则自动冻结
     pub abuse_score: Option<i32>,
 }
 
@@ -177,9 +188,11 @@ pub struct TextAuditingFreeze {
 #[cos(from_http = "xml")]
 #[serde(rename = "Response")]
 pub struct AuditTextResult {
+    /// 每次请求的服务端 RequestId，排障时使用
     #[serde(rename = "RequestId", default)]
     pub request_id: Option<String>,
 
+    /// 任务详情
     #[serde(rename = "JobsDetail", default)]
     pub jobs_detail: TextAuditingJobDetail,
 }
@@ -189,9 +202,11 @@ pub struct AuditTextResult {
 #[cos(from_http = "xml")]
 #[serde(rename = "Response")]
 pub struct CreateTextAuditingJobResult {
+    /// 每次请求的服务端 RequestId，排障时使用
     #[serde(rename = "RequestId", default)]
     pub request_id: Option<String>,
 
+    /// 任务详情
     #[serde(rename = "JobsDetail", default)]
     pub jobs_detail: TextAuditingJobAccepted,
 }
@@ -199,9 +214,11 @@ pub struct CreateTextAuditingJobResult {
 /// 文本审核任务受理信息（异步提交回包）
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]
 pub struct TextAuditingJobAccepted {
+    /// 业务标识，提交时传入则原样返回
     #[serde(rename = "DataId", default)]
     pub data_id: Option<String>,
 
+    /// 任务 ID
     #[serde(rename = "JobId", default)]
     pub job_id: Option<String>,
 
@@ -209,12 +226,15 @@ pub struct TextAuditingJobAccepted {
     #[serde(rename = "State", default)]
     pub state: Option<String>,
 
+    /// 任务创建时间
     #[serde(rename = "CreationTime", default)]
     pub creation_time: Option<String>,
 
+    /// COS 对象键
     #[serde(rename = "Object", default)]
     pub object: Option<String>,
 
+    /// 资源 URL
     #[serde(rename = "Url", default)]
     pub url: Option<String>,
 }
@@ -224,9 +244,11 @@ pub struct TextAuditingJobAccepted {
 #[cos(from_http = "xml")]
 #[serde(rename = "Response")]
 pub struct DescribeTextAuditingJobResult {
+    /// 每次请求的服务端 RequestId，排障时使用
     #[serde(rename = "RequestId", default)]
     pub request_id: Option<String>,
 
+    /// 任务详情
     #[serde(rename = "JobsDetail", default)]
     pub jobs_detail: TextAuditingJobDetail,
 }
@@ -234,15 +256,19 @@ pub struct DescribeTextAuditingJobResult {
 /// 文本审核任务详情（同步结果、查询结果、详细回调共用）
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]
 pub struct TextAuditingJobDetail {
+    /// 错误码；仅失败时返回
     #[serde(rename = "Code", default)]
     pub code: Option<String>,
 
+    /// 错误描述；仅失败时返回
     #[serde(rename = "Message", default)]
     pub message: Option<String>,
 
+    /// 业务标识，提交时传入则原样返回
     #[serde(rename = "DataId", default)]
     pub data_id: Option<String>,
 
+    /// 任务 ID
     #[serde(rename = "JobId", default)]
     pub job_id: Option<String>,
 
@@ -250,12 +276,15 @@ pub struct TextAuditingJobDetail {
     #[serde(rename = "State", default)]
     pub state: Option<String>,
 
+    /// 任务创建时间
     #[serde(rename = "CreationTime", default)]
     pub creation_time: Option<String>,
 
+    /// COS 对象键
     #[serde(rename = "Object", default)]
     pub object: Option<String>,
 
+    /// 资源 URL
     #[serde(rename = "Url", default)]
     pub url: Option<String>,
 
@@ -267,6 +296,7 @@ pub struct TextAuditingJobDetail {
     #[serde(rename = "ContextText", default)]
     pub context_text: Option<String>,
 
+    /// 优先级最高的恶意标签，如 `Normal` / `Porn` / `Ads`
     #[serde(rename = "Label", default)]
     pub label: Option<String>,
 
@@ -282,30 +312,39 @@ pub struct TextAuditingJobDetail {
     #[serde(rename = "Score", default)]
     pub score: Option<i32>,
 
+    /// 涉黄场景审核结果
     #[serde(rename = "PornInfo", default)]
     pub porn_info: Option<TextAuditingSummarySceneInfo>,
 
+    /// 广告场景审核结果
     #[serde(rename = "AdsInfo", default)]
     pub ads_info: Option<TextAuditingSummarySceneInfo>,
 
+    /// 违法场景审核结果
     #[serde(rename = "IllegalInfo", default)]
     pub illegal_info: Option<TextAuditingSummarySceneInfo>,
 
+    /// 谩骂场景审核结果
     #[serde(rename = "AbuseInfo", default)]
     pub abuse_info: Option<TextAuditingSummarySceneInfo>,
 
+    /// 政治场景审核结果
     #[serde(rename = "PoliticsInfo", default)]
     pub politics_info: Option<TextAuditingSummarySceneInfo>,
 
+    /// 暴恐场景审核结果
     #[serde(rename = "TerrorismInfo", default)]
     pub terrorism_info: Option<TextAuditingSummarySceneInfo>,
 
+    /// 分片/片段审核结果
     #[serde(rename = "Section", default)]
     pub section: Vec<TextAuditingSection>,
 
+    /// 业务用户信息
     #[serde(rename = "UserInfo", default)]
     pub user_info: Option<CiAuditingUserInfo>,
 
+    /// 账号黑白名单结果
     #[serde(rename = "ListInfo", default)]
     pub list_info: Option<CiAuditingListInfo>,
 
@@ -325,6 +364,7 @@ pub struct TextAuditingSummarySceneInfo {
     #[serde(rename = "Count", default)]
     pub count: Option<i32>,
 
+    /// 命中审核信息的置信度最高值，范围 `[0, 100]`
     #[serde(rename = "Score", default)]
     pub score: Option<i32>,
 }
@@ -336,6 +376,7 @@ pub struct TextAuditingSection {
     #[serde(rename = "StartByte", default)]
     pub start_byte: Option<i32>,
 
+    /// 优先级最高的恶意标签，如 `Normal` / `Porn` / `Ads`
     #[serde(rename = "Label", default)]
     pub label: Option<String>,
 
@@ -343,21 +384,27 @@ pub struct TextAuditingSection {
     #[serde(rename = "Result", default)]
     pub result: Option<i32>,
 
+    /// 涉黄场景审核结果
     #[serde(rename = "PornInfo", default)]
     pub porn_info: Option<TextAuditingSectionSceneInfo>,
 
+    /// 广告场景审核结果
     #[serde(rename = "AdsInfo", default)]
     pub ads_info: Option<TextAuditingSectionSceneInfo>,
 
+    /// 违法场景审核结果
     #[serde(rename = "IllegalInfo", default)]
     pub illegal_info: Option<TextAuditingSectionSceneInfo>,
 
+    /// 谩骂场景审核结果
     #[serde(rename = "AbuseInfo", default)]
     pub abuse_info: Option<TextAuditingSectionSceneInfo>,
 
+    /// 政治场景审核结果
     #[serde(rename = "PoliticsInfo", default)]
     pub politics_info: Option<TextAuditingSectionSceneInfo>,
 
+    /// 暴恐场景审核结果
     #[serde(rename = "TerrorismInfo", default)]
     pub terrorism_info: Option<TextAuditingSectionSceneInfo>,
 }
@@ -365,9 +412,11 @@ pub struct TextAuditingSection {
 /// 分片级场景审核详情
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]
 pub struct TextAuditingSectionSceneInfo {
+    /// `0` 正常，`1` 确认违规，`2` 疑似
     #[serde(rename = "HitFlag", default)]
     pub hit_flag: Option<i32>,
 
+    /// 命中审核信息的置信度最高值，范围 `[0, 100]`
     #[serde(rename = "Score", default)]
     pub score: Option<i32>,
 
@@ -375,12 +424,15 @@ pub struct TextAuditingSectionSceneInfo {
     #[serde(rename = "Keywords", default)]
     pub keywords: Option<String>,
 
+    /// 命中的子标签
     #[serde(rename = "SubLabel", default)]
     pub sub_label: Option<String>,
 
+    /// 命中的敏感内容详情
     #[serde(rename = "HitInfos", default)]
     pub hit_infos: Vec<TextAuditingHitInfo>,
 
+    /// 风险库命中详情
     #[serde(rename = "LibResults", default)]
     pub lib_results: Vec<TextAuditingLibResult>,
 }
@@ -388,9 +440,11 @@ pub struct TextAuditingSectionSceneInfo {
 /// 命中的敏感内容详情
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]
 pub struct TextAuditingHitInfo {
+    /// 命中的关键词
     #[serde(rename = "Keywords", default)]
     pub keywords: Option<String>,
 
+    /// 命中的风险库名称
     #[serde(rename = "LibName", default)]
     pub lib_name: Option<String>,
 
@@ -398,6 +452,7 @@ pub struct TextAuditingHitInfo {
     #[serde(rename = "Type", default)]
     pub r#type: Option<String>,
 
+    /// 关键词在原文中的位置
     #[serde(rename = "Positions", default)]
     pub positions: Vec<TextAuditingHitPosition>,
 }
@@ -405,9 +460,11 @@ pub struct TextAuditingHitInfo {
 /// 关键词在原文中的位置
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]
 pub struct TextAuditingHitPosition {
+    /// 起始位置
     #[serde(rename = "Start", default)]
     pub start: Option<String>,
 
+    /// 结束位置
     #[serde(rename = "End", default)]
     pub end: Option<String>,
 }
@@ -419,9 +476,11 @@ pub struct TextAuditingLibResult {
     #[serde(rename = "LibType", default)]
     pub lib_type: Option<i32>,
 
+    /// 命中的风险库名称
     #[serde(rename = "LibName", default)]
     pub lib_name: Option<String>,
 
+    /// 命中的关键词
     #[serde(rename = "Keywords", default)]
     pub keywords: Vec<String>,
 }
@@ -431,11 +490,14 @@ pub struct TextAuditingLibResult {
 /// 官方文档：<https://cloud.tencent.com/document/product/436/116557>
 #[derive(Debug, Clone, Default, Deserialize)]
 pub struct TextAuditingSimpleCallback {
+    /// 错误码；仅失败时返回
     pub code: i32,
 
+    /// 错误描述；仅失败时返回
     #[serde(default)]
     pub message: Option<String>,
 
+    /// 回调数据
     #[serde(default)]
     pub data: Option<TextAuditingSimpleCallbackData>,
 }
@@ -443,9 +505,11 @@ pub struct TextAuditingSimpleCallback {
 /// 简洁回调中的 `data`
 #[derive(Debug, Clone, Default, Deserialize)]
 pub struct TextAuditingSimpleCallbackData {
+    /// 请求追踪 ID（异步任务多为 JobId）
     #[serde(default)]
     pub trace_id: Option<String>,
 
+    /// 资源 URL
     #[serde(default)]
     pub url: Option<String>,
 
@@ -453,27 +517,35 @@ pub struct TextAuditingSimpleCallbackData {
     #[serde(default)]
     pub event: Option<String>,
 
+    /// `0` 正常，`1` 违规，`2` 疑似
     #[serde(default)]
     pub result: Option<i32>,
 
+    /// 冻结状态；未设置自动冻结时多为 `0`
     #[serde(default)]
     pub forbidden_status: Option<i32>,
 
+    /// 业务标识，提交时传入则原样返回
     #[serde(default)]
     pub data_id: Option<String>,
 
+    /// 上传时设置的自定义 Header
     #[serde(default)]
     pub cos_headers: Option<BTreeMap<String, String>>,
 
+    /// 涉黄场景审核结果
     #[serde(default)]
     pub porn_info: Option<TextAuditingSimpleSceneInfo>,
 
+    /// 广告场景审核结果
     #[serde(default)]
     pub ads_info: Option<TextAuditingSimpleSceneInfo>,
 
+    /// 谩骂场景审核结果
     #[serde(default)]
     pub abuse_info: Option<TextAuditingSimpleSceneInfo>,
 
+    /// 违法场景审核结果
     #[serde(default)]
     pub illegal_info: Option<TextAuditingSimpleSceneInfo>,
 }
@@ -481,15 +553,19 @@ pub struct TextAuditingSimpleCallbackData {
 /// 简洁回调中的单个场景
 #[derive(Debug, Clone, Default, Deserialize)]
 pub struct TextAuditingSimpleSceneInfo {
+    /// `0` 正常，`1` 确认违规，`2` 疑似
     #[serde(default)]
     pub hit_flag: Option<i32>,
 
+    /// 优先级最高的恶意标签，如 `Normal` / `Porn` / `Ads`
     #[serde(default)]
     pub label: Option<String>,
 
+    /// 命中该分类的数量
     #[serde(default)]
     pub count: Option<i32>,
 
+    /// 命中审核信息的置信度最高值，范围 `[0, 100]`
     #[serde(default)]
     pub score: Option<i32>,
 }
@@ -497,9 +573,11 @@ pub struct TextAuditingSimpleSceneInfo {
 /// 文本审核详细回调（`X-Ci-Content-Version: Detail`，JSON）
 #[derive(Debug, Clone, Default, Deserialize)]
 pub struct TextAuditingDetailCallback {
+    /// 回调事件名
     #[serde(rename = "EventName", default)]
     pub event_name: String,
 
+    /// 任务详情
     #[serde(rename = "JobsDetail", default)]
     pub jobs_detail: TextAuditingDetailCallbackJob,
 }
@@ -507,15 +585,19 @@ pub struct TextAuditingDetailCallback {
 /// 详细回调中的任务详情
 #[derive(Debug, Clone, Default, Deserialize)]
 pub struct TextAuditingDetailCallbackJob {
+    /// 任务详情主体
     #[serde(flatten)]
     pub job: TextAuditingJobDetail,
 
+    /// 存储桶名称
     #[serde(rename = "BucketId", default)]
     pub bucket_id: Option<String>,
 
+    /// 地域
     #[serde(rename = "Region", default)]
     pub region: Option<String>,
 
+    /// 上传时设置的自定义 Header
     #[serde(rename = "CosHeaders", default)]
     pub cos_headers: Option<BTreeMap<String, String>>,
 }
@@ -543,6 +625,7 @@ pub struct ReportTextAuditingBadCaseRequest {
     #[serde(rename = "SuggestedLabel")]
     pub suggested_label: String,
 
+    /// 任务 ID
     #[builder(into)]
     #[serde(rename = "JobId", default, skip_serializing_if = "Option::is_none")]
     pub job_id: Option<String>,
@@ -562,6 +645,7 @@ pub struct ReportTextAuditingBadCaseRequest {
 #[cos(from_http = "xml")]
 #[serde(rename = "Response")]
 pub struct ReportTextAuditingBadCaseResult {
+    /// 每次请求的服务端 RequestId，排障时使用
     #[serde(rename = "RequestId", default)]
     pub request_id: Option<String>,
 }

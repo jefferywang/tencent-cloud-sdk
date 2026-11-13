@@ -32,8 +32,10 @@ pub struct DescribeMediaTemplatesOptions {
     #[cos(query = "name")]
     pub name: Option<String>,
 
+    /// 文档页码
     #[cos(query = "pageNumber")]
     pub page_number: Option<i32>,
+    /// 每页数量
 
     #[cos(query = "pageSize")]
     pub page_size: Option<i32>,
@@ -42,23 +44,30 @@ pub struct DescribeMediaTemplatesOptions {
 /// 媒体模板公共字段（各 Tag 专属配置按创建模板接口扩展）
 #[derive(Debug, Clone, Default, serde::Deserialize)]
 pub struct MediaTemplate {
+    /// 模板 ID
     #[serde(rename = "TemplateId", default)]
     pub template_id: Option<String>,
 
+    /// 识别出的实体名称
     #[serde(rename = "Name", default)]
     pub name: Option<String>,
+    /// 标签
 
     #[serde(rename = "Tag", default)]
     pub tag: Option<String>,
 
+    /// 命中的具体审核类别
     #[serde(rename = "Category", default)]
     pub category: Option<String>,
 
+    /// 存储桶名称
     #[serde(rename = "BucketId", default)]
     pub bucket_id: Option<String>,
+    /// 创建时间
 
     #[serde(rename = "CreateTime", default)]
     pub create_time: Option<String>,
+    /// 更新时间
 
     #[serde(rename = "UpdateTime", default)]
     pub update_time: Option<String>,
@@ -69,20 +78,26 @@ pub struct MediaTemplate {
 #[cos(from_http = "xml")]
 #[serde(rename = "Response")]
 pub struct DescribeMediaTemplatesResult {
+    /// 每次请求的服务端 RequestId，排障时使用
     #[serde(rename = "RequestId", default)]
     pub request_id: Option<String>,
+    /// 总数
 
     #[serde(rename = "TotalCount", default)]
     pub total_count: Option<i32>,
 
+    /// 文档页码
     #[serde(rename = "PageNumber", default)]
     pub page_number: Option<i32>,
+    /// 每页数量
 
     #[serde(rename = "PageSize", default)]
     pub page_size: Option<i32>,
+    /// 模板列表
 
     #[serde(rename = "TemplateList", default)]
     pub template_list: Vec<MediaTemplate>,
+    /// 不存在的模板 ID
 
     #[serde(rename = "NonExistIDs", default)]
     pub non_exist_ids: Option<String>,
@@ -93,8 +108,10 @@ pub struct DescribeMediaTemplatesResult {
 #[cos(from_http = "xml")]
 #[serde(rename = "Response")]
 pub struct DeleteMediaTemplateResult {
+    /// 每次请求的服务端 RequestId，排障时使用
     #[serde(rename = "RequestId", default)]
     pub request_id: Option<String>,
+    /// 模板 ID
 
     #[serde(rename = "TemplateId", default)]
     pub template_id: String,

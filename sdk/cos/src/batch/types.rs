@@ -70,6 +70,7 @@ pub struct ManifestSpec {
 /// 清单字段列表（`<Fields><member>...</member></Fields>`）
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct ManifestFields {
+    /// 字段成员列表
     #[serde(rename = "member", default)]
     pub member: Vec<String>,
 }
@@ -283,6 +284,7 @@ pub struct CosPutObjectCopy {
         default,
         skip_serializing_if = "Option::is_none"
     )]
+    /// 存储类型
     pub storage_class: Option<String>,
 
     /// 目标存储桶 ARN（必填），如
@@ -332,6 +334,7 @@ pub struct CosPutObjectTagging {
 /// 对象标签集合（批量处理用，标签节点为 `COSTag`）
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct NewObjectTagging {
+    /// 标签列表
     #[serde(rename = "COSTag", default)]
     pub tags: Vec<CosTag>,
 }
@@ -348,9 +351,11 @@ impl NewObjectTagging {
 /// 批量处理标签项
 #[derive(Debug, Clone, Default, Builder, serde::Serialize, serde::Deserialize)]
 pub struct CosTag {
+    /// 键名
     #[builder(into)]
     #[serde(rename = "Key")]
     pub key: String,
+    /// 值
 
     #[builder(into)]
     #[serde(rename = "Value")]
@@ -370,6 +375,7 @@ impl CosTag {
 /// ACL 授权列表
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct AccessControlGrants {
+    /// 授权列表
     #[serde(rename = "COSGrant", default)]
     pub grants: Vec<CosGrant>,
 }
@@ -377,6 +383,7 @@ pub struct AccessControlGrants {
 /// 单项 ACL 授权
 #[derive(Debug, Clone, Default, Builder, serde::Serialize, serde::Deserialize)]
 pub struct CosGrant {
+    /// 被授权者
     #[serde(rename = "Grantee")]
     pub grantee: BatchGrantee,
 
@@ -395,6 +402,7 @@ pub struct BatchGrantee {
         default,
         skip_serializing_if = "Option::is_none"
     )]
+    /// 显示名称
     pub display_name: Option<String>,
 
     /// qcs 用户 ID，如 `qcs::cam::uin/100000000001:uin/100000000001`
@@ -417,6 +425,7 @@ pub struct NewObjectMetadata {
         default,
         skip_serializing_if = "Option::is_none"
     )]
+    /// Cache-Control
     pub cache_control: Option<String>,
 
     #[builder(into)]
@@ -425,6 +434,7 @@ pub struct NewObjectMetadata {
         default,
         skip_serializing_if = "Option::is_none"
     )]
+    /// Content-Disposition
     pub content_disposition: Option<String>,
 
     #[builder(into)]
@@ -433,6 +443,7 @@ pub struct NewObjectMetadata {
         default,
         skip_serializing_if = "Option::is_none"
     )]
+    /// Content-Encoding
     pub content_encoding: Option<String>,
 
     #[builder(into)]
@@ -441,6 +452,7 @@ pub struct NewObjectMetadata {
         default,
         skip_serializing_if = "Option::is_none"
     )]
+    /// 是否按 Content-Type 过滤
     pub content_type: Option<String>,
 
     #[builder(into)]
@@ -449,6 +461,7 @@ pub struct NewObjectMetadata {
         default,
         skip_serializing_if = "Option::is_none"
     )]
+    /// Expires 时间
     pub http_expires_date: Option<String>,
 
     /// 服务端加密算法，目前仅支持 `AES256`
@@ -472,6 +485,7 @@ pub struct NewObjectMetadata {
 /// 用户自定义元数据列表
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct UserMetadataList {
+    /// 字段成员列表
     #[serde(rename = "member", default)]
     pub member: Vec<MetadataEntry>,
 }
@@ -479,9 +493,11 @@ pub struct UserMetadataList {
 /// 元数据键值对
 #[derive(Debug, Clone, Default, Builder, serde::Serialize, serde::Deserialize)]
 pub struct MetadataEntry {
+    /// 键名
     #[builder(into)]
     #[serde(rename = "Key")]
     pub key: String,
+    /// 值
 
     #[builder(into)]
     #[serde(rename = "Value")]
@@ -523,11 +539,14 @@ pub struct Report {
 /// 任务执行进度摘要
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct ProgressSummary {
+    /// 失败任务数
     #[serde(rename = "NumberOfTasksFailed", default)]
     pub number_of_tasks_failed: i64,
+    /// 成功任务数
 
     #[serde(rename = "NumberOfTasksSucceeded", default)]
     pub number_of_tasks_succeeded: i64,
+    /// 任务总数
 
     #[serde(rename = "TotalNumberOfTasks", default)]
     pub total_number_of_tasks: i64,
@@ -562,6 +581,7 @@ pub struct CreateJobRequest {
         default,
         skip_serializing_if = "Option::is_none"
     )]
+    /// 是否需要确认
     pub confirmation_required: Option<bool>,
 
     /// 任务描述（0–256 字节）
@@ -571,6 +591,7 @@ pub struct CreateJobRequest {
         default,
         skip_serializing_if = "Option::is_none"
     )]
+    /// 描述
     pub description: Option<String>,
 
     /// 对象清单
@@ -614,6 +635,7 @@ pub struct CreateJobResult {
 #[cos(from_http = "xml")]
 #[serde(rename = "DescribeJobResult")]
 pub struct DescribeJobResult {
+    /// 任务详情主体
     #[serde(rename = "Job", default)]
     pub job: Option<JobDetail>,
 }
@@ -621,50 +643,66 @@ pub struct DescribeJobResult {
 /// 任务详情
 #[derive(Debug, Clone, Default, serde::Deserialize)]
 pub struct JobDetail {
+    /// 是否需要确认
     #[serde(rename = "ConfirmationRequired", default)]
     pub confirmation_required: Option<bool>,
 
+    /// 任务创建时间
     #[serde(rename = "CreationTime", default)]
     pub creation_time: Option<String>,
+    /// 描述
 
     #[serde(rename = "Description", default)]
     pub description: Option<String>,
+    /// 失败原因列表
 
     #[serde(rename = "FailureReasons", default)]
     pub failure_reasons: Option<FailureReasons>,
 
+    /// 任务 ID
     #[serde(rename = "JobId", default)]
     pub job_id: String,
+    /// 清单配置
 
     #[serde(rename = "Manifest", default)]
     pub manifest: Option<Manifest>,
+    /// 操作
 
     #[serde(rename = "Operation", default)]
     pub operation: Option<Operation>,
+    /// 优先级
 
     #[serde(rename = "Priority", default)]
     pub priority: i32,
+    /// 进度摘要
 
     #[serde(rename = "ProgressSummary", default)]
     pub progress_summary: Option<ProgressSummary>,
+    /// 报告配置
 
     #[serde(rename = "Report", default)]
     pub report: Option<Report>,
+    /// 角色 ARN
 
     #[serde(rename = "RoleArn", default)]
     pub role_arn: Option<String>,
+    /// 状态
 
     #[serde(rename = "Status", default)]
     pub status: Option<String>,
+    /// 状态更新原因
 
     #[serde(rename = "StatusUpdateReason", default)]
     pub status_update_reason: Option<String>,
+    /// 暂停原因
 
     #[serde(rename = "SuspendedCause", default)]
     pub suspended_cause: Option<String>,
+    /// 暂停时间
 
     #[serde(rename = "SuspendedDate", default)]
     pub suspended_date: Option<String>,
+    /// 终止时间
 
     #[serde(rename = "TerminationDate", default)]
     pub termination_date: Option<String>,
@@ -673,6 +711,7 @@ pub struct JobDetail {
 /// 失败原因列表
 #[derive(Debug, Clone, Default, serde::Deserialize)]
 pub struct FailureReasons {
+    /// 任务失败列表
     #[serde(rename = "JobFailure", default)]
     pub job_failures: Vec<JobFailure>,
 }
@@ -680,8 +719,10 @@ pub struct FailureReasons {
 /// 单条失败原因
 #[derive(Debug, Clone, Default, serde::Deserialize)]
 pub struct JobFailure {
+    /// 失败错误码
     #[serde(rename = "FailureCode", default)]
     pub failure_code: String,
+    /// 失败原因
 
     #[serde(rename = "FailureReason", default)]
     pub failure_reason: String,
@@ -714,8 +755,10 @@ pub struct ListJobsOptions {
 #[cos(from_http = "xml")]
 #[serde(rename = "ListJobsResult")]
 pub struct ListJobsResult {
+    /// 任务列表
     #[serde(rename = "Jobs", default)]
     pub jobs: Option<JobList>,
+    /// 分页标记
 
     #[serde(rename = "NextToken", default)]
     pub next_token: Option<String>,
@@ -724,6 +767,7 @@ pub struct ListJobsResult {
 /// 任务列表容器
 #[derive(Debug, Clone, Default, serde::Deserialize)]
 pub struct JobList {
+    /// 成员列表
     #[serde(rename = "member", default)]
     pub members: Vec<JobListMember>,
 }
@@ -731,27 +775,34 @@ pub struct JobList {
 /// ListJobs 中的任务摘要
 #[derive(Debug, Clone, Default, serde::Deserialize)]
 pub struct JobListMember {
+    /// 任务创建时间
     #[serde(rename = "CreationTime", default)]
     pub creation_time: Option<String>,
+    /// 描述
 
     #[serde(rename = "Description", default)]
     pub description: Option<String>,
 
+    /// 任务 ID
     #[serde(rename = "JobId", default)]
     pub job_id: String,
 
     /// 操作类型字符串，如 `COSPutObjectCopy`
     #[serde(rename = "Operation", default)]
     pub operation: Option<String>,
+    /// 优先级
 
     #[serde(rename = "Priority", default)]
     pub priority: i32,
+    /// 进度摘要
 
     #[serde(rename = "ProgressSummary", default)]
     pub progress_summary: Option<ProgressSummary>,
+    /// 状态
 
     #[serde(rename = "Status", default)]
     pub status: Option<String>,
+    /// 终止时间
 
     #[serde(rename = "TerminationDate", default)]
     pub termination_date: Option<String>,
@@ -766,8 +817,10 @@ pub struct JobListMember {
 #[cos(from_http = "xml")]
 #[serde(rename = "UpdateJobPriorityResult")]
 pub struct UpdateJobPriorityResult {
+    /// 任务 ID
     #[serde(rename = "JobId", default)]
     pub job_id: String,
+    /// 优先级
 
     #[serde(rename = "Priority", default)]
     pub priority: i32,
@@ -778,11 +831,14 @@ pub struct UpdateJobPriorityResult {
 #[cos(from_http = "xml")]
 #[serde(rename = "UpdateJobStatusResult")]
 pub struct UpdateJobStatusResult {
+    /// 任务 ID
     #[serde(rename = "JobId", default)]
     pub job_id: String,
+    /// 状态
 
     #[serde(rename = "Status", default)]
     pub status: Option<String>,
+    /// 状态更新原因
 
     #[serde(rename = "StatusUpdateReason", default)]
     pub status_update_reason: Option<String>,
