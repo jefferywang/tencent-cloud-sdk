@@ -9,6 +9,16 @@
 //! - 回调内容：<https://cloud.tencent.com/document/product/436/113266>
 //! - 实例详情：<https://cloud.tencent.com/document/product/436/113268>
 //! - 实例列表：<https://cloud.tencent.com/document/product/436/113269>
+//!
+//! # 回调结构
+//!
+//! | 类型 | 说明 |
+//! |------|------|
+//! | [`MediaWorkflowCallback`] | 工作流执行完成回调（XML），含 [`WorkflowExecution`] |
+//!
+//! ```ignore
+//! let cb: MediaWorkflowCallback = quick_xml::de::from_str(body)?;
+//! ```
 
 use bon::Builder;
 use tencent_cloud_cos_derive::CosOptions;

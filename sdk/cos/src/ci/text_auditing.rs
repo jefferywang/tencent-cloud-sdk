@@ -6,6 +6,20 @@
 //! - 查询任务：<https://cloud.tencent.com/document/product/436/121172>
 //! - 回调内容：<https://cloud.tencent.com/document/product/436/116557>
 //! - 结果反馈：<https://cloud.tencent.com/document/product/436/121173>
+//!
+//! # 回调结构
+//!
+//! 异步任务可通过 `Conf.CallbackVersion` 选择（`X-Ci-Content-Version: Simple|Detail`）。
+//! 使用 `Input.Content` 的同步审核不走回调。
+//!
+//! | 形态 | 类型 | 说明 |
+//! |------|------|------|
+//! | Simple | [`TextAuditingSimpleCallback`] → [`TextAuditingSimpleCallbackData`] | 简洁 JSON，`event` 为 `ReviewText` |
+//! | Detail | [`TextAuditingDetailCallback`] → [`TextAuditingDetailCallbackJob`] | 详细 JSON，内含 [`TextAuditingJobDetail`] |
+//!
+//! ```ignore
+//! let cb: TextAuditingDetailCallback = serde_json::from_slice(body)?;
+//! ```
 
 use std::collections::BTreeMap;
 

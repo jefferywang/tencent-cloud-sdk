@@ -4,6 +4,19 @@
 //! - 提交任务：<https://cloud.tencent.com/document/product/436/119485>
 //! - 回调内容：<https://cloud.tencent.com/document/product/436/116553>
 //! - 查询任务：<https://cloud.tencent.com/document/product/436/119486>
+//!
+//! # 回调结构
+//!
+//! 通过 `Conf.CallbackVersion` 选择（`X-Ci-Content-Version: Simple|Detail`）：
+//!
+//! | 形态 | 类型 | 说明 |
+//! |------|------|------|
+//! | Simple | [`VideoAuditingSimpleCallback`] → [`VideoAuditingSimpleCallbackData`] | 简洁 JSON，`event` 为 `ReviewVideo` |
+//! | Detail | [`VideoAuditingDetailCallback`] → [`VideoAuditingDetailCallbackJob`] | 详细 JSON，内含 [`VideoAuditingJobDetail`] |
+//!
+//! ```ignore
+//! let cb: VideoAuditingDetailCallback = serde_json::from_slice(body)?;
+//! ```
 
 use std::collections::BTreeMap;
 

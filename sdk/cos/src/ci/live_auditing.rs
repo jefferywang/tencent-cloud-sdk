@@ -7,6 +7,20 @@
 //! - 回调内容：<https://cloud.tencent.com/document/product/436/116574>
 //!
 //! 提交/查询路径与点播视频审核相同（`/video/auditing`），通过 `Type = live_video` 区分。
+//!
+//! # 回调结构
+//!
+//! 与点播视频相同，通过回调内容版本区分（`X-Ci-Content-Version: Simple|Detail`）；
+//! 详细回调中 `Type` 为 `live_video`，`EventName` / `event` 仍为 `ReviewVideo`。
+//!
+//! | 形态 | 类型 | 说明 |
+//! |------|------|------|
+//! | Simple | [`LiveAuditingSimpleCallback`] → [`LiveAuditingSimpleCallbackData`] | 简洁 JSON |
+//! | Detail | [`LiveAuditingDetailCallback`] → [`LiveAuditingDetailCallbackJob`] | 详细 JSON，内含 [`LiveAuditingJobDetail`] |
+//!
+//! ```ignore
+//! let cb: LiveAuditingDetailCallback = serde_json::from_slice(body)?;
+//! ```
 
 use std::collections::BTreeMap;
 

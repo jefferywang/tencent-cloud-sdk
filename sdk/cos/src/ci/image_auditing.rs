@@ -6,6 +6,20 @@
 //! - 查询任务：<https://cloud.tencent.com/document/product/436/119480>
 //! - 回调内容：<https://cloud.tencent.com/document/product/436/116575>
 //! - 结果反馈：<https://cloud.tencent.com/document/product/436/119481>
+//!
+//! # 回调结构
+//!
+//! 通过请求中的 `Conf.CallbackVersion` 选择回调形态（请求头
+//! `X-Ci-Content-Version` 对应 `Simple` / `Detail`）：
+//!
+//! | 形态 | 类型 | 说明 |
+//! |------|------|------|
+//! | Simple | [`ImageAuditingSimpleCallback`] → [`ImageAuditingSimpleCallbackData`] | 简洁 JSON |
+//! | Detail | [`ImageAuditingDetailCallback`] → [`ImageAuditingDetailCallbackJob`] | 详细 JSON，内含 [`ImageAuditingJobDetail`] |
+//!
+//! ```ignore
+//! let cb: ImageAuditingSimpleCallback = serde_json::from_slice(body)?;
+//! ```
 
 use std::collections::BTreeMap;
 

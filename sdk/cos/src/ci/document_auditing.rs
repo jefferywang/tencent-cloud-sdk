@@ -4,6 +4,19 @@
 //! - 提交任务：<https://cloud.tencent.com/document/product/436/121175>
 //! - 查询任务：<https://cloud.tencent.com/document/product/436/121176>
 //! - 回调内容：<https://cloud.tencent.com/document/product/436/116558>
+//!
+//! # 回调结构
+//!
+//! 文档审核**无** `CallbackVersion`，回调固定为详细 JSON（`EventName = ReviewDocument`）：
+//!
+//! | 类型 | 说明 |
+//! |------|------|
+//! | [`DocumentAuditingCallback`] | 回调根对象 |
+//! | [`DocumentAuditingCallbackJob`] | `JobsDetail`，flatten 含 [`DocumentAuditingJobDetail`] |
+//!
+//! ```ignore
+//! let cb: DocumentAuditingCallback = serde_json::from_slice(body)?;
+//! ```
 
 use std::collections::BTreeMap;
 

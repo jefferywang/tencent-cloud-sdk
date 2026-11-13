@@ -16,7 +16,23 @@
 //! | 音频 / 文本审核 | [`create_audio_auditing_job`](CiService::create_audio_auditing_job) / [`describe_audio_auditing_job`](CiService::describe_audio_auditing_job) / [`audit_text`](CiService::audit_text) / [`create_text_auditing_job`](CiService::create_text_auditing_job) / [`describe_text_auditing_job`](CiService::describe_text_auditing_job) / [`report_text_auditing_bad_case`](CiService::report_text_auditing_bad_case) |
 //! | 文档 / 网页审核 | [`create_document_auditing_job`](CiService::create_document_auditing_job) / [`describe_document_auditing_job`](CiService::describe_document_auditing_job) / [`create_webpage_auditing_job`](CiService::create_webpage_auditing_job) / [`describe_webpage_auditing_job`](CiService::describe_webpage_auditing_job) |
 //!
-//! 审核回调类型（Simple / Detail）定义在各 `*_auditing` 模块中，供业务侧反序列化回调体。
+//! # 回调类型索引
+//!
+//! 业务侧接收 CI 回调时，按模态选用下列类型反序列化（详见各子模块「回调结构」小节）：
+//!
+//! | 模态 | Simple | Detail / 固定结构 |
+//! |------|--------|-------------------|
+//! | 图片 | [`ImageAuditingSimpleCallback`] | [`ImageAuditingDetailCallback`] |
+//! | 视频 | [`VideoAuditingSimpleCallback`] | [`VideoAuditingDetailCallback`] |
+//! | 直播 | [`LiveAuditingSimpleCallback`] | [`LiveAuditingDetailCallback`] |
+//! | 音频 | [`AudioAuditingSimpleCallback`] | [`AudioAuditingDetailCallback`] |
+//! | 文本 | [`TextAuditingSimpleCallback`] | [`TextAuditingDetailCallback`] |
+//! | 文档 | — | [`DocumentAuditingCallback`] |
+//! | 网页 | — | [`WebpageAuditingCallback`] |
+//! | 媒体工作流 | — | [`MediaWorkflowCallback`]（XML） |
+//!
+//! 图片 / 视频 / 直播 / 音频 / 文本通过 `Conf.CallbackVersion`（请求头
+//! `X-Ci-Content-Version`）区分 Simple / Detail；文档与网页无该字段，回调形态固定。
 //!
 //! # 简单用法
 //!
