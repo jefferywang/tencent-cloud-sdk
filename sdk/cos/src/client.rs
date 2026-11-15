@@ -10,6 +10,7 @@ use crate::{
     BaseUrl, CosConfig, CosError, CosRequest, CosResponse, CosResult, FromHttpResponse, Region,
     RequestParts, ci_domain, cos_batch_domain, cos_bucket_domain,
     helper::{simplify_object_key, url_encode_path},
+    pic_domain,
 };
 
 /// 可在多个 [`CosClient`] 之间共享的凭证句柄。
@@ -190,6 +191,14 @@ impl CosClient {
             .ok_or_else(|| CosError::InvalidConfig("ci_url is not configured".into()))
     }
 
+    /// 获取图片处理 pic 域名 URL
+    pub fn pic_url(&self) -> CosResult<&Url> {
+        self.base_url
+            .pic_url
+            .as_ref()
+            .ok_or_else(|| CosError::InvalidConfig("pic_url is not configured".into()))
+    }
+
     /// 获取 Fetch URL
     pub fn fetch_url(&self) -> CosResult<&Url> {
         self.base_url
@@ -247,6 +256,7 @@ impl CosClient {
         let scheme = if secure { "https" } else { "http" };
         self.base_url.bucket_url = Some(cos_bucket_domain(scheme, bucket_name, &region));
         self.base_url.ci_url = Some(ci_domain(scheme, bucket_name, &region));
+        self.base_url.pic_url = Some(pic_domain(scheme, bucket_name, &region));
         self.base_url.fetch_url = Some(cos_bucket_domain(scheme, bucket_name, &region));
     }
 
@@ -268,6 +278,17 @@ impl CosClient {
     pub(crate) fn make_ci_url(&self, path: &str) -> CosResult<Url> {
         let base = self.ci_url()?;
         let path = path.trim_start_matches('/');
+        let url_str = format!("{}/{}", base.as_str().trim_end_matches('/'), path);
+        Ok(Url::parse(&url_str)?)
+    }
+
+    /// 构建指向 pic 域名的完整 URL（样式管理等）
+    pub(crate) fn make_pic_url(&self, path: &str) -> CosResult<Url> {
+        let base = self.pic_url()?;
+        let path = path.trim_start_matches('/');
+        if path.is_empty() {
+            return Ok(base.clone());
+        }
         let url_str = format!("{}/{}", base.as_str().trim_end_matches('/'), path);
         Ok(Url::parse(&url_str)?)
     }

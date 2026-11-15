@@ -15,6 +15,9 @@
 //! | 视频 / 直播审核 | [`create_video_auditing_job`](CiService::create_video_auditing_job) / [`describe_video_auditing_job`](CiService::describe_video_auditing_job) / [`create_live_auditing_job`](CiService::create_live_auditing_job) / [`cancel_live_auditing_job`](CiService::cancel_live_auditing_job) / [`describe_live_auditing_job`](CiService::describe_live_auditing_job) |
 //! | 音频 / 文本审核 | [`create_audio_auditing_job`](CiService::create_audio_auditing_job) / [`describe_audio_auditing_job`](CiService::describe_audio_auditing_job) / [`audit_text`](CiService::audit_text) / [`create_text_auditing_job`](CiService::create_text_auditing_job) / [`describe_text_auditing_job`](CiService::describe_text_auditing_job) / [`report_text_auditing_bad_case`](CiService::report_text_auditing_bad_case) |
 //! | 文档 / 网页审核 | [`create_document_auditing_job`](CiService::create_document_auditing_job) / [`describe_document_auditing_job`](CiService::describe_document_auditing_job) / [`create_webpage_auditing_job`](CiService::create_webpage_auditing_job) / [`describe_webpage_auditing_job`](CiService::describe_webpage_auditing_job) |
+//! | 图片处理 | [`image_process`](CiService::image_process) / [`get_with_image_rule`](CiService::get_with_image_rule) / [`get_origin_image`](CiService::get_origin_image) / [`describe_image_info`](CiService::describe_image_info) / [`describe_image_ave`](CiService::describe_image_ave) / [`describe_image_exif`](CiService::describe_image_exif) / [`inspect_image`](CiService::inspect_image) / [`add_image_style`](CiService::add_image_style) / [`describe_image_styles`](CiService::describe_image_styles) / [`delete_image_style`](CiService::delete_image_style) |
+//! | 极智压缩 / Guetzli | [`put_image_slim`](CiService::put_image_slim) / [`describe_image_slim`](CiService::describe_image_slim) / [`delete_image_slim`](CiService::delete_image_slim) / [`put_guetzli`](CiService::put_guetzli) / [`describe_guetzli`](CiService::describe_guetzli) / [`delete_guetzli`](CiService::delete_guetzli) |
+//! | 图片异步处理 | [`create_pic_process_bucket`](CiService::create_pic_process_bucket) / [`describe_pic_process_buckets`](CiService::describe_pic_process_buckets) / [`delete_pic_process_bucket`](CiService::delete_pic_process_bucket) / [`create_pic_process_template`](CiService::create_pic_process_template) / [`update_pic_process_template`](CiService::update_pic_process_template) / [`create_pic_process_job`](CiService::create_pic_process_job) / [`create_image_inspect_job`](CiService::create_image_inspect_job) / [`describe_pic_process_queues`](CiService::describe_pic_process_queues) / [`update_pic_process_queue`](CiService::update_pic_process_queue) |
 //!
 //! # 回调类型索引
 //!
@@ -30,6 +33,7 @@
 //! | 文档 | — | [`DocumentAuditingCallback`] |
 //! | 网页 | — | [`WebpageAuditingCallback`] |
 //! | 媒体工作流 | — | [`MediaWorkflowCallback`]（XML） |
+//! | 图片异步处理 | — | [`PicProcessJobCallback`] / [`ImageInspectJobCallback`] |
 //!
 //! 图片 / 视频 / 直播 / 音频 / 文本通过 `Conf.CallbackVersion`（请求头
 //! `X-Ci-Content-Version`）区分 Simple / Detail；文档与网页无该字段，回调形态固定。
@@ -70,6 +74,7 @@
 
 mod audio_auditing;
 mod document_auditing;
+mod image;
 mod image_auditing;
 mod inventory_trigger;
 mod job;
@@ -86,6 +91,7 @@ mod xml_map;
 
 pub use audio_auditing::*;
 pub use document_auditing::*;
+pub use image::*;
 pub use image_auditing::*;
 pub use inventory_trigger::*;
 pub use job::*;

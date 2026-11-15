@@ -75,4 +75,4 @@ pub(crate) mod telemetry;
 pub use client::{CosClient, CosClientBuilder, CredentialHandle};
 pub use common::*;
 pub use error::*;
-pub use helper::{decode_uri_component, format_range};
+pub use helper::{decode_uri_component, format_range, url_safe_base64};

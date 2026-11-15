@@ -6,7 +6,9 @@ use http::HeaderMap;
 use tencent_cloud_cos_derive::CosOptions;
 
 use super::{SseHeaderOptions, SseRespHeaderEnum, detect_sse};
-use crate::{AclHeaderOptions, CosResult, FromHttpResponse, FromResponseHeaders};
+use crate::{
+    AclHeaderOptions, CosResult, FromHttpResponse, FromResponseHeaders, ci::PicOperations,
+};
 
 /// PUT Object 请求选项
 #[derive(Debug, Clone, Default, Builder, CosOptions)]
@@ -103,6 +105,13 @@ pub struct ObjectPutOptions {
     #[builder(into)]
     #[cos(header = "x-cos-return-body")]
     pub return_body: Option<String>,
+
+    /// 上传时图片处理（`Pic-Operations` JSON）
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/115609>
+    #[builder(into)]
+    #[cos(header = "pic-operations")]
+    pub pic_operations: Option<PicOperations>,
 }
 
 /// PUT Object 响应

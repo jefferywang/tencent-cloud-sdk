@@ -30,6 +30,11 @@ pub(crate) fn md5_base64(data: &[u8]) -> String {
     base64::engine::general_purpose::STANDARD.encode(digest)
 }
 
+/// URL 安全 Base64（无填充），用于水印 / 动图合成等图片处理参数
+pub fn url_safe_base64(data: impl AsRef<[u8]>) -> String {
+    base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(data.as_ref())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

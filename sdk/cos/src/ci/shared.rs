@@ -41,6 +41,11 @@ pub struct CiMediaOutput {
 /// 回调通知配置
 #[derive(Debug, Clone, Default, Builder, Serialize, Deserialize)]
 pub struct NotifyConfig {
+    /// 回调开关：`On` / `Off`（队列更新等场景）
+    #[builder(into)]
+    #[serde(rename = "State", default, skip_serializing_if = "Option::is_none")]
+    pub state: Option<String>,
+
     /// 回调地址
     #[builder(into)]
     #[serde(rename = "Url", default, skip_serializing_if = "Option::is_none")]

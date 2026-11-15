@@ -20,6 +20,15 @@ pub(crate) fn ci_domain(scheme: &str, bucket_name: &str, region: &Region) -> Url
     .expect("ci domain must be a valid URL")
 }
 
+/// 构建图片处理（pic）域名：`{scheme}://{bucket}.pic.{region}.myqcloud.com`
+pub(crate) fn pic_domain(scheme: &str, bucket_name: &str, region: &Region) -> Url {
+    Url::parse(&format!(
+        "{}://{}.pic.{}.myqcloud.com",
+        scheme, bucket_name, region
+    ))
+    .expect("pic domain must be a valid URL")
+}
+
 /// 构建 Service 域名：`{scheme}://service.cos.myqcloud.com`
 fn service_domain(scheme: &str) -> Url {
     Url::parse(&format!("{}://service.cos.myqcloud.com", scheme))
@@ -70,6 +79,9 @@ pub struct BaseUrl {
     /// CI（万象）操作的基础 URL
     /// 格式: `https://{bucket-name}-{appid}.ci.{region}.myqcloud.com`
     pub ci_url: Option<Url>,
+    /// 图片样式等 pic 域名操作的基础 URL
+    /// 格式: `https://{bucket-name}-{appid}.pic.{region}.myqcloud.com`
+    pub pic_url: Option<Url>,
     /// 异步拉取（FetchURL）操作的基础 URL
     /// 格式: `https://{bucket-name}-{appid}.cos.{region}.myqcloud.com`
     pub fetch_url: Option<Url>,
@@ -90,6 +102,7 @@ impl BaseUrl {
             service_url: Some(service_domain(scheme)),
             batch_url: None,
             ci_url: Some(ci_domain(scheme, &bucket_name, &region)),
+            pic_url: Some(pic_domain(scheme, &bucket_name, &region)),
             fetch_url: Some(cos_bucket_domain(scheme, &bucket_name, &region)),
         }
     }
@@ -102,6 +115,7 @@ impl BaseUrl {
             service_url: Some(service_domain(scheme)),
             batch_url: None,
             ci_url: None,
+            pic_url: None,
             fetch_url: None,
         }
     }
@@ -126,6 +140,7 @@ impl BaseUrl {
             service_url: Some(service_domain(scheme)),
             batch_url: Some(cos_batch_domain(scheme, &uin.into(), &region)),
             ci_url: None,
+            pic_url: None,
             fetch_url: None,
         }
     }
@@ -138,6 +153,7 @@ impl Default for BaseUrl {
             service_url: Some(Url::parse(DEFAULT_SERVICE_URL).expect("default service url")),
             batch_url: None,
             ci_url: None,
+            pic_url: None,
             fetch_url: None,
         }
     }
@@ -162,6 +178,10 @@ mod tests {
         assert_eq!(
             base.ci_url.as_ref().map(|u| u.as_str()),
             Some("https://examplebucket-1250000000.ci.ap-guangzhou.myqcloud.com/")
+        );
+        assert_eq!(
+            base.pic_url.as_ref().map(|u| u.as_str()),
+            Some("https://examplebucket-1250000000.pic.ap-guangzhou.myqcloud.com/")
         );
         assert_eq!(
             base.fetch_url.as_ref().map(|u| u.as_str()),

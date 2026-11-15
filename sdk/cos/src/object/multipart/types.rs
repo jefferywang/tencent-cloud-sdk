@@ -344,6 +344,13 @@ pub struct CompleteMultipartUploadOptions {
     #[builder(into)]
     #[cos(header = "x-cos-return-body")]
     pub return_body: Option<String>,
+
+    /// Complete 时图片处理（`Pic-Operations` JSON）
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/115609>
+    #[builder(into)]
+    #[cos(header = "pic-operations")]
+    pub pic_operations: Option<crate::ci::PicOperations>,
 }
 
 /// Complete Multipart Upload 响应体
