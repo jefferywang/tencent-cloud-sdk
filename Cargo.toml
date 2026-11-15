@@ -61,6 +61,7 @@ tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 url = "2"
 urlencoding = "2.1"
 wiremock = "0.6"
-tencent-cloud-common = { path = "./sdk/common" }
-tencent-cloud-cam = { path = "./sdk/cam" }
-tencent-cloud-cos-derive = { path = "./sdk/cos-derive" }
+# path 供本地联调；version 供 `cargo publish`（发布包会去掉 path，改从 crates.io 解析）
+tencent-cloud-common = { version = "0.1.0", path = "./sdk/common" }
+tencent-cloud-cam = { version = "0.1.0", path = "./sdk/cam" }
+tencent-cloud-cos-derive = { version = "0.1.0", path = "./sdk/cos-derive" }
