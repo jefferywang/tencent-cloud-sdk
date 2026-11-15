@@ -5,7 +5,7 @@ use http::Method;
 use super::super::CiService;
 use super::*;
 use crate::{
-    CosError, CosRequest, CosResponse, CosResult, RequestOptions, RequestParts, Validate,
+    CosRequest, CosResponse, CosResult, RequestOptions, RequestParts, Validate,
     ensure_non_empty_str, ensure_success, object::ObjectGetResponse,
 };
 
@@ -104,12 +104,7 @@ impl<'a> CiService<'a> {
         &self,
         req: AiAnalysisRequest,
     ) -> CosResult<CosResponse<AiImageAnalysisResult>> {
-        ensure_non_empty_str(&req.conf.r#type, "Conf.Type")?;
-        if req.input.message.content.part.is_empty() {
-            return Err(CosError::InvalidParameter(
-                "Input.Message.Content.Part is required".into(),
-            ));
-        }
+        req.validate()?;
         self.post_ci_process_xml("AIImageAnalysis", &req).await
     }
 
@@ -120,12 +115,7 @@ impl<'a> CiService<'a> {
         &self,
         req: AiAnalysisRequest,
     ) -> CosResult<CosResponse<AiMediaAnalysisResult>> {
-        ensure_non_empty_str(&req.conf.r#type, "Conf.Type")?;
-        if req.input.message.content.part.is_empty() {
-            return Err(CosError::InvalidParameter(
-                "Input.Message.Content.Part is required".into(),
-            ));
-        }
+        req.validate()?;
         self.post_ci_process_xml("AIMediaAnalysis", &req).await
     }
 
@@ -177,11 +167,7 @@ impl<'a> CiService<'a> {
         key: impl Into<String>,
         opt: AiImageCropOptions,
     ) -> CosResult<ObjectGetResponse> {
-        if opt.width <= 0 || opt.height <= 0 {
-            return Err(CosError::InvalidParameter(
-                "width and height must be positive".into(),
-            ));
-        }
+        opt.validate()?;
         self.get_ci_process_binary(key, "AIImageCrop", Some(&opt))
             .await
     }
@@ -194,13 +180,7 @@ impl<'a> CiService<'a> {
         key: impl Into<String>,
         opt: AiImageRepairOptions,
     ) -> CosResult<ObjectGetResponse> {
-        let has_mask = opt.mask_pic.as_ref().is_some_and(|s| !s.is_empty())
-            || opt.mask_poly.as_ref().is_some_and(|s| !s.is_empty());
-        if !has_mask {
-            return Err(CosError::InvalidParameter(
-                "MaskPic or MaskPoly is required".into(),
-            ));
-        }
+        opt.validate()?;
         self.get_ci_process_binary(key, "ImageRepair", Some(&opt))
             .await
     }
@@ -263,7 +243,7 @@ impl<'a> CiService<'a> {
         &self,
         opt: GenerateQrcodeOptions,
     ) -> CosResult<CosResponse<GenerateQrcodeResult>> {
-        ensure_non_empty_str(&opt.qrcode_content, "qrcode-content")?;
+        opt.validate()?;
         self.get_ci_process_xml("", "qrcode-generate", Some(&opt))
             .await
     }
@@ -311,7 +291,7 @@ impl<'a> CiService<'a> {
         key: impl Into<String>,
         opt: FaceEffectOptions,
     ) -> CosResult<CosResponse<FaceEffectResult>> {
-        ensure_non_empty_str(&opt.r#type, "type")?;
+        opt.validate()?;
         self.get_ci_process_xml(key, "face-effect", Some(&opt))
             .await
     }
@@ -370,7 +350,7 @@ impl<'a> CiService<'a> {
         key: impl Into<String>,
         opt: AiLicenseRecOptions,
     ) -> CosResult<CosResponse<AiLicenseRecResult>> {
-        ensure_non_empty_str(&opt.card_type, "CardType")?;
+        opt.validate()?;
         self.get_ci_process_xml(key, "AILicenseRec", Some(&opt))
             .await
     }

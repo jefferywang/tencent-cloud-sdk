@@ -1,14 +1,73 @@
-//! AI 内容识别异步任务请求校验
+//! AI 内容识别请求校验（同步 + 异步）
 
 use crate::{
     CosError, CosResult, Validate,
     ci::{
+        AiAnalysisRequest, AiImageCropOptions, AiImageRepairOptions, AiLicenseRecOptions,
         CreateImageLicenseRecJobRequest, CreateImageOcrJobRequest, CreateImageOcrTemplateRequest,
         CreateSegmentVideoBodyJobRequest, CreateVideoTargetRecJobRequest,
-        CreateVideoTargetRecTemplateRequest, UpdateAiQueueRequest,
+        CreateVideoTargetRecTemplateRequest, FaceEffectOptions, GenerateQrcodeOptions,
+        UpdateAiQueueRequest,
     },
     ensure_non_empty_str,
 };
+
+impl Validate for AiAnalysisRequest {
+    fn validate(&self) -> CosResult<()> {
+        ensure_non_empty_str(&self.conf.r#type, "Conf.Type")?;
+        if self.input.message.content.part.is_empty() {
+            return Err(CosError::InvalidParameter(
+                "Input.Message.Content.Part is required".into(),
+            ));
+        }
+        Ok(())
+    }
+}
+
+impl Validate for AiImageCropOptions {
+    fn validate(&self) -> CosResult<()> {
+        if self.width <= 0 || self.height <= 0 {
+            return Err(CosError::InvalidParameter(
+                "width and height must be positive".into(),
+            ));
+        }
+        Ok(())
+    }
+}
+
+impl Validate for AiImageRepairOptions {
+    fn validate(&self) -> CosResult<()> {
+        let has_mask = self.mask_pic.as_ref().is_some_and(|s| !s.is_empty())
+            || self.mask_poly.as_ref().is_some_and(|s| !s.is_empty());
+        if !has_mask {
+            return Err(CosError::InvalidParameter(
+                "MaskPic or MaskPoly is required".into(),
+            ));
+        }
+        Ok(())
+    }
+}
+
+impl Validate for GenerateQrcodeOptions {
+    fn validate(&self) -> CosResult<()> {
+        ensure_non_empty_str(&self.qrcode_content, "qrcode-content")?;
+        Ok(())
+    }
+}
+
+impl Validate for FaceEffectOptions {
+    fn validate(&self) -> CosResult<()> {
+        ensure_non_empty_str(&self.r#type, "type")?;
+        Ok(())
+    }
+}
+
+impl Validate for AiLicenseRecOptions {
+    fn validate(&self) -> CosResult<()> {
+        ensure_non_empty_str(&self.card_type, "CardType")?;
+        Ok(())
+    }
+}
 
 impl Validate for UpdateAiQueueRequest {
     fn validate(&self) -> CosResult<()> {

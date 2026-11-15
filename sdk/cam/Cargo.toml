@@ -1,10 +1,15 @@
 [package]
 name = "tencent-cloud-cam"
 version = "0.1.0"
-authors = ["jefferywang <admin@wangjunfeng.com>"]
-edition = "2024"
-license = "MIT"
+authors.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+documentation = "https://docs.rs/tencent-cloud-cam"
 description = "Tencent Cloud CAM policy model for Rust"
+keywords = ["tencent-cloud", "cam", "iam", "policy", "auth"]
+categories = ["api-bindings"]
 
 [dependencies]
 bon = { workspace = true }

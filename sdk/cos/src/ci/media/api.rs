@@ -7,7 +7,9 @@ use http::Method;
 
 use super::super::CiService;
 use super::*;
-use crate::{CosError, CosRequest, CosResponse, CosResult, RequestParts, ensure_non_empty_str};
+use crate::{
+    CosError, CosRequest, CosResponse, CosResult, RequestParts, Validate, ensure_non_empty_str,
+};
 
 impl<'a> CiService<'a> {
     // -----------------------------------------------------------------------
@@ -116,8 +118,7 @@ impl<'a> CiService<'a> {
     ) -> CosResult<CosResponse<UpdateMediaQueueResult>> {
         let queue_id = queue_id.into();
         ensure_non_empty_str(&queue_id, "queue_id")?;
-        ensure_non_empty_str(&req.name, "Name")?;
-        ensure_non_empty_str(&req.state, "State")?;
+        req.validate()?;
 
         let url = self.client.make_ci_url(&format!("queue/{queue_id}"))?;
         let mut parts = RequestParts::default();

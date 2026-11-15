@@ -1,12 +1,16 @@
 [package]
 name = "tencent-cloud-cos"
 version = "0.1.0"
-authors = ["jefferywang <admin@wangjunfeng.com>"]
-edition = "2024"
-license = "MIT"
+authors.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+documentation = "https://docs.rs/tencent-cloud-cos"
 description = "Tencent Cloud COS Rust SDK"
 readme = "README.md"
-
+keywords = ["tencent-cloud", "cos", "object-storage", "ci", "sdk"]
+categories = ["api-bindings"]
 
 [dependencies]
 base64 = { workspace = true }

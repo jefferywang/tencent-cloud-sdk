@@ -4,7 +4,7 @@ use http::Method;
 
 use super::super::CiService;
 use super::*;
-use crate::{CosError, CosRequest, CosResponse, CosResult, RequestParts, ensure_non_empty_str};
+use crate::{CosRequest, CosResponse, CosResult, RequestParts, Validate};
 
 impl<'a> CiService<'a> {
     // -----------------------------------------------------------------------
@@ -23,24 +23,7 @@ impl<'a> CiService<'a> {
         &self,
         req: CreateMediaTranscodeJobRequest,
     ) -> CosResult<CosResponse<CreateMediaTranscodeJobResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.input.object, "Input.Object")?;
-        if req
-            .operation
-            .template_id
-            .as_ref()
-            .is_none_or(|s| s.is_empty())
-            && req.operation.transcode.is_none()
-        {
-            return Err(CosError::InvalidParameter(
-                "Operation.TemplateId or Operation.Transcode is required".into(),
-            ));
-        }
-        if req.operation.output.is_none() {
-            return Err(CosError::InvalidParameter(
-                "Operation.Output is required".into(),
-            ));
-        }
+        req.validate()?;
         self.post_jobs(req).await
     }
 
@@ -51,8 +34,7 @@ impl<'a> CiService<'a> {
         &self,
         req: CreateMediaInfoJobRequest,
     ) -> CosResult<CosResponse<CreateMediaInfoJobResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.input.object, "Input.Object")?;
+        req.validate()?;
         self.post_jobs(req).await
     }
 
@@ -63,12 +45,7 @@ impl<'a> CiService<'a> {
         &self,
         req: CreateGeneratePlayListJobRequest,
     ) -> CosResult<CosResponse<CreateGeneratePlayListJobResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.input.object, "Input.Object")?;
-        ensure_non_empty_str(
-            req.operation.output.object.as_deref().unwrap_or(""),
-            "Operation.Output.Object",
-        )?;
+        req.validate()?;
         self.post_jobs(req).await
     }
 
@@ -79,26 +56,7 @@ impl<'a> CiService<'a> {
         &self,
         req: CreateMediaSegmentJobRequest,
     ) -> CosResult<CosResponse<CreateMediaSegmentJobResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.input.object, "Input.Object")?;
-        if req
-            .operation
-            .segment
-            .format
-            .as_ref()
-            .is_none_or(|s| s.is_empty())
-            && req
-                .operation
-                .segment
-                .duration
-                .as_ref()
-                .is_none_or(|s| s.is_empty())
-            && req.operation.segment.aigc_metadata.is_none()
-        {
-            return Err(CosError::InvalidParameter(
-                "Segment.Format, Duration or AIGCMetadata is required".into(),
-            ));
-        }
+        req.validate()?;
         self.post_jobs(req).await
     }
 
@@ -109,10 +67,7 @@ impl<'a> CiService<'a> {
         &self,
         req: CreateMediaDnaJobRequest,
     ) -> CosResult<CosResponse<CreateMediaDnaJobResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.input.object, "Input.Object")?;
-        ensure_non_empty_str(&req.operation.dna_config.rule_type, "DnaConfig.RuleType")?;
-        ensure_non_empty_str(&req.operation.dna_config.dna_db_id, "DnaConfig.DnaDbId")?;
+        req.validate()?;
         self.post_jobs(req).await
     }
 
@@ -123,24 +78,7 @@ impl<'a> CiService<'a> {
         &self,
         req: CreateMediaConcatJobRequest,
     ) -> CosResult<CosResponse<CreateMediaConcatJobResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.input.object, "Input.Object")?;
-        if req
-            .operation
-            .template_id
-            .as_ref()
-            .is_none_or(|s| s.is_empty())
-            && req.operation.concat_template.is_none()
-        {
-            return Err(CosError::InvalidParameter(
-                "Operation.TemplateId or Operation.ConcatTemplate is required".into(),
-            ));
-        }
-        if req.operation.output.is_none() {
-            return Err(CosError::InvalidParameter(
-                "Operation.Output is required".into(),
-            ));
-        }
+        req.validate()?;
         self.post_jobs(req).await
     }
 
@@ -151,30 +89,7 @@ impl<'a> CiService<'a> {
         &self,
         req: CreateMediaVideoMontageJobRequest,
     ) -> CosResult<CosResponse<CreateMediaVideoMontageJobResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        let has_object = req.input.object.as_ref().is_some_and(|s| !s.is_empty());
-        let has_url = req.input.url.as_ref().is_some_and(|s| !s.is_empty());
-        if !has_object && !has_url {
-            return Err(CosError::InvalidParameter(
-                "Input.Object or Input.Url is required".into(),
-            ));
-        }
-        if req
-            .operation
-            .template_id
-            .as_ref()
-            .is_none_or(|s| s.is_empty())
-            && req.operation.video_montage.is_none()
-        {
-            return Err(CosError::InvalidParameter(
-                "Operation.TemplateId or Operation.VideoMontage is required".into(),
-            ));
-        }
-        if req.operation.output.is_none() {
-            return Err(CosError::InvalidParameter(
-                "Operation.Output is required".into(),
-            ));
-        }
+        req.validate()?;
         self.post_jobs(req).await
     }
 
@@ -185,24 +100,7 @@ impl<'a> CiService<'a> {
         &self,
         req: CreateMediaSnapshotJobRequest,
     ) -> CosResult<CosResponse<CreateMediaSnapshotJobResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.input.object, "Input.Object")?;
-        if req
-            .operation
-            .template_id
-            .as_ref()
-            .is_none_or(|s| s.is_empty())
-            && req.operation.snapshot.is_none()
-        {
-            return Err(CosError::InvalidParameter(
-                "Operation.TemplateId or Operation.Snapshot is required".into(),
-            ));
-        }
-        if req.operation.output.is_none() {
-            return Err(CosError::InvalidParameter(
-                "Operation.Output is required".into(),
-            ));
-        }
+        req.validate()?;
         self.post_jobs(req).await
     }
 
@@ -213,24 +111,7 @@ impl<'a> CiService<'a> {
         &self,
         req: CreateMediaVideoEnhanceJobRequest,
     ) -> CosResult<CosResponse<CreateMediaVideoEnhanceJobResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.input.object, "Input.Object")?;
-        if req
-            .operation
-            .template_id
-            .as_ref()
-            .is_none_or(|s| s.is_empty())
-            && req.operation.video_enhance.is_none()
-        {
-            return Err(CosError::InvalidParameter(
-                "Operation.TemplateId or Operation.VideoEnhance is required".into(),
-            ));
-        }
-        if req.operation.output.is_none() {
-            return Err(CosError::InvalidParameter(
-                "Operation.Output is required".into(),
-            ));
-        }
+        req.validate()?;
         self.post_jobs(req).await
     }
 
@@ -241,18 +122,7 @@ impl<'a> CiService<'a> {
         &self,
         req: CreateMediaWatermarkJobRequest,
     ) -> CosResult<CosResponse<CreateMediaWatermarkJobResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.input.object, "Input.Object")?;
-        if req.operation.watermark_template_id.is_empty() && req.operation.watermark.is_empty() {
-            return Err(CosError::InvalidParameter(
-                "Operation.WatermarkTemplateId or Operation.Watermark is required".into(),
-            ));
-        }
-        if req.operation.output.is_none() {
-            return Err(CosError::InvalidParameter(
-                "Operation.Output is required".into(),
-            ));
-        }
+        req.validate()?;
         self.post_jobs(req).await
     }
 
@@ -263,9 +133,7 @@ impl<'a> CiService<'a> {
         &self,
         req: CreateMediaVideoTagJobRequest,
     ) -> CosResult<CosResponse<CreateMediaVideoTagJobResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.input.object, "Input.Object")?;
-        ensure_non_empty_str(&req.operation.video_tag.scenario, "VideoTag.Scenario")?;
+        req.validate()?;
         self.post_jobs(req).await
     }
 
@@ -276,8 +144,7 @@ impl<'a> CiService<'a> {
         &self,
         req: CreateMediaQualityEstimateJobRequest,
     ) -> CosResult<CosResponse<CreateMediaQualityEstimateJobResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.input.object, "Input.Object")?;
+        req.validate()?;
         self.post_jobs(req).await
     }
 
@@ -288,24 +155,7 @@ impl<'a> CiService<'a> {
         &self,
         req: CreateMediaAnimationJobRequest,
     ) -> CosResult<CosResponse<CreateMediaAnimationJobResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.input.object, "Input.Object")?;
-        if req
-            .operation
-            .template_id
-            .as_ref()
-            .is_none_or(|s| s.is_empty())
-            && req.operation.animation.is_none()
-        {
-            return Err(CosError::InvalidParameter(
-                "Operation.TemplateId or Operation.Animation is required".into(),
-            ));
-        }
-        if req.operation.output.is_none() {
-            return Err(CosError::InvalidParameter(
-                "Operation.Output is required".into(),
-            ));
-        }
+        req.validate()?;
         self.post_jobs(req).await
     }
 
@@ -316,39 +166,7 @@ impl<'a> CiService<'a> {
         &self,
         req: CreateMediaDigitalWatermarkJobRequest,
     ) -> CosResult<CosResponse<CreateMediaDigitalWatermarkJobResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.input.object, "Input.Object")?;
-        ensure_non_empty_str(
-            &req.operation.digital_watermark.message,
-            "DigitalWatermark.Message",
-        )?;
-        if req
-            .operation
-            .digital_watermark
-            .r#type
-            .as_ref()
-            .is_none_or(|s| s.is_empty())
-        {
-            return Err(CosError::InvalidParameter(
-                "DigitalWatermark.Type is required".into(),
-            ));
-        }
-        if req
-            .operation
-            .digital_watermark
-            .version
-            .as_ref()
-            .is_none_or(|s| s.is_empty())
-        {
-            return Err(CosError::InvalidParameter(
-                "DigitalWatermark.Version is required".into(),
-            ));
-        }
-        if req.operation.output.is_none() {
-            return Err(CosError::InvalidParameter(
-                "Operation.Output is required".into(),
-            ));
-        }
+        req.validate()?;
         self.post_jobs(req).await
     }
 
@@ -359,16 +177,7 @@ impl<'a> CiService<'a> {
         &self,
         req: CreateMediaExtractDigitalWatermarkJobRequest,
     ) -> CosResult<CosResponse<CreateMediaExtractDigitalWatermarkJobResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.input.object, "Input.Object")?;
-        ensure_non_empty_str(
-            &req.operation.extract_digital_watermark.r#type,
-            "ExtractDigitalWatermark.Type",
-        )?;
-        ensure_non_empty_str(
-            &req.operation.extract_digital_watermark.version,
-            "ExtractDigitalWatermark.Version",
-        )?;
+        req.validate()?;
         self.post_jobs(req).await
     }
 
@@ -379,12 +188,7 @@ impl<'a> CiService<'a> {
         &self,
         req: CreateMediaSplitVideoPartsJobRequest,
     ) -> CosResult<CosResponse<CreateMediaSplitVideoPartsJobResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.input.object, "Input.Object")?;
-        ensure_non_empty_str(
-            &req.operation.split_video_parts.mode,
-            "SplitVideoParts.Mode",
-        )?;
+        req.validate()?;
         self.post_jobs(req).await
     }
 
@@ -395,24 +199,7 @@ impl<'a> CiService<'a> {
         &self,
         req: CreateMediaSmartCoverJobRequest,
     ) -> CosResult<CosResponse<CreateMediaSmartCoverJobResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.input.object, "Input.Object")?;
-        if req
-            .operation
-            .template_id
-            .as_ref()
-            .is_none_or(|s| s.is_empty())
-            && req.operation.smart_cover.is_none()
-        {
-            return Err(CosError::InvalidParameter(
-                "Operation.TemplateId or Operation.SmartCover is required".into(),
-            ));
-        }
-        if req.operation.output.is_none() {
-            return Err(CosError::InvalidParameter(
-                "Operation.Output is required".into(),
-            ));
-        }
+        req.validate()?;
         self.post_jobs(req).await
     }
 
@@ -423,28 +210,7 @@ impl<'a> CiService<'a> {
         &self,
         req: CreateMediaVideoSynthesisJobRequest,
     ) -> CosResult<CosResponse<CreateMediaVideoSynthesisJobResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        if req.operation.video_synthesis.splice_info.is_empty() {
-            return Err(CosError::InvalidParameter(
-                "Operation.VideoSynthesis.SpliceInfo is required".into(),
-            ));
-        }
-        if req
-            .operation
-            .transcode_template_id
-            .as_ref()
-            .is_none_or(|s| s.is_empty())
-            && req.operation.transcode.is_none()
-        {
-            return Err(CosError::InvalidParameter(
-                "Operation.TranscodeTemplateId or Operation.Transcode is required".into(),
-            ));
-        }
-        if req.operation.output.is_none() {
-            return Err(CosError::InvalidParameter(
-                "Operation.Output is required".into(),
-            ));
-        }
+        req.validate()?;
         self.post_jobs(req).await
     }
 
@@ -477,7 +243,7 @@ impl<'a> CiService<'a> {
         &self,
         opt: DescribeDnaDbFilesOptions,
     ) -> CosResult<CosResponse<DescribeDnaDbFilesResult>> {
-        ensure_non_empty_str(&opt.dna_db_id, "dnaDbId")?;
+        opt.validate()?;
         let url = self.client.make_ci_url("dnadb_files")?;
         let parts = RequestParts::from_options(Some(&opt))?;
         let request = CosRequest::builder()

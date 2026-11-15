@@ -6,8 +6,8 @@ use serde_json::Value;
 use super::super::CiService;
 use super::*;
 use crate::{
-    CosError, CosRequest, CosResponse, CosResult, FromResponseHeaders, RequestParts, ResponseMeta,
-    Validate, ensure_non_empty_str, ensure_success, object::ObjectGetResponse,
+    CosRequest, CosResponse, CosResult, FromResponseHeaders, RequestParts, ResponseMeta, Validate,
+    ensure_non_empty_str, ensure_success, object::ObjectGetResponse,
 };
 
 impl<'a> CiService<'a> {
@@ -25,15 +25,7 @@ impl<'a> CiService<'a> {
     ) -> CosResult<CosResponse<ImageProcessUploadResult>> {
         let key = key.into();
         ensure_non_empty_str(&key, "key")?;
-        if ops.rules.is_empty() {
-            return Err(CosError::InvalidParameter(
-                "PicOperations.rules must not be empty".into(),
-            ));
-        }
-        for (i, rule) in ops.rules.iter().enumerate() {
-            ensure_non_empty_str(&rule.fileid, &format!("rules[{i}].fileid"))?;
-            ensure_non_empty_str(&rule.rule, &format!("rules[{i}].rule"))?;
-        }
+        ops.validate()?;
 
         let url = self.client.make_bucket_url(&key)?;
         let mut parts = RequestParts::default();
@@ -141,8 +133,7 @@ impl<'a> CiService<'a> {
     ///
     /// 官方文档：<https://cloud.tencent.com/document/product/436/119416>
     pub async fn add_image_style(&self, req: AddImageStyleRequest) -> CosResult<CosResponse<()>> {
-        ensure_non_empty_str(&req.style_name, "StyleName")?;
-        ensure_non_empty_str(&req.style_body, "StyleBody")?;
+        req.validate()?;
 
         let url = self.client.make_pic_url("")?;
         let mut parts = RequestParts::default();
@@ -192,7 +183,7 @@ impl<'a> CiService<'a> {
         &self,
         req: DeleteImageStyleRequest,
     ) -> CosResult<CosResponse<()>> {
-        ensure_non_empty_str(&req.style_name, "StyleName")?;
+        req.validate()?;
 
         let url = self.client.make_pic_url("")?;
         let mut parts = RequestParts::default();
@@ -255,7 +246,7 @@ impl<'a> CiService<'a> {
     ///
     /// 官方文档：<https://cloud.tencent.com/document/product/436/113320>
     pub async fn put_image_slim(&self, req: PutImageSlimRequest) -> CosResult<CosResponse<()>> {
-        ensure_non_empty_str(&req.slim_mode, "SlimMode")?;
+        req.validate()?;
 
         let url = self.client.make_pic_url("")?;
         let mut parts = RequestParts::default();
@@ -414,9 +405,7 @@ impl<'a> CiService<'a> {
         &self,
         req: CreatePicProcessTemplateRequest,
     ) -> CosResult<CosResponse<CreatePicProcessTemplateResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.name, "Name")?;
-        ensure_non_empty_str(&req.pic_process.process_rule, "ProcessRule")?;
+        req.validate()?;
 
         let url = self.client.make_ci_url("template")?;
         let mut parts = RequestParts::default();
@@ -443,9 +432,7 @@ impl<'a> CiService<'a> {
     ) -> CosResult<CosResponse<CreatePicProcessTemplateResult>> {
         let template_id = template_id.into();
         ensure_non_empty_str(&template_id, "template_id")?;
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.name, "Name")?;
-        ensure_non_empty_str(&req.pic_process.process_rule, "ProcessRule")?;
+        req.validate()?;
 
         let url = self
             .client
@@ -558,8 +545,7 @@ impl<'a> CiService<'a> {
     ) -> CosResult<CosResponse<UpdatePicProcessQueueResult>> {
         let queue_id = queue_id.into();
         ensure_non_empty_str(&queue_id, "queue_id")?;
-        ensure_non_empty_str(&req.name, "Name")?;
-        ensure_non_empty_str(&req.state, "State")?;
+        req.validate()?;
 
         let url = self.client.make_ci_url(&format!("picqueue/{queue_id}"))?;
         let mut parts = RequestParts::default();

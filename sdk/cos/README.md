@@ -147,7 +147,7 @@ for bucket in &resp.data.buckets.bucket {
 # }
 ```
 
-### 获取媒体信息（CI）
+### 获取媒体信息（CI 同步）
 
 ```rust,no_run
 use tencent_cloud_cos::{BaseUrl, CosClient, Credential, Region};
@@ -175,7 +175,30 @@ if let Some(format) = resp.data.media_info.as_ref().and_then(|m| m.format.as_ref
 # }
 ```
 
-对象上传 / 下载见上文「快速开始」。完整可运行示例见源码 `examples/`。
+### 提交并查询 MediaInfo 异步任务
+
+```rust,no_run
+use tencent_cloud_cos::ci::CreateMediaInfoJobRequest;
+use tencent_cloud_cos::{BaseUrl, CosClient, Credential, Region};
+
+# async fn example() -> tencent_cloud_cos::CosResult<()> {
+# let client = CosClient::builder()
+#     .credential(Credential::builder().secret_id("AKIDxxxxxxxx").secret_key("xxxxxxxx").build())
+#     .base_url(BaseUrl::from_bucket_info("examplebucket-1250000000", Region::Shanghai, true))
+#     .build()?;
+let ci = client.ci();
+let created = ci
+    .create_media_info_job(CreateMediaInfoJobRequest::for_object("videos/demo.mp4"))
+    .await?;
+let job_id = created.data.jobs_detail[0].job_id.as_deref().unwrap();
+
+let resp = ci.describe_media_info_job(job_id).await?;
+println!("state={:?}", resp.data.jobs_detail[0].state);
+# Ok(())
+# }
+```
+
+对象上传 / 下载见上文「快速开始」。完整可运行示例见源码 `examples/`（含 `ci_media_info`、`ci_media_info_job`）。
 
 ## 设计要点
 

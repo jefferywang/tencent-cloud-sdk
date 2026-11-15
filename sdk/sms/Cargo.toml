@@ -1,10 +1,15 @@
 [package]
 name = "tencent-cloud-sms"
 version = "0.1.0"
-authors = ["jefferywang <admin@wangjunfeng.com>"]
-edition = "2024"
-license = "MIT"
+authors.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+documentation = "https://docs.rs/tencent-cloud-sms"
 description = "Tencent Cloud SMS Rust SDK"
+keywords = ["tencent-cloud", "sms", "messaging", "sdk"]
+categories = ["api-bindings"]
 
 [dependencies]
 bon = { workspace = true }

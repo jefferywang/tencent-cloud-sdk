@@ -4,7 +4,10 @@ use http::Method;
 
 use super::super::CiService;
 use super::*;
-use crate::{CosRequest, CosResponse, CosResult, RequestParts, Validate, ensure_non_empty_str};
+use crate::{
+    CosRequest, CosResponse, CosResult, FromHttpResponse, RequestParts, Validate,
+    ensure_non_empty_str,
+};
 
 impl<'a> CiService<'a> {
     // -----------------------------------------------------------------------
@@ -178,7 +181,9 @@ impl<'a> CiService<'a> {
 
     /// 查询文件处理任务（`GET /file_jobs/{jobId}`，最多 10 个 ID）
     ///
-    /// 适用于哈希 / 解压 / 打包任务结果查询。
+    /// 返回兼容三 Tag 的公共字段视图 [`DescribeFileProcessJobResult`]。
+    /// 若需要某 Tag 的完整 `Operation`，请使用类型化方法，例如
+    /// [`describe_file_hash_code_job`](Self::describe_file_hash_code_job)。
     ///
     /// 官方文档：
     /// - <https://cloud.tencent.com/document/product/436/121029>
@@ -188,11 +193,7 @@ impl<'a> CiService<'a> {
         &self,
         job_ids: impl Into<String>,
     ) -> CosResult<CosResponse<DescribeFileProcessJobResult>> {
-        let job_ids = job_ids.into();
-        ensure_non_empty_str(&job_ids, "job_ids")?;
-        let url = self.client.make_ci_url(&format!("file_jobs/{job_ids}"))?;
-        let request = self.client.simple_request(url, Method::GET);
-        self.client.execute(request).await
+        self.describe_file_job_as(job_ids).await
     }
 
     /// 查询文件哈希任务（类型化 [`FileHashCodeJobDetail`]）
@@ -200,11 +201,7 @@ impl<'a> CiService<'a> {
         &self,
         job_ids: impl Into<String>,
     ) -> CosResult<CosResponse<DescribeFileHashCodeJobResult>> {
-        let job_ids = job_ids.into();
-        ensure_non_empty_str(&job_ids, "job_ids")?;
-        let url = self.client.make_ci_url(&format!("file_jobs/{job_ids}"))?;
-        let request = self.client.simple_request(url, Method::GET);
-        self.client.execute(request).await
+        self.describe_file_job_as(job_ids).await
     }
 
     /// 查询文件解压任务（类型化 [`FileUncompressJobDetail`]）
@@ -212,11 +209,7 @@ impl<'a> CiService<'a> {
         &self,
         job_ids: impl Into<String>,
     ) -> CosResult<CosResponse<DescribeFileUncompressJobResult>> {
-        let job_ids = job_ids.into();
-        ensure_non_empty_str(&job_ids, "job_ids")?;
-        let url = self.client.make_ci_url(&format!("file_jobs/{job_ids}"))?;
-        let request = self.client.simple_request(url, Method::GET);
-        self.client.execute(request).await
+        self.describe_file_job_as(job_ids).await
     }
 
     /// 查询文件打包任务（类型化 [`FileCompressJobDetail`]）
@@ -224,6 +217,16 @@ impl<'a> CiService<'a> {
         &self,
         job_ids: impl Into<String>,
     ) -> CosResult<CosResponse<DescribeFileCompressJobResult>> {
+        self.describe_file_job_as(job_ids).await
+    }
+
+    /// 以指定响应类型查询文件处理任务（`GET /file_jobs/{jobId}`）
+    ///
+    /// 供类型化 `describe_file_*_job` 复用；`R` 为对应 `Describe*JobResult`。
+    pub(crate) async fn describe_file_job_as<R: FromHttpResponse>(
+        &self,
+        job_ids: impl Into<String>,
+    ) -> CosResult<CosResponse<R>> {
         let job_ids = job_ids.into();
         ensure_non_empty_str(&job_ids, "job_ids")?;
         let url = self.client.make_ci_url(&format!("file_jobs/{job_ids}"))?;

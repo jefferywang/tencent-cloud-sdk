@@ -1,10 +1,68 @@
-//! 图片异步处理请求校验
+//! 图片处理请求校验（同步 + 异步）
 
 use crate::{
     CosError, CosResult, Validate,
-    ci::{CreateImageInspectJobRequest, CreatePicProcessJobRequest},
+    ci::{
+        AddImageStyleRequest, CreateImageInspectJobRequest, CreatePicProcessJobRequest,
+        CreatePicProcessTemplateRequest, DeleteImageStyleRequest, PicOperations,
+        PutImageSlimRequest, UpdatePicProcessQueueRequest,
+    },
     ensure_non_empty_str,
 };
+
+impl Validate for PicOperations {
+    fn validate(&self) -> CosResult<()> {
+        if self.rules.is_empty() {
+            return Err(CosError::InvalidParameter(
+                "PicOperations.rules must not be empty".into(),
+            ));
+        }
+        for (i, rule) in self.rules.iter().enumerate() {
+            ensure_non_empty_str(&rule.fileid, &format!("rules[{i}].fileid"))?;
+            ensure_non_empty_str(&rule.rule, &format!("rules[{i}].rule"))?;
+        }
+        Ok(())
+    }
+}
+
+impl Validate for AddImageStyleRequest {
+    fn validate(&self) -> CosResult<()> {
+        ensure_non_empty_str(&self.style_name, "StyleName")?;
+        ensure_non_empty_str(&self.style_body, "StyleBody")?;
+        Ok(())
+    }
+}
+
+impl Validate for DeleteImageStyleRequest {
+    fn validate(&self) -> CosResult<()> {
+        ensure_non_empty_str(&self.style_name, "StyleName")?;
+        Ok(())
+    }
+}
+
+impl Validate for PutImageSlimRequest {
+    fn validate(&self) -> CosResult<()> {
+        ensure_non_empty_str(&self.slim_mode, "SlimMode")?;
+        Ok(())
+    }
+}
+
+impl Validate for CreatePicProcessTemplateRequest {
+    fn validate(&self) -> CosResult<()> {
+        ensure_non_empty_str(&self.tag, "Tag")?;
+        ensure_non_empty_str(&self.name, "Name")?;
+        ensure_non_empty_str(&self.pic_process.process_rule, "ProcessRule")?;
+        Ok(())
+    }
+}
+
+impl Validate for UpdatePicProcessQueueRequest {
+    fn validate(&self) -> CosResult<()> {
+        ensure_non_empty_str(&self.name, "Name")?;
+        ensure_non_empty_str(&self.state, "State")?;
+        Ok(())
+    }
+}
 
 impl Validate for CreatePicProcessJobRequest {
     fn validate(&self) -> CosResult<()> {

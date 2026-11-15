@@ -1,10 +1,8 @@
 //! 媒体处理模板 API
 
-use http::Method;
-
 use super::super::CiService;
 use super::*;
-use crate::{CosRequest, CosResponse, CosResult, RequestParts, ensure_non_empty_str};
+use crate::{CosResponse, CosResult, Validate};
 
 impl<'a> CiService<'a> {
     // -----------------------------------------------------------------------
@@ -21,21 +19,8 @@ impl<'a> CiService<'a> {
         &self,
         req: CreateMediaTranscodeTemplateRequest,
     ) -> CosResult<CosResponse<CreateMediaTranscodeTemplateResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.name, "Name")?;
-        ensure_non_empty_str(&req.container.format, "Container.Format")?;
-
-        let url = self.client.make_ci_url("template")?;
-        let mut parts = RequestParts::default();
-        parts.set_xml_body(&req)?;
-        let request = CosRequest::builder()
-            .url(url)
-            .method(Method::POST)
-            .headers(parts.headers)
-            .query(parts.query)
-            .maybe_body(parts.body)
-            .build();
-        self.client.execute(request).await
+        req.validate()?;
+        self.post_template(req).await
     }
 
     /// 更新转码 / 极速高清 / Pro 模板（`PUT /template/{id}`）
@@ -46,25 +31,8 @@ impl<'a> CiService<'a> {
         template_id: impl Into<String>,
         req: CreateMediaTranscodeTemplateRequest,
     ) -> CosResult<CosResponse<CreateMediaTranscodeTemplateResult>> {
-        let template_id = template_id.into();
-        ensure_non_empty_str(&template_id, "template_id")?;
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.name, "Name")?;
-        ensure_non_empty_str(&req.container.format, "Container.Format")?;
-
-        let url = self
-            .client
-            .make_ci_url(&format!("template/{template_id}"))?;
-        let mut parts = RequestParts::default();
-        parts.set_xml_body(&req)?;
-        let request = CosRequest::builder()
-            .url(url)
-            .method(Method::PUT)
-            .headers(parts.headers)
-            .query(parts.query)
-            .maybe_body(parts.body)
-            .build();
-        self.client.execute(request).await
+        req.validate()?;
+        self.put_template(template_id, req).await
     }
 
     /// 创建拼接模板（`POST /template`，Tag=`Concat`）
@@ -74,9 +42,7 @@ impl<'a> CiService<'a> {
         &self,
         req: CreateMediaConcatTemplateRequest,
     ) -> CosResult<CosResponse<CreateMediaConcatTemplateResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.name, "Name")?;
-        ensure_non_empty_str(&req.concat_template.container.format, "Container.Format")?;
+        req.validate()?;
         self.post_template(req).await
     }
 
@@ -88,9 +54,7 @@ impl<'a> CiService<'a> {
         template_id: impl Into<String>,
         req: CreateMediaConcatTemplateRequest,
     ) -> CosResult<CosResponse<CreateMediaConcatTemplateResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.name, "Name")?;
-        ensure_non_empty_str(&req.concat_template.container.format, "Container.Format")?;
+        req.validate()?;
         self.put_template(template_id, req).await
     }
 
@@ -101,9 +65,7 @@ impl<'a> CiService<'a> {
         &self,
         req: CreateMediaVideoMontageTemplateRequest,
     ) -> CosResult<CosResponse<CreateMediaVideoMontageTemplateResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.name, "Name")?;
-        ensure_non_empty_str(&req.container.format, "Container.Format")?;
+        req.validate()?;
         self.post_template(req).await
     }
 
@@ -115,9 +77,7 @@ impl<'a> CiService<'a> {
         template_id: impl Into<String>,
         req: CreateMediaVideoMontageTemplateRequest,
     ) -> CosResult<CosResponse<CreateMediaVideoMontageTemplateResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.name, "Name")?;
-        ensure_non_empty_str(&req.container.format, "Container.Format")?;
+        req.validate()?;
         self.put_template(template_id, req).await
     }
 
@@ -128,9 +88,7 @@ impl<'a> CiService<'a> {
         &self,
         req: CreateMediaSnapshotTemplateRequest,
     ) -> CosResult<CosResponse<CreateMediaSnapshotTemplateResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.name, "Name")?;
-        ensure_non_empty_str(&req.snapshot.mode, "Snapshot.Mode")?;
+        req.validate()?;
         self.post_template(req).await
     }
 
@@ -142,9 +100,7 @@ impl<'a> CiService<'a> {
         template_id: impl Into<String>,
         req: CreateMediaSnapshotTemplateRequest,
     ) -> CosResult<CosResponse<CreateMediaSnapshotTemplateResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.name, "Name")?;
-        ensure_non_empty_str(&req.snapshot.mode, "Snapshot.Mode")?;
+        req.validate()?;
         self.put_template(template_id, req).await
     }
 
@@ -155,8 +111,7 @@ impl<'a> CiService<'a> {
         &self,
         req: CreateMediaVideoEnhanceTemplateRequest,
     ) -> CosResult<CosResponse<CreateMediaVideoEnhanceTemplateResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.name, "Name")?;
+        req.validate()?;
         self.post_template(req).await
     }
 
@@ -168,8 +123,7 @@ impl<'a> CiService<'a> {
         template_id: impl Into<String>,
         req: CreateMediaVideoEnhanceTemplateRequest,
     ) -> CosResult<CosResponse<CreateMediaVideoEnhanceTemplateResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.name, "Name")?;
+        req.validate()?;
         self.put_template(template_id, req).await
     }
 
@@ -180,9 +134,7 @@ impl<'a> CiService<'a> {
         &self,
         req: CreateMediaWatermarkTemplateRequest,
     ) -> CosResult<CosResponse<CreateMediaWatermarkTemplateResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.name, "Name")?;
-        ensure_non_empty_str(&req.watermark.r#type, "Watermark.Type")?;
+        req.validate()?;
         self.post_template(req).await
     }
 
@@ -194,9 +146,7 @@ impl<'a> CiService<'a> {
         template_id: impl Into<String>,
         req: CreateMediaWatermarkTemplateRequest,
     ) -> CosResult<CosResponse<CreateMediaWatermarkTemplateResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.name, "Name")?;
-        ensure_non_empty_str(&req.watermark.r#type, "Watermark.Type")?;
+        req.validate()?;
         self.put_template(template_id, req).await
     }
 
@@ -207,9 +157,7 @@ impl<'a> CiService<'a> {
         &self,
         req: CreateMediaAnimationTemplateRequest,
     ) -> CosResult<CosResponse<CreateMediaAnimationTemplateResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.name, "Name")?;
-        ensure_non_empty_str(&req.container.format, "Container.Format")?;
+        req.validate()?;
         self.post_template(req).await
     }
 
@@ -221,9 +169,7 @@ impl<'a> CiService<'a> {
         template_id: impl Into<String>,
         req: CreateMediaAnimationTemplateRequest,
     ) -> CosResult<CosResponse<CreateMediaAnimationTemplateResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.name, "Name")?;
-        ensure_non_empty_str(&req.container.format, "Container.Format")?;
+        req.validate()?;
         self.put_template(template_id, req).await
     }
 
@@ -234,8 +180,7 @@ impl<'a> CiService<'a> {
         &self,
         req: CreateMediaSmartCoverTemplateRequest,
     ) -> CosResult<CosResponse<CreateMediaSmartCoverTemplateResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.name, "Name")?;
+        req.validate()?;
         self.post_template(req).await
     }
 
@@ -247,8 +192,7 @@ impl<'a> CiService<'a> {
         template_id: impl Into<String>,
         req: CreateMediaSmartCoverTemplateRequest,
     ) -> CosResult<CosResponse<CreateMediaSmartCoverTemplateResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.name, "Name")?;
+        req.validate()?;
         self.put_template(template_id, req).await
     }
 }

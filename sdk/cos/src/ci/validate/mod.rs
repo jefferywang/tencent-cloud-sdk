@@ -11,6 +11,8 @@ mod image;
 mod image_process;
 mod inventory;
 mod live;
+mod media;
+mod media_template;
 mod text;
 mod video;
 mod virus;
@@ -518,5 +520,195 @@ mod tests {
             .size(101)
             .build();
         assert!(bad.validate().is_err());
+    }
+
+    #[test]
+    fn test_create_media_transcode_job_validate() {
+        use crate::ci::{
+            CiMediaOutput, CreateMediaTranscodeJobRequest, MediaProcessJobInput,
+            MediaTranscodeOperation,
+        };
+
+        let bad = CreateMediaTranscodeJobRequest {
+            tag: "Transcode".into(),
+            input: MediaProcessJobInput {
+                object: "a.mp4".into(),
+            },
+            operation: MediaTranscodeOperation::default(),
+            ..Default::default()
+        };
+        assert!(bad.validate().is_err());
+
+        let ok = CreateMediaTranscodeJobRequest {
+            tag: "Transcode".into(),
+            input: MediaProcessJobInput {
+                object: "a.mp4".into(),
+            },
+            operation: MediaTranscodeOperation {
+                template_id: Some("t1".into()),
+                output: Some(
+                    CiMediaOutput::builder()
+                        .region("ap-chongqing")
+                        .bucket("b-125")
+                        .object("out.mp4")
+                        .build(),
+                ),
+                ..Default::default()
+            },
+            ..Default::default()
+        };
+        assert!(ok.validate().is_ok());
+    }
+
+    #[test]
+    fn test_create_media_transcode_template_validate() {
+        use crate::ci::CreateMediaTranscodeTemplateRequest;
+
+        let ok = CreateMediaTranscodeTemplateRequest::new("hd", "mp4");
+        assert!(ok.validate().is_ok());
+
+        let bad = CreateMediaTranscodeTemplateRequest::new("", "mp4");
+        assert!(bad.validate().is_err());
+
+        let bad_fmt = CreateMediaTranscodeTemplateRequest::new("hd", "");
+        assert!(bad_fmt.validate().is_err());
+    }
+
+    #[test]
+    fn test_sync_ai_and_image_process_validate() {
+        use crate::ci::{
+            AiAnalysisConf, AiAnalysisContent, AiAnalysisInput, AiAnalysisMessage, AiAnalysisPart,
+            AiAnalysisRequest, AiImageCropOptions, AiImageRepairOptions, AiLicenseRecOptions,
+            CreatePicProcessTemplateRequest, FaceEffectOptions, GenerateQrcodeOptions,
+            PicOperationRule, PicOperations, PutImageSlimRequest,
+        };
+
+        let analysis_ok = AiAnalysisRequest {
+            conf: AiAnalysisConf {
+                r#type: "Description".into(),
+                ..Default::default()
+            },
+            input: AiAnalysisInput {
+                message: AiAnalysisMessage {
+                    content: AiAnalysisContent {
+                        part: vec![AiAnalysisPart {
+                            r#type: "Image".into(),
+                            object_key: Some("a.jpg".into()),
+                            ..Default::default()
+                        }],
+                    },
+                },
+            },
+        };
+        assert!(analysis_ok.validate().is_ok());
+        assert!(AiAnalysisRequest::default().validate().is_err());
+
+        assert!(
+            AiImageCropOptions {
+                width: 100,
+                height: 80,
+                ..Default::default()
+            }
+            .validate()
+            .is_ok()
+        );
+        assert!(AiImageCropOptions::default().validate().is_err());
+        assert!(
+            AiImageRepairOptions {
+                mask_pic: Some("abc".into()),
+                ..Default::default()
+            }
+            .validate()
+            .is_ok()
+        );
+        assert!(AiImageRepairOptions::default().validate().is_err());
+        assert!(
+            GenerateQrcodeOptions {
+                qrcode_content: "hello".into(),
+                ..Default::default()
+            }
+            .validate()
+            .is_ok()
+        );
+        assert!(FaceEffectOptions::default().validate().is_err());
+        assert!(
+            AiLicenseRecOptions {
+                card_type: "IDCard".into(),
+                ..Default::default()
+            }
+            .validate()
+            .is_ok()
+        );
+
+        let ops_ok = PicOperations {
+            rules: vec![PicOperationRule {
+                fileid: "/out.jpg".into(),
+                rule: "imageMogr2/thumbnail/!50p".into(),
+                ..Default::default()
+            }],
+            ..Default::default()
+        };
+        assert!(ops_ok.validate().is_ok());
+        assert!(PicOperations::default().validate().is_err());
+
+        assert!(
+            CreatePicProcessTemplateRequest::new("t", "imageMogr2/format/webp")
+                .validate()
+                .is_ok()
+        );
+        assert!(
+            CreatePicProcessTemplateRequest::new("", "imageMogr2/format/webp")
+                .validate()
+                .is_err()
+        );
+        assert!(
+            PutImageSlimRequest {
+                slim_mode: "API".into(),
+                ..Default::default()
+            }
+            .validate()
+            .is_ok()
+        );
+    }
+
+    #[test]
+    fn test_media_queue_and_dna_files_validate() {
+        use crate::ci::{DescribeDnaDbFilesOptions, UpdateMediaQueueRequest};
+
+        assert!(
+            UpdateMediaQueueRequest {
+                name: "q".into(),
+                state: "Active".into(),
+                ..Default::default()
+            }
+            .validate()
+            .is_ok()
+        );
+        assert!(
+            UpdateMediaQueueRequest {
+                name: "".into(),
+                state: "Active".into(),
+                ..Default::default()
+            }
+            .validate()
+            .is_err()
+        );
+
+        assert!(
+            DescribeDnaDbFilesOptions {
+                dna_db_id: "db1".into(),
+                ..Default::default()
+            }
+            .validate()
+            .is_ok()
+        );
+        assert!(
+            DescribeDnaDbFilesOptions {
+                dna_db_id: "".into(),
+                ..Default::default()
+            }
+            .validate()
+            .is_err()
+        );
     }
 }
