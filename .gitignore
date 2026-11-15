@@ -4,3 +4,5 @@ tarpaulin-report.html
 /.cargo/
 /.vscode/
 .envrc
+.tmp/
+.tmp-*
