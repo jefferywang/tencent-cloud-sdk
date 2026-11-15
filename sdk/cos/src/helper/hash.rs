@@ -11,12 +11,6 @@ pub(crate) fn hmac_sha1(key: &[u8], message: &[u8]) -> Vec<u8> {
     mac.finalize().into_bytes().to_vec()
 }
 
-/// HMAC-SHA1 签名并返回 Base64 编码
-#[allow(dead_code)]
-pub(crate) fn hmac_sha1_base64(key: &[u8], message: &[u8]) -> String {
-    base64::engine::general_purpose::STANDARD.encode(hmac_sha1(key, message))
-}
-
 /// 计算 HMAC-SHA1 并返回十六进制字符串
 pub(crate) fn hmac_sha1_hex(key: &[u8], message: &[u8]) -> String {
     hex::encode(hmac_sha1(key, message))
@@ -51,14 +45,6 @@ mod tests {
     fn test_sha1_hex() {
         let result = sha1_hex(b"hello");
         assert_eq!(result, "aaf4c61ddcc5e8a2dabede0f3b482cd9aea9434d");
-    }
-
-    #[test]
-    fn test_hmac_sha1_base64() {
-        let result = hmac_sha1_base64(b"key", b"message");
-        assert!(!result.is_empty());
-        // HmacSHA1 产生 20 字节，Base64 编码后 28 字符
-        assert_eq!(result.len(), 28);
     }
 
     #[test]

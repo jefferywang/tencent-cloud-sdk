@@ -1,0 +1,455 @@
+//! CI 请求校验
+
+mod audio;
+mod document;
+mod helpers;
+mod image;
+mod inventory;
+mod live;
+mod text;
+mod video;
+mod virus;
+mod webpage;
+mod workflow;
+
+pub(crate) use helpers::validate_video_auditing_job_ids;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::Validate;
+    use crate::ci::{
+        AuditImageOptions, CreateInventoryTriggerJobRequest, CreateMediaWorkflowRequest,
+        CreateVirusJobConf, CreateVirusJobInput, CreateVirusJobRequest, DescribeMediaJobsOptions,
+        InventoryTriggerInput, InventoryTriggerJobParam, InventoryTriggerOperation, MediaWorkflow,
+        MediaWorkflowNode, MediaWorkflowNodeInput, MediaWorkflowTopology,
+        ReportImageAuditingBadCaseRequest, XmlNameMap,
+    };
+
+    #[test]
+    fn test_create_virus_job_validate() {
+        let ok = CreateVirusJobRequest::builder()
+            .input(CreateVirusJobInput::builder().object("a.doc").build())
+            .conf(CreateVirusJobConf::virus())
+            .build();
+        assert!(ok.validate().is_ok());
+
+        let both = CreateVirusJobRequest::builder()
+            .input(
+                CreateVirusJobInput::builder()
+                    .object("a.doc")
+                    .url("http://example.com/a.doc")
+                    .build(),
+            )
+            .conf(CreateVirusJobConf::virus())
+            .build();
+        assert!(both.validate().is_err());
+
+        let neither = CreateVirusJobRequest::builder()
+            .input(CreateVirusJobInput::builder().build())
+            .conf(CreateVirusJobConf::virus())
+            .build();
+        assert!(neither.validate().is_err());
+    }
+
+    #[test]
+    fn test_create_media_workflow_validate() {
+        let mut deps = XmlNameMap::new();
+        deps.insert("Start", "End".into());
+        let mut nodes = XmlNameMap::new();
+        nodes.insert(
+            "Start",
+            MediaWorkflowNode::builder()
+                .r#type("Start")
+                .input(
+                    MediaWorkflowNodeInput::builder()
+                        .object_prefix("in/")
+                        .build(),
+                )
+                .build(),
+        );
+        let ok = CreateMediaWorkflowRequest::builder()
+            .media_workflow(
+                MediaWorkflow::builder()
+                    .name("wf")
+                    .topology(MediaWorkflowTopology {
+                        dependencies: deps,
+                        nodes,
+                    })
+                    .build(),
+            )
+            .build();
+        assert!(ok.validate().is_ok());
+
+        let empty = CreateMediaWorkflowRequest::builder()
+            .media_workflow(
+                MediaWorkflow::builder()
+                    .name("wf")
+                    .topology(MediaWorkflowTopology::default())
+                    .build(),
+            )
+            .build();
+        assert!(empty.validate().is_err());
+    }
+
+    #[test]
+    fn test_inventory_trigger_validate() {
+        let job = CreateInventoryTriggerJobRequest::builder()
+            .name("demo")
+            .r#type("Job")
+            .input(InventoryTriggerInput::builder().prefix("a/").build())
+            .operation(
+                InventoryTriggerOperation::builder()
+                    .tag("Transcode")
+                    .job_param(
+                        InventoryTriggerJobParam::builder()
+                            .template_id("t1")
+                            .build(),
+                    )
+                    .build(),
+            )
+            .build();
+        assert!(job.validate().is_ok());
+
+        let wf = CreateInventoryTriggerJobRequest::builder()
+            .name("demo")
+            .r#type("Workflow")
+            .input(InventoryTriggerInput::builder().prefix("a/").build())
+            .operation(
+                InventoryTriggerOperation::builder()
+                    .workflow_ids("w1")
+                    .build(),
+            )
+            .build();
+        assert!(wf.validate().is_ok());
+
+        let bad = CreateInventoryTriggerJobRequest::builder()
+            .name("demo")
+            .r#type("Job")
+            .input(InventoryTriggerInput::builder().build())
+            .operation(
+                InventoryTriggerOperation::builder()
+                    .tag("Transcode")
+                    .build(),
+            )
+            .build();
+        assert!(bad.validate().is_err());
+    }
+
+    #[test]
+    fn test_audit_image_validate() {
+        let ok = AuditImageOptions::builder()
+            .object_key("a.jpg")
+            .async_mode(0)
+            .build();
+        assert!(ok.validate().is_ok());
+
+        let url_only = AuditImageOptions::builder()
+            .detect_url("https://example.com/a.jpg")
+            .build();
+        assert!(url_only.validate().is_ok());
+
+        assert!(AuditImageOptions::default().validate().is_err());
+
+        let bad_callback = AuditImageOptions::builder()
+            .object_key("a.jpg")
+            .callback("ftp://example.com")
+            .build();
+        assert!(bad_callback.validate().is_err());
+    }
+
+    #[test]
+    fn test_report_image_bad_case_validate() {
+        let ok = ReportImageAuditingBadCaseRequest::builder()
+            .content_type(2)
+            .url("https://example.com/a.jpg")
+            .label("Porn")
+            .suggested_label("Normal")
+            .build();
+        assert!(ok.validate().is_ok());
+
+        let bad = ReportImageAuditingBadCaseRequest::builder()
+            .content_type(1)
+            .url("https://example.com/a.jpg")
+            .label("Porn")
+            .suggested_label("Normal")
+            .build();
+        assert!(bad.validate().is_err());
+    }
+
+    #[test]
+    fn test_create_video_auditing_job_validate() {
+        use crate::ci::{
+            CreateVideoAuditingJobRequest, VideoAuditingConf, VideoAuditingInput,
+            VideoAuditingSnapshot,
+        };
+
+        let ok = CreateVideoAuditingJobRequest::builder()
+            .input(VideoAuditingInput::builder().object("a.mp4").build())
+            .conf(
+                VideoAuditingConf::builder()
+                    .snapshot(VideoAuditingSnapshot::builder().count(10).build())
+                    .callback("https://callback.example.com/")
+                    .build(),
+            )
+            .build();
+        assert!(ok.validate().is_ok());
+
+        let both = CreateVideoAuditingJobRequest::builder()
+            .input(
+                VideoAuditingInput::builder()
+                    .object("a.mp4")
+                    .url("https://example.com/a.mp4")
+                    .build(),
+            )
+            .conf(
+                VideoAuditingConf::builder()
+                    .snapshot(VideoAuditingSnapshot::builder().count(10).build())
+                    .build(),
+            )
+            .build();
+        assert!(both.validate().is_err());
+
+        let bad_count = CreateVideoAuditingJobRequest::builder()
+            .input(VideoAuditingInput::builder().object("a.mp4").build())
+            .conf(
+                VideoAuditingConf::builder()
+                    .snapshot(VideoAuditingSnapshot::builder().count(0).build())
+                    .build(),
+            )
+            .build();
+        assert!(bad_count.validate().is_err());
+
+        assert!(validate_video_auditing_job_ids("a,b,c").is_ok());
+        assert!(validate_video_auditing_job_ids("").is_err());
+        assert!(validate_video_auditing_job_ids(&["x"; 11].join(",")).is_err());
+    }
+
+    #[test]
+    fn test_create_live_auditing_job_validate() {
+        use crate::ci::{CreateLiveAuditingJobRequest, LiveAuditingConf, LiveAuditingInput};
+
+        let ok = CreateLiveAuditingJobRequest::builder()
+            .input(
+                LiveAuditingInput::builder()
+                    .url("rtmp://example.com/live/123")
+                    .build(),
+            )
+            .conf(
+                LiveAuditingConf::builder()
+                    .biz_type("biz")
+                    .callback("https://callback.example.com/")
+                    .callback_type(1)
+                    .build(),
+            )
+            .build();
+        assert!(ok.validate().is_ok());
+
+        let empty_url = CreateLiveAuditingJobRequest::builder()
+            .input(LiveAuditingInput::builder().url("").build())
+            .conf(LiveAuditingConf::builder().biz_type("biz").build())
+            .build();
+        assert!(empty_url.validate().is_err());
+
+        let empty_biz = CreateLiveAuditingJobRequest::builder()
+            .input(
+                LiveAuditingInput::builder()
+                    .url("rtmp://example.com/live/123")
+                    .build(),
+            )
+            .conf(LiveAuditingConf::builder().biz_type("").build())
+            .build();
+        assert!(empty_biz.validate().is_err());
+
+        let bad_type = CreateLiveAuditingJobRequest::builder()
+            .r#type("video")
+            .input(
+                LiveAuditingInput::builder()
+                    .url("rtmp://example.com/live/123")
+                    .build(),
+            )
+            .conf(LiveAuditingConf::builder().biz_type("biz").build())
+            .build();
+        assert!(bad_type.validate().is_err());
+    }
+
+    #[test]
+    fn test_create_audio_auditing_job_validate() {
+        use crate::ci::{AudioAuditingConf, AudioAuditingInput, CreateAudioAuditingJobRequest};
+
+        let ok = CreateAudioAuditingJobRequest::builder()
+            .input(AudioAuditingInput::builder().object("a.mp3").build())
+            .conf(
+                AudioAuditingConf::builder()
+                    .callback("https://callback.example.com/")
+                    .callback_type(1)
+                    .build(),
+            )
+            .build();
+        assert!(ok.validate().is_ok());
+
+        let both = CreateAudioAuditingJobRequest::builder()
+            .input(
+                AudioAuditingInput::builder()
+                    .object("a.mp3")
+                    .url("https://example.com/a.mp3")
+                    .build(),
+            )
+            .build();
+        assert!(both.validate().is_err());
+
+        let bad_callback = CreateAudioAuditingJobRequest::builder()
+            .input(AudioAuditingInput::builder().object("a.mp3").build())
+            .conf(
+                AudioAuditingConf::builder()
+                    .callback("ftp://callback.example.com/")
+                    .build(),
+            )
+            .build();
+        assert!(bad_callback.validate().is_err());
+    }
+
+    #[test]
+    fn test_text_auditing_validate() {
+        use crate::ci::{
+            AuditTextInput, AuditTextRequest, CreateTextAuditingJobRequest,
+            ReportTextAuditingBadCaseRequest, TextAuditingInput, TextAuditingJobConf,
+        };
+
+        let ok = AuditTextRequest::builder()
+            .input(AuditTextInput::builder().content("aGVsbG8=").build())
+            .build();
+        assert!(ok.validate().is_ok());
+        assert!(AuditTextRequest::default().validate().is_err());
+
+        let job_ok = CreateTextAuditingJobRequest::builder()
+            .input(TextAuditingInput::builder().object("a.txt").build())
+            .conf(
+                TextAuditingJobConf::builder()
+                    .callback("https://callback.example.com/")
+                    .build(),
+            )
+            .build();
+        assert!(job_ok.validate().is_ok());
+
+        let both = CreateTextAuditingJobRequest::builder()
+            .input(
+                TextAuditingInput::builder()
+                    .object("a.txt")
+                    .url("https://example.com/a.txt")
+                    .build(),
+            )
+            .build();
+        assert!(both.validate().is_err());
+
+        let report_ok = ReportTextAuditingBadCaseRequest::builder()
+            .content_type(1)
+            .text("aGVsbG8=")
+            .label("Porn")
+            .suggested_label("Normal")
+            .build();
+        assert!(report_ok.validate().is_ok());
+
+        let report_bad = ReportTextAuditingBadCaseRequest::builder()
+            .content_type(2)
+            .text("aGVsbG8=")
+            .label("Porn")
+            .suggested_label("Normal")
+            .build();
+        assert!(report_bad.validate().is_err());
+    }
+
+    #[test]
+    fn test_create_document_auditing_job_validate() {
+        use crate::ci::{
+            CreateDocumentAuditingJobRequest, DocumentAuditingConf, DocumentAuditingInput,
+        };
+
+        let ok = CreateDocumentAuditingJobRequest::builder()
+            .input(DocumentAuditingInput::builder().object("a.doc").build())
+            .conf(
+                DocumentAuditingConf::builder()
+                    .callback("https://callback.example.com/")
+                    .callback_type(1)
+                    .build(),
+            )
+            .build();
+        assert!(ok.validate().is_ok());
+
+        let both = CreateDocumentAuditingJobRequest::builder()
+            .input(
+                DocumentAuditingInput::builder()
+                    .object("a.doc")
+                    .url("https://example.com/a.doc")
+                    .build(),
+            )
+            .build();
+        assert!(both.validate().is_err());
+
+        let bad_callback = CreateDocumentAuditingJobRequest::builder()
+            .input(DocumentAuditingInput::builder().object("a.doc").build())
+            .conf(
+                DocumentAuditingConf::builder()
+                    .callback("ftp://callback.example.com/")
+                    .build(),
+            )
+            .build();
+        assert!(bad_callback.validate().is_err());
+    }
+
+    #[test]
+    fn test_create_webpage_auditing_job_validate() {
+        use crate::ci::{
+            CreateWebpageAuditingJobRequest, WebpageAuditingConf, WebpageAuditingInput,
+        };
+
+        let ok = CreateWebpageAuditingJobRequest::builder()
+            .input(
+                WebpageAuditingInput::builder()
+                    .url("https://example.com/")
+                    .build(),
+            )
+            .conf(
+                WebpageAuditingConf::builder()
+                    .callback("https://callback.example.com/")
+                    .return_highlight_html(true)
+                    .build(),
+            )
+            .build();
+        assert!(ok.validate().is_ok());
+
+        let empty_url = CreateWebpageAuditingJobRequest::builder()
+            .input(WebpageAuditingInput::builder().url("").build())
+            .build();
+        assert!(empty_url.validate().is_err());
+
+        let bad_callback = CreateWebpageAuditingJobRequest::builder()
+            .input(
+                WebpageAuditingInput::builder()
+                    .url("https://example.com/")
+                    .build(),
+            )
+            .conf(
+                WebpageAuditingConf::builder()
+                    .callback("ftp://callback.example.com/")
+                    .build(),
+            )
+            .build();
+        assert!(bad_callback.validate().is_err());
+    }
+
+    #[test]
+    fn test_describe_media_jobs_validate() {
+        let ok = DescribeMediaJobsOptions::builder()
+            .tag("Transcode")
+            .size(10)
+            .build();
+        assert!(ok.validate().is_ok());
+
+        let bad = DescribeMediaJobsOptions::builder()
+            .tag("Transcode")
+            .size(101)
+            .build();
+        assert!(bad.validate().is_err());
+    }
+}

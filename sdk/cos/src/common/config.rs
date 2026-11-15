@@ -28,11 +28,12 @@ pub struct CosConfig {
     ///   [`put_file`](crate::ObjectService::put_file) /
     ///   [`post`](crate::ObjectService::post)
     /// - [`ObjectService::upload_part`](crate::ObjectService::upload_part)
-    /// - [`ObjectService::get_to_file`](crate::ObjectService::get_to_file)
-    ///   （带 `Range` 时跳过，因部分内容无法与整对象 CRC 比对）
-    ///
-    /// 原始 [`ObjectService::get`](crate::ObjectService::get) 返回未消费的
-    /// `Response`，由调用方自行读 body，SDK 不自动校验。
+    /// - [`ObjectService::complete_multipart_upload`](crate::ObjectService::complete_multipart_upload)
+    ///   （各 [`CompletedPart`](crate::object::CompletedPart) 需带齐 CRC / size）
+    /// - [`ObjectService::get`](crate::ObjectService::get) /
+    ///   [`get_to_file`](crate::ObjectService::get_to_file)
+    ///   （带 `Range` 时跳过，因部分内容无法与整对象 CRC 比对；`get` 需通过
+    ///   [`ObjectGetResponse`](crate::object::ObjectGetResponse) 的 `bytes`/`text`/`write_to` 消费）
     #[builder(default = true)]
     pub enable_crc: bool,
 

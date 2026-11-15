@@ -475,22 +475,22 @@ mod tests {
             )
             .operation(Operation::put_object_copy(
                 CosPutObjectCopy::builder()
-                    .target_resource(
-                        "qcs::cos:ap-guangzhou:uid/1250000000:dest-1250000000",
-                    )
+                    .target_resource("qcs::cos:ap-guangzhou:uid/1250000000:dest-1250000000")
                     .access_control_directive("Replaced")
                     .canned_access_control_list("private")
                     .access_control_grants(AccessControlGrants {
-                        grants: vec![CosGrant::builder()
-                            .grantee(
-                                BatchGrantee::builder()
-                                    .identifier("qcs::cam::uin/100000000001:uin/100000000001")
-                                    .type_identifier("ID")
-                                    .display_name("owner")
-                                    .build(),
-                            )
-                            .permission("FULL_CONTROL")
-                            .build()],
+                        grants: vec![
+                            CosGrant::builder()
+                                .grantee(
+                                    BatchGrantee::builder()
+                                        .identifier("qcs::cam::uin/100000000001:uin/100000000001")
+                                        .type_identifier("ID")
+                                        .display_name("owner")
+                                        .build(),
+                                )
+                                .permission("FULL_CONTROL")
+                                .build(),
+                        ],
                     })
                     .prefix_replace(true)
                     .resources_prefix("pic/")
@@ -502,10 +502,12 @@ mod tests {
                             .cache_control("max-age=3600")
                             .sse_algorithm("AES256")
                             .user_metadata(UserMetadataList {
-                                member: vec![MetadataEntry::builder()
-                                    .key("x-cos-meta-source")
-                                    .value("batch")
-                                    .build()],
+                                member: vec![
+                                    MetadataEntry::builder()
+                                        .key("x-cos-meta-source")
+                                        .value("batch")
+                                        .build(),
+                                ],
                             })
                             .build(),
                     )

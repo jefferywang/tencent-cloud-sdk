@@ -4,19 +4,14 @@
 //! - 删除：<https://cloud.tencent.com/document/product/436/121194>
 //! - 查询：<https://cloud.tencent.com/document/product/436/121195>
 
-use bon::Builder;
-use tencent_cloud_cos_derive::CosOptions;
+use super::CiService;
 use crate::{
-    FromHttpResponse,
-    CosRequest,
-    CosResponse,
-    CosResult,
-    RequestParts,
-    Validate,
+    CosRequest, CosResponse, CosResult, FromHttpResponse, RequestParts, Validate,
     ensure_non_empty_str,
 };
+use bon::Builder;
 use http::Method;
-use super::CiService;
+use tencent_cloud_cos_derive::CosOptions;
 
 /// 查询模板选项
 #[derive(Debug, Clone, Default, Builder, CosOptions)]
@@ -127,7 +122,6 @@ pub struct DeleteMediaTemplateResult {
 }
 
 impl<'a> CiService<'a> {
-
     // -----------------------------------------------------------------------
     // 媒体模板
     // -----------------------------------------------------------------------
@@ -148,7 +142,6 @@ impl<'a> CiService<'a> {
         let request = self.client.simple_request(url, Method::DELETE);
         self.client.execute(request).await
     }
-
 
     /// 查询媒体模板
     ///
@@ -171,7 +164,6 @@ impl<'a> CiService<'a> {
             .build();
         self.client.execute(request).await
     }
-
 }
 
 #[cfg(test)]

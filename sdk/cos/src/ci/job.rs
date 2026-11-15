@@ -5,20 +5,15 @@
 //! - 查询指定任务：<https://cloud.tencent.com/document/product/436/120621>
 //! - 任务列表：<https://cloud.tencent.com/document/product/436/120622>
 
-use bon::Builder;
-use tencent_cloud_cos_derive::CosOptions;
+use super::CiService;
+use super::shared::{CallBackMqConfig, CiMediaOutput};
 use crate::{
-    FromHttpResponse,
-    CosRequest,
-    CosResponse,
-    CosResult,
-    RequestParts,
-    Validate,
+    CosRequest, CosResponse, CosResult, FromHttpResponse, RequestParts, Validate,
     ensure_non_empty_str,
 };
-use super::shared::{CallBackMqConfig, CiMediaOutput};
+use bon::Builder;
 use http::Method;
-use super::CiService;
+use tencent_cloud_cos_derive::CosOptions;
 
 /// 拉取媒体任务列表选项
 ///
@@ -230,7 +225,6 @@ pub struct DescribeMediaJobsResult {
 }
 
 impl<'a> CiService<'a> {
-
     // -----------------------------------------------------------------------
     // 媒体任务
     // -----------------------------------------------------------------------
@@ -254,7 +248,6 @@ impl<'a> CiService<'a> {
         self.client.execute(request).await
     }
 
-
     /// 查询指定媒体任务（最多 10 个同类型 JobId，逗号分隔）
     ///
     /// 官方文档：<https://cloud.tencent.com/document/product/436/120621>
@@ -269,7 +262,6 @@ impl<'a> CiService<'a> {
         let request = self.client.simple_request(url, Method::GET);
         self.client.execute(request).await
     }
-
 
     /// 获取符合条件的媒体任务列表
     ///
@@ -290,7 +282,6 @@ impl<'a> CiService<'a> {
             .build();
         self.client.execute(request).await
     }
-
 }
 
 #[cfg(test)]

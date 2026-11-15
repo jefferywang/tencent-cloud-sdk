@@ -29,7 +29,7 @@
 //!     .put("hello.txt", b"hello cos".as_slice(), None)
 //!     .await?;
 //!
-//! // 下载对象（返回原始 `reqwest::Response`，可自行读 body）
+//! // 下载对象（enable_crc 时 `bytes`/`text` 会校验 CRC64）
 //! let resp = client.object().get("hello.txt", None).await?;
 //! let _bytes = resp.bytes().await?;
 //! # Ok(())
@@ -75,4 +75,4 @@ pub(crate) mod telemetry;
 pub use client::{CosClient, CosClientBuilder, CredentialHandle};
 pub use common::*;
 pub use error::*;
-pub use helper::decode_uri_component;
+pub use helper::{decode_uri_component, format_range};

@@ -41,7 +41,7 @@
 //!     .await?;
 //!
 //! let resp = client.object().get("hello.txt", None).await?;
-//! let _bytes = resp.bytes().await?;
+//! let _bytes = resp.bytes().await?; // enable_crc 时自动校验 CRC64
 //! # Ok(())
 //! # }
 //! ```
@@ -50,12 +50,14 @@
 
 mod acl;
 mod api;
+mod get_response;
 mod multipart;
 mod return_body;
 mod select;
 mod types;
 mod validate;
 
+pub use get_response::*;
 pub use multipart::*;
 pub use return_body::*;
 pub use select::*;

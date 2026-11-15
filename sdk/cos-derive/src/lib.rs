@@ -467,7 +467,7 @@ fn field_stmt(field: &Field, location: &Location) -> Option<TokenStream2> {
         },
         Location::Body(BodyKind::Xml) => quote! { parts.set_xml_body(__value)?; },
         Location::Body(BodyKind::Raw) => quote! {
-            parts.set_raw_body(::core::clone::Clone::clone(__value))?;
+            parts.set_body(::core::clone::Clone::clone(__value))?;
         },
         Location::Flatten => quote! { crate::RequestOptions::apply(__value, parts)?; },
         Location::Skip => return None,

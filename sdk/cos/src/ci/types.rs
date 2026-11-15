@@ -1,19 +1,13 @@
 //! 数据万象（CI）请求 / 响应类型
 
-use bon::Builder;
-use serde::{Deserialize, Serialize};
-use crate::{
-    FromHttpResponse,
-    CosRequest,
-    CosResponse,
-    CosResult,
-    RequestParts,
-    Validate,
-    ensure_non_empty_str,
-    helper::md5_base64,
-};
-use http::Method;
 use super::CiService;
+use crate::{
+    CosRequest, CosResponse, CosResult, FromHttpResponse, RequestParts, Validate,
+    ensure_non_empty_str, helper::md5_base64,
+};
+use bon::Builder;
+use http::Method;
+use serde::{Deserialize, Serialize};
 
 /// 提交病毒检测任务请求体
 ///
@@ -184,7 +178,6 @@ impl<'a> CiService<'a> {
         self.client.execute(request).await
     }
 
-
     /// 查询病毒检测任务结果
     ///
     /// 对应 CI API: 查询病毒检测任务结果
@@ -201,7 +194,6 @@ impl<'a> CiService<'a> {
         let request = self.client.simple_request(url, Method::GET);
         self.client.execute(request).await
     }
-
 }
 
 #[cfg(test)]

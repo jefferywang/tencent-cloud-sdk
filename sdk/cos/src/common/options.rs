@@ -108,17 +108,9 @@ impl RequestParts {
         Ok(())
     }
 
-    /// 直接作为请求体
-    ///
-    /// 由 `CosOptions` 对 `#[cos(body = "raw")]` 生成调用；当前生产类型未使用该标注，
-    /// 仅单测覆盖，故保留 `allow` 避免 lib 编译告警。
-    #[allow(dead_code)]
-    pub(crate) fn set_raw_body(&mut self, value: impl Into<Bytes>) -> CosResult<()> {
-        self.set_body(value.into())
-    }
-
-    /// 请求体只能设置一次（`flatten` 嵌套时可能在运行时重复设置）
-    fn set_body(&mut self, body: Bytes) -> CosResult<()> {
+    /// 直接作为请求体（由 `CosOptions` 对 `#[cos(body = "raw")]` 生成调用）
+    pub(crate) fn set_body(&mut self, body: impl Into<Bytes>) -> CosResult<()> {
+        let body = body.into();
         if self.body.is_some() {
             return Err(CosError::Internal(
                 "request body is set more than once".into(),
@@ -164,8 +156,7 @@ mod tests {
         #[cos(flatten)]
         inner: Option<Inner>,
         #[cos(skip)]
-        #[allow(dead_code)]
-        ignored: String,
+        _ignored: String,
     }
 
     #[derive(CosOptions)]
@@ -194,7 +185,7 @@ mod tests {
                 acl: Some("private".into()),
                 inner: Some(1),
             }),
-            ignored: "ignored".into(),
+            _ignored: "ignored".into(),
         }
     }
 
@@ -235,7 +226,7 @@ mod tests {
             marker: None,
             config: None,
             inner: None,
-            ignored: String::new(),
+            _ignored: String::new(),
         };
         let parts = RequestParts::from_options(Some(&demo))?;
         assert_eq!(parts.headers.len(), 1);

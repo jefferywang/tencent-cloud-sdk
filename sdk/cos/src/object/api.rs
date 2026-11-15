@@ -1,20 +1,16 @@
 use std::path::Path;
 
 use bytes::Bytes;
-use futures_util::StreamExt;
 use http::Method;
-use reqwest::Response;
-use tokio::io::AsyncWriteExt;
 use url::Url;
 
 use crate::{
-    CosError, CosRequest, CosResponse, CosResult, FromResponseHeaders, RequestParts, ResponseMeta,
-    Validate, build_post_object_auth, ensure_success,
-    helper::{Crc64Hasher, cal_crc64, cal_crc64_file, md5_base64, verify_crc64},
+    CosError, CosRequest, CosResponse, CosResult, RequestParts, Validate, build_post_object_auth,
+    helper::{cal_crc64, cal_crc64_file, md5_base64, verify_crc64},
     object::{
         CopyObjectResult, DeleteMultipleObjectsRequest, DeleteMultipleObjectsResult,
-        ObjectCopyOptions, ObjectDeleteResponse, ObjectGetOptions, ObjectHeadOptions,
-        ObjectHeadResponse, ObjectPutOptions, ObjectPutResponse, ObjectService,
+        ObjectCopyOptions, ObjectDeleteResponse, ObjectGetOptions, ObjectGetResponse,
+        ObjectHeadOptions, ObjectHeadResponse, ObjectPutOptions, ObjectPutResponse, ObjectService,
         OptionsObjectOptions, OptionsObjectResponse, PostObjectOptions, PostObjectResponse,
         RestoreObjectRequest,
     },
@@ -27,17 +23,24 @@ impl<'a> ObjectService<'a> {
     ///
     /// 官方文档: <https://cloud.tencent.com/document/product/436/7753>
     ///
-    /// 返回完整的 HTTP 响应，调用方可以流式读取 body
+    /// 返回 [`ObjectGetResponse`]。当 [`CosConfig::enable_crc`](crate::CosConfig::enable_crc)
+    /// 为 `true` 且未使用 `Range` 时，通过
+    /// [`bytes`](ObjectGetResponse::bytes) / [`text`](ObjectGetResponse::text) /
+    /// [`write_to`](ObjectGetResponse::write_to) 消费 body 会校验 CRC64。
     pub async fn get(
         &self,
         key: impl Into<String>,
         opt: Option<ObjectGetOptions>,
-    ) -> CosResult<Response> {
+    ) -> CosResult<ObjectGetResponse> {
+        let has_range = opt.as_ref().and_then(|o| o.range.as_ref()).is_some();
+        let enable_crc = self.client.config.enable_crc && !has_range;
+
         let url = self.client.make_bucket_url(&key.into())?;
         let request = self.client.build_request(url, Method::GET, opt.as_ref())?;
 
         let resp = self.client.send(&request).await?;
-        ensure_success(resp).await
+        let resp = crate::ensure_success(resp).await?;
+        Ok(ObjectGetResponse::new(resp, enable_crc))
     }
 
     /// 下载对象到本地文件（流式写入）
@@ -52,43 +55,14 @@ impl<'a> ObjectService<'a> {
         local_path: impl AsRef<Path>,
         opt: Option<ObjectGetOptions>,
     ) -> CosResult<CosResponse<()>> {
-        let has_range = opt
-            .as_ref()
-            .and_then(|o| o.range.as_ref())
-            .is_some();
         let resp = self.get(key, opt).await?;
         let status_code = resp.status().as_u16();
         let resp_headers = resp.headers().clone();
 
-        let enable_crc = self.client.config.enable_crc && !has_range;
-        let server_crc = if enable_crc {
-            ResponseMeta::from_headers(&resp_headers)?.crc64
-        } else {
-            None
-        };
-        let mut hasher = if enable_crc && server_crc.is_some() {
-            Some(Crc64Hasher::new())
-        } else {
-            None
-        };
-
-        // 流式写入文件（可选边写边算 CRC）
         let mut file = tokio::fs::File::create(local_path.as_ref())
             .await
             .map_err(CosError::Io)?;
-        let mut stream = resp.bytes_stream();
-        while let Some(chunk) = stream.next().await {
-            let chunk = chunk.map_err(CosError::Http)?;
-            if let Some(hasher) = hasher.as_mut() {
-                hasher.update(&chunk);
-            }
-            file.write_all(&chunk).await.map_err(CosError::Io)?;
-        }
-        file.flush().await.map_err(CosError::Io)?;
-
-        if let Some(hasher) = hasher {
-            verify_crc64(true, server_crc, hasher.finalize())?;
-        }
+        resp.write_to(&mut file).await?;
 
         CosResponse::from_header_map(status_code, &resp_headers)
     }

@@ -55,7 +55,9 @@ async fn download_range_object() -> Result<()> {
     common::init_tracing();
     let client = common::get_client()?;
 
-    let opt = ObjectGetOptions::builder().range("bytes=11-21").build();
+    let opt = ObjectGetOptions::builder()
+        .range(tencent_cloud_cos::format_range(11, Some(21)))
+        .build();
     let ret = client
         .object()
         .get("/example/range_test.txt", Some(opt))

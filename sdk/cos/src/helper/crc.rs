@@ -45,11 +45,7 @@ impl Crc64Hasher {
 /// - `enable == false`：跳过
 /// - 服务端未返回 CRC（旧对象等）：跳过，与官方 SDK 行为一致
 /// - 不一致：返回 [`CosError::CrcMismatch`]（`expected` 为服务端值，`actual` 为本地值）
-pub(crate) fn verify_crc64(
-    enable: bool,
-    server_crc: Option<u64>,
-    local_crc: u64,
-) -> CosResult<()> {
+pub(crate) fn verify_crc64(enable: bool, server_crc: Option<u64>, local_crc: u64) -> CosResult<()> {
     if !enable {
         return Ok(());
     }
@@ -83,8 +79,8 @@ pub async fn cal_crc64_file(path: impl AsRef<std::path::Path>) -> std::io::Resul
 /// 合并两个 CRC64 值（适用于 CRC64-ECMA 反射算法）
 ///
 /// crc1 是前一段数据的 CRC64，crc2 是后一段数据的 CRC64，len2 是后一段数据的长度。
-/// 预留给分片上传合并整对象 CRC 校验；当前低层 API 未调用，故保留 `allow`。
-#[allow(dead_code)]
+/// 用于 [`ObjectService::complete_multipart_upload`](crate::ObjectService::complete_multipart_upload)
+/// 合并各分块 CRC 后与整对象响应头比对。
 pub fn crc64_combine(crc1: u64, crc2: u64, len2: u64) -> u64 {
     if len2 == 0 {
         return crc1;
