@@ -36,6 +36,24 @@ pub struct CiMediaOutput {
     #[builder(into)]
     #[serde(rename = "AuObject", default, skip_serializing_if = "Option::is_none")]
     pub au_object: Option<String>,
+
+    /// Bass 声结果对象键（人声分离 MusicMode）
+    #[builder(into)]
+    #[serde(
+        rename = "BassObject",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub bass_object: Option<String>,
+
+    /// 鼓声结果对象键（人声分离 MusicMode）
+    #[builder(into)]
+    #[serde(
+        rename = "DrumObject",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub drum_object: Option<String>,
 }
 
 /// 回调通知配置

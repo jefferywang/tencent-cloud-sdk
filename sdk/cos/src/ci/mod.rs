@@ -24,6 +24,21 @@
 //! | 拼接 / 集锦 / 截帧 / 画质增强 | [`create_media_concat_job`](CiService::create_media_concat_job) / [`create_media_video_montage_job`](CiService::create_media_video_montage_job) / [`create_media_snapshot_job`](CiService::create_media_snapshot_job) / [`create_media_video_enhance_job`](CiService::create_media_video_enhance_job) / [`create_media_concat_template`](CiService::create_media_concat_template) / [`create_media_video_montage_template`](CiService::create_media_video_montage_template) / [`create_media_snapshot_template`](CiService::create_media_snapshot_template) / [`create_media_video_enhance_template`](CiService::create_media_video_enhance_template) |
 //! | 水印 / 标签 / 质检 / 动图 | [`create_media_watermark_job`](CiService::create_media_watermark_job) / [`create_media_video_tag_job`](CiService::create_media_video_tag_job) / [`create_media_quality_estimate_job`](CiService::create_media_quality_estimate_job) / [`create_media_animation_job`](CiService::create_media_animation_job) / [`create_media_watermark_template`](CiService::create_media_watermark_template) / [`create_media_animation_template`](CiService::create_media_animation_template) |
 //! | 数字水印 / 拆条 / 智能封面 / 合成 | [`create_media_digital_watermark_job`](CiService::create_media_digital_watermark_job) / [`create_media_extract_digital_watermark_job`](CiService::create_media_extract_digital_watermark_job) / [`create_media_split_video_parts_job`](CiService::create_media_split_video_parts_job) / [`create_media_smart_cover_job`](CiService::create_media_smart_cover_job) / [`create_media_video_synthesis_job`](CiService::create_media_video_synthesis_job) / [`create_media_smart_cover_template`](CiService::create_media_smart_cover_template) |
+//! | AI 内容识别服务 | [`create_ai_bucket`](CiService::create_ai_bucket) / [`describe_ai_buckets`](CiService::describe_ai_buckets) / [`delete_ai_bucket`](CiService::delete_ai_bucket) / [`describe_ai_queues`](CiService::describe_ai_queues) / [`update_ai_queue`](CiService::update_ai_queue) |
+//! | AI 同步处理 | [`ai_image_coloring`](CiService::ai_image_coloring) / [`ai_super_resolution`](CiService::ai_super_resolution) / [`ai_enhance_image`](CiService::ai_enhance_image) / [`ai_image_crop`](CiService::ai_image_crop) / [`ai_image_repair`](CiService::ai_image_repair) / [`ai_pic_matting`](CiService::ai_pic_matting) / [`goods_matting`](CiService::goods_matting) / [`ai_portrait_matting`](CiService::ai_portrait_matting) / [`detect_qrcode`](CiService::detect_qrcode) / [`generate_qrcode`](CiService::generate_qrcode) / [`detect_label`](CiService::detect_label) / [`assess_quality`](CiService::assess_quality) / [`detect_face`](CiService::detect_face) / [`face_effect`](CiService::face_effect) / [`ai_body_recognition`](CiService::ai_body_recognition) / [`detect_car`](CiService::detect_car) / [`ocr`](CiService::ocr) / [`id_card_ocr`](CiService::id_card_ocr) / [`ai_license_rec`](CiService::ai_license_rec) / [`ai_image_analysis`](CiService::ai_image_analysis) / [`ai_media_analysis`](CiService::ai_media_analysis) |
+//! | AI OCR 异步 | [`create_image_ocr_job`](CiService::create_image_ocr_job) / [`create_image_ocr_template`](CiService::create_image_ocr_template) / [`update_image_ocr_template`](CiService::update_image_ocr_template) / [`create_image_license_rec_job`](CiService::create_image_license_rec_job) |
+//! | AI 视频目标检测 / 人像抠图 | [`create_video_target_rec_job`](CiService::create_video_target_rec_job) / [`create_video_target_rec_template`](CiService::create_video_target_rec_template) / [`update_video_target_rec_template`](CiService::update_video_target_rec_template) / [`create_segment_video_body_job`](CiService::create_segment_video_body_job) |
+//! | 文档处理服务 | [`create_doc_bucket`](CiService::create_doc_bucket) / [`describe_doc_buckets`](CiService::describe_doc_buckets) / [`delete_doc_bucket`](CiService::delete_doc_bucket) / [`describe_doc_queues`](CiService::describe_doc_queues) / [`update_doc_queue`](CiService::update_doc_queue) |
+//! | 文档同步预览 | [`doc_preview`](CiService::doc_preview) / [`doc_preview_html`](CiService::doc_preview_html) / [`get_doc_preview_url`](CiService::get_doc_preview_url) / [`describe_doc_aigc_metadata`](CiService::describe_doc_aigc_metadata) |
+//! | 文档异步任务 | [`create_doc_process_job`](CiService::create_doc_process_job) / [`describe_doc_process_job`](CiService::describe_doc_process_job) / [`describe_doc_process_jobs`](CiService::describe_doc_process_jobs) / [`create_doc_aigc_metadata_job`](CiService::create_doc_aigc_metadata_job) |
+//! | 文件处理服务 | [`create_file_bucket`](CiService::create_file_bucket) / [`describe_file_buckets`](CiService::describe_file_buckets) / [`delete_file_bucket`](CiService::delete_file_bucket) / [`describe_file_queues`](CiService::describe_file_queues) / [`update_file_queue`](CiService::update_file_queue) |
+//! | 文件同步处理 | [`describe_file_hash`](CiService::describe_file_hash) / [`zip_preview`](CiService::zip_preview) |
+//! | 文件异步任务 | [`create_file_hash_code_job`](CiService::create_file_hash_code_job) / [`create_file_uncompress_job`](CiService::create_file_uncompress_job) / [`create_file_compress_job`](CiService::create_file_compress_job) / [`describe_file_process_job`](CiService::describe_file_process_job) |
+//! | 智能语音服务 | [`create_asr_bucket`](CiService::create_asr_bucket) / [`describe_asr_buckets`](CiService::describe_asr_buckets) / [`delete_asr_bucket`](CiService::delete_asr_bucket) / [`describe_asr_queues`](CiService::describe_asr_queues) / [`update_asr_queue`](CiService::update_asr_queue) |
+//! | 人声分离 | [`create_voice_separate_job`](CiService::create_voice_separate_job) / [`create_voice_separate_template`](CiService::create_voice_separate_template) / [`update_voice_separate_template`](CiService::update_voice_separate_template) |
+//! | 音频降噪 | [`create_noise_reduction_job`](CiService::create_noise_reduction_job) / [`create_noise_reduction_template`](CiService::create_noise_reduction_template) / [`update_noise_reduction_template`](CiService::update_noise_reduction_template) |
+//! | 语音合成 | [`create_tts_job`](CiService::create_tts_job) / [`create_tts_template`](CiService::create_tts_template) / [`update_tts_template`](CiService::update_tts_template) |
+//! | 语音识别 | [`create_speech_recognition_job`](CiService::create_speech_recognition_job) / [`create_speech_recognition_template`](CiService::create_speech_recognition_template) / [`update_speech_recognition_template`](CiService::update_speech_recognition_template) |
 //!
 //! # 回调类型索引
 //!
@@ -44,6 +59,10 @@
 //! | 拼接 / 集锦 / 截帧 / 画质增强 | — | [`MediaConcatJobCallback`] / [`MediaVideoMontageJobCallback`] / [`MediaSnapshotJobCallback`] / [`MediaVideoEnhanceJobCallback`] |
 //! | 水印 / 标签 / 质检 / 动图 | — | [`MediaWatermarkJobCallback`] / [`MediaVideoTagJobCallback`] / [`MediaQualityEstimateJobCallback`] / [`MediaAnimationJobCallback`] |
 //! | 数字水印 / 拆条 / 智能封面 / 合成 | — | [`MediaDigitalWatermarkJobCallback`] / [`MediaExtractDigitalWatermarkJobCallback`] / [`MediaSplitVideoPartsJobCallback`] / [`MediaSmartCoverJobCallback`] / [`MediaVideoSynthesisJobCallback`] |
+//! | AI OCR / 卡证 | — | [`ImageOcrJobCallback`] / [`ImageLicenseRecJobCallback`] |
+//! | AI 视频目标检测 / 人像抠图 | — | [`VideoTargetRecJobCallback`] / [`SegmentVideoBodyJobCallback`] |
+//! | 文件处理 | — | [`FileHashCodeJobCallback`] / [`FileUncompressJobCallback`] / [`FileCompressJobCallback`] |
+//! | 智能语音 | — | [`VoiceSeparateJobCallback`] / [`NoiseReductionJobCallback`] / [`TtsJobCallback`] / [`SpeechRecognitionJobCallback`] |
 //!
 //! 图片 / 视频 / 直播 / 音频 / 文本通过 `Conf.CallbackVersion`（请求头
 //! `X-Ci-Content-Version`）区分 Simple / Detail；文档与网页无该字段，回调形态固定。
@@ -82,8 +101,12 @@
 //!
 //! 官方文档：<https://cloud.tencent.com/document/product/460>
 
+mod ai;
+mod asr;
 mod audio_auditing;
+mod doc;
 mod document_auditing;
+mod file;
 mod image;
 mod image_auditing;
 mod inventory_trigger;
@@ -100,8 +123,12 @@ mod webpage_auditing;
 mod workflow;
 mod xml_map;
 
+pub use ai::*;
+pub use asr::*;
 pub use audio_auditing::*;
+pub use doc::*;
 pub use document_auditing::*;
+pub use file::*;
 pub use image::*;
 pub use image_auditing::*;
 pub use inventory_trigger::*;

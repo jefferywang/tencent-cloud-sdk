@@ -1046,7 +1046,7 @@ impl<'a> CiService<'a> {
         self.client.execute(request).await
     }
 
-    async fn post_jobs<Req, Res>(&self, req: Req) -> CosResult<CosResponse<Res>>
+    pub(crate) async fn post_jobs<Req, Res>(&self, req: Req) -> CosResult<CosResponse<Res>>
     where
         Req: serde::Serialize,
         Res: crate::FromHttpResponse,
@@ -1064,7 +1064,7 @@ impl<'a> CiService<'a> {
         self.client.execute(request).await
     }
 
-    async fn post_template<Req, Res>(&self, req: Req) -> CosResult<CosResponse<Res>>
+    pub(crate) async fn post_template<Req, Res>(&self, req: Req) -> CosResult<CosResponse<Res>>
     where
         Req: serde::Serialize,
         Res: crate::FromHttpResponse,
@@ -1082,7 +1082,7 @@ impl<'a> CiService<'a> {
         self.client.execute(request).await
     }
 
-    async fn put_template<Req, Res>(
+    pub(crate) async fn put_template<Req, Res>(
         &self,
         template_id: impl Into<String>,
         req: Req,
