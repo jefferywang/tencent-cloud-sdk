@@ -569,6 +569,24 @@ mod tests {
     }
 
     #[test]
+    fn test_create_audio_auditing_url_request_xml() -> Result<()> {
+        let req = CreateAudioAuditingJobRequest::builder()
+            .input(
+                AudioAuditingInput::builder()
+                    .url("https://example.com/a.mp3")
+                    .data_id("url-1")
+                    .build(),
+            )
+            .conf(AudioAuditingConf::builder().biz_type("biz").build())
+            .build();
+        let xml = quick_xml::se::to_string(&req)?;
+        assert!(xml.contains("<Url>https://example.com/a.mp3</Url>"));
+        assert!(xml.contains("<DataId>url-1</DataId>"));
+        assert!(!xml.contains("<Object>"));
+        Ok(())
+    }
+
+    #[test]
     fn test_create_audio_auditing_result_xml() -> Result<()> {
         let xml = concat!(
             "<Response><RequestId>req</RequestId><JobsDetail>",

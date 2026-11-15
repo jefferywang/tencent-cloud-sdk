@@ -20,6 +20,19 @@ use bon::Builder;
 #[derive(Debug, Clone, Builder)]
 pub struct CosConfig {
     /// 是否启用 CRC64 校验（默认 `true`）
+    ///
+    /// 开启后，SDK 会在以下路径将本地计算的 CRC64-ECMA 与响应头
+    /// `x-cos-hash-crc64ecma` 比对（服务端未返回该头时跳过，例如旧对象）：
+    ///
+    /// - [`ObjectService::put`](crate::ObjectService::put) /
+    ///   [`put_file`](crate::ObjectService::put_file) /
+    ///   [`post`](crate::ObjectService::post)
+    /// - [`ObjectService::upload_part`](crate::ObjectService::upload_part)
+    /// - [`ObjectService::get_to_file`](crate::ObjectService::get_to_file)
+    ///   （带 `Range` 时跳过，因部分内容无法与整对象 CRC 比对）
+    ///
+    /// 原始 [`ObjectService::get`](crate::ObjectService::get) 返回未消费的
+    /// `Response`，由调用方自行读 body，SDK 不自动校验。
     #[builder(default = true)]
     pub enable_crc: bool,
 

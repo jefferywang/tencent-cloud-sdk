@@ -448,4 +448,189 @@ mod tests {
         assert!(xml.contains("<Key>env</Key>"));
         Ok(())
     }
+
+    /// CreateJob：覆盖 PutObjectCopy 的 ACL / 前缀替换 / 元数据 / 存储类型等扩展字段。
+    #[test]
+    fn test_create_job_put_object_copy_extended_xml() -> CosResult<()> {
+        let req = CreateJobRequest::builder()
+            .client_request_token("token-extended-copy")
+            .manifest(
+                Manifest::builder()
+                    .location(
+                        ManifestLocation::builder()
+                            .etag("etag-1")
+                            .object_arn(
+                                "qcs::cos:ap-guangzhou:uid/1250000000:src-1250000000/manifest.csv",
+                            )
+                            .object_version_id("ver-1")
+                            .build(),
+                    )
+                    .spec(
+                        ManifestSpec::builder()
+                            .format("COSBatchOperations_CSV_V1")
+                            .fields(ManifestFields::from_members(["Bucket", "Key", "VersionId"]))
+                            .build(),
+                    )
+                    .build(),
+            )
+            .operation(Operation::put_object_copy(
+                CosPutObjectCopy::builder()
+                    .target_resource(
+                        "qcs::cos:ap-guangzhou:uid/1250000000:dest-1250000000",
+                    )
+                    .access_control_directive("Replaced")
+                    .canned_access_control_list("private")
+                    .access_control_grants(AccessControlGrants {
+                        grants: vec![CosGrant::builder()
+                            .grantee(
+                                BatchGrantee::builder()
+                                    .identifier("qcs::cam::uin/100000000001:uin/100000000001")
+                                    .type_identifier("ID")
+                                    .display_name("owner")
+                                    .build(),
+                            )
+                            .permission("FULL_CONTROL")
+                            .build()],
+                    })
+                    .prefix_replace(true)
+                    .resources_prefix("pic/")
+                    .target_key_prefix("archive/")
+                    .metadata_directive("Replaced")
+                    .new_object_metadata(
+                        NewObjectMetadata::builder()
+                            .content_type("image/jpeg")
+                            .cache_control("max-age=3600")
+                            .sse_algorithm("AES256")
+                            .user_metadata(UserMetadataList {
+                                member: vec![MetadataEntry::builder()
+                                    .key("x-cos-meta-source")
+                                    .value("batch")
+                                    .build()],
+                            })
+                            .build(),
+                    )
+                    .tagging_directive("Replaced")
+                    .new_object_tagging(NewObjectTagging::from_tags([CosTag::new("env", "prod")]))
+                    .storage_class("STANDARD_IA")
+                    .build(),
+            ))
+            .priority(5)
+            .report(
+                Report::builder()
+                    .bucket("qcs::cos:ap-guangzhou:uid/1250000000:src-1250000000")
+                    .enabled(true)
+                    .format("Report_CSV_V1")
+                    .prefix("job-result")
+                    .report_scope("FailedTasksOnly")
+                    .build(),
+            )
+            .role_arn("qcs::cam::uin/100000000001:roleName/COS_Batch_QcsRole")
+            .build();
+
+        let xml = quick_xml::se::to_string(&req)?;
+        assert!(xml.contains("<ObjectVersionId>ver-1</ObjectVersionId>"));
+        assert!(xml.contains("<member>VersionId</member>"));
+        assert!(xml.contains("<AccessControlDirective>Replaced</AccessControlDirective>"));
+        assert!(xml.contains("<CannedAccessControlList>private</CannedAccessControlList>"));
+        assert!(xml.contains("<COSGrant>"));
+        assert!(xml.contains("<Permission>FULL_CONTROL</Permission>"));
+        assert!(xml.contains("<PrefixReplace>true</PrefixReplace>"));
+        assert!(xml.contains("<ResourcesPrefix>pic/</ResourcesPrefix>"));
+        assert!(xml.contains("<TargetKeyPrefix>archive/</TargetKeyPrefix>"));
+        assert!(xml.contains("<MetadataDirective>Replaced</MetadataDirective>"));
+        assert!(xml.contains("<ContentType>image/jpeg</ContentType>"));
+        assert!(xml.contains("<SSEAlgorithm>AES256</SSEAlgorithm>"));
+        assert!(xml.contains("<Key>x-cos-meta-source</Key>"));
+        assert!(xml.contains("<Value>batch</Value>"));
+        assert!(xml.contains("<TaggingDirective>Replaced</TaggingDirective>"));
+        assert!(xml.contains("<StorageClass>STANDARD_IA</StorageClass>"));
+        assert!(xml.contains("<ReportScope>FailedTasksOnly</ReportScope>"));
+        Ok(())
+    }
+
+    /// DescribeJob：解析嵌套 Manifest / Operation / FailureReasons（创建任务后查询详情的主路径）。
+    #[test]
+    fn test_describe_job_nested_manifest_operation_xml() -> CosResult<()> {
+        let xml = concat!(
+            "<DescribeJobResult><Job>",
+            "<ConfirmationRequired>true</ConfirmationRequired>",
+            "<CreationTime>2024-01-02T03:04:05Z</CreationTime>",
+            "<Description>nested-job</Description>",
+            "<JobId>job-nested-1</JobId>",
+            "<Priority>8</Priority>",
+            "<Status>Failed</Status>",
+            "<StatusUpdateReason>ManifestInvalid</StatusUpdateReason>",
+            "<RoleArn>qcs::cam::uin/100000000001:roleName/COS_Batch_QcsRole</RoleArn>",
+            "<Manifest>",
+            "<Location>",
+            "<ETag>etag-nested</ETag>",
+            "<ObjectArn>qcs::cos:ap-guangzhou:uid/1250000000:src-1250000000/m.csv</ObjectArn>",
+            "<ObjectVersionId>v2</ObjectVersionId>",
+            "</Location>",
+            "<Spec>",
+            "<Format>COSBatchOperations_CSV_V1</Format>",
+            "<Fields><member>Bucket</member><member>Key</member></Fields>",
+            "</Spec>",
+            "</Manifest>",
+            "<Operation>",
+            "<COSPutObjectCopy>",
+            "<TargetResource>qcs::cos:ap-guangzhou:uid/1250000000:dest-1250000000</TargetResource>",
+            "<StorageClass>STANDARD</StorageClass>",
+            "<AccessControlDirective>Copy</AccessControlDirective>",
+            "</COSPutObjectCopy>",
+            "</Operation>",
+            "<Report>",
+            "<Bucket>qcs::cos:ap-guangzhou:uid/1250000000:src-1250000000</Bucket>",
+            "<Enabled>true</Enabled>",
+            "<Format>Report_CSV_V1</Format>",
+            "<Prefix>out</Prefix>",
+            "<ReportScope>AllTasks</ReportScope>",
+            "</Report>",
+            "<ProgressSummary>",
+            "<NumberOfTasksFailed>1</NumberOfTasksFailed>",
+            "<NumberOfTasksSucceeded>0</NumberOfTasksSucceeded>",
+            "<TotalNumberOfTasks>1</TotalNumberOfTasks>",
+            "</ProgressSummary>",
+            "<FailureReasons>",
+            "<JobFailure>",
+            "<FailureCode>PermanentFailure</FailureCode>",
+            "<FailureReason>AccessDenied</FailureReason>",
+            "</JobFailure>",
+            "</FailureReasons>",
+            "</Job></DescribeJobResult>",
+        );
+
+        let result: DescribeJobResult = quick_xml::de::from_str(xml)?;
+        let job = result.job.expect("job");
+        assert_eq!(job.job_id, "job-nested-1");
+        assert_eq!(job.confirmation_required, Some(true));
+        assert_eq!(job.description.as_deref(), Some("nested-job"));
+        assert_eq!(job.status.as_deref(), Some("Failed"));
+
+        let manifest = job.manifest.expect("manifest");
+        assert_eq!(manifest.location.etag, "etag-nested");
+        assert_eq!(manifest.location.object_version_id.as_deref(), Some("v2"));
+        assert_eq!(manifest.spec.format, "COSBatchOperations_CSV_V1");
+        assert_eq!(
+            manifest.spec.fields.as_ref().unwrap().member,
+            vec!["Bucket".to_string(), "Key".to_string()]
+        );
+
+        let op = job.operation.expect("operation");
+        let copy = op.put_object_copy.expect("put_object_copy");
+        assert!(copy.target_resource.contains("dest-1250000000"));
+        assert_eq!(copy.storage_class.as_deref(), Some("STANDARD"));
+        assert_eq!(copy.access_control_directive.as_deref(), Some("Copy"));
+        assert!(op.delete_object.is_none());
+
+        let report = job.report.expect("report");
+        assert!(report.enabled);
+        assert_eq!(report.prefix.as_deref(), Some("out"));
+
+        let failures = job.failure_reasons.expect("failure_reasons");
+        assert_eq!(failures.job_failures.len(), 1);
+        assert_eq!(failures.job_failures[0].failure_code, "PermanentFailure");
+        assert_eq!(failures.job_failures[0].failure_reason, "AccessDenied");
+        Ok(())
+    }
 }

@@ -51,6 +51,9 @@ where
 }
 
 /// 读取必需响应头并解析，缺失时返回错误
+///
+/// 由 `FromResponseHeaders` 对非 `Option` 字段生成调用；当前生产类型字段均为
+/// `Option`，仅单测覆盖必需路径，故保留 `allow` 避免 lib 编译告警。
 #[allow(dead_code)]
 pub(crate) fn response_header_required<T>(headers: &HeaderMap, name: &str) -> CosResult<T>
 where
@@ -61,7 +64,6 @@ where
 }
 
 /// 收集以 `prefix` 开头的响应头，返回 `(去掉前缀的键, 值)`
-#[allow(dead_code)]
 pub(crate) fn response_headers_with_prefix(
     headers: &HeaderMap,
     prefix: &str,

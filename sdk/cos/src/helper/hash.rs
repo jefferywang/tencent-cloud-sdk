@@ -12,6 +12,7 @@ pub(crate) fn hmac_sha1(key: &[u8], message: &[u8]) -> Vec<u8> {
 }
 
 /// HMAC-SHA1 签名并返回 Base64 编码
+#[allow(dead_code)]
 pub(crate) fn hmac_sha1_base64(key: &[u8], message: &[u8]) -> String {
     base64::engine::general_purpose::STANDARD.encode(hmac_sha1(key, message))
 }

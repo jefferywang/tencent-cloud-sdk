@@ -56,7 +56,6 @@ impl RequestParts {
     }
 
     /// 写入 `{prefix}{key}` 请求头，用于 `x-cos-meta-*` 等自定义头部
-    #[allow(dead_code)]
     pub(crate) fn insert_prefixed_header(
         &mut self,
         prefix: &str,
@@ -81,7 +80,6 @@ impl RequestParts {
     }
 
     /// 写入 `{prefix}{key}` 表单字段，用于 `x-cos-meta-*` 等自定义元数据
-    #[allow(dead_code)]
     pub(crate) fn insert_prefixed_form(
         &mut self,
         prefix: &str,
@@ -111,6 +109,9 @@ impl RequestParts {
     }
 
     /// 直接作为请求体
+    ///
+    /// 由 `CosOptions` 对 `#[cos(body = "raw")]` 生成调用；当前生产类型未使用该标注，
+    /// 仅单测覆盖，故保留 `allow` 避免 lib 编译告警。
     #[allow(dead_code)]
     pub(crate) fn set_raw_body(&mut self, value: impl Into<Bytes>) -> CosResult<()> {
         self.set_body(value.into())

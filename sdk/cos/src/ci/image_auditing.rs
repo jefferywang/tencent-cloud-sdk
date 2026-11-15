@@ -866,8 +866,46 @@ impl<'a> CiService<'a> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::FromHttpResponse;
+    use crate::{FromHttpResponse, RequestParts};
     use anyhow::Result;
+
+    #[test]
+    fn test_audit_image_options_query() -> Result<()> {
+        // 单图审核走 query（非 XML body），补齐与批量 XML 对称的请求序列化覆盖。
+        let opt = AuditImageOptions::builder()
+            .object_key("test/image.jpg")
+            .biz_type("biz")
+            .detect_url("https://example.com/a.jpg")
+            .interval(5)
+            .max_frames(10)
+            .large_image_detect(1)
+            .data_id("id-1")
+            .async_mode(1)
+            .callback("https://callback.example.com/")
+            .build();
+        let parts = RequestParts::from_options(Some(&opt))?;
+        assert_eq!(parts.query.get("biz-type").map(String::as_str), Some("biz"));
+        assert_eq!(
+            parts.query.get("detect-url").map(String::as_str),
+            Some("https://example.com/a.jpg")
+        );
+        assert_eq!(parts.query.get("interval").map(String::as_str), Some("5"));
+        assert_eq!(parts.query.get("max-frames").map(String::as_str), Some("10"));
+        assert_eq!(
+            parts.query.get("large-image-detect").map(String::as_str),
+            Some("1")
+        );
+        assert_eq!(parts.query.get("dataid").map(String::as_str), Some("id-1"));
+        assert_eq!(parts.query.get("async").map(String::as_str), Some("1"));
+        assert_eq!(
+            parts.query.get("callback").map(String::as_str),
+            Some("https://callback.example.com/")
+        );
+        // object_key 仅用于拼 URL，不进入 query
+        assert!(!parts.query.contains_key("object_key"));
+        assert!(!parts.query.contains_key("object"));
+        Ok(())
+    }
 
     #[test]
     fn test_audit_images_request_xml() -> Result<()> {

@@ -27,7 +27,7 @@ use crate::{
     RequestParts,
     Validate,
     ensure_in_range,
-    helper::md5_base64,
+    helper::{cal_crc64, md5_base64, verify_crc64},
 };
 use super::{SseCHeaderOptions, SseHeaderOptions, SseRespHeaderEnum, detect_sse};
 use super::ObjectService;
@@ -622,6 +622,9 @@ impl<'a> ObjectService<'a> {
     /// * `part_number` - 分块编号（1–10000）
     /// * `data` - 分块内容
     /// * `opt` - 可选限速、SSE-C 等
+    ///
+    /// 当 [`CosConfig::enable_crc`](crate::CosConfig::enable_crc) 为 `true` 时，会将本地
+    /// 分块 CRC64 与响应头 `x-cos-hash-crc64ecma` 比对。
     pub async fn upload_part(
         &self,
         key: impl Into<String>,
@@ -632,14 +635,21 @@ impl<'a> ObjectService<'a> {
     ) -> CosResult<CosResponse<UploadPartResponse>> {
         ensure_in_range(&part_number, 1..=10000, "part_number")?;
 
+        let data = data.into();
+        let local_crc = self.client.config.enable_crc.then(|| cal_crc64(&data));
+
         let mut url = self.client.make_bucket_url(&key.into())?;
         url.query_pairs_mut()
             .append_pair("partNumber", &part_number.to_string())
             .append_pair("uploadId", &upload_id.into());
 
         let mut request = self.client.build_request(url, Method::PUT, opt.as_ref())?;
-        request.body = Some(data.into());
-        self.client.execute(request).await
+        request.body = Some(data);
+        let resp = self.client.execute(request).await?;
+        if let Some(local_crc) = local_crc {
+            verify_crc64(true, resp.headers.crc64, local_crc)?;
+        }
+        Ok(resp)
     }
 
 

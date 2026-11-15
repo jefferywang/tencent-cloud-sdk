@@ -1,5 +1,9 @@
 use tokio::io::AsyncReadExt;
 
+use crate::{CosError, CosResult};
+
+static CRC64_ECMA: crc::Crc<u64> = crc::Crc::<u64>::new(&crc::CRC_64_XZ);
+
 /// 计算 IEEE CRC32（COS Select 事件流使用）
 pub(crate) fn cal_crc32(data: &[u8]) -> u32 {
     const CRC32_IEEE: crc::Crc<u32> = crc::Crc::<u32>::new(&crc::CRC_32_ISO_HDLC);
@@ -8,14 +12,62 @@ pub(crate) fn cal_crc32(data: &[u8]) -> u32 {
 
 /// 计算数据的 CRC64-ECMA 校验值
 pub fn cal_crc64(data: &[u8]) -> u64 {
-    const CRC64_ECMA: crc::Crc<u64> = crc::Crc::<u64>::new(&crc::CRC_64_XZ);
     CRC64_ECMA.checksum(data)
 }
 
+/// 流式 CRC64-ECMA 计算器（用于边读边校验下载内容）
+pub(crate) struct Crc64Hasher {
+    digest: crc::Digest<'static, u64>,
+}
+
+impl Crc64Hasher {
+    /// 创建新的流式计算器
+    pub(crate) fn new() -> Self {
+        Self {
+            digest: CRC64_ECMA.digest(),
+        }
+    }
+
+    /// 写入一段数据
+    pub(crate) fn update(&mut self, data: &[u8]) {
+        self.digest.update(data);
+    }
+
+    /// 结束计算并返回 CRC64
+    pub(crate) fn finalize(self) -> u64 {
+        self.digest.finalize()
+    }
+}
+
+/// 在 [`CosConfig::enable_crc`](crate::CosConfig::enable_crc) 开启时，将本地 CRC64
+/// 与服务端 `x-cos-hash-crc64ecma` 比对。
+///
+/// - `enable == false`：跳过
+/// - 服务端未返回 CRC（旧对象等）：跳过，与官方 SDK 行为一致
+/// - 不一致：返回 [`CosError::CrcMismatch`]（`expected` 为服务端值，`actual` 为本地值）
+pub(crate) fn verify_crc64(
+    enable: bool,
+    server_crc: Option<u64>,
+    local_crc: u64,
+) -> CosResult<()> {
+    if !enable {
+        return Ok(());
+    }
+    let Some(expected) = server_crc else {
+        return Ok(());
+    };
+    if expected != local_crc {
+        return Err(CosError::CrcMismatch {
+            expected,
+            actual: local_crc,
+        });
+    }
+    Ok(())
+}
+
 /// 计算文件的 CRC64-ECMA 校验值（异步，流式读取）
-pub async fn cal_crc64_file(path: &str) -> std::io::Result<u64> {
-    const CRC64_ECMA: crc::Crc<u64> = crc::Crc::<u64>::new(&crc::CRC_64_XZ);
-    let mut digest = CRC64_ECMA.digest();
+pub async fn cal_crc64_file(path: impl AsRef<std::path::Path>) -> std::io::Result<u64> {
+    let mut hasher = Crc64Hasher::new();
     let mut file = tokio::fs::File::open(path).await?;
     let mut buf = vec![0u8; 8 * 1024 * 1024]; // 8MB buffer
     loop {
@@ -23,14 +75,16 @@ pub async fn cal_crc64_file(path: &str) -> std::io::Result<u64> {
         if n == 0 {
             break;
         }
-        digest.update(&buf[..n]);
+        hasher.update(&buf[..n]);
     }
-    Ok(digest.finalize())
+    Ok(hasher.finalize())
 }
 
 /// 合并两个 CRC64 值（适用于 CRC64-ECMA 反射算法）
 ///
-/// crc1 是前一段数据的 CRC64，crc2 是后一段数据的 CRC64，len2 是后一段数据的长度
+/// crc1 是前一段数据的 CRC64，crc2 是后一段数据的 CRC64，len2 是后一段数据的长度。
+/// 预留给分片上传合并整对象 CRC 校验；当前低层 API 未调用，故保留 `allow`。
+#[allow(dead_code)]
 pub fn crc64_combine(crc1: u64, crc2: u64, len2: u64) -> u64 {
     if len2 == 0 {
         return crc1;
@@ -138,6 +192,29 @@ mod tests {
         let crc1 = cal_crc64(b"test");
         let result = crc64_combine(crc1, 0, 0);
         assert_eq!(result, crc1);
+    }
+
+    #[test]
+    fn test_crc64_hasher_matches_cal_crc64() {
+        let data = b"hello world";
+        let mut hasher = Crc64Hasher::new();
+        hasher.update(b"hello ");
+        hasher.update(b"world");
+        assert_eq!(hasher.finalize(), cal_crc64(data));
+    }
+
+    #[test]
+    fn test_verify_crc64() {
+        assert!(verify_crc64(false, Some(1), 2).is_ok());
+        assert!(verify_crc64(true, None, 123).is_ok());
+        assert!(verify_crc64(true, Some(42), 42).is_ok());
+        match verify_crc64(true, Some(1), 2) {
+            Err(CosError::CrcMismatch { expected, actual }) => {
+                assert_eq!(expected, 1);
+                assert_eq!(actual, 2);
+            }
+            other => panic!("expected CrcMismatch, got {other:?}"),
+        }
     }
 
     #[tokio::test]

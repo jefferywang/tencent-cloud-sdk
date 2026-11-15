@@ -67,7 +67,9 @@ impl CosClientBuilder {
         self
     }
 
-    /// 设置是否启用 CRC64 校验
+    /// 设置是否启用 CRC64 校验（默认开启）
+    ///
+    /// 详见 [`CosConfig::enable_crc`](crate::CosConfig::enable_crc)。
     pub fn enable_crc(mut self, enable: bool) -> Self {
         self.config.enable_crc = enable;
         self

@@ -8,9 +8,9 @@ use tokio::io::AsyncWriteExt;
 use url::Url;
 
 use crate::{
-    CosError, CosRequest, CosResponse, CosResult, RequestParts, Validate, build_post_object_auth,
-    ensure_success,
-    helper::md5_base64,
+    CosError, CosRequest, CosResponse, CosResult, FromResponseHeaders, RequestParts, ResponseMeta,
+    Validate, build_post_object_auth, ensure_success,
+    helper::{Crc64Hasher, cal_crc64, cal_crc64_file, md5_base64, verify_crc64},
     object::{
         CopyObjectResult, DeleteMultipleObjectsRequest, DeleteMultipleObjectsResult,
         ObjectCopyOptions, ObjectDeleteResponse, ObjectGetOptions, ObjectHeadOptions,
@@ -43,26 +43,52 @@ impl<'a> ObjectService<'a> {
     /// 下载对象到本地文件（流式写入）
     ///
     /// 官方文档：<https://cloud.tencent.com/document/product/436/7753>
+    ///
+    /// 当 [`CosConfig::enable_crc`](crate::CosConfig::enable_crc) 为 `true` 且未使用
+    /// `Range` 时，会在写盘过程中计算 CRC64，并与响应头 `x-cos-hash-crc64ecma` 比对。
     pub async fn get_to_file(
         &self,
         key: impl Into<String>,
         local_path: impl AsRef<Path>,
         opt: Option<ObjectGetOptions>,
     ) -> CosResult<CosResponse<()>> {
+        let has_range = opt
+            .as_ref()
+            .and_then(|o| o.range.as_ref())
+            .is_some();
         let resp = self.get(key, opt).await?;
         let status_code = resp.status().as_u16();
         let resp_headers = resp.headers().clone();
 
-        // 流式写入文件
+        let enable_crc = self.client.config.enable_crc && !has_range;
+        let server_crc = if enable_crc {
+            ResponseMeta::from_headers(&resp_headers)?.crc64
+        } else {
+            None
+        };
+        let mut hasher = if enable_crc && server_crc.is_some() {
+            Some(Crc64Hasher::new())
+        } else {
+            None
+        };
+
+        // 流式写入文件（可选边写边算 CRC）
         let mut file = tokio::fs::File::create(local_path.as_ref())
             .await
             .map_err(CosError::Io)?;
         let mut stream = resp.bytes_stream();
         while let Some(chunk) = stream.next().await {
             let chunk = chunk.map_err(CosError::Http)?;
+            if let Some(hasher) = hasher.as_mut() {
+                hasher.update(&chunk);
+            }
             file.write_all(&chunk).await.map_err(CosError::Io)?;
         }
         file.flush().await.map_err(CosError::Io)?;
+
+        if let Some(hasher) = hasher {
+            verify_crc64(true, server_crc, hasher.finalize())?;
+        }
 
         CosResponse::from_header_map(status_code, &resp_headers)
     }
@@ -82,16 +108,26 @@ impl<'a> ObjectService<'a> {
     /// 可通过 [`ObjectPutOptions::return_body`] 携带
     /// [ReturnBody](https://cloud.tencent.com/document/product/436/97529)；成功时
     /// [`ObjectPutResponse::return_body`] 为 JSON，HTTP 203 表示上传成功但 ReturnBody 失败。
+    ///
+    /// 当 [`CosConfig::enable_crc`](crate::CosConfig::enable_crc) 为 `true` 时，会将本地
+    /// CRC64 与响应头 `x-cos-hash-crc64ecma` 比对。
     pub async fn put(
         &self,
         key: impl Into<String>,
         data: impl Into<Bytes>,
         opt: Option<ObjectPutOptions>,
     ) -> CosResult<CosResponse<ObjectPutResponse>> {
+        let data = data.into();
+        let local_crc = self.client.config.enable_crc.then(|| cal_crc64(&data));
+
         let url = self.client.make_bucket_url(&key.into())?;
         let mut request = self.client.build_request(url, Method::PUT, opt.as_ref())?;
-        request.body = Some(data.into());
-        self.client.execute(request).await
+        request.body = Some(data);
+        let resp = self.client.execute(request).await?;
+        if let Some(local_crc) = local_crc {
+            verify_crc64(true, resp.headers.crc64, local_crc)?;
+        }
+        Ok(resp)
     }
 
     /// 流式上传本地文件
@@ -104,6 +140,9 @@ impl<'a> ObjectService<'a> {
     /// 设置 `Content-Length`。
     ///
     /// 注意：流式请求体无法重放，因此此方法**不参与重试**（与 [`put`](Self::put) 不同）。
+    ///
+    /// 当 [`CosConfig::enable_crc`](crate::CosConfig::enable_crc) 为 `true` 时，会先流式
+    /// 计算本地文件 CRC64，上传后再与响应头比对（多一次本地读盘）。
     pub async fn put_file(
         &self,
         key: impl Into<String>,
@@ -111,6 +150,12 @@ impl<'a> ObjectService<'a> {
         opt: Option<ObjectPutOptions>,
     ) -> CosResult<CosResponse<ObjectPutResponse>> {
         let local_path = local_path.as_ref();
+        let local_crc = if self.client.config.enable_crc {
+            Some(cal_crc64_file(local_path).await.map_err(CosError::Io)?)
+        } else {
+            None
+        };
+
         let file = tokio::fs::File::open(local_path)
             .await
             .map_err(CosError::Io)?;
@@ -130,7 +175,11 @@ impl<'a> ObjectService<'a> {
             .stream(body)
             .build();
 
-        self.client.execute_streaming(request).await
+        let resp = self.client.execute_streaming(request).await?;
+        if let Some(local_crc) = local_crc {
+            verify_crc64(true, resp.headers.crc64, local_crc)?;
+        }
+        Ok(resp)
     }
 
     /// HEAD Object 接口请求可以判断指定对象是否存在和有权限，并在指定对象可访问时获取其元数据。
@@ -333,6 +382,9 @@ impl<'a> ObjectService<'a> {
     /// * `data` - 对象内容
     /// * `filename` - 文件名（用于 multipart 中 file 字段的 filename）
     /// * `opt` - 可选的上传选项
+    ///
+    /// 当 [`CosConfig::enable_crc`](crate::CosConfig::enable_crc) 为 `true` 时，会将本地
+    /// CRC64 与响应头 `x-cos-hash-crc64ecma` 比对。
     pub async fn post(
         &self,
         key: impl Into<String>,
@@ -343,6 +395,7 @@ impl<'a> ObjectService<'a> {
         let key = key.into();
         let filename = filename.into();
         let data: Bytes = data.into();
+        let local_crc = self.client.config.enable_crc.then(|| cal_crc64(&data));
         let parts = RequestParts::from_options(opt.as_ref())?;
         let form_fields = parts.form;
 
@@ -367,6 +420,10 @@ impl<'a> ObjectService<'a> {
             })
             .await?;
 
-        CosResponse::parse(resp).await
+        let resp = CosResponse::parse(resp).await?;
+        if let Some(local_crc) = local_crc {
+            verify_crc64(true, resp.headers.crc64, local_crc)?;
+        }
+        Ok(resp)
     }
 }
