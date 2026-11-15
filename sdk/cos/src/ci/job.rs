@@ -7,10 +7,18 @@
 
 use bon::Builder;
 use tencent_cloud_cos_derive::CosOptions;
-
-use crate::FromHttpResponse;
-
+use crate::{
+    FromHttpResponse,
+    CosRequest,
+    CosResponse,
+    CosResult,
+    RequestParts,
+    Validate,
+    ensure_non_empty_str,
+};
 use super::shared::{CallBackMqConfig, CiMediaOutput};
+use http::Method;
+use super::CiService;
 
 /// 拉取媒体任务列表选项
 ///
@@ -219,6 +227,70 @@ pub struct DescribeMediaJobsResult {
 
     #[serde(rename = "NextToken", default)]
     pub next_token: Option<String>,
+}
+
+impl<'a> CiService<'a> {
+
+    // -----------------------------------------------------------------------
+    // 媒体任务
+    // -----------------------------------------------------------------------
+
+    /// 取消媒体任务（仅未执行任务可取消；最多 10 个 ID，逗号分隔）
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/120620>
+    pub async fn cancel_media_job(&self, job_ids: impl Into<String>) -> CosResult<CosResponse<()>> {
+        let job_ids = job_ids.into();
+        ensure_non_empty_str(&job_ids, "job_ids")?;
+
+        let url = self.client.make_ci_url(&format!("jobs/{job_ids}"))?;
+        let mut parts = RequestParts::default();
+        parts.insert_query("cancel", "");
+        let request = CosRequest::builder()
+            .url(url)
+            .method(Method::PUT)
+            .headers(parts.headers)
+            .query(parts.query)
+            .build();
+        self.client.execute(request).await
+    }
+
+
+    /// 查询指定媒体任务（最多 10 个同类型 JobId，逗号分隔）
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/120621>
+    pub async fn describe_media_job(
+        &self,
+        job_ids: impl Into<String>,
+    ) -> CosResult<CosResponse<DescribeMediaJobResult>> {
+        let job_ids = job_ids.into();
+        ensure_non_empty_str(&job_ids, "job_ids")?;
+
+        let url = self.client.make_ci_url(&format!("jobs/{job_ids}"))?;
+        let request = self.client.simple_request(url, Method::GET);
+        self.client.execute(request).await
+    }
+
+
+    /// 获取符合条件的媒体任务列表
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/120622>
+    pub async fn describe_media_jobs(
+        &self,
+        opt: DescribeMediaJobsOptions,
+    ) -> CosResult<CosResponse<DescribeMediaJobsResult>> {
+        opt.validate()?;
+
+        let url = self.client.make_ci_url("jobs")?;
+        let parts = RequestParts::from_options(Some(&opt))?;
+        let request = CosRequest::builder()
+            .url(url)
+            .method(Method::GET)
+            .headers(parts.headers)
+            .query(parts.query)
+            .build();
+        self.client.execute(request).await
+    }
+
 }
 
 #[cfg(test)]

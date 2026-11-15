@@ -6,8 +6,17 @@
 
 use bon::Builder;
 use tencent_cloud_cos_derive::CosOptions;
-
-use crate::FromHttpResponse;
+use crate::{
+    FromHttpResponse,
+    CosRequest,
+    CosResponse,
+    CosResult,
+    RequestParts,
+    Validate,
+    ensure_non_empty_str,
+};
+use http::Method;
+use super::CiService;
 
 /// 查询模板选项
 #[derive(Debug, Clone, Default, Builder, CosOptions)]
@@ -115,6 +124,54 @@ pub struct DeleteMediaTemplateResult {
 
     #[serde(rename = "TemplateId", default)]
     pub template_id: String,
+}
+
+impl<'a> CiService<'a> {
+
+    // -----------------------------------------------------------------------
+    // 媒体模板
+    // -----------------------------------------------------------------------
+
+    /// 删除媒体模板
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/121194>
+    pub async fn delete_media_template(
+        &self,
+        template_id: impl Into<String>,
+    ) -> CosResult<CosResponse<DeleteMediaTemplateResult>> {
+        let template_id = template_id.into();
+        ensure_non_empty_str(&template_id, "template_id")?;
+
+        let url = self
+            .client
+            .make_ci_url(&format!("template/{template_id}"))?;
+        let request = self.client.simple_request(url, Method::DELETE);
+        self.client.execute(request).await
+    }
+
+
+    /// 查询媒体模板
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/121195>
+    pub async fn describe_media_templates(
+        &self,
+        opt: Option<DescribeMediaTemplatesOptions>,
+    ) -> CosResult<CosResponse<DescribeMediaTemplatesResult>> {
+        if let Some(opt) = opt.as_ref() {
+            opt.validate()?;
+        }
+
+        let url = self.client.make_ci_url("template")?;
+        let parts = RequestParts::from_options(opt.as_ref())?;
+        let request = CosRequest::builder()
+            .url(url)
+            .method(Method::GET)
+            .headers(parts.headers)
+            .query(parts.query)
+            .build();
+        self.client.execute(request).await
+    }
+
 }
 
 #[cfg(test)]

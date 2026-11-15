@@ -19,13 +19,20 @@
 //! ```
 
 use std::collections::BTreeMap;
-
 use bon::Builder;
 use serde::{Deserialize, Serialize};
-
-use crate::FromHttpResponse;
-
+use crate::{
+    FromHttpResponse,
+    CosRequest,
+    CosResponse,
+    CosResult,
+    RequestParts,
+    Validate,
+    ensure_non_empty_str,
+};
 use super::{CiAuditingListInfo, CiAuditingUserInfo};
+use http::Method;
+use super::CiService;
 
 /// 提交音频审核任务请求
 #[derive(Debug, Clone, Default, Builder, Serialize)]
@@ -469,6 +476,58 @@ pub struct AudioAuditingDetailCallbackJob {
     /// 上传时的自定义 Header；未设置则不返回
     #[serde(rename = "CosHeaders", default)]
     pub cos_headers: Option<BTreeMap<String, String>>,
+}
+
+impl<'a> CiService<'a> {
+
+    // -----------------------------------------------------------------------
+    // 音频审核
+    // -----------------------------------------------------------------------
+
+    /// 提交音频审核任务
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/119488>
+    ///
+    /// 异步接口；提交后通过 [`describe_audio_auditing_job`](Self::describe_audio_auditing_job)
+    /// 或回调获取结果。
+    pub async fn create_audio_auditing_job(
+        &self,
+        req: CreateAudioAuditingJobRequest,
+    ) -> CosResult<CosResponse<CreateAudioAuditingJobResult>> {
+        req.validate()?;
+
+        let url = self.client.make_ci_url("audio/auditing")?;
+        let mut parts = RequestParts::default();
+        parts.set_xml_body(&req)?;
+
+        let request = CosRequest::builder()
+            .url(url)
+            .method(Method::POST)
+            .headers(parts.headers)
+            .query(parts.query)
+            .maybe_body(parts.body)
+            .build();
+        self.client.execute(request).await
+    }
+
+
+    /// 查询音频审核任务结果
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/119489>
+    pub async fn describe_audio_auditing_job(
+        &self,
+        job_id: impl Into<String>,
+    ) -> CosResult<CosResponse<DescribeAudioAuditingJobResult>> {
+        let job_id = job_id.into();
+        ensure_non_empty_str(&job_id, "job_id")?;
+
+        let url = self
+            .client
+            .make_ci_url(&format!("audio/auditing/{job_id}"))?;
+        let request = self.client.simple_request(url, Method::GET);
+        self.client.execute(request).await
+    }
+
 }
 
 #[cfg(test)]

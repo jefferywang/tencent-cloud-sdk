@@ -2,8 +2,18 @@
 
 use bon::Builder;
 use serde::{Deserialize, Serialize};
-
-use crate::FromHttpResponse;
+use crate::{
+    FromHttpResponse,
+    CosRequest,
+    CosResponse,
+    CosResult,
+    RequestParts,
+    Validate,
+    ensure_non_empty_str,
+    helper::md5_base64,
+};
+use http::Method;
+use super::CiService;
 
 /// 提交病毒检测任务请求体
 ///
@@ -136,6 +146,62 @@ pub struct VirusDetectResultItem {
     /// 病毒名称
     #[serde(rename = "VirusName", default)]
     pub virus_name: String,
+}
+
+impl<'a> CiService<'a> {
+    // -----------------------------------------------------------------------
+    // 病毒检测
+    // -----------------------------------------------------------------------
+
+    /// 提交病毒检测任务
+    ///
+    /// 对应 CI API: 提交病毒检测任务
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/63961>
+    ///
+    /// 异步接口；提交后通过 [`describe_virus_job`](Self::describe_virus_job) 查询结果。
+    /// SDK 会自动计算并设置 `Content-MD5`。
+    pub async fn create_virus_job(
+        &self,
+        req: CreateVirusJobRequest,
+    ) -> CosResult<CosResponse<CreateVirusJobResult>> {
+        req.validate()?;
+
+        let url = self.client.make_ci_url("virus/detect")?;
+        let mut parts = RequestParts::default();
+        parts.set_xml_body(&req)?;
+        let content_md5 = md5_base64(parts.body.as_deref().unwrap_or_default());
+        parts.insert_header("content-md5", &content_md5)?;
+
+        let request = CosRequest::builder()
+            .url(url)
+            .method(Method::POST)
+            .headers(parts.headers)
+            .query(parts.query)
+            .maybe_body(parts.body)
+            .build();
+
+        self.client.execute(request).await
+    }
+
+
+    /// 查询病毒检测任务结果
+    ///
+    /// 对应 CI API: 查询病毒检测任务结果
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/63962>
+    pub async fn describe_virus_job(
+        &self,
+        job_id: impl Into<String>,
+    ) -> CosResult<CosResponse<DescribeVirusJobResult>> {
+        let job_id = job_id.into();
+        ensure_non_empty_str(&job_id, "job_id")?;
+
+        let url = self.client.make_ci_url(&format!("virus/detect/{job_id}"))?;
+        let request = self.client.simple_request(url, Method::GET);
+        self.client.execute(request).await
+    }
+
 }
 
 #[cfg(test)]

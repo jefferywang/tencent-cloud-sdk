@@ -44,7 +44,10 @@
 //!
 //! 官方文档：<https://cloud.tencent.com/document/product/436/7751>
 
-mod api;
+mod access;
+mod basic;
+mod data;
+mod lifecycle;
 mod types;
 mod validate;
 

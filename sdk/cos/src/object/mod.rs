@@ -48,6 +48,7 @@
 //!
 //! 官方文档：<https://cloud.tencent.com/document/product/436/7749>
 
+mod acl;
 mod api;
 mod multipart;
 mod return_body;
