@@ -5,6 +5,7 @@ authors = ["jefferywang <admin@wangjunfeng.com>"]
 edition = "2024"
 license = "MIT"
 description = "Tencent Cloud COS Rust SDK"
+readme = "README.md"
 
 
 [dependencies]

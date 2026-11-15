@@ -6,8 +6,7 @@
 //! # 快速开始
 //!
 //! ```no_run
-//! use tencent_cloud_common::Credential;
-//! use tencent_cloud_cos::{BaseUrl, CosClient, Region};
+//! use tencent_cloud_cos::{BaseUrl, CosClient, Credential, Region};
 //!
 //! # async fn example() -> tencent_cloud_cos::CosResult<()> {
 //! let credential = Credential::builder()
@@ -76,3 +75,5 @@ pub use client::{CosClient, CosClientBuilder, CredentialHandle};
 pub use common::*;
 pub use error::*;
 pub use helper::{decode_uri_component, format_range, url_safe_base64};
+/// 认证凭证（从 `tencent-cloud-common` 再导出，使用方无需额外依赖 common）
+pub use tencent_cloud_common::Credential;

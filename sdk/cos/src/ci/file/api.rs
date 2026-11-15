@@ -4,7 +4,7 @@ use http::Method;
 
 use super::super::CiService;
 use super::*;
-use crate::{CosError, CosRequest, CosResponse, CosResult, RequestParts, ensure_non_empty_str};
+use crate::{CosRequest, CosResponse, CosResult, RequestParts, Validate, ensure_non_empty_str};
 
 impl<'a> CiService<'a> {
     // -----------------------------------------------------------------------
@@ -75,8 +75,7 @@ impl<'a> CiService<'a> {
     ) -> CosResult<CosResponse<UpdateFileQueueResult>> {
         let queue_id = queue_id.into();
         ensure_non_empty_str(&queue_id, "queue_id")?;
-        ensure_non_empty_str(&req.name, "Name")?;
-        ensure_non_empty_str(&req.state, "State")?;
+        req.validate()?;
 
         let url = self.client.make_ci_url(&format!("file_queue/{queue_id}"))?;
         let mut parts = RequestParts::default();
@@ -151,9 +150,7 @@ impl<'a> CiService<'a> {
         &self,
         req: CreateFileHashCodeJobRequest,
     ) -> CosResult<CosResponse<CreateFileHashCodeJobResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.input.object, "Input.Object")?;
-        ensure_non_empty_str(&req.operation.file_hash_code_config.r#type, "Type")?;
+        req.validate()?;
         self.post_jobs(req).await
     }
 
@@ -164,16 +161,7 @@ impl<'a> CiService<'a> {
         &self,
         req: CreateFileUncompressJobRequest,
     ) -> CosResult<CosResponse<CreateFileUncompressJobResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.input.object, "Input.Object")?;
-        ensure_non_empty_str(
-            req.operation.output.region.as_deref().unwrap_or(""),
-            "Output.Region",
-        )?;
-        ensure_non_empty_str(
-            req.operation.output.bucket.as_deref().unwrap_or(""),
-            "Output.Bucket",
-        )?;
+        req.validate()?;
         self.post_jobs(req).await
     }
 
@@ -184,30 +172,7 @@ impl<'a> CiService<'a> {
         &self,
         req: CreateFileCompressJobRequest,
     ) -> CosResult<CosResponse<CreateFileCompressJobResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.operation.file_compress_config.format, "Format")?;
-        ensure_non_empty_str(&req.operation.file_compress_config.flatten, "Flatten")?;
-        let cfg = &req.operation.file_compress_config;
-        let has_source = cfg.url_list.as_ref().is_some_and(|s| !s.is_empty())
-            || cfg.prefix.as_ref().is_some_and(|s| !s.is_empty())
-            || !cfg.key_config.is_empty();
-        if !has_source {
-            return Err(CosError::InvalidParameter(
-                "FileCompressConfig.UrlList, Prefix or KeyConfig is required".into(),
-            ));
-        }
-        ensure_non_empty_str(
-            req.operation.output.region.as_deref().unwrap_or(""),
-            "Output.Region",
-        )?;
-        ensure_non_empty_str(
-            req.operation.output.bucket.as_deref().unwrap_or(""),
-            "Output.Bucket",
-        )?;
-        ensure_non_empty_str(
-            req.operation.output.object.as_deref().unwrap_or(""),
-            "Output.Object",
-        )?;
+        req.validate()?;
         self.post_jobs(req).await
     }
 
@@ -223,6 +188,42 @@ impl<'a> CiService<'a> {
         &self,
         job_ids: impl Into<String>,
     ) -> CosResult<CosResponse<DescribeFileProcessJobResult>> {
+        let job_ids = job_ids.into();
+        ensure_non_empty_str(&job_ids, "job_ids")?;
+        let url = self.client.make_ci_url(&format!("file_jobs/{job_ids}"))?;
+        let request = self.client.simple_request(url, Method::GET);
+        self.client.execute(request).await
+    }
+
+    /// 查询文件哈希任务（类型化 [`FileHashCodeJobDetail`]）
+    pub async fn describe_file_hash_code_job(
+        &self,
+        job_ids: impl Into<String>,
+    ) -> CosResult<CosResponse<DescribeFileHashCodeJobResult>> {
+        let job_ids = job_ids.into();
+        ensure_non_empty_str(&job_ids, "job_ids")?;
+        let url = self.client.make_ci_url(&format!("file_jobs/{job_ids}"))?;
+        let request = self.client.simple_request(url, Method::GET);
+        self.client.execute(request).await
+    }
+
+    /// 查询文件解压任务（类型化 [`FileUncompressJobDetail`]）
+    pub async fn describe_file_uncompress_job(
+        &self,
+        job_ids: impl Into<String>,
+    ) -> CosResult<CosResponse<DescribeFileUncompressJobResult>> {
+        let job_ids = job_ids.into();
+        ensure_non_empty_str(&job_ids, "job_ids")?;
+        let url = self.client.make_ci_url(&format!("file_jobs/{job_ids}"))?;
+        let request = self.client.simple_request(url, Method::GET);
+        self.client.execute(request).await
+    }
+
+    /// 查询文件打包任务（类型化 [`FileCompressJobDetail`]）
+    pub async fn describe_file_compress_job(
+        &self,
+        job_ids: impl Into<String>,
+    ) -> CosResult<CosResponse<DescribeFileCompressJobResult>> {
         let job_ids = job_ids.into();
         ensure_non_empty_str(&job_ids, "job_ids")?;
         let url = self.client.make_ci_url(&format!("file_jobs/{job_ids}"))?;

@@ -7,7 +7,7 @@ use super::super::CiService;
 use super::*;
 use crate::{
     CosError, CosRequest, CosResponse, CosResult, FromResponseHeaders, RequestParts, ResponseMeta,
-    ensure_non_empty_str, ensure_success, object::ObjectGetResponse,
+    Validate, ensure_non_empty_str, ensure_success, object::ObjectGetResponse,
 };
 
 impl<'a> CiService<'a> {
@@ -468,33 +468,12 @@ impl<'a> CiService<'a> {
     ///
     /// 官方文档：<https://cloud.tencent.com/document/product/436/119455>
     ///
-    /// 查询结果可复用 [`describe_media_job`](CiService::describe_media_job)。
+    /// 查询可用 [`describe_pic_process_job`](CiService::describe_pic_process_job)。
     pub async fn create_pic_process_job(
         &self,
         req: CreatePicProcessJobRequest,
     ) -> CosResult<CosResponse<CreatePicProcessJobResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.input.object, "Input.Object")?;
-        if req
-            .operation
-            .template_id
-            .as_ref()
-            .is_none_or(|s| s.is_empty())
-            && req
-                .operation
-                .pic_process
-                .as_ref()
-                .is_none_or(|p| p.process_rule.is_empty())
-        {
-            return Err(CosError::InvalidParameter(
-                "Operation.TemplateId or Operation.PicProcess.ProcessRule is required".into(),
-            ));
-        }
-        if req.operation.output.is_none() {
-            return Err(CosError::InvalidParameter(
-                "Operation.Output is required".into(),
-            ));
-        }
+        req.validate()?;
 
         let url = self.client.make_ci_url("jobs")?;
         let mut parts = RequestParts::default();
@@ -518,8 +497,7 @@ impl<'a> CiService<'a> {
         &self,
         req: CreateImageInspectJobRequest,
     ) -> CosResult<CosResponse<CreateImageInspectJobResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.input.object, "Input.Object")?;
+        req.validate()?;
 
         let url = self.client.make_ci_url("jobs")?;
         let mut parts = RequestParts::default();
@@ -534,6 +512,22 @@ impl<'a> CiService<'a> {
             .build();
 
         self.client.execute(request).await
+    }
+
+    /// 查询图片处理任务（类型化 [`PicProcessJobDetail`]）
+    pub async fn describe_pic_process_job(
+        &self,
+        job_ids: impl Into<String>,
+    ) -> CosResult<CosResponse<DescribePicProcessJobResult>> {
+        self.describe_media_job_as(job_ids).await
+    }
+
+    /// 查询异常图片检测任务（类型化 [`ImageInspectJobDetail`]）
+    pub async fn describe_image_inspect_job(
+        &self,
+        job_ids: impl Into<String>,
+    ) -> CosResult<CosResponse<DescribeImageInspectJobResult>> {
+        self.describe_media_job_as(job_ids).await
     }
 
     /// 查询图片处理（异步）队列（`GET /picqueue`）

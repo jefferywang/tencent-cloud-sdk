@@ -184,6 +184,19 @@ pub struct CreateFileHashCodeJobResult {
     pub jobs_detail: Vec<FileHashCodeJobDetail>,
 }
 
+/// 查询任务响应（类型化 `Operation`）
+#[derive(Debug, Clone, Default, serde::Deserialize, FromHttpResponse)]
+#[cos(from_http = "xml")]
+#[serde(rename = "Response")]
+pub struct DescribeFileHashCodeJobResult {
+    /// 任务详情
+    #[serde(rename = "JobsDetail", default)]
+    pub jobs_detail: Vec<FileHashCodeJobDetail>,
+    /// 不存在的任务 ID
+    #[serde(rename = "NonExistJobIds", default)]
+    pub non_exist_job_ids: Option<String>,
+}
+
 /// 哈希值计算任务回调
 #[derive(Debug, Clone, Default, serde::Deserialize)]
 #[serde(rename = "Response")]
@@ -402,6 +415,19 @@ pub struct CreateFileUncompressJobResult {
     /// 任务详情
     #[serde(rename = "JobsDetail", default)]
     pub jobs_detail: Vec<FileUncompressJobDetail>,
+}
+
+/// 查询任务响应（类型化 `Operation`）
+#[derive(Debug, Clone, Default, serde::Deserialize, FromHttpResponse)]
+#[cos(from_http = "xml")]
+#[serde(rename = "Response")]
+pub struct DescribeFileUncompressJobResult {
+    /// 任务详情
+    #[serde(rename = "JobsDetail", default)]
+    pub jobs_detail: Vec<FileUncompressJobDetail>,
+    /// 不存在的任务 ID
+    #[serde(rename = "NonExistJobIds", default)]
+    pub non_exist_job_ids: Option<String>,
 }
 
 /// 文件解压任务回调
@@ -637,6 +663,19 @@ pub struct CreateFileCompressJobResult {
     /// 任务详情
     #[serde(rename = "JobsDetail", default)]
     pub jobs_detail: Vec<FileCompressJobDetail>,
+}
+
+/// 查询任务响应（类型化 `Operation`）
+#[derive(Debug, Clone, Default, serde::Deserialize, FromHttpResponse)]
+#[cos(from_http = "xml")]
+#[serde(rename = "Response")]
+pub struct DescribeFileCompressJobResult {
+    /// 任务详情
+    #[serde(rename = "JobsDetail", default)]
+    pub jobs_detail: Vec<FileCompressJobDetail>,
+    /// 不存在的任务 ID
+    #[serde(rename = "NonExistJobIds", default)]
+    pub non_exist_job_ids: Option<String>,
 }
 
 /// 多文件打包压缩任务回调

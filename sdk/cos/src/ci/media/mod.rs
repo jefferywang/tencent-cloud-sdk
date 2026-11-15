@@ -7,22 +7,27 @@
 
 mod animation;
 mod api;
+mod api_jobs;
+mod api_templates;
 mod bucket;
 mod concat;
 mod digital_wm;
 mod dna;
 mod enhance;
 mod jobs;
+mod media_info_job;
 mod montage;
 mod params;
 mod quality;
 mod queue;
+mod segment_job;
 mod smart_cover;
 mod snapshot;
 mod split;
 mod sync;
 mod synthesis;
 mod template;
+mod transcode_job;
 mod video_tag;
 mod watermark;
 
@@ -33,16 +38,19 @@ pub use digital_wm::*;
 pub use dna::*;
 pub use enhance::*;
 pub use jobs::*;
+pub use media_info_job::*;
 pub use montage::*;
 pub use params::*;
 pub use quality::*;
 pub use queue::*;
+pub use segment_job::*;
 pub use smart_cover::*;
 pub use snapshot::*;
 pub use split::*;
 pub use sync::*;
 pub use synthesis::*;
 pub use template::*;
+pub use transcode_job::*;
 pub use video_tag::*;
 pub use watermark::*;
 

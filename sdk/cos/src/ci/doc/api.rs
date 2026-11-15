@@ -5,7 +5,7 @@ use http::Method;
 use super::super::CiService;
 use super::*;
 use crate::{
-    CosError, CosRequest, CosResponse, CosResult, RequestOptions, RequestParts,
+    CosError, CosRequest, CosResponse, CosResult, RequestOptions, RequestParts, Validate,
     ensure_non_empty_str, ensure_success, object::ObjectGetResponse,
 };
 
@@ -78,8 +78,7 @@ impl<'a> CiService<'a> {
     ) -> CosResult<CosResponse<UpdateDocQueueResult>> {
         let queue_id = queue_id.into();
         ensure_non_empty_str(&queue_id, "queue_id")?;
-        ensure_non_empty_str(&req.name, "Name")?;
-        ensure_non_empty_str(&req.state, "State")?;
+        req.validate()?;
 
         let url = self.client.make_ci_url(&format!("docqueue/{queue_id}"))?;
         let mut parts = RequestParts::default();
@@ -198,13 +197,7 @@ impl<'a> CiService<'a> {
         &self,
         req: CreateDocProcessJobRequest,
     ) -> CosResult<CosResponse<CreateDocProcessJobResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.input.object, "Input.Object")?;
-        if req.operation.output.is_none() {
-            return Err(CosError::InvalidParameter(
-                "Operation.Output is required".into(),
-            ));
-        }
+        req.validate()?;
         self.post_doc_jobs(req).await
     }
 
@@ -229,7 +222,7 @@ impl<'a> CiService<'a> {
         &self,
         opt: DescribeDocProcessJobsOptions,
     ) -> CosResult<CosResponse<DescribeDocProcessJobsResult>> {
-        ensure_non_empty_str(&opt.tag, "tag")?;
+        opt.validate()?;
         let url = self.client.make_ci_url("doc_jobs")?;
         let parts = RequestParts::from_options(Some(&opt))?;
         let request = CosRequest::builder()
@@ -248,25 +241,20 @@ impl<'a> CiService<'a> {
         &self,
         req: CreateDocAigcMetadataJobRequest,
     ) -> CosResult<CosResponse<CreateDocAigcMetadataJobResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.input.object, "Input.Object")?;
-        ensure_non_empty_str(
-            &req.operation.doc_aigc_metadata.aigc_metadata.label,
-            "AIGCMetadata.Label",
-        )?;
-        ensure_non_empty_str(
-            req.operation.output.region.as_deref().unwrap_or(""),
-            "Output.Region",
-        )?;
-        ensure_non_empty_str(
-            req.operation.output.bucket.as_deref().unwrap_or(""),
-            "Output.Bucket",
-        )?;
-        ensure_non_empty_str(
-            req.operation.output.object.as_deref().unwrap_or(""),
-            "Output.Object",
-        )?;
+        req.validate()?;
         self.post_doc_jobs(req).await
+    }
+
+    /// 查询文档 AIGC 元数据任务（类型化 [`DocAigcMetadataJobDetail`]）
+    pub async fn describe_doc_aigc_metadata_job(
+        &self,
+        job_id: impl Into<String>,
+    ) -> CosResult<CosResponse<DescribeDocAigcMetadataJobResult>> {
+        let job_id = job_id.into();
+        ensure_non_empty_str(&job_id, "job_id")?;
+        let url = self.client.make_ci_url(&format!("doc_jobs/{job_id}"))?;
+        let request = self.client.simple_request(url, Method::GET);
+        self.client.execute(request).await
     }
 
     // -----------------------------------------------------------------------

@@ -360,6 +360,19 @@ pub struct CreateImageOcrJobResult {
     pub jobs_detail: Vec<ImageOcrJobDetail>,
 }
 
+/// 查询任务响应（类型化 `Operation`）
+#[derive(Debug, Clone, Default, serde::Deserialize, FromHttpResponse)]
+#[cos(from_http = "xml")]
+#[serde(rename = "Response")]
+pub struct DescribeImageOcrJobResult {
+    /// 任务详情
+    #[serde(rename = "JobsDetail", default)]
+    pub jobs_detail: Vec<ImageOcrJobDetail>,
+    /// 不存在的任务 ID
+    #[serde(rename = "NonExistJobIds", default)]
+    pub non_exist_job_ids: Option<String>,
+}
+
 /// OCR 任务回调
 #[derive(Debug, Clone, Default, serde::Deserialize)]
 #[serde(rename = "Response")]
@@ -710,6 +723,19 @@ pub struct CreateImageLicenseRecJobResult {
     /// 任务详情
     #[serde(rename = "JobsDetail", default)]
     pub jobs_detail: Vec<ImageLicenseRecJobDetail>,
+}
+
+/// 查询任务响应（类型化 `Operation`）
+#[derive(Debug, Clone, Default, serde::Deserialize, FromHttpResponse)]
+#[cos(from_http = "xml")]
+#[serde(rename = "Response")]
+pub struct DescribeImageLicenseRecJobResult {
+    /// 任务详情
+    #[serde(rename = "JobsDetail", default)]
+    pub jobs_detail: Vec<ImageLicenseRecJobDetail>,
+    /// 不存在的任务 ID
+    #[serde(rename = "NonExistJobIds", default)]
+    pub non_exist_job_ids: Option<String>,
 }
 
 /// 卡证异步任务回调

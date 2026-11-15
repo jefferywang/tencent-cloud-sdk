@@ -149,6 +149,19 @@ pub struct CreateMediaDigitalWatermarkJobResult {
     pub jobs_detail: Vec<MediaDigitalWatermarkJobDetail>,
 }
 
+/// 查询任务响应（类型化 `Operation`）
+#[derive(Debug, Clone, Default, serde::Deserialize, FromHttpResponse)]
+#[cos(from_http = "xml")]
+#[serde(rename = "Response")]
+pub struct DescribeMediaDigitalWatermarkJobResult {
+    /// 任务详情
+    #[serde(rename = "JobsDetail", default)]
+    pub jobs_detail: Vec<MediaDigitalWatermarkJobDetail>,
+    /// 不存在的任务 ID
+    #[serde(rename = "NonExistJobIds", default)]
+    pub non_exist_job_ids: Option<String>,
+}
+
 /// 添加数字水印回调
 #[derive(Debug, Clone, Default, serde::Deserialize)]
 #[serde(rename = "Response")]
@@ -300,6 +313,19 @@ pub struct CreateMediaExtractDigitalWatermarkJobResult {
     #[serde(rename = "JobsDetail", default)]
     /// 任务详情
     pub jobs_detail: Vec<MediaExtractDigitalWatermarkJobDetail>,
+}
+
+/// 查询任务响应（类型化 `Operation`）
+#[derive(Debug, Clone, Default, serde::Deserialize, FromHttpResponse)]
+#[cos(from_http = "xml")]
+#[serde(rename = "Response")]
+pub struct DescribeMediaExtractDigitalWatermarkJobResult {
+    /// 任务详情
+    #[serde(rename = "JobsDetail", default)]
+    pub jobs_detail: Vec<MediaExtractDigitalWatermarkJobDetail>,
+    /// 不存在的任务 ID
+    #[serde(rename = "NonExistJobIds", default)]
+    pub non_exist_job_ids: Option<String>,
 }
 
 /// 提取数字水印回调

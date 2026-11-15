@@ -1,9 +1,14 @@
 //! CI 请求校验
 
+mod ai;
+mod asr;
 mod audio;
+mod doc;
 mod document;
+mod file;
 mod helpers;
 mod image;
+mod image_process;
 mod inventory;
 mod live;
 mod text;
@@ -436,6 +441,68 @@ mod tests {
             )
             .build();
         assert!(bad_callback.validate().is_err());
+    }
+
+    #[test]
+    fn test_asr_voice_separate_validate() {
+        use crate::ci::{
+            CiMediaOutput, CreateVoiceSeparateJobRequest, VoiceSeparateJobInput,
+            VoiceSeparateOperation,
+        };
+        let bad = CreateVoiceSeparateJobRequest {
+            tag: "VoiceSeparate".into(),
+            input: VoiceSeparateJobInput {
+                object: "a.mp3".into(),
+            },
+            operation: VoiceSeparateOperation::default(),
+            ..Default::default()
+        };
+        assert!(bad.validate().is_err());
+
+        let ok = CreateVoiceSeparateJobRequest {
+            tag: "VoiceSeparate".into(),
+            input: VoiceSeparateJobInput {
+                object: "a.mp3".into(),
+            },
+            operation: VoiceSeparateOperation {
+                template_id: Some("t1".into()),
+                output: Some(
+                    CiMediaOutput::builder()
+                        .region("ap-chongqing")
+                        .bucket("b-125")
+                        .object("out.mp3")
+                        .build(),
+                ),
+                ..Default::default()
+            },
+            ..Default::default()
+        };
+        assert!(ok.validate().is_ok());
+    }
+
+    #[test]
+    fn test_file_compress_validate() {
+        use crate::ci::{
+            CiMediaOutput, CreateFileCompressJobRequest, FileCompressConfig, FileCompressOperation,
+        };
+        let bad = CreateFileCompressJobRequest {
+            tag: "FileCompress".into(),
+            operation: FileCompressOperation {
+                file_compress_config: FileCompressConfig {
+                    format: "zip".into(),
+                    flatten: "0".into(),
+                    ..Default::default()
+                },
+                output: CiMediaOutput::builder()
+                    .region("ap-chongqing")
+                    .bucket("b-125")
+                    .object("out.zip")
+                    .build(),
+                ..Default::default()
+            },
+            ..Default::default()
+        };
+        assert!(bad.validate().is_err());
     }
 
     #[test]

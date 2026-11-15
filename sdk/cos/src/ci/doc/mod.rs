@@ -154,4 +154,23 @@ mod tests {
         assert_eq!(parts.query.get("size").map(String::as_str), Some("20"));
         Ok(())
     }
+
+    #[test]
+    fn test_doc_process_job_callback_xml() -> Result<()> {
+        let xml = r#"
+        <Response>
+          <EventName>TaskFinish</EventName>
+          <JobsDetail>
+            <Code>Success</Code>
+            <JobId>dxxxxxxxx</JobId>
+            <Tag>DocProcess</Tag>
+            <State>Success</State>
+          </JobsDetail>
+        </Response>
+        "#;
+        let cb: DocProcessJobCallback = quick_xml::de::from_str(xml)?;
+        assert_eq!(cb.event_name.as_deref(), Some("TaskFinish"));
+        assert_eq!(cb.jobs_detail[0].tag.as_deref(), Some("DocProcess"));
+        Ok(())
+    }
 }

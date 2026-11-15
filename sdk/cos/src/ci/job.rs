@@ -250,11 +250,26 @@ impl<'a> CiService<'a> {
 
     /// 查询指定媒体任务（最多 10 个同类型 JobId，逗号分隔）
     ///
+    /// 返回公共字段视图 [`DescribeMediaJobResult`]。若需要某 Tag 的完整
+    /// `Operation`（如转码、人声分离），请使用类型化方法，例如
+    /// [`describe_media_transcode_job`](Self::describe_media_transcode_job) /
+    /// [`describe_voice_separate_job`](Self::describe_voice_separate_job)。
+    ///
     /// 官方文档：<https://cloud.tencent.com/document/product/436/120621>
     pub async fn describe_media_job(
         &self,
         job_ids: impl Into<String>,
     ) -> CosResult<CosResponse<DescribeMediaJobResult>> {
+        self.describe_media_job_as(job_ids).await
+    }
+
+    /// 以指定响应类型查询媒体任务（`GET /jobs/{jobId}`）
+    ///
+    /// 供各域类型化 `describe_*_job` 复用；`R` 为对应 `Describe*JobResult`。
+    pub(crate) async fn describe_media_job_as<R: FromHttpResponse>(
+        &self,
+        job_ids: impl Into<String>,
+    ) -> CosResult<CosResponse<R>> {
         let job_ids = job_ids.into();
         ensure_non_empty_str(&job_ids, "job_ids")?;
 
@@ -338,6 +353,35 @@ mod tests {
         );
         assert_eq!(parts.query.get("queueId").map(String::as_str), Some("p1"));
         assert_eq!(parts.query.get("size").map(String::as_str), Some("20"));
+        Ok(())
+    }
+
+    #[test]
+    fn test_describe_media_transcode_job_result_xml() -> Result<()> {
+        use crate::ci::DescribeMediaTranscodeJobResult;
+        let xml = concat!(
+            "<Response>",
+            "<JobsDetail>",
+            "<JobId>j1</JobId>",
+            "<Tag>Transcode</Tag>",
+            "<State>Success</State>",
+            "<Operation><TemplateId>t1</TemplateId>",
+            "<Output><Region>ap-chongqing</Region><Bucket>b</Bucket><Object>out.mp4</Object></Output>",
+            "</Operation>",
+            "</JobsDetail>",
+            "<NonExistJobIds>x</NonExistJobIds>",
+            "</Response>",
+        );
+        let resp: DescribeMediaTranscodeJobResult = quick_xml::de::from_str(xml)?;
+        assert_eq!(resp.jobs_detail[0].job_id.as_deref(), Some("j1"));
+        assert_eq!(
+            resp.jobs_detail[0]
+                .operation
+                .as_ref()
+                .and_then(|o| o.template_id.as_deref()),
+            Some("t1")
+        );
+        assert_eq!(resp.non_exist_job_ids.as_deref(), Some("x"));
         Ok(())
     }
 }

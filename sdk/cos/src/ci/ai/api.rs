@@ -5,7 +5,7 @@ use http::Method;
 use super::super::CiService;
 use super::*;
 use crate::{
-    CosError, CosRequest, CosResponse, CosResult, RequestOptions, RequestParts,
+    CosError, CosRequest, CosResponse, CosResult, RequestOptions, RequestParts, Validate,
     ensure_non_empty_str, ensure_success, object::ObjectGetResponse,
 };
 
@@ -78,8 +78,7 @@ impl<'a> CiService<'a> {
     ) -> CosResult<CosResponse<UpdateAiQueueResult>> {
         let queue_id = queue_id.into();
         ensure_non_empty_str(&queue_id, "queue_id")?;
-        ensure_non_empty_str(&req.name, "Name")?;
-        ensure_non_empty_str(&req.state, "State")?;
+        req.validate()?;
 
         let url = self.client.make_ci_url(&format!("ai_queue/{queue_id}"))?;
         let mut parts = RequestParts::default();
@@ -387,8 +386,7 @@ impl<'a> CiService<'a> {
         &self,
         req: CreateImageOcrTemplateRequest,
     ) -> CosResult<CosResponse<CreateImageOcrTemplateResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.name, "Name")?;
+        req.validate()?;
         self.post_template(req).await
     }
 
@@ -400,8 +398,7 @@ impl<'a> CiService<'a> {
         template_id: impl Into<String>,
         req: CreateImageOcrTemplateRequest,
     ) -> CosResult<CosResponse<CreateImageOcrTemplateResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.name, "Name")?;
+        req.validate()?;
         self.put_template(template_id, req).await
     }
 
@@ -412,19 +409,7 @@ impl<'a> CiService<'a> {
         &self,
         req: CreateImageOcrJobRequest,
     ) -> CosResult<CosResponse<CreateImageOcrJobResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.input.object, "Input.Object")?;
-        if req
-            .operation
-            .template_id
-            .as_ref()
-            .is_none_or(|s| s.is_empty())
-            && req.operation.image_ocr.is_none()
-        {
-            return Err(CosError::InvalidParameter(
-                "Operation.TemplateId or Operation.ImageOCR is required".into(),
-            ));
-        }
+        req.validate()?;
         self.post_jobs(req).await
     }
 
@@ -435,12 +420,7 @@ impl<'a> CiService<'a> {
         &self,
         req: CreateImageLicenseRecJobRequest,
     ) -> CosResult<CosResponse<CreateImageLicenseRecJobResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.input.object, "Input.Object")?;
-        ensure_non_empty_str(
-            &req.operation.image_license_rec.card_type,
-            "ImageLicenseRec.CardType",
-        )?;
+        req.validate()?;
         self.post_jobs(req).await
     }
 
@@ -451,8 +431,7 @@ impl<'a> CiService<'a> {
         &self,
         req: CreateVideoTargetRecTemplateRequest,
     ) -> CosResult<CosResponse<CreateVideoTargetRecTemplateResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.name, "Name")?;
+        req.validate()?;
         self.post_template(req).await
     }
 
@@ -464,8 +443,7 @@ impl<'a> CiService<'a> {
         template_id: impl Into<String>,
         req: CreateVideoTargetRecTemplateRequest,
     ) -> CosResult<CosResponse<CreateVideoTargetRecTemplateResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.name, "Name")?;
+        req.validate()?;
         self.put_template(template_id, req).await
     }
 
@@ -476,24 +454,7 @@ impl<'a> CiService<'a> {
         &self,
         req: CreateVideoTargetRecJobRequest,
     ) -> CosResult<CosResponse<CreateVideoTargetRecJobResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.input.object, "Input.Object")?;
-        if req
-            .operation
-            .template_id
-            .as_ref()
-            .is_none_or(|s| s.is_empty())
-            && req.operation.video_target_rec.is_none()
-        {
-            return Err(CosError::InvalidParameter(
-                "Operation.TemplateId or Operation.VideoTargetRec is required".into(),
-            ));
-        }
-        if req.operation.output.is_none() {
-            return Err(CosError::InvalidParameter(
-                "Operation.Output is required".into(),
-            ));
-        }
+        req.validate()?;
         self.post_jobs(req).await
     }
 
@@ -504,14 +465,44 @@ impl<'a> CiService<'a> {
         &self,
         req: CreateSegmentVideoBodyJobRequest,
     ) -> CosResult<CosResponse<CreateSegmentVideoBodyJobResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.input.object, "Input.Object")?;
-        if req.operation.output.is_none() {
-            return Err(CosError::InvalidParameter(
-                "Operation.Output is required".into(),
-            ));
-        }
+        req.validate()?;
         self.post_jobs(req).await
+    }
+
+    // -----------------------------------------------------------------------
+    // 类型化查询
+    // -----------------------------------------------------------------------
+
+    /// 查询 OCR 任务（类型化 [`ImageOcrJobDetail`]）
+    pub async fn describe_image_ocr_job(
+        &self,
+        job_ids: impl Into<String>,
+    ) -> CosResult<CosResponse<DescribeImageOcrJobResult>> {
+        self.describe_media_job_as(job_ids).await
+    }
+
+    /// 查询卡证识别任务（类型化 [`ImageLicenseRecJobDetail`]）
+    pub async fn describe_image_license_rec_job(
+        &self,
+        job_ids: impl Into<String>,
+    ) -> CosResult<CosResponse<DescribeImageLicenseRecJobResult>> {
+        self.describe_media_job_as(job_ids).await
+    }
+
+    /// 查询视频目标检测任务（类型化 [`VideoTargetRecJobDetail`]）
+    pub async fn describe_video_target_rec_job(
+        &self,
+        job_ids: impl Into<String>,
+    ) -> CosResult<CosResponse<DescribeVideoTargetRecJobResult>> {
+        self.describe_media_job_as(job_ids).await
+    }
+
+    /// 查询视频人像抠图任务（类型化 [`SegmentVideoBodyJobDetail`]）
+    pub async fn describe_segment_video_body_job(
+        &self,
+        job_ids: impl Into<String>,
+    ) -> CosResult<CosResponse<DescribeSegmentVideoBodyJobResult>> {
+        self.describe_media_job_as(job_ids).await
     }
 
     // -----------------------------------------------------------------------

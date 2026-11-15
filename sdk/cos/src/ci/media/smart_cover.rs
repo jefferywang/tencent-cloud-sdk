@@ -192,6 +192,19 @@ pub struct CreateMediaSmartCoverJobResult {
     pub jobs_detail: Vec<MediaSmartCoverJobDetail>,
 }
 
+/// 查询任务响应（类型化 `Operation`）
+#[derive(Debug, Clone, Default, serde::Deserialize, FromHttpResponse)]
+#[cos(from_http = "xml")]
+#[serde(rename = "Response")]
+pub struct DescribeMediaSmartCoverJobResult {
+    /// 任务详情
+    #[serde(rename = "JobsDetail", default)]
+    pub jobs_detail: Vec<MediaSmartCoverJobDetail>,
+    /// 不存在的任务 ID
+    #[serde(rename = "NonExistJobIds", default)]
+    pub non_exist_job_ids: Option<String>,
+}
+
 /// 智能封面回调
 #[derive(Debug, Clone, Default, serde::Deserialize)]
 #[serde(rename = "Response")]

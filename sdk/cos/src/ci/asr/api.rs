@@ -4,7 +4,7 @@ use http::Method;
 
 use super::super::CiService;
 use super::*;
-use crate::{CosError, CosRequest, CosResponse, CosResult, RequestParts, ensure_non_empty_str};
+use crate::{CosRequest, CosResponse, CosResult, RequestParts, Validate, ensure_non_empty_str};
 
 impl<'a> CiService<'a> {
     // -----------------------------------------------------------------------
@@ -75,8 +75,7 @@ impl<'a> CiService<'a> {
     ) -> CosResult<CosResponse<UpdateAsrQueueResult>> {
         let queue_id = queue_id.into();
         ensure_non_empty_str(&queue_id, "queue_id")?;
-        ensure_non_empty_str(&req.name, "Name")?;
-        ensure_non_empty_str(&req.state, "State")?;
+        req.validate()?;
 
         let url = self.client.make_ci_url(&format!("asrqueue/{queue_id}"))?;
         let mut parts = RequestParts::default();
@@ -102,33 +101,7 @@ impl<'a> CiService<'a> {
         &self,
         req: CreateVoiceSeparateJobRequest,
     ) -> CosResult<CosResponse<CreateVoiceSeparateJobResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.input.object, "Input.Object")?;
-        if req
-            .operation
-            .template_id
-            .as_ref()
-            .is_none_or(|s| s.is_empty())
-            && req.operation.voice_separate.is_none()
-        {
-            return Err(CosError::InvalidParameter(
-                "Operation.TemplateId or Operation.VoiceSeparate is required".into(),
-            ));
-        }
-        let out = req
-            .operation
-            .output
-            .as_ref()
-            .ok_or_else(|| CosError::InvalidParameter("Operation.Output is required".into()))?;
-        let has_out = out.object.as_ref().is_some_and(|s| !s.is_empty())
-            || out.au_object.as_ref().is_some_and(|s| !s.is_empty())
-            || out.bass_object.as_ref().is_some_and(|s| !s.is_empty())
-            || out.drum_object.as_ref().is_some_and(|s| !s.is_empty());
-        if !has_out {
-            return Err(CosError::InvalidParameter(
-                "Output.Object/AuObject/BassObject/DrumObject is required".into(),
-            ));
-        }
+        req.validate()?;
         self.post_jobs(req).await
     }
 
@@ -139,9 +112,7 @@ impl<'a> CiService<'a> {
         &self,
         req: CreateVoiceSeparateTemplateRequest,
     ) -> CosResult<CosResponse<CreateVoiceSeparateTemplateResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.name, "Name")?;
-        ensure_non_empty_str(&req.audio_mode, "AudioMode")?;
+        req.validate()?;
         self.post_template(req).await
     }
 
@@ -153,9 +124,7 @@ impl<'a> CiService<'a> {
         template_id: impl Into<String>,
         req: CreateVoiceSeparateTemplateRequest,
     ) -> CosResult<CosResponse<CreateVoiceSeparateTemplateResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.name, "Name")?;
-        ensure_non_empty_str(&req.audio_mode, "AudioMode")?;
+        req.validate()?;
         self.put_template(template_id, req).await
     }
 
@@ -170,24 +139,7 @@ impl<'a> CiService<'a> {
         &self,
         req: CreateNoiseReductionJobRequest,
     ) -> CosResult<CosResponse<CreateNoiseReductionJobResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.input.object, "Input.Object")?;
-        if req
-            .operation
-            .template_id
-            .as_ref()
-            .is_none_or(|s| s.is_empty())
-            && req.operation.noise_reduction.is_none()
-        {
-            return Err(CosError::InvalidParameter(
-                "Operation.TemplateId or Operation.NoiseReduction is required".into(),
-            ));
-        }
-        if req.operation.output.is_none() {
-            return Err(CosError::InvalidParameter(
-                "Operation.Output is required".into(),
-            ));
-        }
+        req.validate()?;
         self.post_jobs(req).await
     }
 
@@ -198,8 +150,7 @@ impl<'a> CiService<'a> {
         &self,
         req: CreateNoiseReductionTemplateRequest,
     ) -> CosResult<CosResponse<CreateNoiseReductionTemplateResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.name, "Name")?;
+        req.validate()?;
         self.post_template(req).await
     }
 
@@ -211,8 +162,7 @@ impl<'a> CiService<'a> {
         template_id: impl Into<String>,
         req: CreateNoiseReductionTemplateRequest,
     ) -> CosResult<CosResponse<CreateNoiseReductionTemplateResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.name, "Name")?;
+        req.validate()?;
         self.put_template(template_id, req).await
     }
 
@@ -227,32 +177,7 @@ impl<'a> CiService<'a> {
         &self,
         req: CreateTtsJobRequest,
     ) -> CosResult<CosResponse<CreateTtsJobResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.operation.tts_config.input_type, "TtsConfig.InputType")?;
-        ensure_non_empty_str(&req.operation.tts_config.input, "TtsConfig.Input")?;
-        if req
-            .operation
-            .template_id
-            .as_ref()
-            .is_none_or(|s| s.is_empty())
-            && req.operation.tts_tpl.is_none()
-        {
-            return Err(CosError::InvalidParameter(
-                "Operation.TemplateId or Operation.TtsTpl is required".into(),
-            ));
-        }
-        ensure_non_empty_str(
-            req.operation.output.region.as_deref().unwrap_or(""),
-            "Output.Region",
-        )?;
-        ensure_non_empty_str(
-            req.operation.output.bucket.as_deref().unwrap_or(""),
-            "Output.Bucket",
-        )?;
-        ensure_non_empty_str(
-            req.operation.output.object.as_deref().unwrap_or(""),
-            "Output.Object",
-        )?;
+        req.validate()?;
         self.post_jobs(req).await
     }
 
@@ -263,8 +188,7 @@ impl<'a> CiService<'a> {
         &self,
         req: CreateTtsTemplateRequest,
     ) -> CosResult<CosResponse<CreateTtsTemplateResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.name, "Name")?;
+        req.validate()?;
         self.post_template(req).await
     }
 
@@ -276,8 +200,7 @@ impl<'a> CiService<'a> {
         template_id: impl Into<String>,
         req: CreateTtsTemplateRequest,
     ) -> CosResult<CosResponse<CreateTtsTemplateResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.name, "Name")?;
+        req.validate()?;
         self.put_template(template_id, req).await
     }
 
@@ -292,23 +215,7 @@ impl<'a> CiService<'a> {
         &self,
         req: CreateSpeechRecognitionJobRequest,
     ) -> CosResult<CosResponse<CreateSpeechRecognitionJobResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        if req
-            .operation
-            .template_id
-            .as_ref()
-            .is_none_or(|s| s.is_empty())
-            && req.operation.speech_recognition.is_none()
-        {
-            return Err(CosError::InvalidParameter(
-                "Operation.TemplateId or Operation.SpeechRecognition is required".into(),
-            ));
-        }
-        if req.operation.output.is_none() {
-            return Err(CosError::InvalidParameter(
-                "Operation.Output is required".into(),
-            ));
-        }
+        req.validate()?;
         self.post_jobs(req).await
     }
 
@@ -319,9 +226,7 @@ impl<'a> CiService<'a> {
         &self,
         req: CreateSpeechRecognitionTemplateRequest,
     ) -> CosResult<CosResponse<CreateSpeechRecognitionTemplateResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.name, "Name")?;
-        ensure_non_empty_str(&req.speech_recognition.engine_model_type, "EngineModelType")?;
+        req.validate()?;
         self.post_template(req).await
     }
 
@@ -333,9 +238,45 @@ impl<'a> CiService<'a> {
         template_id: impl Into<String>,
         req: CreateSpeechRecognitionTemplateRequest,
     ) -> CosResult<CosResponse<CreateSpeechRecognitionTemplateResult>> {
-        ensure_non_empty_str(&req.tag, "Tag")?;
-        ensure_non_empty_str(&req.name, "Name")?;
-        ensure_non_empty_str(&req.speech_recognition.engine_model_type, "EngineModelType")?;
+        req.validate()?;
         self.put_template(template_id, req).await
+    }
+
+    // -----------------------------------------------------------------------
+    // 类型化查询（完整 Operation）
+    // -----------------------------------------------------------------------
+
+    /// 查询人声分离任务（类型化 [`VoiceSeparateJobDetail`]）
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/120621>
+    pub async fn describe_voice_separate_job(
+        &self,
+        job_ids: impl Into<String>,
+    ) -> CosResult<CosResponse<DescribeVoiceSeparateJobResult>> {
+        self.describe_media_job_as(job_ids).await
+    }
+
+    /// 查询音频降噪任务（类型化 [`NoiseReductionJobDetail`]）
+    pub async fn describe_noise_reduction_job(
+        &self,
+        job_ids: impl Into<String>,
+    ) -> CosResult<CosResponse<DescribeNoiseReductionJobResult>> {
+        self.describe_media_job_as(job_ids).await
+    }
+
+    /// 查询语音合成任务（类型化 [`TtsJobDetail`]）
+    pub async fn describe_tts_job(
+        &self,
+        job_ids: impl Into<String>,
+    ) -> CosResult<CosResponse<DescribeTtsJobResult>> {
+        self.describe_media_job_as(job_ids).await
+    }
+
+    /// 查询语音识别任务（类型化 [`SpeechRecognitionJobDetail`]）
+    pub async fn describe_speech_recognition_job(
+        &self,
+        job_ids: impl Into<String>,
+    ) -> CosResult<CosResponse<DescribeSpeechRecognitionJobResult>> {
+        self.describe_media_job_as(job_ids).await
     }
 }
