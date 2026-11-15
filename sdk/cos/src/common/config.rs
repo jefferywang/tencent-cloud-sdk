@@ -24,14 +24,14 @@ pub struct CosConfig {
     /// 开启后，SDK 会在以下路径将本地计算的 CRC64-ECMA 与响应头
     /// `x-cos-hash-crc64ecma` 比对（服务端未返回该头时跳过，例如旧对象）：
     ///
-    /// - [`ObjectService::put`](crate::ObjectService::put) /
-    ///   [`put_file`](crate::ObjectService::put_file) /
-    ///   [`post`](crate::ObjectService::post)
-    /// - [`ObjectService::upload_part`](crate::ObjectService::upload_part)
-    /// - [`ObjectService::complete_multipart_upload`](crate::ObjectService::complete_multipart_upload)
+    /// - [`ObjectService::put`](crate::object::ObjectService::put) /
+    ///   [`put_file`](crate::object::ObjectService::put_file) /
+    ///   [`post`](crate::object::ObjectService::post)
+    /// - [`ObjectService::upload_part`](crate::object::ObjectService::upload_part)
+    /// - [`ObjectService::complete_multipart_upload`](crate::object::ObjectService::complete_multipart_upload)
     ///   （各 [`CompletedPart`](crate::object::CompletedPart) 需带齐 CRC / size）
-    /// - [`ObjectService::get`](crate::ObjectService::get) /
-    ///   [`get_to_file`](crate::ObjectService::get_to_file)
+    /// - [`ObjectService::get`](crate::object::ObjectService::get) /
+    ///   [`get_to_file`](crate::object::ObjectService::get_to_file)
     ///   （带 `Range` 时跳过，因部分内容无法与整对象 CRC 比对；`get` 需通过
     ///   [`ObjectGetResponse`](crate::object::ObjectGetResponse) 的 `bytes`/`text`/`write_to` 消费）
     #[builder(default = true)]

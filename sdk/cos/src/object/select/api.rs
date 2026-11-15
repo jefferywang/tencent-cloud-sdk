@@ -50,7 +50,7 @@ impl<'a> ObjectService<'a> {
     ///
     /// 返回的 [`SelectObjectContentStream`] 实现 [`Stream`](futures_util::Stream)，
     /// `Item = CosResult<SelectObjectContentEvent>`。Cont（保活）帧由 SDK 内部跳过；
-    /// 服务端错误帧会映射为 [`CosError::Select`]。
+    /// 服务端错误帧会映射为 [`CosError::Select`](crate::CosError::Select)。
     /// 正常结束时会产出 [`End`](crate::object::SelectObjectContentEvent::End)，之后流结束。
     ///
     /// 若只需聚合结果，可调用 [`SelectObjectContentStream::collect_result`]，

@@ -11,7 +11,8 @@
 //! ```
 
 use anyhow::{Context, Result};
-use tencent_cloud_cos::{BaseUrl, CosClient, Credential, Region};
+use tencent_cloud_common::Credential;
+use tencent_cloud_cos::{BaseUrl, CosClient, Region};
 
 #[tokio::main]
 async fn main() -> Result<()> {

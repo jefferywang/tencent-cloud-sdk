@@ -6,7 +6,8 @@
 //! # 快速开始
 //!
 //! ```no_run
-//! use tencent_cloud_cos::{BaseUrl, CosClient, Credential, Region};
+//! use tencent_cloud_common::Credential;
+//! use tencent_cloud_cos::{BaseUrl, CosClient, Region};
 //!
 //! # async fn example() -> tencent_cloud_cos::CosResult<()> {
 //! let credential = Credential::builder()
@@ -51,6 +52,7 @@
 //! - **多 Host**：[`BaseUrl`] 分别维护 service / bucket / ci / batch 域名。
 //! - **统一错误**：公开 API 返回 [`CosResult`] / [`CosError`]。
 //! - **可选 tracing**：启用 feature `tracing` 后，在请求发送链路输出 span 与事件。
+//! - **凭证**：[`Credential`](tencent_cloud_common::Credential) 来自 `tencent-cloud-common`，与其它产品 crate 共用，本 crate 不再导出。
 //!
 //! # 相关文档
 //!
@@ -75,5 +77,3 @@ pub use client::{CosClient, CosClientBuilder, CredentialHandle};
 pub use common::*;
 pub use error::*;
 pub use helper::{decode_uri_component, format_range, url_safe_base64};
-/// 认证凭证（从 `tencent-cloud-common` 再导出，使用方无需额外依赖 common）
-pub use tencent_cloud_common::Credential;

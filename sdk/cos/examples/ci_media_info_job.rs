@@ -12,8 +12,9 @@
 
 use anyhow::{Context, Result, bail};
 use std::time::Duration;
+use tencent_cloud_common::Credential;
 use tencent_cloud_cos::ci::CreateMediaInfoJobRequest;
-use tencent_cloud_cos::{BaseUrl, CosClient, Credential, Region};
+use tencent_cloud_cos::{BaseUrl, CosClient, Region};
 
 #[tokio::main]
 async fn main() -> Result<()> {

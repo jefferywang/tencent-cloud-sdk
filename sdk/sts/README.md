@@ -1,0 +1,64 @@
+# tencent-cloud-sts
+
+腾讯云 [安全凭证服务 STS](https://cloud.tencent.com/document/product/1312) Rust SDK，覆盖身份查询、API 密钥拉取，以及联合身份 / 扮演角色等临时访问凭证申请。
+
+## 安装
+
+```toml
+[dependencies]
+tencent-cloud-sts = { path = "sdk/sts" }
+tencent-cloud-common = { path = "sdk/common" }
+# 构造 CAM Policy 时可选
+tencent-cloud-cam = { path = "sdk/cam" }
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+```
+
+## Region 说明
+
+STS 资源本身不区分地域，但请求体需带 `Region`。创建 `Client` 时绑定业务 region 并自动注入：
+
+- 默认 endpoint：`sts.tencentcloudapi.com`（就近解析）
+- 锁定地域节点：使用 `Client::new_with_local_endpoint`
+- 调用 API 时无需再传 region
+
+## 快速开始
+
+```rust,no_run
+use tencent_cloud_common::{Credential, Region};
+use tencent_cloud_sts::Client;
+
+# async fn example() -> tencent_cloud_common::SdkResult<()> {
+let credential = Credential::builder()
+    .secret_id("AKIDxxxxxxxx")
+    .secret_key("xxxxxxxx")
+    .build();
+
+let client = Client::new(credential, Region::Guangzhou)?;
+let resp = client.get_caller_identity().await?;
+println!("ARN: {}, AccountId: {}", resp.arn, resp.account_id);
+# Ok(())
+# }
+```
+
+## 能力清单
+
+| 类别 | 方法 |
+|------|------|
+| 身份 | `get_caller_identity` / `query_api_key` |
+| 临时凭证 | `get_federation_token` / `get_session_token` |
+| 扮演角色 | `assume_role` / `assume_role_with_saml` / `assume_role_with_web_identity` |
+
+### 联合身份接口说明
+
+`assume_role_with_saml` 与 `assume_role_with_web_identity` 通过请求体中的 SAML 断言 / OIDC 令牌鉴权，发送时使用 `Authorization: SKIP`，且不携带 `X-TC-Token`。客户端仍需传入 `Credential` 以完成构造，但这两个接口不会用 `secret_key` 做 TC3 签名，可填占位值。
+
+策略 JSON 建议用 `tencent-cloud-cam` 的 `Policy` 构造后再序列化传入。
+
+## 错误处理
+
+返回 `tencent_cloud_common::SdkResult`：`ApiError`（带 `RequestId`）、`HttpError`。
+
+## 相关文档
+
+- 产品文档：https://cloud.tencent.com/document/product/1312
+- API 文档：`cargo doc -p tencent-cloud-sts --open`

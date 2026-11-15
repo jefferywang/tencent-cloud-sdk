@@ -278,7 +278,7 @@ impl CompletedPart {
         }
     }
 
-    /// 附带分块 CRC 与长度，供 [`ObjectService::complete_multipart_upload`] 合并校验
+    /// 附带分块 CRC 与长度，供 [`ObjectService::complete_multipart_upload`](crate::object::ObjectService::complete_multipart_upload) 合并校验
     pub fn with_integrity(mut self, crc64: u64, size: u64) -> Self {
         self.crc64 = Some(crc64);
         self.size = Some(size);

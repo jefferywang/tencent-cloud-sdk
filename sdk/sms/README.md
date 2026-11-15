@@ -1,0 +1,75 @@
+# tencent-cloud-sms
+
+腾讯云 [短信 SMS](https://cloud.tencent.com/document/product/382) Rust SDK，覆盖发送、模板 / 签名管理、回执拉取、统计、号码信息查询与转化率上报。
+
+## 安装
+
+```toml
+[dependencies]
+tencent-cloud-sms = { path = "sdk/sms" }
+tencent-cloud-common = { path = "sdk/common" }
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+```
+
+## Region 说明
+
+短信资源本身不区分地域，但请求体需带 `Region`。本 SDK 在创建 `Client` 时绑定业务 region，并自动注入每次请求：
+
+- 默认 endpoint：`sms.tencentcloudapi.com`（就近解析）
+- 锁定地域节点：使用 `Client::new_with_local_endpoint`
+- 调用 API 时无需再传 region
+
+## 快速开始
+
+```rust,no_run
+use tencent_cloud_common::{Credential, Region};
+use tencent_cloud_sms::{Client, SendSmsRequest};
+
+# async fn example() -> tencent_cloud_common::SdkResult<()> {
+let credential = Credential::builder()
+    .secret_id("AKIDxxxxxxxx")
+    .secret_key("xxxxxxxx")
+    .build();
+
+let client = Client::new(credential, Region::Guangzhou)?;
+
+let req = SendSmsRequest::builder()
+    .phone_number_set(vec!["+8618501234444".to_string()])
+    .sms_sdk_app_id("1400006666")
+    .template_id("1110")
+    .sign_name("腾讯云")
+    .template_param_set(vec!["4370".to_string()])
+    .build();
+
+let resp = client.send_sms(req).await?;
+for status in &resp.send_status_set {
+    println!("{}: {} ({})", status.phone_number, status.code, status.message);
+}
+# Ok(())
+# }
+```
+
+HTTP 成功不代表每个号码都发送成功：请遍历 `send_status_set`，确认 `code == "Ok"`。
+
+## 能力清单
+
+| 类别 | 能力 |
+|------|------|
+| 发送 | `send_sms` / `send_multi_global_sms` |
+| 模板 | `add_sms_template` / `modify_sms_template` / `delete_sms_template` / `describe_sms_template_list` |
+| 签名 | `add_sms_sign` / `modify_sms_sign` / `delete_sms_sign` / `describe_sms_sign_list` |
+| 状态拉取 | `pull_sms_send_status`（及按号码）/ `pull_sms_reply_status`（及按号码） |
+| 统计 | `send_status_statistics` / `callback_status_statistics` / `sms_packages_statistics` |
+| 号码 | `describe_phone_number_info` |
+| 转化率 | `report_conversion`（白名单） |
+
+部分拉取类接口需联系短信侧开通。
+
+## 错误处理
+
+返回 `tencent_cloud_common::SdkResult`：`ApiError`（带 `RequestId`）、`HttpError`（网络 / 超时 / 反序列化）。
+
+## 相关文档
+
+- 产品文档：https://cloud.tencent.com/document/product/382
+- API 文档：`cargo doc -p tencent-cloud-sms --open`

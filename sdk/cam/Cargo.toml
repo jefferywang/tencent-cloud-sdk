@@ -7,6 +7,7 @@ license.workspace = true
 repository.workspace = true
 homepage.workspace = true
 documentation = "https://docs.rs/tencent-cloud-cam"
+readme = "README.md"
 description = "Tencent Cloud CAM policy model for Rust"
 keywords = ["tencent-cloud", "cam", "iam", "policy", "auth"]
 categories = ["api-bindings"]

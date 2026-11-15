@@ -66,7 +66,7 @@ pub struct VideoTargetRecParams {
     #[builder(into)]
     #[serde(rename = "Face", default, skip_serializing_if = "Option::is_none")]
     pub face: Option<String>,
-    /// 检测频率 [0,30]
+    /// 检测频率 \[0,30\]
     #[builder(into)]
     #[serde(
         rename = "SnapshotFreq",

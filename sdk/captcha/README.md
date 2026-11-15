@@ -1,0 +1,79 @@
+# tencent-cloud-captcha
+
+腾讯云 [验证码 Captcha](https://cloud.tencent.com/document/product/1110) Rust SDK，覆盖控制台 v1.0 / v2.0 接口及服务端票据核查。
+
+## 安装
+
+```toml
+[dependencies]
+tencent-cloud-captcha = { path = "sdk/captcha" }
+# Credential 来自 common；也可由产品侧再导出使用
+tencent-cloud-common = { path = "sdk/common" }
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+```
+
+## 快速开始
+
+```rust,no_run
+use tencent_cloud_captcha::{Client, DescribeCaptchaAppIdInfoRequest};
+use tencent_cloud_common::Credential;
+
+# async fn example() -> tencent_cloud_common::SdkResult<()> {
+let credential = Credential::builder()
+    .secret_id("AKIDxxxxxxxx")
+    .secret_key("xxxxxxxx")
+    .build();
+
+let client = Client::new(credential)?;
+let req = DescribeCaptchaAppIdInfoRequest::builder()
+    .captcha_app_id(196783454)
+    .build();
+let resp = client.describe_captcha_appid_info(req).await?;
+println!("{resp:?}");
+# Ok(())
+# }
+```
+
+## 能力清单
+
+### 控制台 v1.0（应用 / 数据）
+
+| 能力 | 方法 |
+|------|------|
+| 应用信息 | `describe_captcha_appid_info` / `update_captcha_app_id_info` / `describe_captcha_user_all_app_id` |
+| 数据查询 | `describe_captcha_data` / `describe_captcha_data_sum` |
+| 小程序数据 | `describe_captcha_mini_data` / `describe_captcha_mini_data_sum` |
+| 操作数据 | `describe_captcha_oper_data` / `describe_captcha_mini_oper_data` |
+| 票据数据 | `describe_captcha_ticket_data` |
+
+### 控制台 v2.0（验证统计）
+
+| 能力 | 方法 |
+|------|------|
+| 请求统计 | `get_request_statistics` / `get_total_request_statistics` |
+| 票据统计 | `get_ticket_statistics` / `get_total_ticket_statistics` |
+
+### 服务端票据核查
+
+| 能力 | 方法 |
+|------|------|
+| Web/APP | `describe_captcha_result` |
+| Rce 融合 | `describe_captcha_rce_result` |
+| 小程序插件 | `describe_captcha_mini_result` |
+
+## 错误处理
+
+API 返回 `tencent_cloud_common::SdkResult`：
+
+| 变体 | 场景 |
+|------|------|
+| `SdkError::CaptchaError` | 业务层错误（`CaptchaCode` 非成功） |
+| `SdkError::ApiError` | 云 API `Error` 字段 |
+| `SdkError::HttpError` | 网络 / 超时 / 反序列化 |
+
+带 `RequestId` 的错误可直接用于工单排查。
+
+## 相关文档
+
+- 产品文档：https://cloud.tencent.com/document/product/1110
+- API 文档：`cargo doc -p tencent-cloud-captcha --open`

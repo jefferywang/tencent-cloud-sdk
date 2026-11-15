@@ -7,6 +7,7 @@ license.workspace = true
 repository.workspace = true
 homepage.workspace = true
 documentation = "https://docs.rs/tencent-cloud-cos-derive"
+readme = "README.md"
 description = "Derive macros for Tencent Cloud COS Rust SDK"
 keywords = ["tencent-cloud", "cos", "derive", "macros", "sdk"]
 categories = ["api-bindings"]

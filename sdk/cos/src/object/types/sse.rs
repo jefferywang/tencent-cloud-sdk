@@ -155,7 +155,7 @@ pub struct SseCHeaderOptions {
 /// 上传/复制时的服务端加密方式（三选一）
 ///
 /// `CosOptions` 不能 derive 到 enum，因此手写请求选项展开逻辑，
-/// 在 [`ObjectPutOptions::sse`] 上通过 `#[cos(flatten)]` 使用。
+/// 在 [`ObjectPutOptions::sse`](crate::object::ObjectPutOptions::sse) 上通过 `#[cos(flatten)]` 使用。
 #[derive(Debug, Clone)]
 pub enum SseHeaderOptions {
     /// SSE-COS

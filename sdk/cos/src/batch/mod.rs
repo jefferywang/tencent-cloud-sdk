@@ -19,7 +19,8 @@
 //!
 //! ```no_run
 //! use tencent_cloud_cos::batch::ListJobsOptions;
-//! use tencent_cloud_cos::{Credential, BaseUrl, CosClient, Region};
+//! use tencent_cloud_common::Credential;
+//! use tencent_cloud_cos::{BaseUrl, CosClient, Region};
 //!
 //! # async fn example() -> tencent_cloud_cos::CosResult<()> {
 //! let base_url = BaseUrl::from_bucket_info(
