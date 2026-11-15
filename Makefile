@@ -11,3 +11,16 @@ doc:
 	@echo "Generating documentation..."
 	@cargo doc --no-deps --all-features
 	@echo "Done."
+
+# 按依赖拓扑发布全部 workspace crate 到 crates.io（需先 cargo login）
+.PHONY: publish-dry-run
+publish-dry-run:
+	@echo "Dry-run publishing workspace to crates.io..."
+	@cargo publish --workspace --dry-run --registry crates-io
+	@echo "Done."
+
+.PHONY: publish
+publish:
+	@echo "Publishing workspace to crates.io..."
+	@cargo publish --workspace --registry crates-io
+	@echo "Done."
