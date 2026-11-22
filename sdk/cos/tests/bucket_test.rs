@@ -4,14 +4,15 @@ use tencent_cloud_cos::{
     bucket::{
         ApplyServerSideEncryptionByDefault, BucketLoggingStatus, BucketPolicy,
         BucketPolicyPrincipal, BucketPolicyStatement, BucketPutAclOptions, CorsConfiguration,
-        CorsRule, IntelligentTieringConfiguration, IntelligentTieringFilter,
-        IntelligentTieringTiering, InventoryConfiguration, InventoryCosBucketDestination,
-        InventoryDestination, InventoryFilter, InventoryOptionalFields, InventorySchedule,
-        LifecycleConfiguration, LifecycleExpiration, LifecycleFilter, LifecycleRule,
-        LifecycleTransition, LoggingEnabled, RefererConfiguration, RefererDomainList,
-        ServerSideEncryptionConfiguration, ServerSideEncryptionRule, WebsiteConfiguration,
-        WebsiteErrorDocument, WebsiteIndexDocument, WebsiteRoutingCondition,
-        WebsiteRoutingRedirect, WebsiteRoutingRule, WebsiteRoutingRules,
+        CorsRule, DomainConfiguration, DomainRule, IntelligentTieringConfiguration,
+        IntelligentTieringFilter, IntelligentTieringTiering, InventoryConfiguration,
+        InventoryCosBucketDestination, InventoryDestination, InventoryFilter,
+        InventoryOptionalFields, InventorySchedule, LifecycleConfiguration, LifecycleExpiration,
+        LifecycleFilter, LifecycleRule, LifecycleTransition, LoggingEnabled, OriginCondition,
+        OriginConfiguration, OriginHostInfo, OriginInfo, OriginParameter, OriginRule,
+        RefererConfiguration, RefererDomainList, ServerSideEncryptionConfiguration,
+        ServerSideEncryptionRule, WebsiteConfiguration, WebsiteErrorDocument, WebsiteIndexDocument,
+        WebsiteRoutingCondition, WebsiteRoutingRedirect, WebsiteRoutingRule, WebsiteRoutingRules,
     },
     is_cos_error, is_not_found_error,
     object::{
@@ -269,6 +270,113 @@ async fn bucket_policy() -> Result<()> {
     );
 
     let del = client.bucket().delete_policy().await?;
+    assert_eq!(del.status_code, 204);
+
+    Ok(())
+}
+
+/// PUT / GET / DELETE Bucket domain
+///
+/// 自定义域名需真实 CNAME；未配置 `TENCENT_COS_CUSTOM_DOMAIN` 时仅覆盖 GET/DELETE 路径。
+#[tokio::test]
+async fn bucket_domain() -> Result<()> {
+    common::init_tracing();
+    let client = common::get_client()?;
+
+    if let Ok(name) = std::env::var("TENCENT_COS_CUSTOM_DOMAIN") {
+        let cfg = DomainConfiguration {
+            rules: vec![
+                DomainRule::builder()
+                    .status("ENABLED")
+                    .name(name.clone())
+                    .domain_type("REST")
+                    .build(),
+            ],
+        };
+        let put = client.bucket().put_domain(cfg).await?;
+        assert_eq!(put.status_code, 200);
+
+        let get = client.bucket().get_domain().await?;
+        assert_eq!(get.status_code, 200);
+        assert!(get.data.rules.iter().any(|r| r.name == name));
+        assert_eq!(
+            get.data
+                .rules
+                .iter()
+                .find(|r| r.name == name)
+                .map(|r| r.domain_type.as_str()),
+            Some("REST")
+        );
+
+        let del = client.bucket().delete_domain().await?;
+        assert_eq!(del.status_code, 204);
+    } else {
+        // 无域名时 GET 通常 404；DELETE 仍应成功（204）
+        match client.bucket().get_domain().await {
+            Ok(get) => {
+                assert_eq!(get.status_code, 200);
+            }
+            Err(e) => {
+                assert!(
+                    is_not_found_error(&e) || is_cos_error(&e).is_some(),
+                    "unexpected get_domain error: {e}"
+                );
+            }
+        }
+        let del = client.bucket().delete_domain().await?;
+        assert_eq!(del.status_code, 204);
+    }
+
+    Ok(())
+}
+
+/// PUT / GET / DELETE Bucket origin
+#[tokio::test]
+async fn bucket_origin() -> Result<()> {
+    common::init_tracing();
+    let client = common::get_client()?;
+
+    // 使用 Redirect 模式，避免真正拉取源站对象
+    let cfg = OriginConfiguration {
+        rules: vec![
+            OriginRule::builder()
+                .rule_priority(1)
+                .origin_type("Redirect")
+                .origin_condition(OriginCondition::builder().http_status_code("404").build())
+                .origin_parameter(
+                    OriginParameter::builder()
+                        .protocol("FOLLOW")
+                        .follow_query_string(true)
+                        .http_redirect_code("302")
+                        .build(),
+                )
+                .origin_info(
+                    OriginInfo::builder()
+                        .host_infos(vec![
+                            OriginHostInfo::builder().host_name("example.com").build(),
+                        ])
+                        .build(),
+                )
+                .build(),
+        ],
+    };
+
+    let put = client.bucket().put_origin(cfg).await?;
+    assert_eq!(put.status_code, 200);
+
+    let get = client.bucket().get_origin().await?;
+    assert_eq!(get.status_code, 200);
+    assert_eq!(get.data.rules.len(), 1);
+    assert_eq!(get.data.rules[0].origin_type, "Redirect");
+    assert_eq!(get.data.rules[0].origin_condition.http_status_code, "404");
+    assert_eq!(
+        get.data.rules[0].origin_info.host_infos[0]
+            .host_name
+            .as_deref(),
+        Some("example.com")
+    );
+
+    let del = client.bucket().delete_origin().await?;
     assert_eq!(del.status_code, 204);
 
     Ok(())

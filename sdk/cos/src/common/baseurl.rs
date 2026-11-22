@@ -11,6 +11,17 @@ pub(crate) fn cos_bucket_domain(scheme: &str, bucket_name: &str, region: &Region
     .expect("cos bucket domain must be a valid URL")
 }
 
+/// 构建 Rapid Bucket 域名：`{scheme}://{bucket}.cosrapid.{region}.myqcloud.com`
+///
+/// `bucket_name` 须为 Rapid 完整桶名，格式如 `examplebucket-x--1250000000`。
+pub(crate) fn cos_rapid_bucket_domain(scheme: &str, bucket_name: &str, region: &Region) -> Url {
+    Url::parse(&format!(
+        "{}://{}.cosrapid.{}.myqcloud.com",
+        scheme, bucket_name, region
+    ))
+    .expect("cos rapid bucket domain must be a valid URL")
+}
+
 /// 构建 CI 域名：`{scheme}://{bucket}.ci.{region}.myqcloud.com`
 pub(crate) fn ci_domain(scheme: &str, bucket_name: &str, region: &Region) -> Url {
     Url::parse(&format!(
@@ -33,6 +44,17 @@ pub(crate) fn pic_domain(scheme: &str, bucket_name: &str, region: &Region) -> Ur
 fn service_domain(scheme: &str) -> Url {
     Url::parse(&format!("{}://service.cos.myqcloud.com", scheme))
         .expect("service domain must be a valid URL")
+}
+
+/// 构建 Rapid Service 域名：`{scheme}://service.cosrapid.{region}.myqcloud.com`
+///
+/// Rapid GetService 按地域列举，Host 必须带 Region。
+pub(crate) fn cos_rapid_service_domain(scheme: &str, region: &Region) -> Url {
+    Url::parse(&format!(
+        "{}://service.cosrapid.{}.myqcloud.com",
+        scheme, region
+    ))
+    .expect("cos rapid service domain must be a valid URL")
 }
 
 /// 构建批量处理域名：`{scheme}://{uin}.cos-control.{region}.myqcloud.com`
@@ -58,6 +80,13 @@ const DEFAULT_SERVICE_URL: &str = "https://service.cos.myqcloud.com";
 /// // 从存储桶名称和区域创建 BaseUrl
 /// let base_url = BaseUrl::from_bucket_info("examplebucket-1250000000", Region::Guangzhou, true);
 ///
+/// // Rapid Bucket（高性能桶）
+/// let rapid = BaseUrl::from_rapid_bucket_info(
+///     "examplebucket-x--1250000000",
+///     Region::Guangzhou,
+///     true,
+/// );
+///
 /// // 创建仅包含 Service URL 的配置（用于列举 Bucket）
 /// let base_url = BaseUrl::service_only(true);
 ///
@@ -67,10 +96,14 @@ const DEFAULT_SERVICE_URL: &str = "https://service.cos.myqcloud.com";
 #[derive(Debug, Clone)]
 pub struct BaseUrl {
     /// Bucket 和 Object 操作的基础 URL
-    /// 格式: `https://{bucket-name}-{appid}.cos.{region}.myqcloud.com`
+    ///
+    /// - 经典 COS：`https://{bucket-name}-{appid}.cos.{region}.myqcloud.com`
+    /// - Rapid：`https://{bucket-name}-x--{appid}.cosrapid.{region}.myqcloud.com`
     pub bucket_url: Option<Url>,
     /// Service 操作的基础 URL
-    /// 格式: `https://service.cos.myqcloud.com`
+    ///
+    /// - 经典 COS：`https://service.cos.myqcloud.com`
+    /// - Rapid：`https://service.cosrapid.{region}.myqcloud.com`
     pub service_url: Option<Url>,
     /// 批量处理（Batch）操作的基础 URL
     ///
@@ -107,7 +140,36 @@ impl BaseUrl {
         }
     }
 
-    /// 创建仅包含 Service URL 的配置（用于列举 Bucket）
+    /// 从 Rapid Bucket 名称和区域创建 BaseUrl
+    ///
+    /// 设置：
+    /// - [`Self::bucket_url`] → `{bucket}.cosrapid.{region}.myqcloud.com`
+    /// - [`Self::service_url`] → `service.cosrapid.{region}.myqcloud.com`
+    ///
+    /// Rapid 不走 CI / pic / Fetch 域名，对应字段保持 `None`。
+    ///
+    /// # Arguments
+    /// * `bucket_name` - Rapid 完整桶名，如 `examplebucket-x--1250000000`
+    /// * `region` - 地域
+    /// * `secure` - 是否使用 HTTPS
+    pub fn from_rapid_bucket_info(
+        bucket_name: impl Into<String>,
+        region: Region,
+        secure: bool,
+    ) -> Self {
+        let scheme = if secure { "https" } else { "http" };
+        let bucket_name = bucket_name.into();
+        Self {
+            bucket_url: Some(cos_rapid_bucket_domain(scheme, &bucket_name, &region)),
+            service_url: Some(cos_rapid_service_domain(scheme, &region)),
+            batch_url: None,
+            ci_url: None,
+            pic_url: None,
+            fetch_url: None,
+        }
+    }
+
+    /// 创建仅包含经典 COS Service URL 的配置（用于列举 Bucket）
     pub fn service_only(secure: bool) -> Self {
         let scheme = if secure { "https" } else { "http" };
         Self {
@@ -118,6 +180,40 @@ impl BaseUrl {
             pic_url: None,
             fetch_url: None,
         }
+    }
+
+    /// 创建仅包含 Rapid Service URL 的配置（用于 Rapid GetService）
+    ///
+    /// Rapid 列举按地域隔离，Host 为 `service.cosrapid.{region}.myqcloud.com`。
+    pub fn rapid_service_only(region: Region, secure: bool) -> Self {
+        let scheme = if secure { "https" } else { "http" };
+        Self {
+            bucket_url: None,
+            service_url: Some(cos_rapid_service_domain(scheme, &region)),
+            batch_url: None,
+            ci_url: None,
+            pic_url: None,
+            fetch_url: None,
+        }
+    }
+
+    /// 将当前配置切换为指定 Rapid Bucket（覆盖 `bucket_url` / `service_url`）
+    ///
+    /// 会清空 `ci_url` / `pic_url` / `fetch_url`（Rapid 不适用）；`batch_url` 保留不变。
+    pub fn with_rapid_bucket(
+        mut self,
+        bucket_name: impl Into<String>,
+        region: Region,
+        secure: bool,
+    ) -> Self {
+        let scheme = if secure { "https" } else { "http" };
+        let bucket_name = bucket_name.into();
+        self.bucket_url = Some(cos_rapid_bucket_domain(scheme, &bucket_name, &region));
+        self.service_url = Some(cos_rapid_service_domain(scheme, &region));
+        self.ci_url = None;
+        self.pic_url = None;
+        self.fetch_url = None;
+        self
     }
 
     /// 设置批量处理 URL（`{uin}.cos-control.{region}.myqcloud.com`）
@@ -187,6 +283,59 @@ mod tests {
             base.fetch_url.as_ref().map(|u| u.as_str()),
             Some("https://examplebucket-1250000000.cos.ap-guangzhou.myqcloud.com/")
         );
+    }
+
+    #[test]
+    fn test_from_rapid_bucket_info() {
+        let base = BaseUrl::from_rapid_bucket_info(
+            "examplebucket-x--1250000000",
+            Region::Guangzhou,
+            true,
+        );
+        assert_eq!(
+            base.bucket_url.as_ref().map(|u| u.as_str()),
+            Some("https://examplebucket-x--1250000000.cosrapid.ap-guangzhou.myqcloud.com/")
+        );
+        assert_eq!(
+            base.service_url.as_ref().map(|u| u.as_str()),
+            Some("https://service.cosrapid.ap-guangzhou.myqcloud.com/")
+        );
+        assert!(base.batch_url.is_none());
+        assert!(base.ci_url.is_none());
+        assert!(base.pic_url.is_none());
+        assert!(base.fetch_url.is_none());
+    }
+
+    #[test]
+    fn test_rapid_service_only() {
+        let base = BaseUrl::rapid_service_only(Region::Shanghai, true);
+        assert!(base.bucket_url.is_none());
+        assert_eq!(
+            base.service_url.as_ref().map(|u| u.as_str()),
+            Some("https://service.cosrapid.ap-shanghai.myqcloud.com/")
+        );
+    }
+
+    #[test]
+    fn test_with_rapid_bucket() {
+        let base = BaseUrl::from_bucket_info("examplebucket-1250000000", Region::Chengdu, true)
+            .with_batch("100000000001", Region::Chengdu, true)
+            .with_rapid_bucket("examplebucket-x--1250000000", Region::Guangzhou, true);
+        assert_eq!(
+            base.bucket_url.as_ref().map(|u| u.as_str()),
+            Some("https://examplebucket-x--1250000000.cosrapid.ap-guangzhou.myqcloud.com/")
+        );
+        assert_eq!(
+            base.service_url.as_ref().map(|u| u.as_str()),
+            Some("https://service.cosrapid.ap-guangzhou.myqcloud.com/")
+        );
+        assert_eq!(
+            base.batch_url.as_ref().map(|u| u.as_str()),
+            Some("https://100000000001.cos-control.ap-chengdu.myqcloud.com/")
+        );
+        assert!(base.ci_url.is_none());
+        assert!(base.pic_url.is_none());
+        assert!(base.fetch_url.is_none());
     }
 
     #[test]

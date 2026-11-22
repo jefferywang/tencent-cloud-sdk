@@ -1,4 +1,4 @@
-//! 存储桶访问控制 API（ACL / Policy / CORS / Referer / Tagging / Website）
+//! 存储桶访问控制 API（ACL / Policy / CORS / Referer / Tagging / Website / Origin / Domain）
 
 use http::Method;
 
@@ -9,8 +9,8 @@ use crate::{
 };
 
 use super::{
-    BucketPolicy, BucketPutAclOptions, BucketService, CorsConfiguration, RefererConfiguration,
-    WebsiteConfiguration,
+    BucketPolicy, BucketPutAclOptions, BucketService, CorsConfiguration, DomainConfiguration,
+    OriginConfiguration, RefererConfiguration, WebsiteConfiguration,
 };
 
 impl<'a> BucketService<'a> {
@@ -317,6 +317,119 @@ impl<'a> BucketService<'a> {
     pub async fn delete_website(&self) -> CosResult<CosResponse<()>> {
         let mut url = self.client.bucket_url()?.clone();
         url.query_pairs_mut().append_key_only("website");
+        let request = self.client.simple_request(url, Method::DELETE);
+        self.client.execute(request).await
+    }
+
+    /// 设置存储桶回源规则
+    ///
+    /// 对应 COS API: PUT Bucket origin
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/34533>
+    ///
+    /// 覆盖写。SDK 会自动计算并设置 `Content-MD5`。
+    pub async fn put_origin(&self, cfg: OriginConfiguration) -> CosResult<CosResponse<()>> {
+        cfg.validate()?;
+
+        let mut url = self.client.bucket_url()?.clone();
+        url.query_pairs_mut().append_key_only("origin");
+
+        let mut parts = RequestParts::default();
+        parts.set_xml_body(&cfg)?;
+        let content_md5 = md5_base64(parts.body.as_deref().unwrap_or_default());
+        parts.insert_header("content-md5", &content_md5)?;
+
+        let request = CosRequest::builder()
+            .url(url)
+            .method(Method::PUT)
+            .headers(parts.headers)
+            .query(parts.query)
+            .maybe_body(parts.body)
+            .build();
+
+        self.client.execute(request).await
+    }
+
+    /// 获取存储桶回源配置
+    ///
+    /// 对应 COS API: GET Bucket origin
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/82859>
+    pub async fn get_origin(&self) -> CosResult<CosResponse<OriginConfiguration>> {
+        let mut url = self.client.bucket_url()?.clone();
+        url.query_pairs_mut().append_key_only("origin");
+        let request = self.client.simple_request(url, Method::GET);
+        self.client.execute(request).await
+    }
+
+    /// 删除存储桶回源配置
+    ///
+    /// 对应 COS API: DELETE Bucket origin
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/82860>
+    ///
+    /// 成功时通常返回 HTTP 204。
+    pub async fn delete_origin(&self) -> CosResult<CosResponse<()>> {
+        let mut url = self.client.bucket_url()?.clone();
+        url.query_pairs_mut().append_key_only("origin");
+        let request = self.client.simple_request(url, Method::DELETE);
+        self.client.execute(request).await
+    }
+
+    /// 设置存储桶自定义域名
+    ///
+    /// 对应 COS API: PUT Bucket domain
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/43882>
+    ///
+    /// 覆盖写，最多 20 条。SDK 会自动计算并设置 `Content-MD5`。
+    /// 使用静态网站 / 全球加速源站前需先开启对应能力。
+    pub async fn put_domain(&self, cfg: DomainConfiguration) -> CosResult<CosResponse<()>> {
+        cfg.validate()?;
+
+        let mut url = self.client.bucket_url()?.clone();
+        url.query_pairs_mut().append_key_only("domain");
+
+        let mut parts = RequestParts::default();
+        parts.set_xml_body(&cfg)?;
+        let content_md5 = md5_base64(parts.body.as_deref().unwrap_or_default());
+        parts.insert_header("content-md5", &content_md5)?;
+
+        let request = CosRequest::builder()
+            .url(url)
+            .method(Method::PUT)
+            .headers(parts.headers)
+            .query(parts.query)
+            .maybe_body(parts.body)
+            .build();
+
+        self.client.execute(request).await
+    }
+
+    /// 获取存储桶自定义域名配置
+    ///
+    /// 对应 COS API: GET Bucket domain
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/43883>
+    pub async fn get_domain(&self) -> CosResult<CosResponse<DomainConfiguration>> {
+        let mut url = self.client.bucket_url()?.clone();
+        url.query_pairs_mut().append_key_only("domain");
+        let request = self.client.simple_request(url, Method::GET);
+        self.client.execute(request).await
+    }
+
+    /// 删除存储桶全部自定义域名配置
+    ///
+    /// 对应 COS API: DELETE Bucket domain
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/43885>
+    ///
+    /// 会删除该桶下所有绑定的自定义域名；成功时通常返回 HTTP 204。
+    /// 若只需删除部分域名，请先 [`get_domain`](Self::get_domain) 再
+    /// [`put_domain`](Self::put_domain) 写回保留项。
+    pub async fn delete_domain(&self) -> CosResult<CosResponse<()>> {
+        let mut url = self.client.bucket_url()?.clone();
+        url.query_pairs_mut().append_key_only("domain");
         let request = self.client.simple_request(url, Method::DELETE);
         self.client.execute(request).await
     }

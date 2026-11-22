@@ -75,9 +75,9 @@ let _bytes = resp.bytes().await?;
 
 | 类别 | 能力 |
 |------|------|
-| 桶基础 | 创建 / Head / 是否存在 / 删除 / 列举对象与版本 |
+| 桶基础 | 创建 / Head / 是否存在 / 地域 / 删除 / 列举对象与版本 |
 | 访问控制 | ACL、Policy、Tagging |
-| 跨域与站点 | CORS、Referer、静态网站 |
+| 跨域与站点 | CORS、Referer、静态网站、回源（Origin）、自定义域名（Domain） |
 | 生命周期与清单 | Lifecycle、Inventory、智能分层 |
 | 其它配置 | 版本控制、跨地域复制、日志、加速、加密 |
 
@@ -208,7 +208,7 @@ println!("state={:?}", resp.data.jobs_detail[0].state);
 ## 设计要点
 
 - **Builder + Validate**：复杂请求体多用 `bon::Builder`，调用前可做参数校验。
-- **多 Host**：`BaseUrl` 分别维护 service / bucket / ci / batch 域名。
+- **多 Host**：`BaseUrl` 分别维护 service / bucket / ci / batch 域名；Rapid 桶用 `from_rapid_bucket_info` / `rapid_service_only`（`*.cosrapid.{region}.myqcloud.com`）。
 - **统一错误**：公开 API 返回 `CosResult` / `CosError`。
 - **CRC64**：默认开启对象上传 / 下载校验（可在 `CosClientBuilder::enable_crc` 关闭）。
 

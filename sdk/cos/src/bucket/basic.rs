@@ -6,7 +6,7 @@ use crate::{CosError, CosResponse, CosResult};
 
 use super::{
     BucketGetObjectVersionsOptions, BucketGetObjectVersionsResult, BucketGetObjectsOptions,
-    BucketHeadResult, BucketPutOptions, BucketService, ListBucketResult,
+    BucketHeadResult, BucketLocationResult, BucketPutOptions, BucketService, ListBucketResult,
 };
 
 impl<'a> BucketService<'a> {
@@ -73,6 +73,21 @@ impl<'a> BucketService<'a> {
             Err(CosError::Server(ref resp)) if resp.status_code == 404 => Ok(false),
             Err(e) => Err(e),
         }
+    }
+
+    /// 获取存储桶所在地域
+    ///
+    /// 对应 COS API: GET Bucket location
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/8275>
+    ///
+    /// 仅存储桶所有者有权限。成功时 [`BucketLocationResult::location`] 为地域标识
+    ///（如 `ap-beijing`）。
+    pub async fn get_location(&self) -> CosResult<CosResponse<BucketLocationResult>> {
+        let mut url = self.client.bucket_url()?.clone();
+        url.query_pairs_mut().append_key_only("location");
+        let request = self.client.simple_request(url, Method::GET);
+        self.client.execute(request).await
     }
 
     /// 删除存储桶

@@ -4,9 +4,10 @@ use crate::{
     CosError, CosResult, Validate,
     bucket::{
         AccelerateConfiguration, BucketLoggingStatus, BucketPolicy, BucketPutAclOptions,
-        CorsConfiguration, IntelligentTieringConfiguration, InventoryConfiguration,
-        LifecycleConfiguration, RefererConfiguration, ReplicationConfiguration,
-        ServerSideEncryptionConfiguration, VersioningConfiguration, WebsiteConfiguration,
+        CorsConfiguration, DomainConfiguration, IntelligentTieringConfiguration,
+        InventoryConfiguration, LifecycleConfiguration, OriginConfiguration, RefererConfiguration,
+        ReplicationConfiguration, ServerSideEncryptionConfiguration, VersioningConfiguration,
+        WebsiteConfiguration,
     },
     ensure_exclusive, ensure_in_range, ensure_len_range, ensure_max_len, ensure_non_empty,
     ensure_non_empty_str, ensure_one_of, ensure_required_non_empty,
@@ -85,6 +86,181 @@ impl Validate for RefererConfiguration {
                 &["Allow", "Deny"],
                 "RefererConfiguration.EmptyReferConfiguration",
             )?;
+        }
+        Ok(())
+    }
+}
+
+impl Validate for DomainConfiguration {
+    fn validate(&self) -> CosResult<()> {
+        ensure_len_range(&self.rules, 1..=20, "DomainRule")?;
+        for (i, rule) in self.rules.iter().enumerate() {
+            let prefix = format!("DomainRule[{i}]");
+            ensure_one_of(
+                &rule.status,
+                &["ENABLED", "DISABLED"],
+                &format!("{prefix}.Status"),
+            )?;
+            ensure_non_empty_str(&rule.name, &format!("{prefix}.Name"))?;
+            ensure_one_of(
+                &rule.domain_type,
+                &["REST", "WEBSITE", "ACCELERATE"],
+                &format!("{prefix}.Type"),
+            )?;
+            if let Some(forced) = rule.forced_replacement.as_deref() {
+                ensure_one_of(forced, &["CNAME"], &format!("{prefix}.ForcedReplacement"))?;
+            }
+        }
+        Ok(())
+    }
+}
+
+impl Validate for OriginConfiguration {
+    fn validate(&self) -> CosResult<()> {
+        ensure_non_empty(&self.rules, "OriginConfiguration.OriginRule")?;
+
+        let mut priorities = std::collections::BTreeSet::new();
+        for (i, rule) in self.rules.iter().enumerate() {
+            let prefix = format!("OriginRule[{i}]");
+            if !priorities.insert(rule.rule_priority) {
+                return Err(CosError::InvalidParameter(format!(
+                    "{prefix}.RulePriority values must be unique, duplicate {}",
+                    rule.rule_priority
+                )));
+            }
+
+            ensure_one_of(
+                &rule.origin_type,
+                &["Proxy", "Mirror", "Redirect"],
+                &format!("{prefix}.OriginType"),
+            )?;
+            ensure_non_empty_str(
+                &rule.origin_condition.http_status_code,
+                &format!("{prefix}.OriginCondition.HTTPStatusCode"),
+            )?;
+            ensure_one_of(
+                &rule.origin_parameter.protocol,
+                &["HTTP", "HTTPS", "FOLLOW"],
+                &format!("{prefix}.OriginParameter.Protocol"),
+            )?;
+            if let Some(code) = rule.origin_parameter.http_redirect_code.as_deref() {
+                ensure_one_of(
+                    code,
+                    &["301", "302", "307"],
+                    &format!("{prefix}.OriginParameter.HttpRedirectCode"),
+                )?;
+            }
+            if rule.cache_error_code.is_some()
+                && rule.origin_parameter.transparent_error_code == Some(true)
+            {
+                return Err(CosError::InvalidParameter(format!(
+                    "{prefix}: CacheErrorCode and OriginParameter.TransparentErrorCode cannot both be set"
+                )));
+            }
+
+            let host_infos = &rule.origin_info.host_infos;
+            ensure_non_empty(host_infos, &format!("{prefix}.OriginInfo.HostInfo"))?;
+            ensure_max_len(host_infos, 10, &format!("{prefix}.OriginInfo.HostInfo"))?;
+            if rule.origin_type != "Mirror" && host_infos.len() > 1 {
+                return Err(CosError::InvalidParameter(format!(
+                    "{prefix}.OriginInfo.HostInfo: Proxy/Redirect allow only one HostInfo"
+                )));
+            }
+            if rule.role.is_some() {
+                if rule.origin_type != "Mirror" {
+                    return Err(CosError::InvalidParameter(format!(
+                        "{prefix}.Role is only supported for Mirror"
+                    )));
+                }
+                if host_infos.len() != 1 {
+                    return Err(CosError::InvalidParameter(format!(
+                        "{prefix}.Role requires exactly one HostInfo"
+                    )));
+                }
+                if !host_infos[0].standby_hosts.is_empty() {
+                    return Err(CosError::InvalidParameter(format!(
+                        "{prefix}.Role does not support StandbyHostName"
+                    )));
+                }
+                if rule.origin_info.file_info.is_some() {
+                    return Err(CosError::InvalidParameter(format!(
+                        "{prefix}.Role does not support FileInfo"
+                    )));
+                }
+            }
+
+            for (j, host) in host_infos.iter().enumerate() {
+                let host_prefix = format!("{prefix}.OriginInfo.HostInfo[{j}]");
+                let has_public = host
+                    .host_name
+                    .as_deref()
+                    .is_some_and(|s| !s.trim().is_empty());
+                let has_private = host.private_host.is_some();
+                if !has_public && !has_private {
+                    return Err(CosError::InvalidParameter(format!(
+                        "{host_prefix}: HostName or PrivateHost is required"
+                    )));
+                }
+                ensure_max_len(
+                    &host.standby_hosts,
+                    10,
+                    &format!("{host_prefix}.StandbyHostName"),
+                )?;
+                ensure_max_len(
+                    &host.private_standby_hosts,
+                    10,
+                    &format!("{host_prefix}.PrivateStandbyHost"),
+                )?;
+                let mut standby_idx = std::collections::BTreeSet::new();
+                for s in &host.standby_hosts {
+                    ensure_in_range(
+                        &s.index,
+                        1..=10,
+                        &format!("{host_prefix}.StandbyHostName.index"),
+                    )?;
+                    if !standby_idx.insert(s.index) {
+                        return Err(CosError::InvalidParameter(format!(
+                            "{host_prefix}.StandbyHostName.index must be unique, duplicate {}",
+                            s.index
+                        )));
+                    }
+                    ensure_non_empty_str(
+                        &s.host_name,
+                        &format!("{host_prefix}.StandbyHostName_{}", s.index),
+                    )?;
+                }
+                let mut private_idx = std::collections::BTreeSet::new();
+                for s in &host.private_standby_hosts {
+                    ensure_in_range(
+                        &s.index,
+                        1..=10,
+                        &format!("{host_prefix}.PrivateStandbyHost.index"),
+                    )?;
+                    if !private_idx.insert(s.index) {
+                        return Err(CosError::InvalidParameter(format!(
+                            "{host_prefix}.PrivateStandbyHost.index must be unique, duplicate {}",
+                            s.index
+                        )));
+                    }
+                    ensure_non_empty_str(
+                        &s.host,
+                        &format!("{host_prefix}.PrivateStandbyHost_{}.Host", s.index),
+                    )?;
+                }
+            }
+
+            if let Some(headers) = rule
+                .origin_parameter
+                .http_header
+                .as_ref()
+                .and_then(|h| h.new_http_headers.as_ref())
+            {
+                ensure_max_len(
+                    &headers.headers,
+                    10,
+                    &format!("{prefix}.OriginParameter.HttpHeader.NewHttpHeaders"),
+                )?;
+            }
         }
         Ok(())
     }
@@ -523,6 +699,80 @@ mod tests {
             .build();
         let err = bad.validate().unwrap_err().to_string();
         assert!(err.contains("Enabled or Disabled"), "{err}");
+    }
+
+    #[test]
+    fn test_domain_validate() {
+        use crate::bucket::DomainRule;
+
+        let ok = DomainConfiguration {
+            rules: vec![
+                DomainRule::builder()
+                    .status("ENABLED")
+                    .name("www.example.com")
+                    .domain_type("REST")
+                    .build(),
+            ],
+        };
+        assert!(ok.validate().is_ok());
+
+        let bad = DomainConfiguration {
+            rules: vec![
+                DomainRule::builder()
+                    .status("ON")
+                    .name("www.example.com")
+                    .domain_type("REST")
+                    .build(),
+            ],
+        };
+        let err = bad.validate().unwrap_err().to_string();
+        assert!(err.contains("Status"), "{err}");
+    }
+
+    #[test]
+    fn test_origin_validate() {
+        use crate::bucket::{
+            OriginCondition, OriginHostInfo, OriginInfo, OriginParameter, OriginRule,
+        };
+
+        let ok = OriginConfiguration {
+            rules: vec![
+                OriginRule::builder()
+                    .rule_priority(1)
+                    .origin_type("Proxy")
+                    .origin_condition(OriginCondition::builder().http_status_code("404").build())
+                    .origin_parameter(OriginParameter::builder().protocol("FOLLOW").build())
+                    .origin_info(
+                        OriginInfo::builder()
+                            .host_infos(vec![
+                                OriginHostInfo::builder().host_name("example.com").build(),
+                            ])
+                            .build(),
+                    )
+                    .build(),
+            ],
+        };
+        assert!(ok.validate().is_ok());
+
+        let bad_type = OriginConfiguration {
+            rules: vec![
+                OriginRule::builder()
+                    .rule_priority(1)
+                    .origin_type("Async")
+                    .origin_condition(OriginCondition::builder().http_status_code("404").build())
+                    .origin_parameter(OriginParameter::builder().protocol("FOLLOW").build())
+                    .origin_info(
+                        OriginInfo::builder()
+                            .host_infos(vec![
+                                OriginHostInfo::builder().host_name("example.com").build(),
+                            ])
+                            .build(),
+                    )
+                    .build(),
+            ],
+        };
+        let err = bad_type.validate().unwrap_err().to_string();
+        assert!(err.contains("OriginType"), "{err}");
     }
 
     #[test]

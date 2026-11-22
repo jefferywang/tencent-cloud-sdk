@@ -1,12 +1,15 @@
 mod accelerate;
 mod basic;
 mod cors;
+mod domain;
 mod encryption;
 mod intelligent_tiering;
 mod inventory;
 mod lifecycle;
 mod list;
+mod location;
 mod logging;
+mod origin;
 mod policy;
 mod referer;
 mod replication;
@@ -16,12 +19,15 @@ mod website;
 pub use accelerate::*;
 pub use basic::*;
 pub use cors::*;
+pub use domain::*;
 pub use encryption::*;
 pub use intelligent_tiering::*;
 pub use inventory::*;
 pub use lifecycle::*;
 pub use list::*;
+pub use location::*;
 pub use logging::*;
+pub use origin::*;
 pub use policy::*;
 pub use referer::*;
 pub use replication::*;
@@ -348,6 +354,124 @@ mod tests {
     }
 
     #[test]
+    fn test_domain_configuration_xml_roundtrip() -> Result<()> {
+        let xml = concat!(
+            "<DomainConfiguration>",
+            "<DomainRule>",
+            "<Status>ENABLED</Status>",
+            "<Name>cos.cloud.tencent.com</Name>",
+            "<Type>REST</Type>",
+            "</DomainRule>",
+            "<DomainRule>",
+            "<Status>ENABLED</Status>",
+            "<Name>www.cos.cloud.tencent.com</Name>",
+            "<Type>WEBSITE</Type>",
+            "<ForcedReplacement>CNAME</ForcedReplacement>",
+            "</DomainRule>",
+            "</DomainConfiguration>",
+        );
+        let cfg: DomainConfiguration = quick_xml::de::from_str(xml)?;
+        assert_eq!(cfg.rules.len(), 2);
+        assert_eq!(cfg.rules[0].status, "ENABLED");
+        assert_eq!(cfg.rules[0].name, "cos.cloud.tencent.com");
+        assert_eq!(cfg.rules[0].domain_type, "REST");
+        assert_eq!(cfg.rules[1].domain_type, "WEBSITE");
+        assert_eq!(cfg.rules[1].forced_replacement.as_deref(), Some("CNAME"));
+
+        let encoded = quick_xml::se::to_string(&cfg)?;
+        assert!(encoded.contains("<Type>REST</Type>"));
+        assert!(encoded.contains("<ForcedReplacement>CNAME</ForcedReplacement>"));
+        let again: DomainConfiguration = quick_xml::de::from_str(&encoded)?;
+        assert_eq!(again.rules.len(), 2);
+        assert_eq!(again.rules[1].name, "www.cos.cloud.tencent.com");
+        Ok(())
+    }
+
+    #[test]
+    fn test_origin_configuration_xml_roundtrip() -> Result<()> {
+        let xml = concat!(
+            "<OriginConfiguration>",
+            "<OriginRule>",
+            "<RulePriority>1</RulePriority>",
+            "<OriginType>Mirror</OriginType>",
+            "<OriginCondition>",
+            "<HTTPStatusCode>404</HTTPStatusCode>",
+            "</OriginCondition>",
+            "<OriginParameter>",
+            "<Protocol>HTTP</Protocol>",
+            "<FollowQueryString>false</FollowQueryString>",
+            "<HttpHeader>",
+            "<NewHttpHeaders>",
+            "<Header><Key>x-cos</Key><Value>exampleHeader</Value></Header>",
+            "</NewHttpHeaders>",
+            "<FollowHttpHeaders>",
+            "<Header><Key>exampleHeaderKey</Key></Header>",
+            "</FollowHttpHeaders>",
+            "</HttpHeader>",
+            "<FollowRedirection>true</FollowRedirection>",
+            "<HttpRedirectCode>302</HttpRedirectCode>",
+            "</OriginParameter>",
+            "<OriginInfo>",
+            "<HostInfo>",
+            "<HostName>examplebucket1-1250000000.cos.ap-shanghai.myqcloud.com</HostName>",
+            "<Weight>10</Weight>",
+            "<StandbyHostName_1>hostname1</StandbyHostName_1>",
+            "<StandbyHostName_2>hostname2</StandbyHostName_2>",
+            "</HostInfo>",
+            "<HostInfo>",
+            "<HostName>examplebucket2-1250000000.cos.ap-shanghai.myqcloud.com</HostName>",
+            "<Weight>2</Weight>",
+            "</HostInfo>",
+            "</OriginInfo>",
+            "</OriginRule>",
+            "</OriginConfiguration>",
+        );
+        let cfg: OriginConfiguration = quick_xml::de::from_str(xml)?;
+        assert_eq!(cfg.rules.len(), 1);
+        assert_eq!(cfg.rules[0].origin_type, "Mirror");
+        assert_eq!(cfg.rules[0].origin_condition.http_status_code, "404");
+        assert_eq!(cfg.rules[0].origin_parameter.protocol, "HTTP");
+        assert_eq!(
+            cfg.rules[0].origin_parameter.follow_query_string,
+            Some(false)
+        );
+        assert_eq!(cfg.rules[0].origin_info.host_infos.len(), 2);
+        assert_eq!(
+            cfg.rules[0].origin_info.host_infos[0].host_name.as_deref(),
+            Some("examplebucket1-1250000000.cos.ap-shanghai.myqcloud.com")
+        );
+        assert_eq!(cfg.rules[0].origin_info.host_infos[0].weight, Some(10));
+        assert_eq!(
+            cfg.rules[0].origin_info.host_infos[0].standby_hosts.len(),
+            2
+        );
+        assert_eq!(
+            cfg.rules[0].origin_info.host_infos[0].standby_hosts[0].index,
+            1
+        );
+        assert_eq!(
+            cfg.rules[0].origin_info.host_infos[0].standby_hosts[0].host_name,
+            "hostname1"
+        );
+
+        let encoded = quick_xml::se::to_string(&cfg)?;
+        assert!(encoded.contains("<StandbyHostName_1>hostname1</StandbyHostName_1>"));
+        assert!(encoded.contains("<StandbyHostName_2>hostname2</StandbyHostName_2>"));
+        let again: OriginConfiguration = quick_xml::de::from_str(&encoded)?;
+        assert_eq!(
+            again.rules[0].origin_info.host_infos[0].standby_hosts.len(),
+            2
+        );
+        assert_eq!(
+            again.rules[0].origin_info.host_infos[1]
+                .host_name
+                .as_deref(),
+            Some("examplebucket2-1250000000.cos.ap-shanghai.myqcloud.com")
+        );
+        Ok(())
+    }
+
+    #[test]
     fn test_intelligent_tiering_xml_roundtrip() -> Result<()> {
         let default_xml = concat!(
             "<IntelligentTieringConfiguration>",
@@ -533,6 +657,18 @@ mod tests {
             again.rules[0].destination.storage_class.as_deref(),
             Some("STANDARD")
         );
+        Ok(())
+    }
+
+    #[test]
+    fn test_bucket_location_result_xml() -> Result<()> {
+        let xml = "<LocationConstraint>ap-beijing</LocationConstraint>";
+        let result: BucketLocationResult = quick_xml::de::from_str(xml)?;
+        assert_eq!(result.location, Region::Beijing);
+
+        let empty: BucketLocationResult =
+            quick_xml::de::from_str("<LocationConstraint></LocationConstraint>")?;
+        assert_eq!(empty.location, Region::default());
         Ok(())
     }
 
