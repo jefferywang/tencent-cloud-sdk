@@ -7,5 +7,5 @@
 cos-bucket-config = { max-threads = 1 }
 
 [[profile.default.overrides]]
-filter = 'package(tencent-cloud-cos) & test(/^bucket_/)'
+filter = 'package(tencent-cloud-cos) & binary(bucket_test)'
 test-group = 'cos-bucket-config'

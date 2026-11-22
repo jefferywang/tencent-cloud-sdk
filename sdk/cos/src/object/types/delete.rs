@@ -1,7 +1,23 @@
 use bon::Builder;
-use tencent_cloud_cos_derive::FromHttpResponse;
+use tencent_cloud_cos_derive::{CosOptions, FromHttpResponse};
 
 use crate::FromResponseHeaders;
+
+/// DELETE Object 请求选项
+#[derive(Debug, Clone, Default, Builder, CosOptions)]
+pub struct ObjectDeleteOptions {
+    /// 版本 ID（经典 COS 版本控制）
+    #[builder(into)]
+    #[cos(query = "versionId")]
+    pub version_id: Option<String>,
+
+    /// Rapid：是否递归删除目录对象及其子对象（`x-cos-delete-recursive`）
+    ///
+    /// 仅对以 `/` 结尾的目录对象有意义；对文件对象携带会返回 `InvalidArgument`。
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/139730>
+    #[cos(header = "x-cos-delete-recursive")]
+    pub delete_recursive: Option<bool>,
+}
 
 /// DELETE Object 响应
 #[derive(Debug, Clone, Default, FromResponseHeaders, FromHttpResponse)]

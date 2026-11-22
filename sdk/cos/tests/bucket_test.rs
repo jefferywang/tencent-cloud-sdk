@@ -73,6 +73,7 @@ async fn list_buckets() -> Result<()> {
 #[tokio::test]
 async fn bucket_acl() -> Result<()> {
     common::init_tracing();
+    let _guard = common::lock_bucket_config().await;
     let client = common::get_client()?;
 
     let put = client
@@ -143,6 +144,7 @@ async fn bucket_acl() -> Result<()> {
 #[tokio::test]
 async fn bucket_cors() -> Result<()> {
     common::init_tracing();
+    let _guard = common::lock_bucket_config().await;
     let client = common::get_client()?;
 
     let cfg = CorsConfiguration {
@@ -183,6 +185,7 @@ async fn bucket_cors() -> Result<()> {
 #[tokio::test]
 async fn bucket_lifecycle() -> Result<()> {
     common::init_tracing();
+    let _guard = common::lock_bucket_config().await;
     let client = common::get_client()?;
 
     let cfg = LifecycleConfiguration {
@@ -229,6 +232,7 @@ async fn bucket_lifecycle() -> Result<()> {
 #[tokio::test]
 async fn bucket_policy() -> Result<()> {
     common::init_tracing();
+    let _guard = common::lock_bucket_config().await;
     let client = common::get_client()?;
 
     let bucket = std::env::var("TENCENT_COS_BUCKET")?;
@@ -281,6 +285,7 @@ async fn bucket_policy() -> Result<()> {
 #[tokio::test]
 async fn bucket_domain() -> Result<()> {
     common::init_tracing();
+    let _guard = common::lock_bucket_config().await;
     let client = common::get_client()?;
 
     if let Ok(name) = std::env::var("TENCENT_COS_CUSTOM_DOMAIN") {
@@ -334,6 +339,7 @@ async fn bucket_domain() -> Result<()> {
 #[tokio::test]
 async fn bucket_origin() -> Result<()> {
     common::init_tracing();
+    let _guard = common::lock_bucket_config().await;
     let client = common::get_client()?;
 
     // 使用 Redirect 模式，避免真正拉取源站对象
@@ -386,6 +392,7 @@ async fn bucket_origin() -> Result<()> {
 #[tokio::test]
 async fn bucket_referer() -> Result<()> {
     common::init_tracing();
+    let _guard = common::lock_bucket_config().await;
     let client = common::get_client()?;
 
     let cfg = RefererConfiguration::builder()
@@ -429,6 +436,7 @@ async fn bucket_referer() -> Result<()> {
 #[tokio::test]
 async fn bucket_tagging() -> Result<()> {
     common::init_tracing();
+    let _guard = common::lock_bucket_config().await;
     let client = common::get_client()?;
 
     let tagging = Tagging::from_tags([
@@ -460,6 +468,7 @@ async fn bucket_tagging() -> Result<()> {
 #[tokio::test]
 async fn bucket_website() -> Result<()> {
     common::init_tracing();
+    let _guard = common::lock_bucket_config().await;
     let client = common::get_client()?;
 
     let cfg = WebsiteConfiguration::builder()
@@ -519,6 +528,7 @@ async fn bucket_website() -> Result<()> {
 #[tokio::test]
 async fn bucket_intelligent_tiering() -> Result<()> {
     common::init_tracing();
+    let _guard = common::lock_bucket_config().await;
     let client = common::get_client()?;
 
     let listed = match client.bucket().list_intelligent_tiering().await {
@@ -593,6 +603,7 @@ async fn bucket_intelligent_tiering() -> Result<()> {
 #[tokio::test]
 async fn bucket_inventory() -> Result<()> {
     common::init_tracing();
+    let _guard = common::lock_bucket_config().await;
     let client = common::get_client()?;
 
     let bucket = std::env::var("TENCENT_COS_BUCKET")?;
@@ -656,6 +667,7 @@ async fn bucket_inventory() -> Result<()> {
 #[tokio::test]
 async fn bucket_versioning() -> Result<()> {
     common::init_tracing();
+    let _guard = common::lock_bucket_config().await;
     let client = common::get_client()?;
 
     let get = client.bucket().get_versioning().await?;
@@ -671,6 +683,7 @@ async fn bucket_versioning() -> Result<()> {
 #[tokio::test]
 async fn bucket_replication() -> Result<()> {
     common::init_tracing();
+    let _guard = common::lock_bucket_config().await;
     let client = common::get_client()?;
 
     match client.bucket().get_replication().await {
@@ -696,6 +709,7 @@ async fn bucket_replication() -> Result<()> {
 #[tokio::test]
 async fn bucket_logging() -> Result<()> {
     common::init_tracing();
+    let _guard = common::lock_bucket_config().await;
     let client = common::get_client()?;
 
     let get0 = client.bucket().get_logging().await?;
@@ -742,6 +756,7 @@ async fn bucket_logging() -> Result<()> {
 #[tokio::test]
 async fn bucket_accelerate() -> Result<()> {
     common::init_tracing();
+    let _guard = common::lock_bucket_config().await;
     let client = common::get_client()?;
 
     let get = client.bucket().get_accelerate().await?;
@@ -757,6 +772,7 @@ async fn bucket_accelerate() -> Result<()> {
 #[tokio::test]
 async fn bucket_encryption() -> Result<()> {
     common::init_tracing();
+    let _guard = common::lock_bucket_config().await;
     let client = common::get_client()?;
 
     let cfg = ServerSideEncryptionConfiguration::builder()

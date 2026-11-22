@@ -1,30 +1,66 @@
 use bon::Builder;
 use serde::{Deserialize, Serialize};
 
-use crate::{CosOptions, FromHttpResponse, service::Owner};
+use crate::{CosError, CosOptions, CosResult, FromHttpResponse, service::Owner};
 
 /// 列出对象的请求选项
 #[derive(Debug, Clone, Builder, CosOptions)]
 pub struct BucketGetObjectsOptions {
     /// 前缀过滤
+    #[builder(into)]
     #[cos(query = "prefix")]
     pub prefix: Option<String>,
 
     /// 分隔符
+    #[builder(into)]
     #[cos(query = "delimiter")]
     pub delimiter: Option<String>,
 
     /// 编码类型
+    #[builder(into)]
     #[cos(query = "encoding-type")]
     pub encoding_type: Option<String>,
 
     /// 起始标记（分页）
+    #[builder(into)]
     #[cos(query = "marker")]
     pub marker: Option<String>,
 
     /// 单次返回最大数量
     #[cos(query = "max-keys")]
     pub max_keys: Option<u32>,
+}
+
+impl BucketGetObjectsOptions {
+    /// 构造符合 Rapid Bucket GetBucket 约束的列举选项
+    ///
+    /// Rapid 要求：
+    /// - `delimiter` 必须为 `/`
+    /// - 若指定 `prefix`，必须以 `/` 结尾（目录前缀）；根目录列举不传 `prefix`
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/139748>
+    pub fn for_rapid(
+        prefix: Option<impl Into<String>>,
+        marker: Option<impl Into<String>>,
+        max_keys: Option<u32>,
+    ) -> CosResult<Self> {
+        let prefix = prefix.map(|p| p.into());
+        if let Some(ref p) = prefix
+            && !p.is_empty()
+            && !p.ends_with('/')
+        {
+            return Err(CosError::InvalidParameter(
+                "Rapid GetBucket prefix must be empty or end with '/'".into(),
+            ));
+        }
+        Ok(Self {
+            prefix: prefix.filter(|p| !p.is_empty()),
+            delimiter: Some("/".into()),
+            encoding_type: None,
+            marker: marker.map(|m| m.into()),
+            max_keys,
+        })
+    }
 }
 
 /// 公共前缀（列对象时按 delimiter 分组的结果）

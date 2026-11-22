@@ -7,10 +7,23 @@
 #![allow(dead_code)]
 
 use std::path::{Path, PathBuf};
+use std::sync::LazyLock;
 
 use anyhow::Result;
 use tencent_cloud_common::Credential;
 use tencent_cloud_cos::{BaseUrl, CosClient, Region};
+use tokio::sync::{Mutex, MutexGuard};
+
+/// 桶级配置集成测试互斥锁。
+///
+/// COS 对同一桶路径 `/` 上的配置接口（lifecycle / cors / website 等）在并发
+/// PUT/DELETE 时会返回 `409 PathConflict`；`cargo test` 默认并行跑用例，必须串行化。
+static BUCKET_CONFIG_LOCK: LazyLock<Mutex<()>> = LazyLock::new(|| Mutex::new(()));
+
+/// 获取桶级配置 IT 锁；持有期间其它配置测试会等待。
+pub async fn lock_bucket_config() -> MutexGuard<'static, ()> {
+    BUCKET_CONFIG_LOCK.lock().await
+}
 
 /// 返回 `sdk/cos/fixtures/<name>` 的绝对路径。
 pub fn fixture(name: impl AsRef<Path>) -> PathBuf {

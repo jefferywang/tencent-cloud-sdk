@@ -287,11 +287,8 @@ mod tests {
 
     #[test]
     fn test_from_rapid_bucket_info() {
-        let base = BaseUrl::from_rapid_bucket_info(
-            "examplebucket-x--1250000000",
-            Region::Guangzhou,
-            true,
-        );
+        let base =
+            BaseUrl::from_rapid_bucket_info("examplebucket-x--1250000000", Region::Guangzhou, true);
         assert_eq!(
             base.bucket_url.as_ref().map(|u| u.as_str()),
             Some("https://examplebucket-x--1250000000.cosrapid.ap-guangzhou.myqcloud.com/")

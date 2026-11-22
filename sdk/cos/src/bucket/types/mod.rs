@@ -13,6 +13,7 @@ mod origin;
 mod policy;
 mod referer;
 mod replication;
+mod session;
 mod versioning;
 mod website;
 
@@ -31,6 +32,7 @@ pub use origin::*;
 pub use policy::*;
 pub use referer::*;
 pub use replication::*;
+pub use session::*;
 pub use versioning::*;
 pub use website::*;
 
@@ -104,6 +106,97 @@ mod tests {
         // 单 AZ 存储桶不返回 x-cos-bucket-az-type
         let result = BucketHeadResult::from_headers(&http::HeaderMap::new())?;
         assert_eq!(result, BucketHeadResult::default());
+        Ok(())
+    }
+
+    #[test]
+    fn test_bucket_head_result_rapid_headers() -> Result<()> {
+        let mut headers = http::HeaderMap::new();
+        headers.insert("x-cos-bucket-status", "Available".parse()?);
+        headers.insert("x-cos-vpc-id", "vpc-xxx".parse()?);
+        headers.insert("x-cos-subnet-id", "subnet-xxx".parse()?);
+        headers.insert("x-cos-zone", "ap-guangzhou-3".parse()?);
+        headers.insert("x-cos-fusionfs-id", "cfs-xxx".parse()?);
+        headers.insert("x-cos-owner-uin", "100000000001".parse()?);
+        headers.insert("x-cos-creation-date", "2026-01-01T00:00:00Z".parse()?);
+        let result = BucketHeadResult::from_headers(&headers)?;
+        assert_eq!(result.bucket_status.as_deref(), Some("Available"));
+        assert_eq!(result.vpc_id.as_deref(), Some("vpc-xxx"));
+        assert_eq!(result.subnet_id.as_deref(), Some("subnet-xxx"));
+        assert_eq!(result.zone.as_deref(), Some("ap-guangzhou-3"));
+        assert_eq!(result.fusionfs_id.as_deref(), Some("cfs-xxx"));
+        assert_eq!(result.owner_uin.as_deref(), Some("100000000001"));
+        assert_eq!(
+            result.creation_date.as_deref(),
+            Some("2026-01-01T00:00:00Z")
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn test_put_rapid_options_headers() -> Result<()> {
+        let opt = BucketPutRapidOptions::builder()
+            .vpc_id("vpc-xxx")
+            .subnet_id("subnet-xxx")
+            .zone("ap-guangzhou-3")
+            .build();
+        let parts = RequestParts::from_options(Some(&opt))?;
+        assert_eq!(parts.headers["x-cos-vpc-id"], "vpc-xxx");
+        assert_eq!(parts.headers["x-cos-subnet-id"], "subnet-xxx");
+        assert_eq!(parts.headers["x-cos-zone"], "ap-guangzhou-3");
+        Ok(())
+    }
+
+    #[test]
+    fn test_create_session_options_header() -> Result<()> {
+        let opt = CreateSessionOptions::builder().mode("ReadOnly").build();
+        let parts = RequestParts::from_options(Some(&opt))?;
+        assert_eq!(parts.headers["x-cos-create-session-mode"], "ReadOnly");
+        Ok(())
+    }
+
+    #[test]
+    fn test_create_session_credentials_to_credential() {
+        let creds = CreateSessionCredentials {
+            access_key_id: "SKID".into(),
+            secret_access_key: "SECRET".into(),
+            session_token: "TOKEN".into(),
+            expiration: "2026-07-24T12:00:00Z".into(),
+        };
+        let c = creds.to_credential();
+        assert_eq!(c.secret_id(), "SKID");
+        assert_eq!(c.secret_key(), "SECRET");
+        assert_eq!(c.token(), Some("TOKEN"));
+    }
+
+    #[test]
+    fn test_create_session_result_xml() -> Result<()> {
+        let xml = concat!(
+            "<CreateSessionResult>",
+            "<Credentials>",
+            "<AccessKeyId>SKIDEXAMPLE</AccessKeyId>",
+            "<SecretAccessKey>TMPSECRETKEYEXAMPLE</SecretAccessKey>",
+            "<SessionToken>TOKENEXAMPLE</SessionToken>",
+            "<Expiration>2026-07-24T12:00:00Z</Expiration>",
+            "</Credentials>",
+            "</CreateSessionResult>",
+        );
+        let result: CreateSessionResult = quick_xml::de::from_str(xml)?;
+        assert_eq!(result.credentials.access_key_id, "SKIDEXAMPLE");
+        assert_eq!(result.credentials.secret_access_key, "TMPSECRETKEYEXAMPLE");
+        assert_eq!(result.credentials.session_token, "TOKENEXAMPLE");
+        assert_eq!(result.credentials.expiration, "2026-07-24T12:00:00Z");
+        Ok(())
+    }
+
+    #[test]
+    fn test_get_objects_options_for_rapid() -> Result<()> {
+        let opt = BucketGetObjectsOptions::for_rapid(Some("dir/"), None::<String>, Some(100))?;
+        assert_eq!(opt.delimiter.as_deref(), Some("/"));
+        assert_eq!(opt.prefix.as_deref(), Some("dir/"));
+        assert_eq!(opt.max_keys, Some(100));
+
+        assert!(BucketGetObjectsOptions::for_rapid(Some("dir"), None::<String>, None).is_err());
         Ok(())
     }
 

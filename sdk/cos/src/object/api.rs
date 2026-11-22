@@ -1,18 +1,20 @@
-use std::path::Path;
+use std::{path::Path, time::Duration};
 
 use bytes::Bytes;
 use http::Method;
+use tencent_cloud_common::Credential;
 use url::Url;
 
 use crate::{
-    CosError, CosRequest, CosResponse, CosResult, RequestParts, Validate, build_post_object_auth,
-    helper::{cal_crc64, cal_crc64_file, md5_base64, verify_crc64},
+    CosError, CosRequest, CosResponse, CosResult, PresignedURLOptions, RequestParts, Validate,
+    build_post_object_auth, get_presigned_url,
+    helper::{cal_crc64, cal_crc64_file, md5_base64, url_encode_path, verify_crc64},
     object::{
         CopyObjectResult, DeleteMultipleObjectsRequest, DeleteMultipleObjectsResult,
-        ObjectCopyOptions, ObjectDeleteResponse, ObjectGetOptions, ObjectGetResponse,
-        ObjectHeadOptions, ObjectHeadResponse, ObjectPutOptions, ObjectPutResponse, ObjectService,
-        OptionsObjectOptions, OptionsObjectResponse, PostObjectOptions, PostObjectResponse,
-        RestoreObjectRequest,
+        ObjectCopyOptions, ObjectDeleteOptions, ObjectDeleteResponse, ObjectGetOptions,
+        ObjectGetResponse, ObjectHeadOptions, ObjectHeadResponse, ObjectPutOptions,
+        ObjectPutResponse, ObjectRenameOptions, ObjectService, OptionsObjectOptions,
+        OptionsObjectResponse, PostObjectOptions, PostObjectResponse, RestoreObjectRequest,
     },
 };
 
@@ -190,17 +192,77 @@ impl<'a> ObjectService<'a> {
     /// DELETE Object 接口请求可以删除一个指定的对象（Object）。该 API 的请求者需要对存储桶有写入权限。
     ///
     /// 官方文档：<https://cloud.tencent.com/document/product/436/7743>
+    ///
+    /// Rapid 目录递归删除见 [`ObjectDeleteOptions::delete_recursive`]
+    ///（[文档](https://cloud.tencent.com/document/product/436/139730)）。
     pub async fn delete(
         &self,
         key: impl Into<String>,
-        version_id: Option<String>,
+        opt: Option<ObjectDeleteOptions>,
     ) -> CosResult<CosResponse<ObjectDeleteResponse>> {
-        let mut url = self.client.make_bucket_url(&key.into())?;
-        if let Some(version_id) = version_id {
-            url.query_pairs_mut().append_pair("versionId", &version_id);
-        }
-        let request = self.client.simple_request(url, Method::DELETE);
+        let url = self.client.make_bucket_url(&key.into())?;
+        let request = self
+            .client
+            .build_request(url, Method::DELETE, opt.as_ref())?;
         self.client.execute(request).await
+    }
+
+    /// RenameObject：同桶内原子重命名对象（仅 Rapid）
+    ///
+    /// 对应 COS API: RenameObject
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/139754>
+    ///
+    /// `source_key` 与 `dest_key` 类型须一致（均以 `/` 结尾表示目录对象，否则为文件对象）。
+    /// SDK 会将源键编码后写入 `x-cos-rename-source`。
+    pub async fn rename(
+        &self,
+        dest_key: impl Into<String>,
+        source_key: impl Into<String>,
+        opt: Option<ObjectRenameOptions>,
+    ) -> CosResult<CosResponse<()>> {
+        let url = self.client.make_bucket_url(&dest_key.into())?;
+        let source = source_key.into();
+        let rename_source = format!("/{}", url_encode_path(source.trim_start_matches('/')));
+
+        let mut parts = RequestParts::from_options(opt.as_ref())?;
+        parts.insert_header("x-cos-rename-source", &rename_source)?;
+
+        let request = CosRequest::builder()
+            .url(url)
+            .method(Method::PUT)
+            .headers(parts.headers)
+            .query(parts.query)
+            .maybe_body(parts.body)
+            .build();
+
+        self.client.execute(request).await
+    }
+
+    /// 使用 Rapid CreateSession 临时凭证生成预签名 URL
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/139738>
+    ///
+    /// `credentials` 通常来自 [`CreateSessionResult`](crate::bucket::CreateSessionResult)；
+    /// 底层复用 [`get_presigned_url`]，会自动附带 `x-cos-security-token`。
+    pub fn get_session_presigned_url(
+        &self,
+        credentials: &Credential,
+        method: &str,
+        object_key: &str,
+        expire: Duration,
+        opt: Option<&PresignedURLOptions>,
+    ) -> CosResult<String> {
+        let base = self.client.bucket_url()?;
+        let base_url = base.as_str().trim_end_matches('/');
+        Ok(get_presigned_url(
+            credentials,
+            method,
+            base_url,
+            object_key,
+            expire,
+            opt,
+        ))
     }
 
     /// 批量删除对象

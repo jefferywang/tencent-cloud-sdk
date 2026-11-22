@@ -191,7 +191,7 @@ pub struct OriginParameter {
     )]
     pub http_redirect_code: Option<String>,
 
-    /// 是否拷贝源站数据（Go SDK 扩展字段）
+    /// 是否拷贝源站数据
     #[serde(
         rename = "CopyOriginData",
         default,
@@ -211,7 +211,7 @@ pub struct OriginFollowRedirectionConfiguration {
     )]
     pub follow_origin_headers: Option<bool>,
 
-    /// 是否自动解码 URL（Go SDK 扩展字段）
+    /// 是否自动解码 URL
     #[serde(
         rename = "FollowUrlAutoDecode",
         default,

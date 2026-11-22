@@ -8,7 +8,8 @@ use url::Url;
 
 use crate::{
     BaseUrl, CosConfig, CosError, CosRequest, CosResponse, CosResult, FromHttpResponse, Region,
-    RequestParts, ci_domain, cos_batch_domain, cos_bucket_domain,
+    RequestParts, ci_domain, cos_batch_domain, cos_bucket_domain, cos_rapid_bucket_domain,
+    cos_rapid_service_domain,
     helper::{simplify_object_key, url_encode_path},
     pic_domain,
 };
@@ -258,6 +259,18 @@ impl CosClient {
         self.base_url.ci_url = Some(ci_domain(scheme, bucket_name, &region));
         self.base_url.pic_url = Some(pic_domain(scheme, bucket_name, &region));
         self.base_url.fetch_url = Some(cos_bucket_domain(scheme, bucket_name, &region));
+    }
+
+    /// 切换为 Rapid Bucket URL（同时设置 Rapid Service URL，并清空 CI / pic / fetch）
+    ///
+    /// `bucket_name` 须为 Rapid 完整桶名，如 `examplebucket-x--1250000000`。
+    pub fn set_rapid_bucket_url(&mut self, bucket_name: &str, region: Region, secure: bool) {
+        let scheme = if secure { "https" } else { "http" };
+        self.base_url.bucket_url = Some(cos_rapid_bucket_domain(scheme, bucket_name, &region));
+        self.base_url.service_url = Some(cos_rapid_service_domain(scheme, &region));
+        self.base_url.ci_url = None;
+        self.base_url.pic_url = None;
+        self.base_url.fetch_url = None;
     }
 
     /// 更新批量处理 URL

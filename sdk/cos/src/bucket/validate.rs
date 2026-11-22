@@ -4,14 +4,23 @@ use crate::{
     CosError, CosResult, Validate,
     bucket::{
         AccelerateConfiguration, BucketLoggingStatus, BucketPolicy, BucketPutAclOptions,
-        CorsConfiguration, DomainConfiguration, IntelligentTieringConfiguration,
-        InventoryConfiguration, LifecycleConfiguration, OriginConfiguration, RefererConfiguration,
-        ReplicationConfiguration, ServerSideEncryptionConfiguration, VersioningConfiguration,
-        WebsiteConfiguration,
+        BucketPutRapidOptions, CorsConfiguration, DomainConfiguration,
+        IntelligentTieringConfiguration, InventoryConfiguration, LifecycleConfiguration,
+        OriginConfiguration, RefererConfiguration, ReplicationConfiguration,
+        ServerSideEncryptionConfiguration, VersioningConfiguration, WebsiteConfiguration,
     },
     ensure_exclusive, ensure_in_range, ensure_len_range, ensure_max_len, ensure_non_empty,
     ensure_non_empty_str, ensure_one_of, ensure_required_non_empty,
 };
+
+impl Validate for BucketPutRapidOptions {
+    fn validate(&self) -> CosResult<()> {
+        ensure_non_empty_str(&self.vpc_id, "BucketPutRapidOptions.vpc_id")?;
+        ensure_non_empty_str(&self.subnet_id, "BucketPutRapidOptions.subnet_id")?;
+        ensure_non_empty_str(&self.zone, "BucketPutRapidOptions.zone")?;
+        Ok(())
+    }
+}
 
 impl Validate for BucketPutAclOptions {
     fn validate(&self) -> CosResult<()> {

@@ -6,6 +6,7 @@ mod head;
 mod options;
 mod post;
 mod put;
+mod rename;
 mod restore;
 mod sse;
 mod tagging;
@@ -18,6 +19,7 @@ pub use head::*;
 pub use options::*;
 pub use post::*;
 pub use put::*;
+pub use rename::*;
 pub use restore::*;
 pub use sse::*;
 pub use tagging::*;
@@ -381,6 +383,28 @@ mod tests {
         assert!(body.contains("<Permission>READ</Permission>"));
         assert!(body.contains("xsi:type"));
         assert!(parts.headers.get("x-cos-acl").is_none());
+        Ok(())
+    }
+
+    #[test]
+    fn test_delete_options_rapid_recursive() -> CosResult<()> {
+        let opt = ObjectDeleteOptions::builder()
+            .version_id("v1")
+            .delete_recursive(true)
+            .build();
+        let parts = RequestParts::from_options(Some(&opt))?;
+        assert_eq!(parts.query.get("versionId").map(String::as_str), Some("v1"));
+        assert_eq!(parts.headers["x-cos-delete-recursive"], "true");
+        Ok(())
+    }
+
+    #[test]
+    fn test_rename_options_forbid_overwrite() -> CosResult<()> {
+        let opt = ObjectRenameOptions::builder()
+            .forbid_overwrite(true)
+            .build();
+        let parts = RequestParts::from_options(Some(&opt))?;
+        assert_eq!(parts.headers["x-cos-forbid-overwrite"], "true");
         Ok(())
     }
 

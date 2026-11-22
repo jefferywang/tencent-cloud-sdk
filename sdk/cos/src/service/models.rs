@@ -122,4 +122,20 @@ pub struct BucketInfo {
     /// 可用区类型
     #[serde(rename = "AZType", default, skip_serializing_if = "Option::is_none")]
     pub az_type: Option<String>,
+
+    /// Rapid：绑定的 VPC ID
+    #[serde(rename = "VpcId", default, skip_serializing_if = "Option::is_none")]
+    pub vpc_id: Option<String>,
+
+    /// Rapid：绑定的子网 ID
+    #[serde(rename = "SubnetId", default, skip_serializing_if = "Option::is_none")]
+    pub subnet_id: Option<String>,
+
+    /// Rapid：可用区，如 `ap-guangzhou-3`
+    #[serde(rename = "Zone", default, skip_serializing_if = "Option::is_none")]
+    pub zone: Option<String>,
+
+    /// Rapid：桶状态（`Creating` / `Available` / `Deleting`）
+    #[serde(rename = "Status", default, skip_serializing_if = "Option::is_none")]
+    pub status: Option<String>,
 }

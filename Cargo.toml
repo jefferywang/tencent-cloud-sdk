@@ -21,14 +21,14 @@ homepage = "https://github.com/jefferywang/tencent-cloud-sdk"
 anyhow = "1.0"
 base64 = "0.23"
 bon = "3.10"
-bytes = "1"
+bytes = "1.12.2"
 crc = "3"
 futures-util = "0.3"
 getset = "0.1"
 hex = "0.4"
 hmac = "0.13"
 http = "1"
-jiff = { version = "0.2", default-features = false, features = ["std"] }
+jiff = { version = "1.0.2", default-features = false, features = ["std"] }
 md-5 = "0.11"
 percent-encoding = "2"
 proc-macro2 = "1"
@@ -58,7 +58,7 @@ tokio = { version = "1.54", features = [
 tokio-util = { version = "0.7", features = ["io"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
-url = "2"
+url = "2.5.9"
 urlencoding = "2.1"
 wiremock = "0.6"
 # path 供本地联调；version 供 `cargo publish`（发布包会去掉 path，改从 crates.io 解析）

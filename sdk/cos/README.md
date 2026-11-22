@@ -75,7 +75,8 @@ let _bytes = resp.bytes().await?;
 
 | 类别 | 能力 |
 |------|------|
-| 桶基础 | 创建 / Head / 是否存在 / 地域 / 删除 / 列举对象与版本 |
+| 桶基础 | 创建 / Rapid 创建（`put_rapid`）/ Head / 是否存在 / 地域 / 删除 / 列举对象与版本 / CreateSession |
+| Rapid | `BaseUrl::from_rapid_bucket_info`、`put_rapid`、`create_session`；列举用 `BucketGetObjectsOptions::for_rapid` |
 | 访问控制 | ACL、Policy、Tagging |
 | 跨域与站点 | CORS、Referer、静态网站、回源（Origin）、自定义域名（Domain） |
 | 生命周期与清单 | Lifecycle、Inventory、智能分层 |
@@ -85,7 +86,8 @@ let _bytes = resp.bytes().await?;
 
 | 类别 | 能力 |
 |------|------|
-| 读写 | `get` / `get_to_file` / `put` / `put_file` / `head` / `is_exist` / `delete` / `delete_multiple` / `copy` / `post` |
+| 读写 | `get` / `get_to_file` / `put` / `put_file` / `head` / `is_exist` / `delete` / `delete_multiple` / `copy` / `post` / `rename`（Rapid） |
+| Rapid 预签名 | `get_session_presigned_url`（配合 CreateSession 临时凭证） |
 | 归档 | `restore` |
 | Select | `select` / `select_stream` |
 | 分片 | 初始化 / 上传分片 / 分片拷贝 / 完成 / 中止 / 列举上传与分片 |
