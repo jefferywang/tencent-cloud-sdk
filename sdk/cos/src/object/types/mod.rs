@@ -1,4 +1,5 @@
 mod acl;
+mod append;
 mod copy;
 mod delete;
 mod get;
@@ -8,10 +9,12 @@ mod post;
 mod put;
 mod rename;
 mod restore;
+mod retention;
 mod sse;
 mod tagging;
 
 pub use acl::*;
+pub use append::*;
 pub use copy::*;
 pub use delete::*;
 pub use get::*;
@@ -21,6 +24,7 @@ pub use post::*;
 pub use put::*;
 pub use rename::*;
 pub use restore::*;
+pub use retention::*;
 pub use sse::*;
 pub use tagging::*;
 
@@ -383,6 +387,48 @@ mod tests {
         assert!(body.contains("<Permission>READ</Permission>"));
         assert!(body.contains("xsi:type"));
         assert!(parts.headers.get("x-cos-acl").is_none());
+        Ok(())
+    }
+
+    #[test]
+    fn test_object_retention_xml_roundtrip() -> CosResult<()> {
+        use crate::Validate;
+
+        let xml = concat!(
+            "<Retention>",
+            "<Mode>COMPLIANCE</Mode>",
+            "<RetainUntilDate>2022-12-10T08:34:48.000Z</RetainUntilDate>",
+            "</Retention>",
+        );
+        let retention: ObjectRetention = quick_xml::de::from_str(xml)?;
+        assert_eq!(retention.mode, "COMPLIANCE");
+        assert_eq!(retention.retain_until_date, "2022-12-10T08:34:48.000Z");
+
+        let encoded = quick_xml::se::to_string(&retention)?;
+        assert!(encoded.contains("<Mode>COMPLIANCE</Mode>"));
+        assert!(encoded.contains("<RetainUntilDate>2022-12-10T08:34:48.000Z</RetainUntilDate>"));
+
+        retention.validate()?;
+        assert!(
+            ObjectRetention {
+                mode: "GOVERNANCE".into(),
+                retain_until_date: "2022-12-10T08:34:48.000Z".into(),
+            }
+            .validate()
+            .is_err()
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn test_object_append_response_headers() -> CosResult<()> {
+        use crate::FromResponseHeaders;
+        let mut headers = http::HeaderMap::new();
+        headers.insert("x-cos-next-append-position", "4096".parse().unwrap());
+        headers.insert("etag", "\"abc\"".parse().unwrap());
+        let resp = ObjectAppendResponse::from_headers(&headers)?;
+        assert_eq!(resp.next_append_position, Some(4096));
+        assert_eq!(resp.etag.as_deref(), Some("\"abc\""));
         Ok(())
     }
 

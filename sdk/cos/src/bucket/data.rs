@@ -5,8 +5,8 @@ use http::Method;
 use crate::{CosRequest, CosResponse, CosResult, RequestParts, Validate, helper::md5_base64};
 
 use super::{
-    AccelerateConfiguration, BucketLoggingStatus, BucketService, ReplicationConfiguration,
-    ServerSideEncryptionConfiguration, VersioningConfiguration,
+    AccelerateConfiguration, BucketLoggingStatus, BucketService, ObjectLockConfiguration,
+    ReplicationConfiguration, ServerSideEncryptionConfiguration, VersioningConfiguration,
 };
 
 impl<'a> BucketService<'a> {
@@ -247,6 +247,51 @@ impl<'a> BucketService<'a> {
         let mut url = self.client.bucket_url()?.clone();
         url.query_pairs_mut().append_key_only("encryption");
         let request = self.client.simple_request(url, Method::DELETE);
+        self.client.execute(request).await
+    }
+
+    /// 开启对象锁定并/或配置默认保留周期
+    ///
+    /// 对应 COS API: PUT Bucket ObjectLockConfiguration
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/55290>
+    ///
+    /// 对象锁定开启后不可关闭。默认保留周期可选，支持后续修改；不带
+    /// [`ObjectLockConfiguration::rule`] 时可关闭默认保留（不影响已开启状态）。
+    pub async fn put_object_lock(
+        &self,
+        cfg: ObjectLockConfiguration,
+    ) -> CosResult<CosResponse<()>> {
+        cfg.validate()?;
+
+        let mut url = self.client.bucket_url()?.clone();
+        url.query_pairs_mut().append_key_only("object-lock");
+
+        let mut parts = RequestParts::default();
+        parts.set_xml_body(&cfg)?;
+
+        let request = CosRequest::builder()
+            .url(url)
+            .method(Method::PUT)
+            .headers(parts.headers)
+            .query(parts.query)
+            .maybe_body(parts.body)
+            .build();
+
+        self.client.execute(request).await
+    }
+
+    /// 获取存储桶对象锁定配置
+    ///
+    /// 对应 COS API: GET Bucket ObjectLockConfiguration
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/55291>
+    ///
+    /// 未配置默认保留周期时 [`ObjectLockConfiguration::rule`] 为 `None`。
+    pub async fn get_object_lock(&self) -> CosResult<CosResponse<ObjectLockConfiguration>> {
+        let mut url = self.client.bucket_url()?.clone();
+        url.query_pairs_mut().append_key_only("object-lock");
+        let request = self.client.simple_request(url, Method::GET);
         self.client.execute(request).await
     }
 }

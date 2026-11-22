@@ -2,11 +2,11 @@
 
 use crate::{
     CosResult, Validate, ensure_exclusive, ensure_in_range, ensure_len_range, ensure_max_len,
-    ensure_non_empty_str,
+    ensure_non_empty_str, ensure_one_of,
     object::{
         AccessControlPolicy, CompleteMultipartUploadRequest, DeleteMultipleObjectsRequest,
-        ListMultipartUploadsOptions, ListPartsOptions, ObjectPutAclOptions, RestoreObjectRequest,
-        Tagging,
+        ListMultipartUploadsOptions, ListPartsOptions, ObjectPutAclOptions, ObjectRetention,
+        RestoreObjectRequest, Tagging,
     },
 };
 
@@ -45,6 +45,14 @@ impl Validate for RestoreObjectRequest {
         if let Some(days) = self.days {
             ensure_in_range(&days, 1..=365, "restore days")?;
         }
+        Ok(())
+    }
+}
+
+impl Validate for ObjectRetention {
+    fn validate(&self) -> CosResult<()> {
+        ensure_one_of(&self.mode, &["COMPLIANCE"], "ObjectRetention.Mode")?;
+        ensure_non_empty_str(&self.retain_until_date, "ObjectRetention.RetainUntilDate")?;
         Ok(())
     }
 }

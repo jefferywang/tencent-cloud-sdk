@@ -9,6 +9,8 @@ mod lifecycle;
 mod list;
 mod location;
 mod logging;
+mod meta;
+mod object_lock;
 mod origin;
 mod policy;
 mod referer;
@@ -28,6 +30,8 @@ pub use lifecycle::*;
 pub use list::*;
 pub use location::*;
 pub use logging::*;
+pub use meta::*;
+pub use object_lock::*;
 pub use origin::*;
 pub use policy::*;
 pub use referer::*;
@@ -99,9 +103,11 @@ mod tests {
         let mut headers = http::HeaderMap::new();
         headers.insert("x-cos-bucket-az-type", "MAZ".parse()?);
         headers.insert("x-cos-bucket-region", "ap-beijing".parse()?);
+        headers.insert("x-cos-bucket-arch", "OFS".parse()?);
         let result = BucketHeadResult::from_headers(&headers)?;
         assert_eq!(result.region, Some(Region::Beijing));
         assert_eq!(result.az_type.as_deref(), Some("MAZ"));
+        assert_eq!(result.arch.as_deref(), Some("OFS"));
 
         // 单 AZ 存储桶不返回 x-cos-bucket-az-type
         let result = BucketHeadResult::from_headers(&http::HeaderMap::new())?;
@@ -699,6 +705,83 @@ mod tests {
         let post_xml = "<PostInventoryResult><JobId>job-123</JobId></PostInventoryResult>";
         let post: PostInventoryResult = quick_xml::de::from_str(post_xml)?;
         assert_eq!(post.job_id, "job-123");
+        Ok(())
+    }
+
+    #[test]
+    fn test_object_lock_configuration_xml_roundtrip() -> Result<()> {
+        use crate::Validate;
+
+        let enabled_only = concat!(
+            "<ObjectLockConfiguration>",
+            "<ObjectLockEnabled>Enabled</ObjectLockEnabled>",
+            "</ObjectLockConfiguration>",
+        );
+        let cfg: ObjectLockConfiguration = quick_xml::de::from_str(enabled_only)?;
+        assert_eq!(cfg.object_lock_enabled, "Enabled");
+        assert!(cfg.rule.is_none());
+
+        let with_rule = concat!(
+            "<ObjectLockConfiguration>",
+            "<ObjectLockEnabled>Enabled</ObjectLockEnabled>",
+            "<Rule>",
+            "<DefaultRetention>",
+            "<Mode>COMPLIANCE</Mode>",
+            "<Days>30</Days>",
+            "</DefaultRetention>",
+            "</Rule>",
+            "</ObjectLockConfiguration>",
+        );
+        let cfg: ObjectLockConfiguration = quick_xml::de::from_str(with_rule)?;
+        let rule = cfg.rule.as_ref().expect("rule");
+        assert_eq!(rule.default_retention.days, 30);
+        assert_eq!(rule.default_retention.mode.as_deref(), Some("COMPLIANCE"));
+
+        let encoded = quick_xml::se::to_string(&ObjectLockConfiguration {
+            object_lock_enabled: "Enabled".into(),
+            rule: Some(ObjectLockRule {
+                default_retention: ObjectLockDefaultRetention {
+                    days: 10,
+                    mode: Some("COMPLIANCE".into()),
+                },
+            }),
+        })?;
+        assert!(encoded.contains("<ObjectLockEnabled>Enabled</ObjectLockEnabled>"));
+        assert!(encoded.contains("<Days>10</Days>"));
+        assert!(encoded.contains("<Mode>COMPLIANCE</Mode>"));
+
+        ObjectLockConfiguration {
+            object_lock_enabled: "Enabled".into(),
+            rule: Some(ObjectLockRule {
+                default_retention: ObjectLockDefaultRetention {
+                    days: 1,
+                    mode: None,
+                },
+            }),
+        }
+        .validate()?;
+
+        assert!(
+            ObjectLockConfiguration {
+                object_lock_enabled: "Disabled".into(),
+                rule: None,
+            }
+            .validate()
+            .is_err()
+        );
+        assert!(
+            ObjectLockConfiguration {
+                object_lock_enabled: "Enabled".into(),
+                rule: Some(ObjectLockRule {
+                    default_retention: ObjectLockDefaultRetention {
+                        days: 0,
+                        mode: None,
+                    },
+                }),
+            }
+            .validate()
+            .is_err()
+        );
         Ok(())
     }
 

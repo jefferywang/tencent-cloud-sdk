@@ -11,10 +11,11 @@ use crate::{
     helper::{cal_crc64, cal_crc64_file, md5_base64, url_encode_path, verify_crc64},
     object::{
         CopyObjectResult, DeleteMultipleObjectsRequest, DeleteMultipleObjectsResult,
-        ObjectCopyOptions, ObjectDeleteOptions, ObjectDeleteResponse, ObjectGetOptions,
-        ObjectGetResponse, ObjectHeadOptions, ObjectHeadResponse, ObjectPutOptions,
-        ObjectPutResponse, ObjectRenameOptions, ObjectService, OptionsObjectOptions,
-        OptionsObjectResponse, PostObjectOptions, PostObjectResponse, RestoreObjectRequest,
+        ObjectAppendResponse, ObjectCopyOptions, ObjectDeleteOptions, ObjectDeleteResponse,
+        ObjectGetOptions, ObjectGetResponse, ObjectHeadOptions, ObjectHeadResponse,
+        ObjectPutOptions, ObjectPutResponse, ObjectRenameOptions, ObjectRetention, ObjectService,
+        OptionsObjectOptions, OptionsObjectResponse, PostObjectOptions, PostObjectResponse,
+        RestoreObjectRequest,
     },
 };
 
@@ -73,6 +74,39 @@ impl<'a> ObjectService<'a> {
     pub async fn get_object_url(&self, key: impl Into<String>) -> CosResult<Url> {
         let url = self.client.make_bucket_url(&key.into())?;
         Ok(url)
+    }
+
+    /// 追加上传对象
+    ///
+    /// 对应 COS API: APPEND Object
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/7741>
+    ///
+    /// 首次追加使用 `position = 0`，之后使用响应头
+    /// [`ObjectAppendResponse::next_append_position`]。对象属性为 `appendable` 时才能继续追加；
+    /// 对 `normal` 对象追加会返回 409。选项字段与 [`put`](Self::put) 类似（元数据 / ACL 等）。
+    ///
+    /// # Arguments
+    /// * `key` - 对象键
+    /// * `position` - 追加起始字节偏移
+    /// * `data` - 本次追加的内容
+    /// * `opt` - 可选请求头（Content-Type、ACL、自定义元数据等）
+    pub async fn append(
+        &self,
+        key: impl Into<String>,
+        position: u64,
+        data: impl Into<Bytes>,
+        opt: Option<ObjectPutOptions>,
+    ) -> CosResult<CosResponse<ObjectAppendResponse>> {
+        let data = data.into();
+        let mut url = self.client.make_bucket_url(&key.into())?;
+        url.query_pairs_mut()
+            .append_key_only("append")
+            .append_pair("position", &position.to_string());
+
+        let mut request = self.client.build_request(url, Method::POST, opt.as_ref())?;
+        request.body = Some(data);
+        self.client.execute(request).await
     }
 
     /// 上传对象
@@ -292,6 +326,52 @@ impl<'a> ObjectService<'a> {
         let request = CosRequest::builder()
             .url(url)
             .method(Method::POST)
+            .headers(parts.headers)
+            .query(parts.query)
+            .maybe_body(parts.body)
+            .build();
+
+        self.client.execute(request).await
+    }
+
+    /// 获取对象锁定保留配置
+    ///
+    /// 对应 COS API: GET Object Retention
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/55292>
+    pub async fn get_retention(
+        &self,
+        key: impl Into<String>,
+    ) -> CosResult<CosResponse<ObjectRetention>> {
+        let mut url = self.client.make_bucket_url(&key.into())?;
+        url.query_pairs_mut().append_key_only("retention");
+        let request = self.client.simple_request(url, Method::GET);
+        self.client.execute(request).await
+    }
+
+    /// 设置对象锁定保留配置
+    ///
+    /// 对应 COS API: PUT Object Retention
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/95768>
+    ///
+    /// 存储桶须已开启对象锁定；`mode` 仅支持 `COMPLIANCE`。
+    pub async fn put_retention(
+        &self,
+        key: impl Into<String>,
+        retention: ObjectRetention,
+    ) -> CosResult<CosResponse<()>> {
+        retention.validate()?;
+
+        let mut url = self.client.make_bucket_url(&key.into())?;
+        url.query_pairs_mut().append_key_only("retention");
+
+        let mut parts = RequestParts::default();
+        parts.set_xml_body(&retention)?;
+
+        let request = CosRequest::builder()
+            .url(url)
+            .method(Method::PUT)
             .headers(parts.headers)
             .query(parts.query)
             .maybe_body(parts.body)

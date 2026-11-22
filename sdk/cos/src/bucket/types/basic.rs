@@ -18,6 +18,10 @@ pub struct BucketHeadResult {
     #[cos(header = "x-cos-bucket-az-type")]
     pub az_type: Option<String>,
 
+    /// 存储桶架构类型，OFS 桶返回 `OFS`
+    #[cos(header = "x-cos-bucket-arch")]
+    pub arch: Option<String>,
+
     /// Rapid：桶状态（`Creating` / `Available` / `Deleting`）
     #[cos(header = "x-cos-bucket-status")]
     pub bucket_status: Option<String>,

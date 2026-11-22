@@ -6,8 +6,9 @@ use crate::{
         AccelerateConfiguration, BucketLoggingStatus, BucketPolicy, BucketPutAclOptions,
         BucketPutRapidOptions, CorsConfiguration, DomainConfiguration,
         IntelligentTieringConfiguration, InventoryConfiguration, LifecycleConfiguration,
-        OriginConfiguration, RefererConfiguration, ReplicationConfiguration,
-        ServerSideEncryptionConfiguration, VersioningConfiguration, WebsiteConfiguration,
+        ObjectLockConfiguration, OriginConfiguration, RefererConfiguration,
+        ReplicationConfiguration, ServerSideEncryptionConfiguration, VersioningConfiguration,
+        WebsiteConfiguration,
     },
     ensure_exclusive, ensure_in_range, ensure_len_range, ensure_max_len, ensure_non_empty,
     ensure_non_empty_str, ensure_one_of, ensure_required_non_empty,
@@ -520,6 +521,31 @@ impl Validate for VersioningConfiguration {
             &["Enabled", "Suspended"],
             "VersioningConfiguration.Status",
         )?;
+        Ok(())
+    }
+}
+
+impl Validate for ObjectLockConfiguration {
+    fn validate(&self) -> CosResult<()> {
+        ensure_one_of(
+            &self.object_lock_enabled,
+            &["Enabled"],
+            "ObjectLockConfiguration.ObjectLockEnabled",
+        )?;
+        if let Some(rule) = self.rule.as_ref() {
+            ensure_in_range(
+                &rule.default_retention.days,
+                1..=36500,
+                "ObjectLockConfiguration.Rule.DefaultRetention.Days",
+            )?;
+            if let Some(mode) = rule.default_retention.mode.as_deref() {
+                ensure_one_of(
+                    mode,
+                    &["COMPLIANCE"],
+                    "ObjectLockConfiguration.Rule.DefaultRetention.Mode",
+                )?;
+            }
+        }
         Ok(())
     }
 }
