@@ -107,6 +107,22 @@ impl FromHttpResponse for InitiateMultipartUploadResult {
     }
 }
 
+/// 本地文件中待上传的一段字节区间（用于 [`ObjectService::upload_part_file`](crate::object::ObjectService::upload_part_file)）
+#[derive(Debug, Clone, Copy)]
+pub struct FilePartRange {
+    /// 起始字节偏移（含）
+    pub offset: u64,
+    /// 区间长度（字节）
+    pub size: u64,
+}
+
+impl FilePartRange {
+    /// 构造文件分块区间
+    pub fn new(offset: u64, size: u64) -> Self {
+        Self { offset, size }
+    }
+}
+
 /// Upload Part 请求选项
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/436/7750>

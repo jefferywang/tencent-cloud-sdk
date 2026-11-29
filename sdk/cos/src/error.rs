@@ -185,6 +185,17 @@ pub fn is_cos_error(err: &CosError) -> Option<&ErrorResponse> {
     }
 }
 
+/// 判断错误是否为 `404 NoSuchUpload`
+///
+/// Complete Multipart Upload 在服务端合并成功后 UploadId 即失效；客户端若未收到成功响应
+/// 再重试会得到该错误，但对象可能已生成。
+pub fn is_no_such_upload_error(err: &CosError) -> bool {
+    match err {
+        CosError::Server(resp) => resp.status_code == 404 && resp.code == "NoSuchUpload",
+        _ => false,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -205,6 +216,7 @@ mod tests {
         let err = ErrorResponse::from_bytes(body, 403);
 
         assert!(!is_not_found_error(&err));
+        assert!(!is_no_such_upload_error(&err));
         assert!(is_cos_error(&err).is_some());
 
         match err {
@@ -232,6 +244,7 @@ mod tests {
         let err = ErrorResponse::from_bytes(body, 404);
 
         assert!(is_not_found_error(&err));
+        assert!(!is_no_such_upload_error(&err));
 
         match err {
             CosError::Server(resp) => {
@@ -240,6 +253,14 @@ mod tests {
             }
             other => panic!("expected CosError::Server, got {:?}", other),
         }
+    }
+
+    #[test]
+    fn test_is_no_such_upload_error() {
+        let body = br#"<Error><Code>NoSuchUpload</Code><Message>The specified upload does not exist.</Message></Error>"#;
+        let err = ErrorResponse::from_bytes(body, 404);
+        assert!(is_no_such_upload_error(&err));
+        assert!(is_not_found_error(&err));
     }
 
     /// 响应体不是合法 XML 时，应回退为 HTTP{status_code} 错误码，并把原文作为 message。

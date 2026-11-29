@@ -86,11 +86,11 @@ let _bytes = resp.bytes().await?;
 
 | 类别 | 能力 |
 |------|------|
-| 读写 | `get` / `get_to_file` / `put` / `put_file` / `append` / `head` / `is_exist` / `delete` / `delete_multiple` / `copy` / `post` / `rename`（Rapid） |
+| 读写 | `get` / `get_to_file` / `put` / `put_file` / `put_from_url` / `append` / `upload` / `download` / `head` / `is_exist` / `delete` / `delete_multiple` / `copy` / `multi_copy` / `post` / `rename`（Rapid） |
 | Rapid 预签名 | `get_session_presigned_url`（配合 CreateSession 临时凭证） |
 | 归档 / 锁定 | `restore` / `get_retention` / `put_retention` |
-| Select | `select` / `select_stream` |
-| 分片 | 初始化 / 上传分片 / 分片拷贝 / 完成 / 中止 / 列举上传与分片 |
+| Select | `select` / `select_stream` / `select_to_file` |
+| 分片 | 初始化 / 上传分片 / 分片拷贝 / 完成（含 WithHead 兜底） / 中止 / 列举上传与分片 |
 | ACL / Tag | get/put ACL，get/put/delete Tagging |
 | 其它 | `get_object_url` / `options` |
 

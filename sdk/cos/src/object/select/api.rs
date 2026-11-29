@@ -1,11 +1,19 @@
 //! SELECT Object Content API
 
+use std::path::Path;
+
+use bytes::Bytes;
+use futures_util::StreamExt;
 use http::Method;
+use tokio::io::AsyncWriteExt;
 
 use super::super::ObjectService;
-use super::{SelectObjectContentRequest, SelectObjectContentResult, SelectObjectContentStream};
+use super::{
+    SelectObjectContentEvent, SelectObjectContentRequest, SelectObjectContentResult,
+    SelectObjectContentStream,
+};
 use crate::{
-    CosRequest, CosResponse, CosResult, FromResponseHeaders, RequestParts, ResponseMeta,
+    CosError, CosRequest, CosResponse, CosResult, FromResponseHeaders, RequestParts, ResponseMeta,
     ensure_success,
 };
 
@@ -137,6 +145,55 @@ impl<'a> ObjectService<'a> {
             data,
             status_code,
             headers: meta,
+        })
+    }
+
+    /// SELECT Object Content 并将 Records 流式写入本地文件
+    ///
+    /// 对应 COS API: SELECT Object Content
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/37641>
+    ///
+    /// 基于 [`select_stream`](Self::select_stream) 边读边写，不把检索结果整包读入内存。
+    /// 返回的 [`SelectObjectContentResult::payload`] 为空（内容已落盘）；`progress` /
+    /// `stats` 与 [`select`](Self::select) 一致。
+    pub async fn select_to_file(
+        &self,
+        key: impl Into<String>,
+        local_path: impl AsRef<Path>,
+        req: SelectObjectContentRequest,
+    ) -> CosResult<CosResponse<SelectObjectContentResult>> {
+        let resp = self.select_stream(key, req).await?;
+        let status_code = resp.status_code;
+        let headers = resp.headers;
+
+        let mut file = tokio::fs::File::create(local_path.as_ref())
+            .await
+            .map_err(CosError::Io)?;
+        let mut progress = Vec::new();
+        let mut stats = None;
+
+        let mut stream = resp.data;
+        while let Some(item) = stream.next().await {
+            match item? {
+                SelectObjectContentEvent::Records(chunk) => {
+                    file.write_all(&chunk).await.map_err(CosError::Io)?;
+                }
+                SelectObjectContentEvent::Progress(p) => progress.push(p),
+                SelectObjectContentEvent::Stats(s) => stats = Some(s),
+                SelectObjectContentEvent::End => break,
+            }
+        }
+        file.flush().await.map_err(CosError::Io)?;
+
+        Ok(CosResponse {
+            status_code,
+            headers,
+            data: SelectObjectContentResult {
+                payload: Bytes::new(),
+                progress,
+                stats,
+            },
         })
     }
 }

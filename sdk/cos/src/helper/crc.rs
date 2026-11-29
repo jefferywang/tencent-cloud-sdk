@@ -76,6 +76,28 @@ pub async fn cal_crc64_file(path: impl AsRef<std::path::Path>) -> std::io::Resul
     Ok(hasher.finalize())
 }
 
+/// 计算文件某一字节区间的 CRC64-ECMA（异步，流式读取）
+pub(crate) async fn cal_crc64_file_range(
+    path: impl AsRef<std::path::Path>,
+    offset: u64,
+    size: u64,
+) -> std::io::Result<u64> {
+    use tokio::io::{AsyncReadExt, AsyncSeekExt};
+
+    let mut hasher = Crc64Hasher::new();
+    let mut file = tokio::fs::File::open(path).await?;
+    file.seek(std::io::SeekFrom::Start(offset)).await?;
+    let mut remaining = size;
+    let mut buf = vec![0u8; (8 * 1024 * 1024).min(size.max(1) as usize)];
+    while remaining > 0 {
+        let to_read = (buf.len() as u64).min(remaining) as usize;
+        file.read_exact(&mut buf[..to_read]).await?;
+        hasher.update(&buf[..to_read]);
+        remaining -= to_read as u64;
+    }
+    Ok(hasher.finalize())
+}
+
 /// 合并两个 CRC64 值（适用于 CRC64-ECMA 反射算法）
 ///
 /// crc1 是前一段数据的 CRC64，crc2 是后一段数据的 CRC64，len2 是后一段数据的长度。

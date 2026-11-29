@@ -5,7 +5,7 @@ use bytes::Bytes;
 use http::HeaderMap;
 use tencent_cloud_cos_derive::CosOptions;
 
-use super::{SseRespHeaderEnum, detect_sse};
+use super::{SseCHeaderOptions, SseRespHeaderEnum, detect_sse};
 use crate::{CosResult, FromHttpResponse, FromResponseHeaders};
 
 /// HEAD Object 请求选项
@@ -35,6 +35,11 @@ pub struct ObjectHeadOptions {
     #[builder(into)]
     #[cos(header = "if-none-match")]
     pub if_none_match: Option<String>,
+
+    /// SSE-C 对象 HEAD 时需携带与上传时相同的密钥
+    #[builder(into)]
+    #[cos(flatten)]
+    pub sse_c: Option<SseCHeaderOptions>,
 }
 
 /// HEAD Object 响应
