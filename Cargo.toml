@@ -6,6 +6,7 @@ members = [
     "sdk/common",
     "sdk/cos",
     "sdk/cos-derive",
+    "sdk/kms",
     "sdk/sms",
     "sdk/sts",
 ]

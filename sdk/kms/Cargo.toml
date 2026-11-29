@@ -1,0 +1,23 @@
+[package]
+name = "tencent-cloud-kms"
+version = "0.1.0"
+authors.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+documentation = "https://docs.rs/tencent-cloud-kms"
+readme = "README.md"
+description = "Tencent Cloud KMS Rust SDK"
+keywords = ["tencent-cloud", "kms", "sdk", "encryption"]
+categories = ["api-bindings"]
+
+[dependencies]
+bon = { workspace = true }
+serde = { workspace = true }
+tencent-cloud-common = { workspace = true }
+
+[dev-dependencies]
+anyhow = { workspace = true }
+tokio = { workspace = true }
+serde_json = { workspace = true }
