@@ -3,14 +3,72 @@
 use crate::{
     CosError, CosResult, Validate,
     ci::{
-        AiAnalysisRequest, AiImageCropOptions, AiImageRepairOptions, AiLicenseRecOptions,
-        CreateImageLicenseRecJobRequest, CreateImageOcrJobRequest, CreateImageOcrTemplateRequest,
+        AddSearchImageRequest, AiAnalysisRequest, AiImageCropOptions, AiImageRepairOptions,
+        AiLicenseRecOptions, CreateImageLicenseRecJobRequest, CreateImageOcrJobRequest,
+        CreateImageOcrTemplateRequest, CreateImageSearchBucketRequest,
         CreateSegmentVideoBodyJobRequest, CreateVideoTargetRecJobRequest,
-        CreateVideoTargetRecTemplateRequest, FaceEffectOptions, GenerateQrcodeOptions,
-        UpdateAiQueueRequest,
+        CreateVideoTargetRecTemplateRequest, DeleteSearchImageRequest, FaceEffectOptions,
+        GenerateQrcodeOptions, SearchImageOptions, UpdateAiQueueRequest,
     },
     ensure_non_empty_str,
 };
+
+impl Validate for CreateImageSearchBucketRequest {
+    fn validate(&self) -> CosResult<()> {
+        if self.max_capacity <= 0 {
+            return Err(CosError::InvalidParameter(
+                "MaxCapacity must be positive".into(),
+            ));
+        }
+        Ok(())
+    }
+}
+
+impl Validate for DeleteSearchImageRequest {
+    fn validate(&self) -> CosResult<()> {
+        ensure_non_empty_str(&self.entity_id, "EntityId")?;
+        Ok(())
+    }
+}
+
+impl Validate for AddSearchImageRequest {
+    fn validate(&self) -> CosResult<()> {
+        ensure_non_empty_str(&self.entity_id, "EntityId")?;
+        if self.entity_id.chars().count() > 64 {
+            return Err(CosError::InvalidParameter(
+                "EntityId must be at most 64 characters".into(),
+            ));
+        }
+        if self
+            .custom_content
+            .as_ref()
+            .is_some_and(|s| s.chars().count() > 4096)
+        {
+            return Err(CosError::InvalidParameter(
+                "CustomContent must be at most 4096 characters".into(),
+            ));
+        }
+        Ok(())
+    }
+}
+
+impl Validate for SearchImageOptions {
+    fn validate(&self) -> CosResult<()> {
+        if let Some(limit) = self.limit
+            && !(1..=100).contains(&limit)
+        {
+            return Err(CosError::InvalidParameter(
+                "Limit must be in [1, 100]".into(),
+            ));
+        }
+        if let Some(offset) = self.offset
+            && offset < 0
+        {
+            return Err(CosError::InvalidParameter("Offset must be >= 0".into()));
+        }
+        Ok(())
+    }
+}
 
 impl Validate for AiAnalysisRequest {
     fn validate(&self) -> CosResult<()> {

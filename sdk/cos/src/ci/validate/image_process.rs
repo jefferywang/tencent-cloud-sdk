@@ -4,10 +4,10 @@ use crate::{
     CosError, CosResult, Validate,
     ci::{
         AddImageStyleRequest, CreateImageInspectJobRequest, CreatePicProcessJobRequest,
-        CreatePicProcessTemplateRequest, DeleteImageStyleRequest, PicOperations,
-        PutImageSlimRequest, UpdatePicProcessQueueRequest,
+        CreatePicProcessTemplateRequest, DeleteImageStyleRequest, OpenOriginProtectRequest,
+        PicOperations, PutImageSlimRequest, SetHotLinkRequest, UpdatePicProcessQueueRequest,
     },
-    ensure_non_empty_str,
+    ensure_non_empty, ensure_non_empty_str,
 };
 
 impl Validate for PicOperations {
@@ -43,6 +43,29 @@ impl Validate for DeleteImageStyleRequest {
 impl Validate for PutImageSlimRequest {
     fn validate(&self) -> CosResult<()> {
         ensure_non_empty_str(&self.slim_mode, "SlimMode")?;
+        Ok(())
+    }
+}
+
+impl Validate for SetHotLinkRequest {
+    fn validate(&self) -> CosResult<()> {
+        ensure_non_empty_str(&self.hotlink_type, "Type")?;
+        let t = self.hotlink_type.as_str();
+        if !matches!(t, "white" | "black" | "off") {
+            return Err(CosError::InvalidParameter(
+                "Type must be white, black, or off".into(),
+            ));
+        }
+        if t != "off" {
+            ensure_non_empty(&self.url, "Url")?;
+        }
+        Ok(())
+    }
+}
+
+impl Validate for OpenOriginProtectRequest {
+    fn validate(&self) -> CosResult<()> {
+        ensure_non_empty(&self.suffixs.suffix, "Suffixs.Suffix")?;
         Ok(())
     }
 }

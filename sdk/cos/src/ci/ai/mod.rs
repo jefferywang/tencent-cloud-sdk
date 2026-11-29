@@ -7,6 +7,7 @@
 mod analysis;
 mod api;
 mod bucket;
+mod image_search;
 mod ocr;
 mod process;
 mod queue;
@@ -15,6 +16,7 @@ mod video_target;
 
 pub use analysis::*;
 pub use bucket::*;
+pub use image_search::*;
 pub use ocr::*;
 pub use process::*;
 pub use queue::*;
@@ -115,6 +117,148 @@ mod tests {
             r.qrcode_info[0].code_url.as_deref(),
             Some("http://example.com")
         );
+        Ok(())
+    }
+
+    #[test]
+    fn test_detect_pet_result_xml() -> Result<()> {
+        let xml = r#"
+        <Response>
+          <ResultInfo>
+            <Score>64</Score>
+            <Name>dog</Name>
+            <Location>
+              <X>59</X>
+              <Y>51</Y>
+              <Height>225</Height>
+              <Width>175</Width>
+            </Location>
+          </ResultInfo>
+          <ResultInfo>
+            <Score>80</Score>
+            <Name>cat</Name>
+            <Location>
+              <X>1</X>
+              <Y>2</Y>
+              <Height>3</Height>
+              <Width>4</Width>
+            </Location>
+          </ResultInfo>
+        </Response>
+        "#;
+        let r: DetectPetResult = quick_xml::de::from_str(xml)?;
+        assert_eq!(r.result_info.len(), 2);
+        assert_eq!(r.result_info[0].name.as_deref(), Some("dog"));
+        assert_eq!(r.result_info[0].score, Some(64));
+        let loc = r.result_info[0].location.as_ref().expect("location");
+        assert_eq!(loc.x, Some(59));
+        assert_eq!(loc.width, Some(175));
+        Ok(())
+    }
+
+    #[test]
+    fn test_ai_object_detect_result_xml() -> Result<()> {
+        let xml = r#"
+        <RecognitionResult>
+          <Status>1</Status>
+          <DetectMultiObj>
+            <Name>person</Name>
+            <Confidence>91</Confidence>
+            <Location>
+              <X>10</X>
+              <Y>20</Y>
+              <Width>30</Width>
+              <Height>40</Height>
+            </Location>
+          </DetectMultiObj>
+        </RecognitionResult>
+        "#;
+        let r: AiObjectDetectResult = quick_xml::de::from_str(xml)?;
+        assert_eq!(r.status, Some(1));
+        assert_eq!(r.detect_multi_obj[0].name.as_deref(), Some("person"));
+        assert_eq!(r.detect_multi_obj[0].confidence, Some(91));
+        Ok(())
+    }
+
+    #[test]
+    fn test_ai_game_rec_result_xml() -> Result<()> {
+        let xml = r#"
+        <RecognitionResult>
+          <GameLabels>
+            <Confidence>100</Confidence>
+            <FirstCategory>游戏</FirstCategory>
+            <SecondCategory>MOBA</SecondCategory>
+            <GameName>王者荣耀</GameName>
+          </GameLabels>
+        </RecognitionResult>
+        "#;
+        let r: AiGameRecResult = quick_xml::de::from_str(xml)?;
+        assert_eq!(r.game_labels[0].confidence, Some(100));
+        assert_eq!(r.game_labels[0].game_name.as_deref(), Some("王者荣耀"));
+        Ok(())
+    }
+
+    #[test]
+    fn test_create_image_search_bucket_xml() -> Result<()> {
+        let req = CreateImageSearchBucketRequest::builder()
+            .max_capacity(10000)
+            .max_qps(10)
+            .build();
+        let xml = quick_xml::se::to_string(&req)?;
+        assert!(xml.contains("<Request>"));
+        assert!(xml.contains("<MaxCapacity>10000</MaxCapacity>"));
+        assert!(xml.contains("<MaxQps>10</MaxQps>"));
+        Ok(())
+    }
+
+    #[test]
+    fn test_delete_search_image_xml() -> Result<()> {
+        let req = DeleteSearchImageRequest::builder()
+            .entity_id("apple")
+            .build();
+        let xml = quick_xml::se::to_string(&req)?;
+        assert!(xml.contains("<EntityId>apple</EntityId>"));
+        Ok(())
+    }
+
+    #[test]
+    fn test_add_search_image_xml() -> Result<()> {
+        let req = AddSearchImageRequest::builder()
+            .entity_id("apple")
+            .custom_content("myapple")
+            .tags(r#"{"color":"red"}"#)
+            .build();
+        let xml = quick_xml::se::to_string(&req)?;
+        assert!(xml.contains("<EntityId>apple</EntityId>"));
+        assert!(xml.contains("<CustomContent>myapple</CustomContent>"));
+        Ok(())
+    }
+
+    #[test]
+    fn test_search_image_result_xml() -> Result<()> {
+        let xml = r#"
+        <Response>
+          <RequestId>NTk0MjdmODlfMjQ4OGY3XzYzYzhf****</RequestId>
+          <Count>2</Count>
+          <ImageInfos>
+            <EntityId>apple</EntityId>
+            <PicName>ObjectKey1</PicName>
+            <Score>99</Score>
+            <CustomContent>XXX</CustomContent>
+          </ImageInfos>
+          <ImageInfos>
+            <EntityId>apple</EntityId>
+            <PicName>ObjectKey2</PicName>
+            <Score>90</Score>
+            <CustomContent>XXX</CustomContent>
+          </ImageInfos>
+        </Response>
+        "#;
+        let r: SearchImageResult = quick_xml::de::from_str(xml)?;
+        assert_eq!(r.count, Some(2));
+        assert_eq!(r.image_infos.len(), 2);
+        assert_eq!(r.image_infos[0].pic_name.as_deref(), Some("ObjectKey1"));
+        assert_eq!(r.image_infos[0].score, Some(99));
         Ok(())
     }
 

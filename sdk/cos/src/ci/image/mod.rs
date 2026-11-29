@@ -8,8 +8,10 @@
 //! - 异步处理：<https://cloud.tencent.com/document/product/436/115291>
 
 mod api;
+mod hotlink;
 mod inspect;
 mod mogr2;
+mod origin_protect;
 mod pic_ops;
 mod pic_process;
 mod slim;
@@ -17,8 +19,10 @@ mod style;
 mod view2;
 mod watermark;
 
+pub use hotlink::*;
 pub use inspect::*;
 pub use mogr2::*;
+pub use origin_protect::*;
 pub use pic_ops::*;
 pub use pic_process::*;
 pub use slim::*;

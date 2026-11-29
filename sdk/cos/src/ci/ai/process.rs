@@ -15,6 +15,9 @@
 //! - 人脸特效：<https://cloud.tencent.com/document/product/436/121109>
 //! - 人体识别：<https://cloud.tencent.com/document/product/436/115967>
 //! - 车辆识别：<https://cloud.tencent.com/document/product/436/121116>
+//! - 宠物识别：<https://cloud.tencent.com/document/product/460/95753>
+//! - 图像主体检测：<https://cloud.tencent.com/document/product/460/97979>
+//! - 游戏场景识别：<https://cloud.tencent.com/document/product/460/93153>
 //! - 通用抠图：<https://cloud.tencent.com/document/product/436/121122>
 //! - 商品抠图：<https://cloud.tencent.com/document/product/436/117352>
 //! - 人像抠图：<https://cloud.tencent.com/document/product/436/121123>
@@ -472,6 +475,103 @@ pub struct DetectCarResult {
     /// 车辆标签列表
     #[serde(rename = "CarTags", default)]
     pub car_tags: Vec<AiCarTag>,
+}
+
+/// 矩形框（左上角 + 宽高）
+#[derive(Debug, Clone, Default, serde::Deserialize, serde::Serialize)]
+pub struct AiBbox {
+    /// 左上角 X
+    #[serde(rename = "X", default)]
+    pub x: Option<i32>,
+    /// 左上角 Y
+    #[serde(rename = "Y", default)]
+    pub y: Option<i32>,
+    /// 宽
+    #[serde(rename = "Width", default)]
+    pub width: Option<i32>,
+    /// 高
+    #[serde(rename = "Height", default)]
+    pub height: Option<i32>,
+}
+
+/// 宠物识别单项
+#[derive(Debug, Clone, Default, serde::Deserialize, serde::Serialize)]
+pub struct DetectPetInfo {
+    /// 分数 0–100
+    #[serde(rename = "Score", default)]
+    pub score: Option<i32>,
+    /// 宠物名称
+    #[serde(rename = "Name", default)]
+    pub name: Option<String>,
+    /// 位置框
+    #[serde(rename = "Location", default)]
+    pub location: Option<AiBbox>,
+}
+
+/// 宠物识别响应（`ci-process=detect-pet`）
+///
+/// Go SDK 中 `EffectPet` 与 `DetectPet` 均调用本接口；后者额外支持 `detect-url`。
+#[derive(Debug, Clone, Default, serde::Deserialize, FromHttpResponse)]
+#[cos(from_http = "xml")]
+#[serde(rename = "Response")]
+pub struct DetectPetResult {
+    /// 识别结果列表
+    #[serde(rename = "ResultInfo", default)]
+    pub result_info: Vec<DetectPetInfo>,
+}
+
+/// 图像主体检测单项
+#[derive(Debug, Clone, Default, serde::Deserialize, serde::Serialize)]
+pub struct AiObjectDetectItem {
+    /// 主体名称
+    #[serde(rename = "Name", default)]
+    pub name: Option<String>,
+    /// 置信度 0–100
+    #[serde(rename = "Confidence", default)]
+    pub confidence: Option<i32>,
+    /// 位置框
+    #[serde(rename = "Location", default)]
+    pub location: Option<AiBbox>,
+}
+
+/// 图像主体检测响应（`ci-process=AIObjectDetect`）
+#[derive(Debug, Clone, Default, serde::Deserialize, FromHttpResponse)]
+#[cos(from_http = "xml")]
+#[serde(rename = "RecognitionResult")]
+pub struct AiObjectDetectResult {
+    /// `0` 未识别到 / `1` 识别到
+    #[serde(rename = "Status", default)]
+    pub status: Option<i32>,
+    /// 主体列表
+    #[serde(rename = "DetectMultiObj", default)]
+    pub detect_multi_obj: Vec<AiObjectDetectItem>,
+}
+
+/// 游戏场景标签
+#[derive(Debug, Clone, Default, serde::Deserialize, serde::Serialize)]
+pub struct AiGameLabel {
+    /// 置信度
+    #[serde(rename = "Confidence", default)]
+    pub confidence: Option<i32>,
+    /// 一级标签
+    #[serde(rename = "FirstCategory", default)]
+    pub first_category: Option<String>,
+    /// 二级标签
+    #[serde(rename = "SecondCategory", default)]
+    pub second_category: Option<String>,
+    /// 游戏名称
+    #[serde(rename = "GameName", default)]
+    pub game_name: Option<String>,
+}
+
+/// 游戏场景识别响应（`ci-process=AIGameRec`）
+#[derive(Debug, Clone, Default, serde::Deserialize, FromHttpResponse)]
+#[cos(from_http = "xml")]
+#[serde(rename = "RecognitionResult")]
+pub struct AiGameRecResult {
+    /// 游戏标签（可能多条）
+    #[serde(rename = "GameLabels", default)]
+    pub game_labels: Vec<AiGameLabel>,
 }
 
 /// 抠图选项（通用 / 商品 / 人像）

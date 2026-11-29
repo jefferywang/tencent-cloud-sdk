@@ -303,6 +303,23 @@ impl CosClient {
         Ok(Url::parse(&url_str)?)
     }
 
+    /// 构建账号级 CI URL（`ci.{region}.myqcloud.com`，如 `/cibuckets`）
+    ///
+    /// 由桶级 Host `{bucket}.ci.{region}.myqcloud.com` 推导。
+    pub(crate) fn make_ci_account_url(&self, path: &str) -> CosResult<Url> {
+        let base = self.ci_url()?;
+        let mut url = base.clone();
+        if let Some(host) = url.host_str().map(str::to_string)
+            && let Some(idx) = host.find(".ci.")
+        {
+            url.set_host(Some(&host[idx + 1..]))?;
+        }
+        let path = path.trim_start_matches('/');
+        url.set_path(path);
+        url.set_query(None);
+        Ok(url)
+    }
+
     /// 构建指向 pic 域名的完整 URL（样式管理等）
     pub(crate) fn make_pic_url(&self, path: &str) -> CosResult<Url> {
         let base = self.pic_url()?;
@@ -591,5 +608,23 @@ mod tests {
 
         a.set_credential(Credential::new("id-2", "key-2")).unwrap();
         assert_eq!(b.credential().unwrap().secret_id(), "id-2");
+    }
+
+    #[test]
+    fn test_make_ci_account_url() {
+        let client = CosClient::builder()
+            .credential(Credential::new("id", "key"))
+            .base_url(crate::BaseUrl::from_bucket_info(
+                "examplebucket-1250000000",
+                Region::Guangzhou,
+                true,
+            ))
+            .build()
+            .unwrap();
+        let url = client.make_ci_account_url("cibuckets").unwrap();
+        assert_eq!(
+            url.as_str(),
+            "https://ci.ap-guangzhou.myqcloud.com/cibuckets"
+        );
     }
 }

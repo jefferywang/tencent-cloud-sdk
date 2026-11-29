@@ -355,6 +355,113 @@ impl<'a> CiService<'a> {
     }
 
     // -----------------------------------------------------------------------
+    // 防盗链 / 原图保护（pic 域名）
+    // -----------------------------------------------------------------------
+
+    /// 设置图片防盗链（`PUT /?hotlink`）
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/460/30116>
+    pub async fn set_hot_link(&self, req: SetHotLinkRequest) -> CosResult<CosResponse<()>> {
+        req.validate()?;
+
+        let url = self.client.make_pic_url("")?;
+        let mut parts = RequestParts::default();
+        parts.insert_query("hotlink", "");
+        parts.set_xml_body(&req)?;
+
+        let request = CosRequest::builder()
+            .url(url)
+            .method(Method::PUT)
+            .headers(parts.headers)
+            .query(parts.query)
+            .maybe_body(parts.body)
+            .build();
+
+        self.client.execute(request).await
+    }
+
+    /// 查询图片防盗链（`GET /?hotlink`）
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/460/30115>
+    pub async fn get_hot_link(&self) -> CosResult<CosResponse<GetHotLinkResult>> {
+        let url = self.client.make_pic_url("")?;
+        let mut parts = RequestParts::default();
+        parts.insert_query("hotlink", "");
+
+        let request = CosRequest::builder()
+            .url(url)
+            .method(Method::GET)
+            .headers(parts.headers)
+            .query(parts.query)
+            .build();
+
+        self.client.execute(request).await
+    }
+
+    /// 开通原图保护（`PUT /?origin-protect`）
+    ///
+    /// 开通后需配合样式访问；请在请求体中指定生效后缀。
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/460/30121>
+    pub async fn open_origin_protect(
+        &self,
+        req: OpenOriginProtectRequest,
+    ) -> CosResult<CosResponse<()>> {
+        req.validate()?;
+
+        let url = self.client.make_pic_url("")?;
+        let mut parts = RequestParts::default();
+        parts.insert_query("origin-protect", "");
+        parts.set_xml_body(&req)?;
+
+        let request = CosRequest::builder()
+            .url(url)
+            .method(Method::PUT)
+            .headers(parts.headers)
+            .query(parts.query)
+            .maybe_body(parts.body)
+            .build();
+
+        self.client.execute(request).await
+    }
+
+    /// 查询原图保护状态（`GET /?origin-protect`）
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/460/30120>
+    pub async fn get_origin_protect(&self) -> CosResult<CosResponse<GetOriginProtectResult>> {
+        let url = self.client.make_pic_url("")?;
+        let mut parts = RequestParts::default();
+        parts.insert_query("origin-protect", "");
+
+        let request = CosRequest::builder()
+            .url(url)
+            .method(Method::GET)
+            .headers(parts.headers)
+            .query(parts.query)
+            .build();
+
+        self.client.execute(request).await
+    }
+
+    /// 关闭原图保护（`DELETE /?origin-protect`）
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/460/30122>
+    pub async fn close_origin_protect(&self) -> CosResult<CosResponse<()>> {
+        let url = self.client.make_pic_url("")?;
+        let mut parts = RequestParts::default();
+        parts.insert_query("origin-protect", "");
+
+        let request = CosRequest::builder()
+            .url(url)
+            .method(Method::DELETE)
+            .headers(parts.headers)
+            .query(parts.query)
+            .build();
+
+        self.client.execute(request).await
+    }
+
+    // -----------------------------------------------------------------------
     // 图片处理（异步）：PicBucket / 模板 / 任务 / 队列
     // -----------------------------------------------------------------------
 

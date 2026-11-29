@@ -8,6 +8,7 @@
 //! - 同步转码：<https://cloud.tencent.com/document/product/436/120952>
 //! - 播放列表授权：<https://cloud.tencent.com/document/product/436/119469>
 //! - 同步截帧：见 [`super::snapshot::GetSnapshotOptions`]
+//! - 更新 HLS Token：<https://cloud.tencent.com/document/product/460/81153>
 
 use bon::Builder;
 use tencent_cloud_cos_derive::CosOptions;
@@ -52,6 +53,19 @@ pub struct GetPrivateM3u8Options {
     #[cos(query = "user-data")]
     /// 透传用户信息
     pub user_data: Option<String>,
+}
+
+/// 更新 HLS 解密 Token 选项（`ci-process=modifym3u8token`）
+#[derive(Debug, Clone, Default, Builder, CosOptions)]
+pub struct ModifyM3u8TokenOptions {
+    /// 嵌入 key URI 的 token，长度小于 2048 个 UTF-8 字符
+    #[builder(into)]
+    #[cos(query = "token")]
+    pub token: String,
+    /// 对象版本 ID
+    #[builder(into)]
+    #[cos(query = "versionId")]
+    pub version_id: Option<String>,
 }
 
 /// 同步转码选项（Gif/Live → mp4）
@@ -279,6 +293,38 @@ impl<'a> CiService<'a> {
         let url = self.client.make_bucket_url(&key)?;
         let mut parts = RequestParts::from_options(Some(&opt))?;
         parts.insert_query("ci-process", "snapshot");
+        let request = CosRequest::builder()
+            .url(url)
+            .method(Method::GET)
+            .headers(parts.headers)
+            .query(parts.query)
+            .build();
+        let resp = self.client.send(&request).await?;
+        let resp = ensure_success(resp).await?;
+        Ok(ObjectGetResponse::new(resp, false))
+    }
+
+    /// 更新加密 M3U8 的解密 Token（`ci-process=modifym3u8token`）
+    ///
+    /// 响应体为改写后的 m3u8 文本。
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/460/81153>
+    pub async fn modify_m3u8_token(
+        &self,
+        key: impl Into<String>,
+        opt: ModifyM3u8TokenOptions,
+    ) -> CosResult<ObjectGetResponse> {
+        let key = key.into();
+        ensure_non_empty_str(&key, "key")?;
+        ensure_non_empty_str(&opt.token, "token")?;
+        if opt.token.chars().count() >= 2048 {
+            return Err(CosError::InvalidParameter(
+                "token must be shorter than 2048 UTF-8 characters".into(),
+            ));
+        }
+        let url = self.client.make_bucket_url(&key)?;
+        let mut parts = RequestParts::from_options(Some(&opt))?;
+        parts.insert_query("ci-process", "modifym3u8token");
         let request = CosRequest::builder()
             .url(url)
             .method(Method::GET)

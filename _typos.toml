@@ -2,8 +2,9 @@
 extend-exclude = ["CHANGELOG.md", "tarpaulin-report.html", "*.md"]
 
 [default.extend-words]
-# COS VersionId / Base64 样例中会出现 "ND"，不是拼写错误
+# COS VersionId / Base64 / RequestId 样例中会出现 "ND" / "OT"，不是拼写错误
 ND = "ND"
+OT = "OT"
 ba = "ba"
 Snapshoting = "Snapshoting"
 seeked = "seeked"

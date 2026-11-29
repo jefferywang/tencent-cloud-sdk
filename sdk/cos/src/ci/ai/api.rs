@@ -319,6 +319,142 @@ impl<'a> CiService<'a> {
             .await
     }
 
+    /// 宠物识别（`ci-process=detect-pet`）
+    ///
+    /// 与 Go SDK 的 `DetectPet` 对应；`EffectPet` 为同一 REST、无 `detect-url` 的旧封装。
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/460/95753>
+    pub async fn detect_pet(
+        &self,
+        key: impl Into<String>,
+        opt: Option<AiDetectUrlOptions>,
+    ) -> CosResult<CosResponse<DetectPetResult>> {
+        self.get_ci_process_xml(key, "detect-pet", opt.as_ref())
+            .await
+    }
+
+    /// 图像主体检测（`ci-process=AIObjectDetect`）
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/460/97979>
+    pub async fn ai_object_detect(
+        &self,
+        key: impl Into<String>,
+        opt: Option<AiDetectUrlOptions>,
+    ) -> CosResult<CosResponse<AiObjectDetectResult>> {
+        self.get_ci_process_xml(key, "AIObjectDetect", opt.as_ref())
+            .await
+    }
+
+    /// 游戏场景识别（`ci-process=AIGameRec`）
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/460/93153>
+    pub async fn ai_game_rec(
+        &self,
+        key: impl Into<String>,
+        opt: Option<AiDetectUrlOptions>,
+    ) -> CosResult<CosResponse<AiGameRecResult>> {
+        self.get_ci_process_xml(key, "AIGameRec", opt.as_ref())
+            .await
+    }
+
+    /// 开通以图搜图（旧版，`POST /ImageSearchBucket`）
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/460/63899>
+    pub async fn create_image_search_bucket(
+        &self,
+        req: CreateImageSearchBucketRequest,
+    ) -> CosResult<CosResponse<()>> {
+        req.validate()?;
+        let url = self.client.make_ci_url("ImageSearchBucket")?;
+        let mut parts = RequestParts::default();
+        parts.set_xml_body(&req)?;
+        let request = CosRequest::builder()
+            .url(url)
+            .method(Method::POST)
+            .headers(parts.headers)
+            .query(parts.query)
+            .maybe_body(parts.body)
+            .build();
+        self.client.execute(request).await
+    }
+
+    /// 添加图库图片（`POST /{key}?ci-process=ImageSearch&action=AddImage`）
+    ///
+    /// `key` 为桶内待入库对象。
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/460/63900>
+    pub async fn add_search_image(
+        &self,
+        key: impl Into<String>,
+        req: AddSearchImageRequest,
+    ) -> CosResult<CosResponse<()>> {
+        let key = key.into();
+        ensure_non_empty_str(&key, "key")?;
+        req.validate()?;
+        let url = self.client.make_bucket_url(&key)?;
+        let mut parts = RequestParts::default();
+        parts.insert_query("ci-process", "ImageSearch");
+        parts.insert_query("action", "AddImage");
+        parts.set_xml_body(&req)?;
+        let request = CosRequest::builder()
+            .url(url)
+            .method(Method::POST)
+            .headers(parts.headers)
+            .query(parts.query)
+            .maybe_body(parts.body)
+            .build();
+        self.client.execute(request).await
+    }
+
+    /// 以图搜图检索（`GET /{key}?ci-process=ImageSearch&action=SearchImage`）
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/460/63901>
+    pub async fn search_image(
+        &self,
+        key: impl Into<String>,
+        opt: Option<SearchImageOptions>,
+    ) -> CosResult<CosResponse<SearchImageResult>> {
+        let key = key.into();
+        ensure_non_empty_str(&key, "key")?;
+        if let Some(opt) = opt.as_ref() {
+            opt.validate()?;
+        }
+        let url = self.client.make_bucket_url(&key)?;
+        let mut parts = RequestParts::from_options(opt.as_ref())?;
+        parts.insert_query("ci-process", "ImageSearch");
+        parts.insert_query("action", "SearchImage");
+        let request = CosRequest::builder()
+            .url(url)
+            .method(Method::GET)
+            .headers(parts.headers)
+            .query(parts.query)
+            .build();
+        self.client.execute(request).await
+    }
+
+    /// 删除图库图片（`POST /?ci-process=ImageSearch&action=DeleteImage`）
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/460/63902>
+    pub async fn delete_search_image(
+        &self,
+        req: DeleteSearchImageRequest,
+    ) -> CosResult<CosResponse<()>> {
+        req.validate()?;
+        let url = self.client.make_bucket_url("")?;
+        let mut parts = RequestParts::default();
+        parts.insert_query("ci-process", "ImageSearch");
+        parts.insert_query("action", "DeleteImage");
+        parts.set_xml_body(&req)?;
+        let request = CosRequest::builder()
+            .url(url)
+            .method(Method::POST)
+            .headers(parts.headers)
+            .query(parts.query)
+            .maybe_body(parts.body)
+            .build();
+        self.client.execute(request).await
+    }
+
     /// 同步 OCR（`ci-process=OCR`）
     ///
     /// 官方文档：<https://cloud.tencent.com/document/product/436/115974>
