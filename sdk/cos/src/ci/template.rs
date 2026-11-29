@@ -1,8 +1,12 @@
 //! 媒体模板查询 / 删除 API 类型
 //!
 //! 官方文档：
-//! - 删除：<https://cloud.tencent.com/document/product/436/121194>
-//! - 查询：<https://cloud.tencent.com/document/product/436/121195>
+//! - 删除：
+//!   - COS：<https://cloud.tencent.com/document/product/436/121194>
+//!   - CI：<https://cloud.tencent.com/document/product/460/84738>
+//! - 查询：
+//!   - COS：<https://cloud.tencent.com/document/product/436/121195>
+//!   - CI：<https://cloud.tencent.com/document/product/460/84739>
 
 use super::CiService;
 use crate::{
@@ -128,7 +132,9 @@ impl<'a> CiService<'a> {
 
     /// 删除媒体模板
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/121194>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/121194>
+    /// - CI：<https://cloud.tencent.com/document/product/460/84738>
     pub async fn delete_media_template(
         &self,
         template_id: impl Into<String>,
@@ -145,7 +151,9 @@ impl<'a> CiService<'a> {
 
     /// 查询媒体模板
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/121195>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/121195>
+    /// - CI：<https://cloud.tencent.com/document/product/460/84739>
     pub async fn describe_media_templates(
         &self,
         opt: Option<DescribeMediaTemplatesOptions>,

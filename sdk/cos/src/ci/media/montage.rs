@@ -1,10 +1,10 @@
 //! 精彩集锦（VideoMontage）任务 / 模板 / 回调
 //!
 //! 官方文档：
-//! - 提交任务：<https://cloud.tencent.com/document/product/436/120964>
-//! - 任务回调：<https://cloud.tencent.com/document/product/436/120965>
-//! - 创建模板：<https://cloud.tencent.com/document/product/436/115947>
-//! - 更新模板：<https://cloud.tencent.com/document/product/436/120966>
+//! - 提交任务：COS <https://cloud.tencent.com/document/product/436/120964> · CI <https://cloud.tencent.com/document/product/460/84778>
+//! - 任务回调：COS <https://cloud.tencent.com/document/product/436/120965> · CI <https://cloud.tencent.com/document/product/460/84813>
+//! - 创建模板：COS <https://cloud.tencent.com/document/product/436/115947> · CI <https://cloud.tencent.com/document/product/460/84724>
+//! - 更新模板：COS <https://cloud.tencent.com/document/product/436/120966> · CI <https://cloud.tencent.com/document/product/460/84747>
 
 use bon::Builder;
 

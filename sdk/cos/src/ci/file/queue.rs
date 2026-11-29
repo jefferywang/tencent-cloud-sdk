@@ -1,8 +1,12 @@
 //! 文件处理队列
 //!
 //! 官方文档：
-//! - 查询：<https://cloud.tencent.com/document/product/436/121024>
-//! - 更新：<https://cloud.tencent.com/document/product/436/121025>
+//! - 查询：
+//!   - COS：<https://cloud.tencent.com/document/product/436/121024>
+//!   - CI：<https://cloud.tencent.com/document/product/460/86421>
+//! - 更新：
+//!   - COS：<https://cloud.tencent.com/document/product/436/121025>
+//!   - CI：<https://cloud.tencent.com/document/product/460/86420>
 
 use bon::Builder;
 use tencent_cloud_cos_derive::CosOptions;

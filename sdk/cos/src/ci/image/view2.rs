@@ -1,10 +1,16 @@
 //! `imageView2` 快速缩略模板
 //!
-//! 官方文档：<https://cloud.tencent.com/document/product/436/113312>
+//! 官方文档：
+//! - COS：<https://cloud.tencent.com/document/product/436/113312>
+//! - CI：<https://cloud.tencent.com/document/product/460/6929>
 
 use std::fmt;
 
 /// `imageView2` 缩略模板构造器
+///
+/// 官方文档：
+/// - COS：<https://cloud.tencent.com/document/product/436/113312>
+/// - CI：<https://cloud.tencent.com/document/product/460/6929>
 #[derive(Debug, Clone)]
 pub struct ImageView2 {
     mode: u8,
@@ -19,6 +25,10 @@ pub struct ImageView2 {
 
 impl ImageView2 {
     /// 创建指定模式（0–5）的模板
+    ///
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/113312>
+    /// - CI：<https://cloud.tencent.com/document/product/460/6929>
     pub fn mode(mode: u8) -> Self {
         Self {
             mode,

@@ -1,10 +1,18 @@
-//! 语音识别任务 / 模板 / 回调
+//! 语音识别（SpeechRecognition）任务 / 模板 / 回调
 //!
 //! 官方文档：
-//! - 提交任务：<https://cloud.tencent.com/document/product/436/120990>
-//! - 任务回调：<https://cloud.tencent.com/document/product/436/120991>
-//! - 创建模板：<https://cloud.tencent.com/document/product/436/120992>
-//! - 更新模板：<https://cloud.tencent.com/document/product/436/120993>
+//! - 提交任务：
+//!   - COS：<https://cloud.tencent.com/document/product/436/120990>
+//!   - CI：<https://cloud.tencent.com/document/product/460/84798>
+//! - 任务回调：
+//!   - COS：<https://cloud.tencent.com/document/product/436/120991>
+//!   - CI：<https://cloud.tencent.com/document/product/460/84959>
+//! - 创建模板：
+//!   - COS：<https://cloud.tencent.com/document/product/436/120992>
+//!   - CI：<https://cloud.tencent.com/document/product/460/84498>
+//! - 更新模板：
+//!   - COS：<https://cloud.tencent.com/document/product/436/120993>
+//!   - CI：<https://cloud.tencent.com/document/product/460/84759>
 
 use bon::Builder;
 
@@ -421,6 +429,10 @@ pub struct DescribeSpeechRecognitionJobResult {
 }
 
 /// 语音识别任务回调
+///
+/// 官方文档：
+/// - COS：<https://cloud.tencent.com/document/product/436/120991>
+/// - CI：<https://cloud.tencent.com/document/product/460/84959>
 #[derive(Debug, Clone, Default, serde::Deserialize)]
 #[serde(rename = "Response")]
 pub struct SpeechRecognitionJobCallback {

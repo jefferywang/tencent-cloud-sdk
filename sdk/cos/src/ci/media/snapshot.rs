@@ -1,11 +1,11 @@
 //! 音视频截帧（Snapshot）任务 / 模板 / 回调 / 同步接口
 //!
 //! 官方文档：
-//! - 提交任务：<https://cloud.tencent.com/document/product/436/121036>
-//! - 任务回调：<https://cloud.tencent.com/document/product/436/121037>
-//! - 创建模板：<https://cloud.tencent.com/document/product/436/121038>
-//! - 更新模板：<https://cloud.tencent.com/document/product/436/121039>
-//! - 同步截帧：<https://cloud.tencent.com/document/product/436/121040>
+//! - 提交任务：COS <https://cloud.tencent.com/document/product/436/121036> · CI <https://cloud.tencent.com/document/product/460/84780>
+//! - 任务回调：COS <https://cloud.tencent.com/document/product/436/121037> · CI <https://cloud.tencent.com/document/product/460/84815>
+//! - 创建模板：COS <https://cloud.tencent.com/document/product/436/121038> · CI <https://cloud.tencent.com/document/product/460/84727>
+//! - 更新模板：COS <https://cloud.tencent.com/document/product/436/121039> · CI <https://cloud.tencent.com/document/product/460/84749>
+//! - 同步截帧：COS <https://cloud.tencent.com/document/product/436/121040> · CI <https://cloud.tencent.com/document/product/460/49283>
 
 use bon::Builder;
 use tencent_cloud_cos_derive::CosOptions;

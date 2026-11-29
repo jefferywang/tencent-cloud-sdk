@@ -1,13 +1,13 @@
 //! 媒体处理同步接口类型
 //!
 //! 官方文档：
-//! - videoinfo：<https://cloud.tencent.com/document/product/436/115303>
-//! - avinfo：<https://cloud.tencent.com/document/product/436/124611>
-//! - AIGC 元数据：<https://cloud.tencent.com/document/product/436/124902>
-//! - 私有 m3u8：<https://cloud.tencent.com/document/product/436/119459>
-//! - 同步转码：<https://cloud.tencent.com/document/product/436/120952>
-//! - 播放列表授权：<https://cloud.tencent.com/document/product/436/119469>
-//! - 同步截帧：见 [`super::snapshot::GetSnapshotOptions`]
+//! - videoinfo：COS <https://cloud.tencent.com/document/product/436/115303> · CI <https://cloud.tencent.com/document/product/460/49284>
+//! - avinfo：COS <https://cloud.tencent.com/document/product/436/124611> · CI <https://cloud.tencent.com/document/product/460/124610>
+//! - AIGC 元数据：COS <https://cloud.tencent.com/document/product/436/124902> · CI <https://cloud.tencent.com/document/product/460/122418>
+//! - 私有 m3u8：COS <https://cloud.tencent.com/document/product/436/119459> · CI <https://cloud.tencent.com/document/product/460/63738>
+//! - 同步转码：COS <https://cloud.tencent.com/document/product/436/120952> · CI <https://cloud.tencent.com/document/product/460/111765>
+//! - 播放列表授权：COS <https://cloud.tencent.com/document/product/436/119469> · CI <https://cloud.tencent.com/document/product/460/113151>
+//! - 同步截帧：COS <https://cloud.tencent.com/document/product/436/121040> · CI <https://cloud.tencent.com/document/product/460/49283>
 //! - 更新 HLS Token：<https://cloud.tencent.com/document/product/460/81153>
 
 use bon::Builder;
@@ -124,7 +124,8 @@ impl<'a> CiService<'a> {
 
     /// 获取媒体信息（同步，`ci-process=videoinfo`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/115303>
+    /// - COS：<https://cloud.tencent.com/document/product/436/115303>
+    /// - CI：<https://cloud.tencent.com/document/product/460/49284>
     pub async fn describe_media_info(
         &self,
         key: impl Into<String>,
@@ -145,7 +146,8 @@ impl<'a> CiService<'a> {
 
     /// 获取媒体信息 avinfo（同步 JSON，`ci-process=avinfo`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/124611>
+    /// - COS：<https://cloud.tencent.com/document/product/436/124611>
+    /// - CI：<https://cloud.tencent.com/document/product/460/124610>
     pub async fn describe_av_info(
         &self,
         key: impl Into<String>,
@@ -178,7 +180,8 @@ impl<'a> CiService<'a> {
 
     /// 查询 AIGC 音视频元数据（`ci-process=MediaAIGCMetadata`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/124902>
+    /// - COS：<https://cloud.tencent.com/document/product/436/124902>
+    /// - CI：<https://cloud.tencent.com/document/product/460/122418>
     pub async fn describe_media_aigc_metadata(
         &self,
         key: impl Into<String>,
@@ -199,7 +202,8 @@ impl<'a> CiService<'a> {
 
     /// 获取私有 m3u8（`ci-process=pm3u8`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/119459>
+    /// - COS：<https://cloud.tencent.com/document/product/436/119459>
+    /// - CI：<https://cloud.tencent.com/document/product/460/63738>
     pub async fn get_private_m3u8(
         &self,
         key: impl Into<String>,
@@ -228,7 +232,8 @@ impl<'a> CiService<'a> {
 
     /// 同步转码（Gif/Live → mp4，`ci-process=convert`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/120952>
+    /// - COS：<https://cloud.tencent.com/document/product/436/120952>
+    /// - CI：<https://cloud.tencent.com/document/product/460/111765>
     pub async fn sync_convert(
         &self,
         key: impl Into<String>,
@@ -253,7 +258,8 @@ impl<'a> CiService<'a> {
 
     /// 获取播放列表下载权限（`ci-process=getplaylist`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/119469>
+    /// - COS：<https://cloud.tencent.com/document/product/436/119469>
+    /// - CI：<https://cloud.tencent.com/document/product/460/113151>
     pub async fn get_play_list(
         &self,
         key: impl Into<String>,
@@ -282,7 +288,8 @@ impl<'a> CiService<'a> {
 
     /// 同步截帧（`ci-process=snapshot`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/121040>
+    /// - COS：<https://cloud.tencent.com/document/product/436/121040>
+    /// - CI：<https://cloud.tencent.com/document/product/460/49283>
     pub async fn get_snapshot(
         &self,
         key: impl Into<String>,

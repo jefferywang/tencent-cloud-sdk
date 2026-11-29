@@ -1,8 +1,8 @@
 //! 视频质量分析（QualityEstimate）任务 / 回调
 //!
 //! 官方文档：
-//! - 提交任务：<https://cloud.tencent.com/document/product/436/115922>
-//! - 任务回调：<https://cloud.tencent.com/document/product/436/121054>
+//! - 提交任务：COS <https://cloud.tencent.com/document/product/436/115922> · CI <https://cloud.tencent.com/document/product/460/84783>
+//! - 任务回调：COS <https://cloud.tencent.com/document/product/436/121054> · CI <https://cloud.tencent.com/document/product/460/84818>
 
 use bon::Builder;
 

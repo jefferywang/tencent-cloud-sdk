@@ -1,9 +1,9 @@
 //! 异常图片检测（同步 / 异步）
 //!
 //! 官方文档：
-//! - 同步：<https://cloud.tencent.com/document/product/436/115602>
-//! - 提交任务：<https://cloud.tencent.com/document/product/436/119432>
-//! - 任务回调：<https://cloud.tencent.com/document/product/436/119433>
+//! - 同步：COS <https://cloud.tencent.com/document/product/436/115602> · CI <https://cloud.tencent.com/document/product/460/75997>
+//! - 提交任务：COS <https://cloud.tencent.com/document/product/436/119432> · CI <https://cloud.tencent.com/document/product/460/95980>
+//! - 任务回调：COS <https://cloud.tencent.com/document/product/436/119433> · CI <https://cloud.tencent.com/document/product/460/95990>
 
 use bon::Builder;
 
@@ -11,6 +11,10 @@ use super::super::shared::CallBackMqConfig;
 use crate::FromHttpResponse;
 
 /// 同步异常图片检测响应（JSON）
+///
+/// 官方文档：
+/// - COS：<https://cloud.tencent.com/document/product/436/115602>
+/// - CI：<https://cloud.tencent.com/document/product/460/75997>
 #[derive(Debug, Clone, Default, serde::Deserialize, FromHttpResponse)]
 #[cos(from_http = "json")]
 pub struct ImageInspectResult {
@@ -319,6 +323,10 @@ pub struct ImageInspectJobDetailInput {
 }
 
 /// 异常图片检测任务回调
+///
+/// 官方文档：
+/// - COS：<https://cloud.tencent.com/document/product/436/119433>
+/// - CI：<https://cloud.tencent.com/document/product/460/95990>
 #[derive(Debug, Clone, Default, serde::Deserialize)]
 #[serde(rename = "Response")]
 pub struct ImageInspectJobCallback {

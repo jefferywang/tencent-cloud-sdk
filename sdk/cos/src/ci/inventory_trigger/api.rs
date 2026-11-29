@@ -14,8 +14,12 @@ impl<'a> CiService<'a> {
     /// 创建存量触发任务（独立节点 `Type=Job` 或工作流 `Type=Workflow`）
     ///
     /// 官方文档：
-    /// - <https://cloud.tencent.com/document/product/436/113271>
-    /// - <https://cloud.tencent.com/document/product/436/113272>
+    /// - 独立节点：
+    ///   - COS：<https://cloud.tencent.com/document/product/436/113271>
+    ///   - CI：<https://cloud.tencent.com/document/product/460/80155>
+    /// - 工作流：
+    ///   - COS：<https://cloud.tencent.com/document/product/436/113272>
+    ///   - CI：<https://cloud.tencent.com/document/product/460/76887>
     pub async fn create_inventory_trigger_job(
         &self,
         req: CreateInventoryTriggerJobRequest,
@@ -39,7 +43,9 @@ impl<'a> CiService<'a> {
 
     /// 取消存量触发任务
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/113273>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/113273>
+    /// - CI：<https://cloud.tencent.com/document/product/460/76892>
     pub async fn cancel_inventory_trigger_job(
         &self,
         job_id: impl Into<String>,
@@ -63,7 +69,9 @@ impl<'a> CiService<'a> {
 
     /// 查询存量触发任务
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/113274>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/113274>
+    /// - CI：<https://cloud.tencent.com/document/product/460/76893>
     pub async fn describe_inventory_trigger_job(
         &self,
         job_id: impl Into<String>,
@@ -80,7 +88,9 @@ impl<'a> CiService<'a> {
 
     /// 批量拉取存量触发任务
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/113275>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/113275>
+    /// - CI：<https://cloud.tencent.com/document/product/460/76894>
     pub async fn describe_inventory_trigger_jobs(
         &self,
         opt: Option<DescribeInventoryTriggerJobsOptions>,

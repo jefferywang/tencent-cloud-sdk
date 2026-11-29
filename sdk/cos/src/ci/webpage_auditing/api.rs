@@ -12,7 +12,8 @@ impl<'a> CiService<'a> {
 
     /// 提交网页审核任务
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/121178>
+    /// - COS：<https://cloud.tencent.com/document/product/436/121178>
+    /// - CI：<https://cloud.tencent.com/document/product/460/63968>
     ///
     /// 异步接口；审核网页 URL，提交后通过
     /// [`describe_webpage_auditing_job`](Self::describe_webpage_auditing_job) 或回调获取结果。
@@ -38,7 +39,8 @@ impl<'a> CiService<'a> {
 
     /// 查询网页审核任务结果
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/121179>
+    /// - COS：<https://cloud.tencent.com/document/product/436/121179>
+    /// - CI：<https://cloud.tencent.com/document/product/460/63970>
     pub async fn describe_webpage_auditing_job(
         &self,
         job_id: impl Into<String>,

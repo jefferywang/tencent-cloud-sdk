@@ -1,10 +1,10 @@
 //! 直播流审核 API 类型
 //!
 //! 官方文档：
-//! - 提交任务：<https://cloud.tencent.com/document/product/436/121181>
-//! - 取消任务：<https://cloud.tencent.com/document/product/436/121182>
-//! - 查询任务：<https://cloud.tencent.com/document/product/436/121183>
-//! - 回调内容：<https://cloud.tencent.com/document/product/436/116574>
+//! - 提交任务：COS <https://cloud.tencent.com/document/product/436/121181> · CI <https://cloud.tencent.com/document/product/460/76261>
+//! - 取消任务：COS <https://cloud.tencent.com/document/product/436/121182> · CI <https://cloud.tencent.com/document/product/460/76262>
+//! - 查询任务：COS <https://cloud.tencent.com/document/product/436/121183> · CI <https://cloud.tencent.com/document/product/460/76265>
+//! - 回调内容：COS <https://cloud.tencent.com/document/product/436/116574> · CI <https://cloud.tencent.com/document/product/460/76266>
 //!
 //! 提交/查询路径与点播视频审核相同（`/video/auditing`），通过 `Type = live_video` 区分。
 //!

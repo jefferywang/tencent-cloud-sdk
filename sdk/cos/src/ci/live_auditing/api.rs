@@ -12,7 +12,8 @@ impl<'a> CiService<'a> {
 
     /// 提交直播审核任务
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/121181>
+    /// - COS：<https://cloud.tencent.com/document/product/436/121181>
+    /// - CI：<https://cloud.tencent.com/document/product/460/76261>
     ///
     /// `POST /video/auditing`，`Type` 固定为 `live_video`。提交后通过
     /// [`describe_live_auditing_job`](Self::describe_live_auditing_job) 或回调获取结果；
@@ -39,7 +40,8 @@ impl<'a> CiService<'a> {
 
     /// 取消直播审核任务
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/121182>
+    /// - COS：<https://cloud.tencent.com/document/product/436/121182>
+    /// - CI：<https://cloud.tencent.com/document/product/460/76262>
     pub async fn cancel_live_auditing_job(
         &self,
         job_id: impl Into<String>,
@@ -56,7 +58,8 @@ impl<'a> CiService<'a> {
 
     /// 查询直播审核任务结果
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/121183>
+    /// - COS：<https://cloud.tencent.com/document/product/436/121183>
+    /// - CI：<https://cloud.tencent.com/document/product/460/76265>
     pub async fn describe_live_auditing_job(
         &self,
         job_id: impl Into<String>,

@@ -1,8 +1,12 @@
 //! AI 内容识别（服务开通 / 同步处理 / OCR 异步）
 //!
 //! 官方文档索引：
-//! - 开通服务：<https://cloud.tencent.com/document/product/436/116674>
-//! - 处理机制：<https://cloud.tencent.com/document/product/436/121110>
+//! - 开通服务：
+//!   - COS：<https://cloud.tencent.com/document/product/436/116674>
+//!   - CI：<https://cloud.tencent.com/document/product/460/79593>
+//! - 处理机制：
+//!   - COS：<https://cloud.tencent.com/document/product/436/121110>
+//!   - CI：<https://cloud.tencent.com/document/product/460/104554>
 
 mod analysis;
 mod api;
@@ -340,6 +344,68 @@ mod tests {
         let xml = quick_xml::se::to_string(&req)?;
         assert!(xml.contains("<Tag>SegmentVideoBody</Tag>"));
         assert!(xml.contains("<Mode>Mask</Mode>"));
+        Ok(())
+    }
+
+    #[test]
+    fn test_image_target_rec_rule_string() {
+        let opt = ImageTargetRecOptions::builder()
+            .fileid("cover.jpg")
+            .detect_type("car,face,plate,body")
+            .cover(1)
+            .build();
+        assert_eq!(
+            opt.rule_string(),
+            "ci-process=ImageTargetRec&detect-type=car,face,plate,body&cover=1"
+        );
+    }
+
+    #[test]
+    fn test_image_target_rec_result_xml() -> Result<()> {
+        let xml = r#"
+        <UploadResult>
+          <OriginalInfo>
+            <Key>car.jpeg</Key>
+          </OriginalInfo>
+          <ProcessResults>
+            <Object>
+              <Key>cover_test.jpeg</Key>
+              <Width>1080</Width>
+            </Object>
+          </ProcessResults>
+          <ImgTargetRecResult>
+            <FaceDetailInfos>
+              <State>Success</State>
+              <FaceDetailInfo>
+                <X>10</X>
+                <Y>20</Y>
+                <Width>30</Width>
+                <Height>40</Height>
+              </FaceDetailInfo>
+            </FaceDetailInfos>
+            <CarDetailInfos>
+              <State>Success</State>
+              <CarDetailInfo>
+                <X>100</X>
+                <Y>200</Y>
+                <Width>300</Width>
+                <Height>400</Height>
+              </CarDetailInfo>
+            </CarDetailInfos>
+          </ImgTargetRecResult>
+        </UploadResult>
+        "#;
+        let r: ImageTargetRecUploadResult = quick_xml::de::from_str(xml)?;
+        assert_eq!(
+            r.original_info.as_ref().and_then(|o| o.key.as_deref()),
+            Some("car.jpeg")
+        );
+        let rec = r.img_target_rec_result.expect("ImgTargetRecResult");
+        let face = rec.face_detail_infos.expect("face");
+        assert_eq!(face.state.as_deref(), Some("Success"));
+        assert_eq!(face.face_detail_info[0].x, Some(10));
+        let car = rec.car_detail_infos.expect("car");
+        assert_eq!(car.car_detail_info[0].width, Some(300));
         Ok(())
     }
 }

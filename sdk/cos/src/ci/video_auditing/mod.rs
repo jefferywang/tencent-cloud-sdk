@@ -1,9 +1,9 @@
 //! 视频审核 API 类型
 //!
 //! 官方文档：
-//! - 提交任务：<https://cloud.tencent.com/document/product/436/119485>
-//! - 回调内容：<https://cloud.tencent.com/document/product/436/116553>
-//! - 查询任务：<https://cloud.tencent.com/document/product/436/119486>
+//! - 提交任务：COS <https://cloud.tencent.com/document/product/436/119485> · CI <https://cloud.tencent.com/document/product/460/46427>
+//! - 查询任务：COS <https://cloud.tencent.com/document/product/436/119486> · CI <https://cloud.tencent.com/document/product/460/46926>
+//! - 回调内容：COS <https://cloud.tencent.com/document/product/436/116553> · CI <https://cloud.tencent.com/document/product/460/60766>
 //!
 //! # 回调结构
 //!

@@ -1,10 +1,18 @@
-//! 音频降噪任务 / 模板 / 回调
+//! 音频降噪（NoiseReduction）任务 / 模板 / 回调
 //!
 //! 官方文档：
-//! - 提交任务：<https://cloud.tencent.com/document/product/436/120980>
-//! - 任务回调：<https://cloud.tencent.com/document/product/436/120981>
-//! - 创建模板：<https://cloud.tencent.com/document/product/436/120982>
-//! - 更新模板：<https://cloud.tencent.com/document/product/436/120983>
+//! - 提交任务：
+//!   - COS：<https://cloud.tencent.com/document/product/436/120980>
+//!   - CI：<https://cloud.tencent.com/document/product/460/84796>
+//! - 任务回调：
+//!   - COS：<https://cloud.tencent.com/document/product/436/120981>
+//!   - CI：<https://cloud.tencent.com/document/product/460/84957>
+//! - 创建模板：
+//!   - COS：<https://cloud.tencent.com/document/product/436/120982>
+//!   - CI：<https://cloud.tencent.com/document/product/460/94315>
+//! - 更新模板：
+//!   - COS：<https://cloud.tencent.com/document/product/436/120983>
+//!   - CI：<https://cloud.tencent.com/document/product/460/94394>
 
 use bon::Builder;
 
@@ -212,6 +220,10 @@ pub struct DescribeNoiseReductionJobResult {
 }
 
 /// 音频降噪任务回调
+///
+/// 官方文档：
+/// - COS：<https://cloud.tencent.com/document/product/436/120981>
+/// - CI：<https://cloud.tencent.com/document/product/460/84957>
 #[derive(Debug, Clone, Default, serde::Deserialize)]
 #[serde(rename = "Response")]
 pub struct NoiseReductionJobCallback {

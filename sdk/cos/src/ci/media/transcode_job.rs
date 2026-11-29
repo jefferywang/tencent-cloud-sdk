@@ -1,9 +1,11 @@
 //! 媒体转码异步任务（Transcode / 闲时转码 / 极速高清）
 //!
 //! 官方文档：
-//! - 转码：<https://cloud.tencent.com/document/product/436/119461>
-//! - 闲时转码：<https://cloud.tencent.com/document/product/436/119476>
-//! - 极速高清：<https://cloud.tencent.com/document/product/436/119471>
+//! - 转码：COS <https://cloud.tencent.com/document/product/436/119461> · CI <https://cloud.tencent.com/document/product/460/84790>
+//! - 回调：CI <https://cloud.tencent.com/document/product/460/84947>
+//! - 闲时转码：COS <https://cloud.tencent.com/document/product/436/119476> · CI <https://cloud.tencent.com/document/product/460/87779>
+//! - 极速高清：COS <https://cloud.tencent.com/document/product/436/119471> · CI <https://cloud.tencent.com/document/product/460/84777>
+//! - 极速高清回调：CI <https://cloud.tencent.com/document/product/460/84812>
 
 use bon::Builder;
 

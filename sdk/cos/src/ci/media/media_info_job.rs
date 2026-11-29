@@ -1,8 +1,9 @@
 //! MediaInfo / GeneratePlayList 异步任务
 //!
 //! 官方文档：
-//! - MediaInfo：<https://cloud.tencent.com/document/product/436/115305>
-//! - GeneratePlayList：<https://cloud.tencent.com/document/product/436/119468>
+//! - MediaInfo：COS <https://cloud.tencent.com/document/product/436/115305> · CI <https://cloud.tencent.com/document/product/460/84776>
+//! - MediaInfo 回调：CI <https://cloud.tencent.com/document/product/460/84811>
+//! - GeneratePlayList：COS <https://cloud.tencent.com/document/product/436/119468> · CI <https://cloud.tencent.com/document/product/460/106683>
 
 use bon::Builder;
 

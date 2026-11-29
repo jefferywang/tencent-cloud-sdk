@@ -1,10 +1,21 @@
 //! 文件处理（开通 / 队列 / 哈希 / 解压 / 打包 / 压缩包预览）
 //!
 //! 官方文档索引：
-//! - 开通服务：<https://cloud.tencent.com/document/product/436/121021>
-//! - 哈希计算：<https://cloud.tencent.com/document/product/436/121027>
-//! - 文件解压：<https://cloud.tencent.com/document/product/436/116003>
-//! - 多文件打包：<https://cloud.tencent.com/document/product/436/121031>
+//! - 开通服务：
+//!   - COS：<https://cloud.tencent.com/document/product/436/121021>
+//!   - CI：<https://cloud.tencent.com/document/product/460/86377>
+//! - 哈希计算：
+//!   - COS：<https://cloud.tencent.com/document/product/436/121027>
+//!   - CI：<https://cloud.tencent.com/document/product/460/83084>
+//! - 文件解压：
+//!   - COS：<https://cloud.tencent.com/document/product/436/116003>
+//!   - CI：<https://cloud.tencent.com/document/product/460/83087>
+//! - 多文件打包：
+//!   - COS：<https://cloud.tencent.com/document/product/436/121031>
+//!   - CI：<https://cloud.tencent.com/document/product/460/83091>
+//! - 压缩包预览：
+//!   - COS：<https://cloud.tencent.com/document/product/436/121033>
+//!   - CI：<https://cloud.tencent.com/document/product/460/93030>
 
 mod api;
 mod bucket;

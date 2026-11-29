@@ -397,7 +397,8 @@ pub struct WebpageAuditingTextLibResult {
 
 /// 网页审核回调（JSON，`EventName` 为 `ReviewHtml`）
 ///
-/// 官方文档：<https://cloud.tencent.com/document/product/436/116572>
+/// - COS：<https://cloud.tencent.com/document/product/436/116572>
+/// - CI：<https://cloud.tencent.com/document/product/460/65808>
 #[derive(Debug, Clone, Default, Deserialize)]
 pub struct WebpageAuditingCallback {
     /// 回调事件名

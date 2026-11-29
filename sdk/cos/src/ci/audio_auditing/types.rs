@@ -346,7 +346,8 @@ pub struct AudioAuditingTextLibResult {
 
 /// 音频审核简洁回调（`X-Ci-Content-Version: Simple`，JSON）
 ///
-/// 官方文档：<https://cloud.tencent.com/document/product/436/116555>
+/// - COS：<https://cloud.tencent.com/document/product/436/116555>
+/// - CI：<https://cloud.tencent.com/document/product/460/60767>
 #[derive(Debug, Clone, Default, Deserialize)]
 pub struct AudioAuditingSimpleCallback {
     /// 错误码；仅失败时返回

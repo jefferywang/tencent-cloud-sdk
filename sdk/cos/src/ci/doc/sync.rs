@@ -1,10 +1,15 @@
 //! 文档预览同步接口
 //!
 //! 官方文档：
-//! - 文档转码同步：<https://cloud.tencent.com/document/product/436/121090>
+//! - 文档转码同步：
+//!   - COS：<https://cloud.tencent.com/document/product/436/121090>
+//!   - CI：<https://cloud.tencent.com/document/product/460/47074>
 //! - 文档转 HTML：<https://cloud.tencent.com/document/product/436/121097>
 //! - 预览链接 / Token：<https://cloud.tencent.com/document/product/436/121098>
-//! - 查询 AIGC 元数据：<https://cloud.tencent.com/document/product/436/124905>
+//! - 获取文档元数据：<https://cloud.tencent.com/document/product/460/139810>
+//! - 查询 AIGC 元数据：
+//!   - COS：<https://cloud.tencent.com/document/product/436/124905>
+//!   - CI：<https://cloud.tencent.com/document/product/460/123077>
 
 use bon::Builder;
 use tencent_cloud_cos_derive::CosOptions;
@@ -164,4 +169,54 @@ pub struct DescribeDocAigcMetadataResult {
     /// AIGC 元数据
     #[serde(rename = "AIGC", default)]
     pub aigc: Option<MediaAigcMetadata>,
+}
+
+/// 获取文档元数据选项（`ci-process=doc-info`）
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/460/139810>
+#[derive(Debug, Clone, Default, Builder, CosOptions)]
+pub struct DescribeDocInfoOptions {
+    /// 源文件后缀类型（当前仅支持 `pdf`；对象无后缀时可指定）
+    #[builder(into)]
+    #[cos(query = "srcType")]
+    pub src_type: Option<String>,
+    /// 加密 PDF 打开密码
+    #[builder(into)]
+    #[cos(query = "password")]
+    pub password: Option<String>,
+}
+
+/// 文档元数据内容
+#[derive(Debug, Clone, Default, serde::Deserialize, serde::Serialize)]
+pub struct DocMetadata {
+    /// 文档格式（当前仅 `pdf`）
+    #[serde(rename = "Format", default)]
+    pub format: Option<String>,
+    /// 总页数
+    #[serde(rename = "TotalPageCount", default)]
+    pub total_page_count: Option<String>,
+    /// 文件大小（字节）
+    #[serde(rename = "Size", default)]
+    pub size: Option<String>,
+    /// 是否加密：`true` / `false`
+    #[serde(rename = "Encrypted", default)]
+    pub encrypted: Option<String>,
+    /// 文档创建时间（ISO 8601）
+    #[serde(rename = "CreationDate", default)]
+    pub creation_date: Option<String>,
+    /// 文档修改时间（ISO 8601）
+    #[serde(rename = "ModifyDate", default)]
+    pub modify_date: Option<String>,
+}
+
+/// 获取文档元数据响应（`ci-process=doc-info`）
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/460/139810>
+#[derive(Debug, Clone, Default, serde::Deserialize, FromHttpResponse)]
+#[cos(from_http = "xml")]
+#[serde(rename = "Response")]
+pub struct DescribeDocInfoResult {
+    /// 文档元数据
+    #[serde(rename = "DocMetadata", default)]
+    pub doc_metadata: Option<DocMetadata>,
 }

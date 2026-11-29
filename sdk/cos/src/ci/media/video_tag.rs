@@ -1,8 +1,8 @@
 //! 视频标签（VideoTag）任务 / 回调
 //!
 //! 官方文档：
-//! - 提交任务：<https://cloud.tencent.com/document/product/436/115920>
-//! - 任务回调：<https://cloud.tencent.com/document/product/436/121052>
+//! - 提交任务：COS <https://cloud.tencent.com/document/product/436/115920> · CI <https://cloud.tencent.com/document/product/460/84779>
+//! - 任务回调：COS <https://cloud.tencent.com/document/product/436/121052> · CI <https://cloud.tencent.com/document/product/460/84814>
 
 use bon::Builder;
 

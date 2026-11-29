@@ -11,7 +11,9 @@ use serde::{Deserialize, Serialize};
 
 /// 提交病毒检测任务请求体
 ///
-/// 官方文档：<https://cloud.tencent.com/document/product/436/63961>
+/// 官方文档：
+/// - COS：<https://cloud.tencent.com/document/product/436/63961>
+/// - CI：<https://cloud.tencent.com/document/product/460/63964>
 ///
 /// [`CreateVirusJobInput::object`] 与 [`CreateVirusJobInput::url`] 二者只能选其一。
 #[derive(Debug, Clone, Default, Builder, Serialize)]
@@ -76,7 +78,9 @@ pub struct CreateVirusJobResult {
 
 /// 查询病毒检测任务结果响应
 ///
-/// 官方文档：<https://cloud.tencent.com/document/product/436/63962>
+/// 官方文档：
+/// - COS：<https://cloud.tencent.com/document/product/436/63962>
+/// - CI：<https://cloud.tencent.com/document/product/460/63965>
 #[derive(Debug, Clone, Default, Deserialize, FromHttpResponse)]
 #[cos(from_http = "xml")]
 #[serde(rename = "Response")]
@@ -151,7 +155,9 @@ impl<'a> CiService<'a> {
     ///
     /// 对应 CI API: 提交病毒检测任务
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/63961>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/63961>
+    /// - CI：<https://cloud.tencent.com/document/product/460/63964>
     ///
     /// 异步接口；提交后通过 [`describe_virus_job`](Self::describe_virus_job) 查询结果。
     /// SDK 会自动计算并设置 `Content-MD5`。
@@ -182,7 +188,9 @@ impl<'a> CiService<'a> {
     ///
     /// 对应 CI API: 查询病毒检测任务结果
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/63962>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/63962>
+    /// - CI：<https://cloud.tencent.com/document/product/460/63965>
     pub async fn describe_virus_job(
         &self,
         job_id: impl Into<String>,

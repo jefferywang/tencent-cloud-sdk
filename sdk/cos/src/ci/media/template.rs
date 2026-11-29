@@ -1,12 +1,12 @@
 //! 媒体转码模板（Transcode / TranscodePro / HighSpeedHd）
 //!
 //! 官方文档：
-//! - 创建转码模板：<https://cloud.tencent.com/document/product/436/119463>
-//! - 更新转码模板：<https://cloud.tencent.com/document/product/436/119465>
-//! - 创建/更新 Pro：<https://cloud.tencent.com/document/product/436/119464> /
-//!   <https://cloud.tencent.com/document/product/436/119466>
-//! - 创建/更新极速高清：<https://cloud.tencent.com/document/product/436/119473> /
-//!   <https://cloud.tencent.com/document/product/436/119474>
+//! - 创建转码模板：COS <https://cloud.tencent.com/document/product/436/119463> · CI <https://cloud.tencent.com/document/product/460/84733>
+//! - 更新转码模板：COS <https://cloud.tencent.com/document/product/436/119465> · CI <https://cloud.tencent.com/document/product/460/84754>
+//! - 创建/更新 Pro：COS <https://cloud.tencent.com/document/product/436/119464> / <https://cloud.tencent.com/document/product/436/119466>
+//!   · CI <https://cloud.tencent.com/document/product/460/84732> / <https://cloud.tencent.com/document/product/460/84753>
+//! - 创建/更新极速高清：COS <https://cloud.tencent.com/document/product/436/119473> / <https://cloud.tencent.com/document/product/436/119474>
+//!   · CI <https://cloud.tencent.com/document/product/460/84723> / <https://cloud.tencent.com/document/product/460/84746>
 
 use bon::Builder;
 

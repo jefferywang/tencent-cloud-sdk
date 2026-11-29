@@ -1,10 +1,10 @@
 //! 智能封面（SmartCover）任务 / 模板 / 回调
 //!
 //! 官方文档：
-//! - 提交任务：<https://cloud.tencent.com/document/product/436/115944>
-//! - 任务回调：<https://cloud.tencent.com/document/product/436/121076>
-//! - 创建模板：<https://cloud.tencent.com/document/product/436/121077>
-//! - 更新模板：<https://cloud.tencent.com/document/product/436/121078>
+//! - 提交任务：COS <https://cloud.tencent.com/document/product/436/115944> · CI <https://cloud.tencent.com/document/product/460/84791>
+//! - 任务回调：COS <https://cloud.tencent.com/document/product/436/121076> · CI <https://cloud.tencent.com/document/product/460/84948>
+//! - 创建模板：COS <https://cloud.tencent.com/document/product/436/121077> · CI <https://cloud.tencent.com/document/product/460/84734>
+//! - 更新模板：COS <https://cloud.tencent.com/document/product/436/121078> · CI <https://cloud.tencent.com/document/product/460/84755>
 
 use bon::Builder;
 

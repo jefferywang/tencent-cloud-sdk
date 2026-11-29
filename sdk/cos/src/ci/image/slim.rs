@@ -1,12 +1,12 @@
 //! 极智压缩 / Guetzli 压缩配置
 //!
 //! 官方文档：
-//! - 开通极智压缩：<https://cloud.tencent.com/document/product/436/113320>
-//! - 查询极智压缩：<https://cloud.tencent.com/document/product/436/113322>
-//! - 关闭极智压缩：<https://cloud.tencent.com/document/product/436/113321>
-//! - 开通 Guetzli：<https://cloud.tencent.com/document/product/436/119420>
-//! - 查询 Guetzli：<https://cloud.tencent.com/document/product/436/119421>
-//! - 关闭 Guetzli：<https://cloud.tencent.com/document/product/436/119422>
+//! - 开通极智压缩：COS <https://cloud.tencent.com/document/product/436/113320> · CI <https://cloud.tencent.com/document/product/460/95042>
+//! - 查询极智压缩：COS <https://cloud.tencent.com/document/product/436/113322> · CI <https://cloud.tencent.com/document/product/460/95043>
+//! - 关闭极智压缩：COS <https://cloud.tencent.com/document/product/436/113321> · CI <https://cloud.tencent.com/document/product/460/95044>
+//! - 开通 Guetzli：COS <https://cloud.tencent.com/document/product/436/119420> · CI <https://cloud.tencent.com/document/product/460/30112>
+//! - 查询 Guetzli：COS <https://cloud.tencent.com/document/product/436/119421> · CI <https://cloud.tencent.com/document/product/460/30111>
+//! - 关闭 Guetzli：COS <https://cloud.tencent.com/document/product/436/119422> · CI <https://cloud.tencent.com/document/product/460/30113>
 
 use bon::Builder;
 use bytes::Bytes;

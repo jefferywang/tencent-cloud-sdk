@@ -1,9 +1,9 @@
 //! 媒体处理（开通服务 / 同步处理 / 转码 / 拼接 / 集锦 / 截帧 / 画质增强 / DNA）
 //!
 //! 官方文档索引：
-//! - 机制：<https://cloud.tencent.com/document/product/436/120950>
-//! - 接口列表：<https://cloud.tencent.com/document/product/436/120951>
-//! - 开通服务：<https://cloud.tencent.com/document/product/436/115297>
+//! - 机制：COS <https://cloud.tencent.com/document/product/436/120950> · CI <https://cloud.tencent.com/document/product/460/91669>
+//! - 接口列表：COS <https://cloud.tencent.com/document/product/436/120951> · CI <https://cloud.tencent.com/document/product/460/78247>
+//! - 开通服务：COS <https://cloud.tencent.com/document/product/436/115297> · CI <https://cloud.tencent.com/document/product/460/72823>
 
 mod animation;
 mod api;
@@ -24,6 +24,7 @@ mod segment_job;
 mod smart_cover;
 mod snapshot;
 mod split;
+mod stream_extract;
 mod sync;
 mod synthesis;
 mod template;
@@ -47,6 +48,7 @@ pub use segment_job::*;
 pub use smart_cover::*;
 pub use snapshot::*;
 pub use split::*;
+pub use stream_extract::*;
 pub use sync::*;
 pub use synthesis::*;
 pub use template::*;
@@ -511,6 +513,56 @@ mod tests {
         let xml = quick_xml::se::to_string(&syn)?;
         assert!(xml.contains("<Tag>VideoSynthesis</Tag>"));
         assert!(xml.contains("<SpliceInfo>"));
+        Ok(())
+    }
+
+    #[test]
+    fn test_stream_extract_job_xml() -> Result<()> {
+        let req = CreateMediaStreamExtractJobRequest {
+            tag: "StreamExtract".into(),
+            input: MediaProcessJobInput {
+                object: "input/demo.mp4".into(),
+            },
+            operation: MediaStreamExtractOperation::builder()
+                .output(
+                    MediaStreamExtractOutput::builder()
+                        .region("ap-chongqing")
+                        .bucket_id("test-123456789")
+                        .stream_extract(vec![
+                            MediaStreamExtractItem::builder()
+                                .index("0")
+                                .object("output/out0.mp4")
+                                .build(),
+                            MediaStreamExtractItem::builder()
+                                .index("1")
+                                .object("output/out1.mp4")
+                                .build(),
+                        ])
+                        .build(),
+                )
+                .build(),
+            ..Default::default()
+        };
+        let xml = quick_xml::se::to_string(&req)?;
+        assert!(xml.contains("<Tag>StreamExtract</Tag>"));
+        assert!(xml.contains("<BucketId>test-123456789</BucketId>"));
+        assert!(xml.contains("<Index>0</Index>"));
+        assert!(xml.contains("<Object>output/out1.mp4</Object>"));
+
+        let cb_xml = r#"
+        <Response>
+          <EventName>TaskFinish</EventName>
+          <JobsDetail>
+            <Code>Success</Code>
+            <JobId>ja66d6204f86711ec9ca1073b78d316d3</JobId>
+            <Tag>StreamExtract</Tag>
+            <State>Success</State>
+          </JobsDetail>
+        </Response>
+        "#;
+        let cb: MediaStreamExtractJobCallback = quick_xml::de::from_str(cb_xml)?;
+        assert_eq!(cb.event_name.as_deref(), Some("TaskFinish"));
+        assert_eq!(cb.jobs_detail[0].tag.as_deref(), Some("StreamExtract"));
         Ok(())
     }
 }

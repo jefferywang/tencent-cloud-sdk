@@ -3,12 +3,12 @@
 use crate::{
     CosError, CosResult, Validate,
     ci::{
-        AddSearchImageRequest, AiAnalysisRequest, AiImageCropOptions, AiImageRepairOptions,
-        AiLicenseRecOptions, CreateImageLicenseRecJobRequest, CreateImageOcrJobRequest,
-        CreateImageOcrTemplateRequest, CreateImageSearchBucketRequest,
+        AddSearchImageRequest, AiAnalysisRequest, AiFaceBeautyOptions, AiImageCropOptions,
+        AiImageRepairOptions, AiLicenseRecOptions, CreateImageLicenseRecJobRequest,
+        CreateImageOcrJobRequest, CreateImageOcrTemplateRequest, CreateImageSearchBucketRequest,
         CreateSegmentVideoBodyJobRequest, CreateVideoTargetRecJobRequest,
         CreateVideoTargetRecTemplateRequest, DeleteSearchImageRequest, FaceEffectOptions,
-        GenerateQrcodeOptions, SearchImageOptions, UpdateAiQueueRequest,
+        GenerateQrcodeOptions, ImageTargetRecOptions, SearchImageOptions, UpdateAiQueueRequest,
     },
     ensure_non_empty_str,
 };
@@ -116,6 +116,26 @@ impl Validate for GenerateQrcodeOptions {
 impl Validate for FaceEffectOptions {
     fn validate(&self) -> CosResult<()> {
         ensure_non_empty_str(&self.r#type, "type")?;
+        Ok(())
+    }
+}
+
+impl Validate for AiFaceBeautyOptions {
+    fn validate(&self) -> CosResult<()> {
+        if let Some(strength) = self.strength
+            && !(0.0..=1.0).contains(&strength)
+        {
+            return Err(CosError::InvalidParameter(
+                "strength must be in [0, 1]".into(),
+            ));
+        }
+        Ok(())
+    }
+}
+
+impl Validate for ImageTargetRecOptions {
+    fn validate(&self) -> CosResult<()> {
+        ensure_non_empty_str(&self.fileid, "fileid")?;
         Ok(())
     }
 }

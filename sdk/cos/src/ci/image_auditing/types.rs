@@ -568,7 +568,8 @@ pub struct CiAuditingObjectResult {
 
 /// 图片审核简洁回调（`X-Ci-Content-Version: Simple`，JSON）
 ///
-/// 官方文档：<https://cloud.tencent.com/document/product/436/116575>
+/// - COS：<https://cloud.tencent.com/document/product/436/116575>
+/// - CI：<https://cloud.tencent.com/document/product/460/62383>
 #[derive(Debug, Clone, Default, Deserialize)]
 pub struct ImageAuditingSimpleCallback {
     /// 错误码；仅失败时返回

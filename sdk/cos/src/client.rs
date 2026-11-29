@@ -320,6 +320,31 @@ impl CosClient {
         Ok(url)
     }
 
+    /// 构建 MetaInsight URL（`{appid}.ci.{region}.myqcloud.com`）
+    ///
+    /// 由桶级 Host `{bucket}-{appid}.ci.{region}.myqcloud.com` 提取 APPID。
+    pub(crate) fn make_metainsight_url(&self, path: &str) -> CosResult<Url> {
+        let base = self.ci_url()?;
+        let mut url = base.clone();
+        if let Some(host) = url.host_str().map(str::to_string)
+            && let Some(idx) = host.find(".ci.")
+        {
+            let bucket = &host[..idx];
+            let suffix = &host[idx..];
+            let appid = bucket.rsplit_once('-').map(|(_, id)| id).unwrap_or(bucket);
+            if appid.is_empty() || !appid.chars().all(|c| c.is_ascii_digit()) {
+                return Err(CosError::InvalidConfig(format!(
+                    "cannot derive MetaInsight APPID from CI host '{host}'"
+                )));
+            }
+            url.set_host(Some(&format!("{appid}{suffix}")))?;
+        }
+        let path = path.trim_start_matches('/');
+        url.set_path(path);
+        url.set_query(None);
+        Ok(url)
+    }
+
     /// 构建指向 pic 域名的完整 URL（样式管理等）
     pub(crate) fn make_pic_url(&self, path: &str) -> CosResult<Url> {
         let base = self.pic_url()?;
@@ -625,6 +650,11 @@ mod tests {
         assert_eq!(
             url.as_str(),
             "https://ci.ap-guangzhou.myqcloud.com/cibuckets"
+        );
+        let mi = client.make_metainsight_url("dataset").unwrap();
+        assert_eq!(
+            mi.as_str(),
+            "https://1250000000.ci.ap-guangzhou.myqcloud.com/dataset"
         );
     }
 }

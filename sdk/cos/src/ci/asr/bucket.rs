@@ -1,9 +1,15 @@
 //! 智能语音服务开通 / 查询 / 关闭
 //!
 //! 官方文档：
-//! - 开通：<https://cloud.tencent.com/document/product/436/120969>
-//! - 查询：<https://cloud.tencent.com/document/product/436/120970>
-//! - 关闭：<https://cloud.tencent.com/document/product/436/120971>
+//! - 开通：
+//!   - COS：<https://cloud.tencent.com/document/product/436/120969>
+//!   - CI：<https://cloud.tencent.com/document/product/460/95754>
+//! - 查询：
+//!   - COS：<https://cloud.tencent.com/document/product/436/120970>
+//!   - CI：<https://cloud.tencent.com/document/product/460/46232>
+//! - 关闭：
+//!   - COS：<https://cloud.tencent.com/document/product/436/120971>
+//!   - CI：<https://cloud.tencent.com/document/product/460/95755>
 
 use bon::Builder;
 use tencent_cloud_cos_derive::CosOptions;

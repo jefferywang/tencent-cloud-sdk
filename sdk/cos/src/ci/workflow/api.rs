@@ -13,7 +13,9 @@ impl<'a> CiService<'a> {
 
     /// 创建媒体工作流
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/113261>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/113261>
+    /// - CI：<https://cloud.tencent.com/document/product/460/76856>
     pub async fn create_media_workflow(
         &self,
         req: CreateMediaWorkflowRequest,
@@ -37,7 +39,9 @@ impl<'a> CiService<'a> {
 
     /// 查询媒体工作流
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/113262>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/113262>
+    /// - CI：<https://cloud.tencent.com/document/product/460/76857>
     pub async fn describe_media_workflows(
         &self,
         opt: Option<DescribeMediaWorkflowsOptions>,
@@ -55,7 +59,9 @@ impl<'a> CiService<'a> {
 
     /// 删除媒体工作流（需先暂停）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/113263>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/113263>
+    /// - CI：<https://cloud.tencent.com/document/product/460/76860>
     pub async fn delete_media_workflow(
         &self,
         workflow_id: impl Into<String>,
@@ -72,7 +78,9 @@ impl<'a> CiService<'a> {
 
     /// 更新媒体工作流
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/113264>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/113264>
+    /// - CI：<https://cloud.tencent.com/document/product/460/76861>
     pub async fn update_media_workflow(
         &self,
         workflow_id: impl Into<String>,
@@ -101,7 +109,9 @@ impl<'a> CiService<'a> {
 
     /// 暂停媒体工作流（`PUT /workflow/{id}?paused`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/113264>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/113264>
+    /// - CI：<https://cloud.tencent.com/document/product/460/76861>
     pub async fn pause_media_workflow(
         &self,
         workflow_id: impl Into<String>,
@@ -111,7 +121,9 @@ impl<'a> CiService<'a> {
 
     /// 启用媒体工作流（`PUT /workflow/{id}?active`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/113264>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/113264>
+    /// - CI：<https://cloud.tencent.com/document/product/460/76861>
     pub async fn active_media_workflow(
         &self,
         workflow_id: impl Into<String>,
@@ -121,7 +133,9 @@ impl<'a> CiService<'a> {
 
     /// 测试（手动触发）媒体工作流
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/113265>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/113265>
+    /// - CI：<https://cloud.tencent.com/document/product/460/76864>
     pub async fn trigger_media_workflow(
         &self,
         opt: TriggerMediaWorkflowOptions,
@@ -141,7 +155,9 @@ impl<'a> CiService<'a> {
 
     /// 获取工作流实例详情
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/113268>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/113268>
+    /// - CI：<https://cloud.tencent.com/document/product/460/80044>
     pub async fn describe_media_workflow_execution(
         &self,
         run_id: impl Into<String>,
@@ -158,7 +174,9 @@ impl<'a> CiService<'a> {
 
     /// 获取工作流实例列表
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/113269>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/113269>
+    /// - CI：<https://cloud.tencent.com/document/product/460/80050>
     pub async fn describe_media_workflow_executions(
         &self,
         opt: Option<DescribeMediaWorkflowExecutionsOptions>,

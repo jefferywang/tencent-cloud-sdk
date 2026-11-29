@@ -13,12 +13,17 @@ impl<'a> CiService<'a> {
 
     /// 提交音视频转码任务（Tag=`Transcode`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/119461>
+    /// - COS：<https://cloud.tencent.com/document/product/436/119461>
+    /// - CI：<https://cloud.tencent.com/document/product/460/84790>
+    /// - 回调：COS <https://cloud.tencent.com/document/product/436/119462> · CI <https://cloud.tencent.com/document/product/460/84947>
     ///
-    /// 闲时转码：设置 `Operation.FreeTranscode=true`（见
-    /// <https://cloud.tencent.com/document/product/436/119476>）。
-    /// 极速高清：传入极速高清模板 ID（见
-    /// <https://cloud.tencent.com/document/product/436/119471>）。
+    /// 闲时转码：设置 `Operation.FreeTranscode=true`
+    /// （COS <https://cloud.tencent.com/document/product/436/119476> ·
+    /// CI <https://cloud.tencent.com/document/product/460/87779>）。
+    /// 极速高清：传入极速高清模板 ID
+    /// （COS <https://cloud.tencent.com/document/product/436/119471> ·
+    /// CI <https://cloud.tencent.com/document/product/460/84777>；
+    /// 回调 CI <https://cloud.tencent.com/document/product/460/84812>）。
     pub async fn create_media_transcode_job(
         &self,
         req: CreateMediaTranscodeJobRequest,
@@ -29,7 +34,9 @@ impl<'a> CiService<'a> {
 
     /// 提交获取媒体信息任务（Tag=`MediaInfo`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/115305>
+    /// - COS：<https://cloud.tencent.com/document/product/436/115305>
+    /// - CI：<https://cloud.tencent.com/document/product/460/84776>
+    /// - 回调：CI <https://cloud.tencent.com/document/product/460/84811>
     pub async fn create_media_info_job(
         &self,
         req: CreateMediaInfoJobRequest,
@@ -40,7 +47,8 @@ impl<'a> CiService<'a> {
 
     /// 生成边转边播播放列表（Tag=`GeneratePlayList`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/119468>
+    /// - COS：<https://cloud.tencent.com/document/product/436/119468>
+    /// - CI：<https://cloud.tencent.com/document/product/460/106683>
     pub async fn create_generate_play_list_job(
         &self,
         req: CreateGeneratePlayListJobRequest,
@@ -51,7 +59,9 @@ impl<'a> CiService<'a> {
 
     /// 提交转封装 / 分段任务（Tag=`Segment`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/120954>
+    /// - COS：<https://cloud.tencent.com/document/product/436/120954>
+    /// - CI：<https://cloud.tencent.com/document/product/460/84789>
+    /// - 回调：CI <https://cloud.tencent.com/document/product/460/84946>
     pub async fn create_media_segment_job(
         &self,
         req: CreateMediaSegmentJobRequest,
@@ -62,7 +72,8 @@ impl<'a> CiService<'a> {
 
     /// 提交视频 DNA 任务（Tag=`DNA`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/115311>
+    /// - COS：<https://cloud.tencent.com/document/product/436/115311>
+    /// - CI：<https://cloud.tencent.com/document/product/460/96115>
     pub async fn create_media_dna_job(
         &self,
         req: CreateMediaDnaJobRequest,
@@ -73,7 +84,9 @@ impl<'a> CiService<'a> {
 
     /// 提交音视频拼接任务（Tag=`Concat`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/120959>
+    /// - COS：<https://cloud.tencent.com/document/product/436/120959>
+    /// - CI：<https://cloud.tencent.com/document/product/460/84788>
+    /// - 回调：CI <https://cloud.tencent.com/document/product/460/84945>
     pub async fn create_media_concat_job(
         &self,
         req: CreateMediaConcatJobRequest,
@@ -82,9 +95,24 @@ impl<'a> CiService<'a> {
         self.post_jobs(req).await
     }
 
+    /// 提交流分离任务（Tag=`StreamExtract`）
+    ///
+    /// - COS：<https://cloud.tencent.com/document/product/436/120956>
+    /// - CI：<https://cloud.tencent.com/document/product/460/84787>
+    /// - 回调：CI <https://cloud.tencent.com/document/product/460/84822>
+    pub async fn create_media_stream_extract_job(
+        &self,
+        req: CreateMediaStreamExtractJobRequest,
+    ) -> CosResult<CosResponse<CreateMediaStreamExtractJobResult>> {
+        req.validate()?;
+        self.post_jobs(req).await
+    }
+
     /// 提交精彩集锦任务（Tag=`VideoMontage`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/120964>
+    /// - COS：<https://cloud.tencent.com/document/product/436/120964>
+    /// - CI：<https://cloud.tencent.com/document/product/460/84778>
+    /// - 回调：CI <https://cloud.tencent.com/document/product/460/84813>
     pub async fn create_media_video_montage_job(
         &self,
         req: CreateMediaVideoMontageJobRequest,
@@ -95,7 +123,9 @@ impl<'a> CiService<'a> {
 
     /// 提交截帧任务（Tag=`Snapshot`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/121036>
+    /// - COS：<https://cloud.tencent.com/document/product/436/121036>
+    /// - CI：<https://cloud.tencent.com/document/product/460/84780>
+    /// - 回调：CI <https://cloud.tencent.com/document/product/460/84815>
     pub async fn create_media_snapshot_job(
         &self,
         req: CreateMediaSnapshotJobRequest,
@@ -106,7 +136,9 @@ impl<'a> CiService<'a> {
 
     /// 提交画质增强任务（Tag=`VideoEnhance`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/115918>
+    /// - COS：<https://cloud.tencent.com/document/product/436/115918>
+    /// - CI：<https://cloud.tencent.com/document/product/460/84775>
+    /// - 回调：CI <https://cloud.tencent.com/document/product/460/84810>
     pub async fn create_media_video_enhance_job(
         &self,
         req: CreateMediaVideoEnhanceJobRequest,
@@ -117,7 +149,9 @@ impl<'a> CiService<'a> {
 
     /// 提交明水印任务（Tag=`Watermark`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/115919>
+    /// - COS：<https://cloud.tencent.com/document/product/436/115919>
+    /// - CI：<https://cloud.tencent.com/document/product/460/84781>
+    /// - 回调：CI <https://cloud.tencent.com/document/product/460/84816>
     pub async fn create_media_watermark_job(
         &self,
         req: CreateMediaWatermarkJobRequest,
@@ -128,7 +162,9 @@ impl<'a> CiService<'a> {
 
     /// 提交视频标签任务（Tag=`VideoTag`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/115920>
+    /// - COS：<https://cloud.tencent.com/document/product/436/115920>
+    /// - CI：<https://cloud.tencent.com/document/product/460/84779>
+    /// - 回调：CI <https://cloud.tencent.com/document/product/460/84814>
     pub async fn create_media_video_tag_job(
         &self,
         req: CreateMediaVideoTagJobRequest,
@@ -139,7 +175,9 @@ impl<'a> CiService<'a> {
 
     /// 提交视频质量分析任务（Tag=`QualityEstimate`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/115922>
+    /// - COS：<https://cloud.tencent.com/document/product/436/115922>
+    /// - CI：<https://cloud.tencent.com/document/product/460/84783>
+    /// - 回调：CI <https://cloud.tencent.com/document/product/460/84818>
     pub async fn create_media_quality_estimate_job(
         &self,
         req: CreateMediaQualityEstimateJobRequest,
@@ -150,7 +188,9 @@ impl<'a> CiService<'a> {
 
     /// 提交动图任务（Tag=`Animation`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/116104>
+    /// - COS：<https://cloud.tencent.com/document/product/436/116104>
+    /// - CI：<https://cloud.tencent.com/document/product/460/84784>
+    /// - 回调：CI <https://cloud.tencent.com/document/product/460/84819>
     pub async fn create_media_animation_job(
         &self,
         req: CreateMediaAnimationJobRequest,
@@ -161,7 +201,9 @@ impl<'a> CiService<'a> {
 
     /// 提交添加数字水印任务（Tag=`DigitalWatermark`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/115938>
+    /// - COS：<https://cloud.tencent.com/document/product/436/115938>
+    /// - CI：<https://cloud.tencent.com/document/product/460/84785>
+    /// - 回调：CI <https://cloud.tencent.com/document/product/460/84820>
     pub async fn create_media_digital_watermark_job(
         &self,
         req: CreateMediaDigitalWatermarkJobRequest,
@@ -172,7 +214,9 @@ impl<'a> CiService<'a> {
 
     /// 提交提取数字水印任务（Tag=`ExtractDigitalWatermark`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/115943>
+    /// - COS：<https://cloud.tencent.com/document/product/436/115943>
+    /// - CI：<https://cloud.tencent.com/document/product/460/84786>
+    /// - 回调：CI <https://cloud.tencent.com/document/product/460/84821>
     pub async fn create_media_extract_digital_watermark_job(
         &self,
         req: CreateMediaExtractDigitalWatermarkJobRequest,
@@ -183,7 +227,9 @@ impl<'a> CiService<'a> {
 
     /// 提交视频拆条任务（Tag=`SplitVideoParts`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/115933>
+    /// - COS：<https://cloud.tencent.com/document/product/436/115933>
+    /// - CI：<https://cloud.tencent.com/document/product/460/90888>
+    /// - 回调：CI <https://cloud.tencent.com/document/product/460/94311>
     pub async fn create_media_split_video_parts_job(
         &self,
         req: CreateMediaSplitVideoPartsJobRequest,
@@ -194,7 +240,9 @@ impl<'a> CiService<'a> {
 
     /// 提交智能封面任务（Tag=`SmartCover`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/115944>
+    /// - COS：<https://cloud.tencent.com/document/product/436/115944>
+    /// - CI：<https://cloud.tencent.com/document/product/460/84791>
+    /// - 回调：CI <https://cloud.tencent.com/document/product/460/84948>
     pub async fn create_media_smart_cover_job(
         &self,
         req: CreateMediaSmartCoverJobRequest,
@@ -205,7 +253,9 @@ impl<'a> CiService<'a> {
 
     /// 提交视频合成任务（Tag=`VideoSynthesis`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/115924>
+    /// - COS：<https://cloud.tencent.com/document/product/436/115924>
+    /// - CI：<https://cloud.tencent.com/document/product/460/96717>
+    /// - 回调：CI <https://cloud.tencent.com/document/product/460/96832>
     pub async fn create_media_video_synthesis_job(
         &self,
         req: CreateMediaVideoSynthesisJobRequest,
@@ -220,7 +270,8 @@ impl<'a> CiService<'a> {
 
     /// 查询 DNA 库列表（`GET /dnadb`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/115313>
+    /// - COS：<https://cloud.tencent.com/document/product/436/115313>
+    /// - CI：<https://cloud.tencent.com/document/product/460/96117>
     pub async fn describe_dna_dbs(
         &self,
         opt: Option<DescribeDnaDbsOptions>,
@@ -238,7 +289,8 @@ impl<'a> CiService<'a> {
 
     /// 查询 DNA 库文件列表（`GET /dnadb_files`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/115312>
+    /// - COS：<https://cloud.tencent.com/document/product/436/115312>
+    /// - CI：<https://cloud.tencent.com/document/product/460/96116>
     pub async fn describe_dna_db_files(
         &self,
         opt: DescribeDnaDbFilesOptions,
@@ -298,6 +350,14 @@ impl<'a> CiService<'a> {
         &self,
         job_ids: impl Into<String>,
     ) -> CosResult<CosResponse<DescribeMediaDnaJobResult>> {
+        self.describe_media_job_as(job_ids).await
+    }
+
+    /// 查询流分离任务（类型化 [`MediaStreamExtractJobDetail`]）
+    pub async fn describe_media_stream_extract_job(
+        &self,
+        job_ids: impl Into<String>,
+    ) -> CosResult<CosResponse<DescribeMediaStreamExtractJobResult>> {
         self.describe_media_job_as(job_ids).await
     }
 

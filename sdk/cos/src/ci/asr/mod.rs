@@ -1,11 +1,21 @@
-//! 智能语音（开通 / 队列 / 人声分离 / 降噪 / 语音合成 / 语音识别）
+//! 智能语音（开通 / 队列 / 人声分离 / 降噪 / TTS / 语音识别）
 //!
 //! 官方文档索引：
-//! - 开通服务：<https://cloud.tencent.com/document/product/436/120969>
-//! - 人声分离：<https://cloud.tencent.com/document/product/436/120975>
-//! - 音频降噪：<https://cloud.tencent.com/document/product/436/120980>
-//! - 语音合成：<https://cloud.tencent.com/document/product/436/120985>
-//! - 语音识别：<https://cloud.tencent.com/document/product/436/120990>
+//! - 开通服务：
+//!   - COS：<https://cloud.tencent.com/document/product/436/120969>
+//!   - CI：<https://cloud.tencent.com/document/product/460/95754>
+//! - 人声分离：
+//!   - COS：<https://cloud.tencent.com/document/product/436/120975>
+//!   - CI：<https://cloud.tencent.com/document/product/460/84794>
+//! - 音频降噪：
+//!   - COS：<https://cloud.tencent.com/document/product/436/120980>
+//!   - CI：<https://cloud.tencent.com/document/product/460/84796>
+//! - 语音合成：
+//!   - COS：<https://cloud.tencent.com/document/product/436/120985>
+//!   - CI：<https://cloud.tencent.com/document/product/460/84797>
+//! - 语音识别：
+//!   - COS：<https://cloud.tencent.com/document/product/436/120990>
+//!   - CI：<https://cloud.tencent.com/document/product/460/84798>
 
 mod api;
 mod bucket;

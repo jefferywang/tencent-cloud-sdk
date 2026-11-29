@@ -1,10 +1,10 @@
 //! 画质增强（VideoEnhance）任务 / 模板 / 回调
 //!
 //! 官方文档：
-//! - 提交任务：<https://cloud.tencent.com/document/product/436/115918>
-//! - 任务回调：<https://cloud.tencent.com/document/product/436/121042>
-//! - 创建模板：<https://cloud.tencent.com/document/product/436/121043>
-//! - 更新模板：<https://cloud.tencent.com/document/product/436/121044>
+//! - 提交任务：COS <https://cloud.tencent.com/document/product/436/115918> · CI <https://cloud.tencent.com/document/product/460/84775>
+//! - 任务回调：COS <https://cloud.tencent.com/document/product/436/121042> · CI <https://cloud.tencent.com/document/product/460/84810>
+//! - 创建模板：COS <https://cloud.tencent.com/document/product/436/121043> · CI <https://cloud.tencent.com/document/product/460/84722>
+//! - 更新模板：COS <https://cloud.tencent.com/document/product/436/121044> · CI <https://cloud.tencent.com/document/product/460/84745>
 
 use bon::Builder;
 

@@ -1,9 +1,9 @@
 //! 网页审核 API 类型
 //!
 //! 官方文档：
-//! - 提交任务：<https://cloud.tencent.com/document/product/436/121178>
-//! - 查询任务：<https://cloud.tencent.com/document/product/436/121179>
-//! - 回调内容：<https://cloud.tencent.com/document/product/436/116572>
+//! - 提交任务：COS <https://cloud.tencent.com/document/product/436/121178> · CI <https://cloud.tencent.com/document/product/460/63968>
+//! - 查询任务：COS <https://cloud.tencent.com/document/product/436/121179> · CI <https://cloud.tencent.com/document/product/460/63970>
+//! - 回调内容：COS <https://cloud.tencent.com/document/product/436/116572> · CI <https://cloud.tencent.com/document/product/460/65808>
 //!
 //! # 回调结构
 //!

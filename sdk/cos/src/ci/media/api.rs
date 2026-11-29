@@ -18,7 +18,8 @@ impl<'a> CiService<'a> {
 
     /// 开通媒体处理服务（`POST /mediabucket`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/115297>
+    /// - COS：<https://cloud.tencent.com/document/product/436/115297>
+    /// - CI：<https://cloud.tencent.com/document/product/460/72823>
     pub async fn create_media_bucket(&self) -> CosResult<CosResponse<CreateMediaBucketResult>> {
         let url = self.client.make_ci_url("mediabucket")?;
         let request = self.client.simple_request(url, Method::POST);
@@ -27,7 +28,8 @@ impl<'a> CiService<'a> {
 
     /// 查询媒体处理服务（`GET /mediabucket`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/115298>
+    /// - COS：<https://cloud.tencent.com/document/product/436/115298>
+    /// - CI：<https://cloud.tencent.com/document/product/460/38914>
     pub async fn describe_media_buckets(
         &self,
         opt: Option<DescribeMediaBucketsOptions>,
@@ -45,7 +47,8 @@ impl<'a> CiService<'a> {
 
     /// 关闭媒体处理服务（`DELETE /mediabucket`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/115299>
+    /// - COS：<https://cloud.tencent.com/document/product/436/115299>
+    /// - CI：<https://cloud.tencent.com/document/product/460/79399>
     pub async fn delete_media_bucket(&self) -> CosResult<CosResponse<DeleteMediaBucketResult>> {
         let url = self.client.make_ci_url("mediabucket")?;
         let request = self.client.simple_request(url, Method::DELETE);
@@ -54,7 +57,8 @@ impl<'a> CiService<'a> {
 
     /// 查询 HLS 播放密钥（`GET /playKey`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/115309>
+    /// - COS：<https://cloud.tencent.com/document/product/436/115309>
+    /// - CI：<https://cloud.tencent.com/document/product/460/104329>
     pub async fn describe_media_play_key(&self) -> CosResult<CosResponse<MediaPlayKeyResult>> {
         let url = self.client.make_ci_url("playKey")?;
         let request = self.client.simple_request(url, Method::GET);
@@ -63,7 +67,8 @@ impl<'a> CiService<'a> {
 
     /// 更新 HLS 播放密钥（`PUT /playKey`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/115308>
+    /// - COS：<https://cloud.tencent.com/document/product/436/115308>
+    /// - CI：<https://cloud.tencent.com/document/product/460/104328>
     pub async fn update_media_play_key(
         &self,
         opt: UpdateMediaPlayKeyOptions,
@@ -92,7 +97,8 @@ impl<'a> CiService<'a> {
 
     /// 查询媒体处理队列（`GET /queue`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/115300>
+    /// - COS：<https://cloud.tencent.com/document/product/436/115300>
+    /// - CI：<https://cloud.tencent.com/document/product/460/38913>
     pub async fn describe_media_queues(
         &self,
         opt: Option<DescribeMediaQueuesOptions>,
@@ -110,7 +116,8 @@ impl<'a> CiService<'a> {
 
     /// 更新媒体处理队列（`PUT /queue/{queueId}`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/115301>
+    /// - COS：<https://cloud.tencent.com/document/product/436/115301>
+    /// - CI：<https://cloud.tencent.com/document/product/460/42324>
     pub async fn update_media_queue(
         &self,
         queue_id: impl Into<String>,

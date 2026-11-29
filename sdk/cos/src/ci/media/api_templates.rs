@@ -14,7 +14,10 @@ impl<'a> CiService<'a> {
     /// Tag 默认 `Transcode`；可用 [`CreateMediaTranscodeTemplateRequest::high_speed_hd`] /
     /// [`CreateMediaTranscodeTemplateRequest::transcode_pro`] 切换。
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/119463>
+    /// - COS：<https://cloud.tencent.com/document/product/436/119463>
+    /// - CI：<https://cloud.tencent.com/document/product/460/84733>
+    /// - Pro：COS <https://cloud.tencent.com/document/product/436/119464> · CI <https://cloud.tencent.com/document/product/460/84732>
+    /// - 极速高清：COS <https://cloud.tencent.com/document/product/436/119473> · CI <https://cloud.tencent.com/document/product/460/84723>
     pub async fn create_media_transcode_template(
         &self,
         req: CreateMediaTranscodeTemplateRequest,
@@ -25,7 +28,10 @@ impl<'a> CiService<'a> {
 
     /// 更新转码 / 极速高清 / Pro 模板（`PUT /template/{id}`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/119465>
+    /// - COS：<https://cloud.tencent.com/document/product/436/119465>
+    /// - CI：<https://cloud.tencent.com/document/product/460/84754>
+    /// - Pro：COS <https://cloud.tencent.com/document/product/436/119466> · CI <https://cloud.tencent.com/document/product/460/84753>
+    /// - 极速高清：COS <https://cloud.tencent.com/document/product/436/119474> · CI <https://cloud.tencent.com/document/product/460/84746>
     pub async fn update_media_transcode_template(
         &self,
         template_id: impl Into<String>,
@@ -37,7 +43,8 @@ impl<'a> CiService<'a> {
 
     /// 创建拼接模板（`POST /template`，Tag=`Concat`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/120961>
+    /// - COS：<https://cloud.tencent.com/document/product/436/120961>
+    /// - CI：<https://cloud.tencent.com/document/product/460/84730>
     pub async fn create_media_concat_template(
         &self,
         req: CreateMediaConcatTemplateRequest,
@@ -48,7 +55,8 @@ impl<'a> CiService<'a> {
 
     /// 更新拼接模板（`PUT /template/{id}`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/120962>
+    /// - COS：<https://cloud.tencent.com/document/product/436/120962>
+    /// - CI：<https://cloud.tencent.com/document/product/460/84752>
     pub async fn update_media_concat_template(
         &self,
         template_id: impl Into<String>,
@@ -60,7 +68,8 @@ impl<'a> CiService<'a> {
 
     /// 创建精彩集锦模板（`POST /template`，Tag=`VideoMontage`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/115947>
+    /// - COS：<https://cloud.tencent.com/document/product/436/115947>
+    /// - CI：<https://cloud.tencent.com/document/product/460/84724>
     pub async fn create_media_video_montage_template(
         &self,
         req: CreateMediaVideoMontageTemplateRequest,
@@ -71,7 +80,8 @@ impl<'a> CiService<'a> {
 
     /// 更新精彩集锦模板（`PUT /template/{id}`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/120966>
+    /// - COS：<https://cloud.tencent.com/document/product/436/120966>
+    /// - CI：<https://cloud.tencent.com/document/product/460/84747>
     pub async fn update_media_video_montage_template(
         &self,
         template_id: impl Into<String>,
@@ -83,7 +93,8 @@ impl<'a> CiService<'a> {
 
     /// 创建截帧模板（`POST /template`，Tag=`Snapshot`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/121038>
+    /// - COS：<https://cloud.tencent.com/document/product/436/121038>
+    /// - CI：<https://cloud.tencent.com/document/product/460/84727>
     pub async fn create_media_snapshot_template(
         &self,
         req: CreateMediaSnapshotTemplateRequest,
@@ -94,7 +105,8 @@ impl<'a> CiService<'a> {
 
     /// 更新截帧模板（`PUT /template/{id}`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/121039>
+    /// - COS：<https://cloud.tencent.com/document/product/436/121039>
+    /// - CI：<https://cloud.tencent.com/document/product/460/84749>
     pub async fn update_media_snapshot_template(
         &self,
         template_id: impl Into<String>,
@@ -106,7 +118,8 @@ impl<'a> CiService<'a> {
 
     /// 创建画质增强模板（`POST /template`，Tag=`VideoEnhance`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/121043>
+    /// - COS：<https://cloud.tencent.com/document/product/436/121043>
+    /// - CI：<https://cloud.tencent.com/document/product/460/84722>
     pub async fn create_media_video_enhance_template(
         &self,
         req: CreateMediaVideoEnhanceTemplateRequest,
@@ -117,7 +130,8 @@ impl<'a> CiService<'a> {
 
     /// 更新画质增强模板（`PUT /template/{id}`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/121044>
+    /// - COS：<https://cloud.tencent.com/document/product/436/121044>
+    /// - CI：<https://cloud.tencent.com/document/product/460/84745>
     pub async fn update_media_video_enhance_template(
         &self,
         template_id: impl Into<String>,
@@ -129,7 +143,8 @@ impl<'a> CiService<'a> {
 
     /// 创建明水印模板（`POST /template`，Tag=`Watermark`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/115921>
+    /// - COS：<https://cloud.tencent.com/document/product/436/115921>
+    /// - CI：<https://cloud.tencent.com/document/product/460/84725>
     pub async fn create_media_watermark_template(
         &self,
         req: CreateMediaWatermarkTemplateRequest,
@@ -140,7 +155,8 @@ impl<'a> CiService<'a> {
 
     /// 更新明水印模板（`PUT /template/{id}`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/121047>
+    /// - COS：<https://cloud.tencent.com/document/product/436/121047>
+    /// - CI：<https://cloud.tencent.com/document/product/460/84748>
     pub async fn update_media_watermark_template(
         &self,
         template_id: impl Into<String>,
@@ -152,7 +168,8 @@ impl<'a> CiService<'a> {
 
     /// 创建动图模板（`POST /template`，Tag=`Animation`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/121057>
+    /// - COS：<https://cloud.tencent.com/document/product/436/121057>
+    /// - CI：<https://cloud.tencent.com/document/product/460/84729>
     pub async fn create_media_animation_template(
         &self,
         req: CreateMediaAnimationTemplateRequest,
@@ -163,7 +180,8 @@ impl<'a> CiService<'a> {
 
     /// 更新动图模板（`PUT /template/{id}`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/115923>
+    /// - COS：<https://cloud.tencent.com/document/product/436/115923>
+    /// - CI：<https://cloud.tencent.com/document/product/460/84751>
     pub async fn update_media_animation_template(
         &self,
         template_id: impl Into<String>,
@@ -175,7 +193,8 @@ impl<'a> CiService<'a> {
 
     /// 创建智能封面模板（`POST /template`，Tag=`SmartCover`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/121077>
+    /// - COS：<https://cloud.tencent.com/document/product/436/121077>
+    /// - CI：<https://cloud.tencent.com/document/product/460/84734>
     pub async fn create_media_smart_cover_template(
         &self,
         req: CreateMediaSmartCoverTemplateRequest,
@@ -186,7 +205,8 @@ impl<'a> CiService<'a> {
 
     /// 更新智能封面模板（`PUT /template/{id}`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/121078>
+    /// - COS：<https://cloud.tencent.com/document/product/436/121078>
+    /// - CI：<https://cloud.tencent.com/document/product/460/84755>
     pub async fn update_media_smart_cover_template(
         &self,
         template_id: impl Into<String>,

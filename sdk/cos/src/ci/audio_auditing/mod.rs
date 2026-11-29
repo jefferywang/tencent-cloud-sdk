@@ -1,9 +1,9 @@
 //! 音频审核 API 类型
 //!
 //! 官方文档：
-//! - 提交任务：<https://cloud.tencent.com/document/product/436/119488>
-//! - 查询任务：<https://cloud.tencent.com/document/product/436/119489>
-//! - 回调内容：<https://cloud.tencent.com/document/product/436/116555>
+//! - 提交任务：COS <https://cloud.tencent.com/document/product/436/119488> · CI <https://cloud.tencent.com/document/product/460/53395>
+//! - 查询任务：COS <https://cloud.tencent.com/document/product/436/119489> · CI <https://cloud.tencent.com/document/product/460/53396>
+//! - 回调内容：COS <https://cloud.tencent.com/document/product/436/116555> · CI <https://cloud.tencent.com/document/product/460/60767>
 //!
 //! # 回调结构
 //!

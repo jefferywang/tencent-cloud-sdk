@@ -13,7 +13,9 @@ impl<'a> CiService<'a> {
 
     /// 开通智能语音服务（`POST /asrbucket`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/120969>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/120969>
+    /// - CI：<https://cloud.tencent.com/document/product/460/95754>
     pub async fn create_asr_bucket(&self) -> CosResult<CosResponse<CreateAsrBucketResult>> {
         let url = self.client.make_ci_url("asrbucket")?;
         let request = self.client.simple_request(url, Method::POST);
@@ -22,7 +24,9 @@ impl<'a> CiService<'a> {
 
     /// 查询智能语音服务（`GET /asrbucket`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/120970>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/120970>
+    /// - CI：<https://cloud.tencent.com/document/product/460/46232>
     pub async fn describe_asr_buckets(
         &self,
         opt: Option<DescribeAsrBucketsOptions>,
@@ -40,7 +44,9 @@ impl<'a> CiService<'a> {
 
     /// 关闭智能语音服务（`DELETE /asrbucket`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/120971>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/120971>
+    /// - CI：<https://cloud.tencent.com/document/product/460/95755>
     pub async fn delete_asr_bucket(&self) -> CosResult<CosResponse<DeleteAsrBucketResult>> {
         let url = self.client.make_ci_url("asrbucket")?;
         let request = self.client.simple_request(url, Method::DELETE);
@@ -49,7 +55,9 @@ impl<'a> CiService<'a> {
 
     /// 查询智能语音队列（`GET /asrqueue`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/120972>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/120972>
+    /// - CI：<https://cloud.tencent.com/document/product/460/46234>
     pub async fn describe_asr_queues(
         &self,
         opt: Option<DescribeAsrQueuesOptions>,
@@ -67,7 +75,9 @@ impl<'a> CiService<'a> {
 
     /// 更新智能语音队列（`PUT /asrqueue/{queueId}`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/120973>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/120973>
+    /// - CI：<https://cloud.tencent.com/document/product/460/46235>
     pub async fn update_asr_queue(
         &self,
         queue_id: impl Into<String>,
@@ -96,7 +106,9 @@ impl<'a> CiService<'a> {
 
     /// 提交人声分离任务（Tag=`VoiceSeparate`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/120975>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/120975>
+    /// - CI：<https://cloud.tencent.com/document/product/460/84794>
     pub async fn create_voice_separate_job(
         &self,
         req: CreateVoiceSeparateJobRequest,
@@ -107,7 +119,9 @@ impl<'a> CiService<'a> {
 
     /// 创建人声分离模板（`POST /template`，Tag=`VoiceSeparate`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/120977>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/120977>
+    /// - CI：<https://cloud.tencent.com/document/product/460/84500>
     pub async fn create_voice_separate_template(
         &self,
         req: CreateVoiceSeparateTemplateRequest,
@@ -118,7 +132,9 @@ impl<'a> CiService<'a> {
 
     /// 更新人声分离模板（`PUT /template/{id}`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/120978>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/120978>
+    /// - CI：<https://cloud.tencent.com/document/product/460/84757>
     pub async fn update_voice_separate_template(
         &self,
         template_id: impl Into<String>,
@@ -134,7 +150,9 @@ impl<'a> CiService<'a> {
 
     /// 提交音频降噪任务（Tag=`NoiseReduction`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/120980>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/120980>
+    /// - CI：<https://cloud.tencent.com/document/product/460/84796>
     pub async fn create_noise_reduction_job(
         &self,
         req: CreateNoiseReductionJobRequest,
@@ -145,7 +163,9 @@ impl<'a> CiService<'a> {
 
     /// 创建音频降噪模板（`POST /template`，Tag=`NoiseReduction`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/120982>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/120982>
+    /// - CI：<https://cloud.tencent.com/document/product/460/94315>
     pub async fn create_noise_reduction_template(
         &self,
         req: CreateNoiseReductionTemplateRequest,
@@ -156,7 +176,9 @@ impl<'a> CiService<'a> {
 
     /// 更新音频降噪模板（`PUT /template/{id}`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/120983>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/120983>
+    /// - CI：<https://cloud.tencent.com/document/product/460/94394>
     pub async fn update_noise_reduction_template(
         &self,
         template_id: impl Into<String>,
@@ -172,7 +194,9 @@ impl<'a> CiService<'a> {
 
     /// 提交语音合成任务（Tag=`Tts`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/120985>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/120985>
+    /// - CI：<https://cloud.tencent.com/document/product/460/84797>
     pub async fn create_tts_job(
         &self,
         req: CreateTtsJobRequest,
@@ -183,7 +207,9 @@ impl<'a> CiService<'a> {
 
     /// 创建语音合成模板（`POST /template`，Tag=`Tts`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/120987>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/120987>
+    /// - CI：<https://cloud.tencent.com/document/product/460/84499>
     pub async fn create_tts_template(
         &self,
         req: CreateTtsTemplateRequest,
@@ -194,7 +220,9 @@ impl<'a> CiService<'a> {
 
     /// 更新语音合成模板（`PUT /template/{id}`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/120988>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/120988>
+    /// - CI：<https://cloud.tencent.com/document/product/460/84758>
     pub async fn update_tts_template(
         &self,
         template_id: impl Into<String>,
@@ -210,7 +238,9 @@ impl<'a> CiService<'a> {
 
     /// 提交语音识别任务（Tag=`SpeechRecognition`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/120990>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/120990>
+    /// - CI：<https://cloud.tencent.com/document/product/460/84798>
     pub async fn create_speech_recognition_job(
         &self,
         req: CreateSpeechRecognitionJobRequest,
@@ -221,7 +251,9 @@ impl<'a> CiService<'a> {
 
     /// 创建语音识别模板（`POST /template`，Tag=`SpeechRecognition`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/120992>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/120992>
+    /// - CI：<https://cloud.tencent.com/document/product/460/84498>
     pub async fn create_speech_recognition_template(
         &self,
         req: CreateSpeechRecognitionTemplateRequest,
@@ -232,7 +264,9 @@ impl<'a> CiService<'a> {
 
     /// 更新语音识别模板（`PUT /template/{id}`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/120993>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/120993>
+    /// - CI：<https://cloud.tencent.com/document/product/460/84759>
     pub async fn update_speech_recognition_template(
         &self,
         template_id: impl Into<String>,

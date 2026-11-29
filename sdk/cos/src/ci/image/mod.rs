@@ -1,11 +1,22 @@
 //! 图片处理（基础处理 / 持久化 / 样式 / 水印 / 压缩 / 异步任务）
 //!
 //! 官方文档索引：
-//! - 机制：<https://cloud.tencent.com/document/product/436/115609>
-//! - 样式：<https://cloud.tencent.com/document/product/436/119416>
-//! - 水印：<https://cloud.tencent.com/document/product/436/119424>
-//! - 极智压缩：<https://cloud.tencent.com/document/product/436/113320>
-//! - 异步处理：<https://cloud.tencent.com/document/product/436/115291>
+//! - 机制：COS <https://cloud.tencent.com/document/product/436/115609>
+//! - 样式：COS <https://cloud.tencent.com/document/product/436/119416> · CI <https://cloud.tencent.com/document/product/460/30118>
+//! - 基础处理：COS <https://cloud.tencent.com/document/product/436/113295> · CI <https://cloud.tencent.com/document/product/460/36540>
+//! - 快速缩略：COS <https://cloud.tencent.com/document/product/436/113312> · CI <https://cloud.tencent.com/document/product/460/6929>
+//! - 图片信息：COS <https://cloud.tencent.com/document/product/436/113308> · CI <https://cloud.tencent.com/document/product/460/6927>
+//! - 原图保护：CI <https://cloud.tencent.com/document/product/460/30121>
+//! - 获取原图：COS <https://cloud.tencent.com/document/product/436/119346> · CI <https://cloud.tencent.com/document/product/460/90744>
+//! - 合成动图：COS <https://cloud.tencent.com/document/product/436/121168> · CI <https://cloud.tencent.com/document/product/460/94310>
+//! - AIGC 打标 / 查询：COS <https://cloud.tencent.com/document/product/436/124900> · CI <https://cloud.tencent.com/document/product/460/122024> / <https://cloud.tencent.com/document/product/460/122025>
+//! - WebP / HEIF / TPG / AVIF / SVG 压缩：CI <https://cloud.tencent.com/document/product/460/60524> / <https://cloud.tencent.com/document/product/460/60525> / <https://cloud.tencent.com/document/product/460/60526> / <https://cloud.tencent.com/document/product/460/60527> / <https://cloud.tencent.com/document/product/460/78141>
+//! - HDR：CI <https://cloud.tencent.com/document/product/460/118210>
+//! - 水印：COS <https://cloud.tencent.com/document/product/436/119424> · CI <https://cloud.tencent.com/document/product/460/6930>
+//! - 极智压缩：COS <https://cloud.tencent.com/document/product/436/113320> · CI <https://cloud.tencent.com/document/product/460/95042>
+//! - 管道：CI <https://cloud.tencent.com/document/product/460/15293>
+//! - 异步处理：COS <https://cloud.tencent.com/document/product/436/115291> · CI <https://cloud.tencent.com/document/product/460/95749>
+//! - 异常图片检测：COS <https://cloud.tencent.com/document/product/436/115602> · CI <https://cloud.tencent.com/document/product/460/75997>
 
 mod api;
 mod hotlink;
@@ -54,6 +65,18 @@ mod tests {
             .pipe(ImageMogr2::new().rotate(90).build());
         assert_eq!(piped, "imageMogr2/thumbnail/100x|imageMogr2/rotate/90");
         assert_eq!(ImageMogr2::style("thumb"), "style/thumb");
+        assert_eq!(
+            ImageMogr2::new().density(300).build(),
+            "imageMogr2/density/300"
+        );
+        assert_eq!(
+            ImageMogr2::new().format_svgc().build(),
+            "imageMogr2/format/svgc"
+        );
+        assert_eq!(
+            ImageMogr2::new().thumbnail("!50p").hdr(true).build(),
+            "imageMogr2/thumbnail/!50p/hdr/1"
+        );
     }
 
     #[test]
@@ -75,6 +98,16 @@ mod tests {
             )
             .build();
         assert!(aigc.starts_with("imageMogr2/AIGCMetadata/Label/"));
+    }
+
+    #[test]
+    fn test_image_aigc_metadata_json() -> Result<()> {
+        let json = r#"{"AIGC":{"Label":"1","ContentProducer":"000123","ProduceID":"id1"}}"#;
+        let r: DescribeImageAigcMetadataResult = serde_json::from_str(json)?;
+        assert_eq!(r.aigc.as_ref().unwrap().label, "1");
+        let empty: DescribeImageAigcMetadataResult = serde_json::from_str("{}")?;
+        assert!(empty.aigc.is_none());
+        Ok(())
     }
 
     #[test]

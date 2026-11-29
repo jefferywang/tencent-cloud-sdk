@@ -12,7 +12,8 @@ impl<'a> CiService<'a> {
 
     /// 文本内容同步审核
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/121170>
+    /// - COS：<https://cloud.tencent.com/document/product/436/121170>
+    /// - CI：<https://cloud.tencent.com/document/product/460/56285>
     ///
     /// `POST /text/auditing`，`Input.Content` 为 Base64 文本，结果同步返回。
     pub async fn audit_text(
@@ -37,7 +38,8 @@ impl<'a> CiService<'a> {
 
     /// 提交文本审核任务
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/121171>
+    /// - COS：<https://cloud.tencent.com/document/product/436/121171>
+    /// - CI：<https://cloud.tencent.com/document/product/460/88135>
     ///
     /// 异步接口；审核 COS 对象或 URL，提交后通过
     /// [`describe_text_auditing_job`](Self::describe_text_auditing_job) 或回调获取结果。
@@ -63,7 +65,8 @@ impl<'a> CiService<'a> {
 
     /// 查询文本审核任务结果
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/121172>
+    /// - COS：<https://cloud.tencent.com/document/product/436/121172>
+    /// - CI：<https://cloud.tencent.com/document/product/460/56284>
     pub async fn describe_text_auditing_job(
         &self,
         job_id: impl Into<String>,
@@ -80,7 +83,8 @@ impl<'a> CiService<'a> {
 
     /// 反馈与预期不符的文本审核结果
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/121173>
+    /// - COS：<https://cloud.tencent.com/document/product/436/121173>
+    /// - CI：<https://cloud.tencent.com/document/product/460/75497>
     ///
     /// 本接口不会直接改写审核结果。
     pub async fn report_text_auditing_bad_case(

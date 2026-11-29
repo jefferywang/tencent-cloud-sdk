@@ -16,7 +16,9 @@ impl<'a> CiService<'a> {
 
     /// 开通文档处理服务（`POST /docbucket`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/121084>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/121084>
+    /// - CI：<https://cloud.tencent.com/document/product/460/103608>
     pub async fn create_doc_bucket(&self) -> CosResult<CosResponse<CreateDocBucketResult>> {
         let url = self.client.make_ci_url("docbucket")?;
         let request = self.client.simple_request(url, Method::POST);
@@ -25,7 +27,9 @@ impl<'a> CiService<'a> {
 
     /// 查询文档处理开通状态（`GET /docbucket`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/121085>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/121085>
+    /// - CI：<https://cloud.tencent.com/document/product/460/46945>
     pub async fn describe_doc_buckets(
         &self,
         opt: Option<DescribeDocBucketsOptions>,
@@ -43,7 +47,9 @@ impl<'a> CiService<'a> {
 
     /// 关闭文档处理服务（`DELETE /docbucket`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/121086>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/121086>
+    /// - CI：<https://cloud.tencent.com/document/product/460/102928>
     pub async fn delete_doc_bucket(&self) -> CosResult<CosResponse<DeleteDocBucketResult>> {
         let url = self.client.make_ci_url("docbucket")?;
         let request = self.client.simple_request(url, Method::DELETE);
@@ -52,7 +58,9 @@ impl<'a> CiService<'a> {
 
     /// 查询文档转码队列（`GET /docqueue`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/121087>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/121087>
+    /// - CI：<https://cloud.tencent.com/document/product/460/46946>
     pub async fn describe_doc_queues(
         &self,
         opt: Option<DescribeDocQueuesOptions>,
@@ -70,7 +78,9 @@ impl<'a> CiService<'a> {
 
     /// 更新文档转码队列（`PUT /docqueue/{queueId}`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/121088>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/121088>
+    /// - CI：<https://cloud.tencent.com/document/product/460/46947>
     pub async fn update_doc_queue(
         &self,
         queue_id: impl Into<String>,
@@ -101,7 +111,9 @@ impl<'a> CiService<'a> {
     ///
     /// 响应头含 `X-Total-Page` / `X-Total-Sheet` / `X-Sheet-Name` 等。
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/121090>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/121090>
+    /// - CI：<https://cloud.tencent.com/document/product/460/47074>
     pub async fn doc_preview(
         &self,
         key: impl Into<String>,
@@ -167,7 +179,9 @@ impl<'a> CiService<'a> {
 
     /// 查询文档 AIGC 元数据（`ci-process=DocAIGCMetadata`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/124905>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/124905>
+    /// - CI：<https://cloud.tencent.com/document/product/460/123077>
     pub async fn describe_doc_aigc_metadata(
         &self,
         key: impl Into<String>,
@@ -186,13 +200,39 @@ impl<'a> CiService<'a> {
         self.client.execute(request).await
     }
 
+    /// 获取文档元数据（`ci-process=doc-info`）
+    ///
+    /// 返回文档格式、总页数、大小、是否加密及创建/修改时间等。
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/460/139810>
+    pub async fn describe_doc_info(
+        &self,
+        key: impl Into<String>,
+        opt: Option<DescribeDocInfoOptions>,
+    ) -> CosResult<CosResponse<DescribeDocInfoResult>> {
+        let key = key.into();
+        ensure_non_empty_str(&key, "key")?;
+        let url = self.client.make_bucket_url(&key)?;
+        let mut parts = RequestParts::from_options(opt.as_ref())?;
+        parts.insert_query("ci-process", "doc-info");
+        let request = CosRequest::builder()
+            .url(url)
+            .method(Method::GET)
+            .headers(parts.headers)
+            .query(parts.query)
+            .build();
+        self.client.execute(request).await
+    }
+
     // -----------------------------------------------------------------------
     // 异步任务
     // -----------------------------------------------------------------------
 
     /// 提交文档转码任务（`POST /doc_jobs`，Tag=`DocProcess`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/121092>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/121092>
+    /// - CI：<https://cloud.tencent.com/document/product/460/46942>
     pub async fn create_doc_process_job(
         &self,
         req: CreateDocProcessJobRequest,
@@ -203,7 +243,9 @@ impl<'a> CiService<'a> {
 
     /// 查询指定文档转码任务（`GET /doc_jobs/{jobId}`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/121093>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/121093>
+    /// - CI：<https://cloud.tencent.com/document/product/460/46943>
     pub async fn describe_doc_process_job(
         &self,
         job_id: impl Into<String>,
@@ -217,7 +259,9 @@ impl<'a> CiService<'a> {
 
     /// 拉取符合条件的文档转码任务（`GET /doc_jobs`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/121094>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/121094>
+    /// - CI：<https://cloud.tencent.com/document/product/460/46944>
     pub async fn describe_doc_process_jobs(
         &self,
         opt: DescribeDocProcessJobsOptions,
@@ -236,7 +280,9 @@ impl<'a> CiService<'a> {
 
     /// 提交文档 AIGC 元数据任务（`POST /doc_jobs`，Tag=`DocAIGCMetadata`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/124904>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/124904>
+    /// - CI：<https://cloud.tencent.com/document/product/460/123076>
     pub async fn create_doc_aigc_metadata_job(
         &self,
         req: CreateDocAigcMetadataJobRequest,

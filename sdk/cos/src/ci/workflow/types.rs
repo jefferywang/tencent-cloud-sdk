@@ -280,7 +280,9 @@ pub struct TriggerMediaWorkflowResult {
 
 /// 工作流回调内容（服务端推送，非客户端请求）
 ///
-/// 官方文档：<https://cloud.tencent.com/document/product/436/113266>
+/// 官方文档：
+/// - COS：<https://cloud.tencent.com/document/product/436/113266>
+/// - CI：<https://cloud.tencent.com/document/product/460/80039>
 #[derive(Debug, Clone, Default, serde::Deserialize)]
 #[serde(rename = "Response")]
 pub struct MediaWorkflowCallback {

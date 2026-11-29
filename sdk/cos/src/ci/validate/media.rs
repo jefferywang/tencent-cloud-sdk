@@ -9,10 +9,10 @@ use crate::{
         CreateMediaInfoJobRequest, CreateMediaQualityEstimateJobRequest,
         CreateMediaSegmentJobRequest, CreateMediaSmartCoverJobRequest,
         CreateMediaSnapshotJobRequest, CreateMediaSplitVideoPartsJobRequest,
-        CreateMediaTranscodeJobRequest, CreateMediaVideoEnhanceJobRequest,
-        CreateMediaVideoMontageJobRequest, CreateMediaVideoSynthesisJobRequest,
-        CreateMediaVideoTagJobRequest, CreateMediaWatermarkJobRequest, DescribeDnaDbFilesOptions,
-        UpdateMediaQueueRequest,
+        CreateMediaStreamExtractJobRequest, CreateMediaTranscodeJobRequest,
+        CreateMediaVideoEnhanceJobRequest, CreateMediaVideoMontageJobRequest,
+        CreateMediaVideoSynthesisJobRequest, CreateMediaVideoTagJobRequest,
+        CreateMediaWatermarkJobRequest, DescribeDnaDbFilesOptions, UpdateMediaQueueRequest,
     },
     ensure_non_empty_str,
 };
@@ -120,6 +120,31 @@ impl Validate for CreateMediaDnaJobRequest {
         ensure_non_empty_str(&self.input.object, "Input.Object")?;
         ensure_non_empty_str(&self.operation.dna_config.rule_type, "DnaConfig.RuleType")?;
         ensure_non_empty_str(&self.operation.dna_config.dna_db_id, "DnaConfig.DnaDbId")?;
+        Ok(())
+    }
+}
+
+impl Validate for CreateMediaStreamExtractJobRequest {
+    fn validate(&self) -> CosResult<()> {
+        ensure_non_empty_str(&self.tag, "Tag")?;
+        ensure_non_empty_str(&self.input.object, "Input.Object")?;
+        ensure_opt_non_empty(
+            self.operation.output.region.as_deref(),
+            "Operation.Output.Region",
+        )?;
+        ensure_opt_non_empty(
+            self.operation.output.bucket_id.as_deref(),
+            "Operation.Output.BucketId",
+        )?;
+        if self.operation.output.stream_extract.is_empty() {
+            return Err(CosError::InvalidParameter(
+                "Operation.Output.StreamExtract is required".into(),
+            ));
+        }
+        for (i, item) in self.operation.output.stream_extract.iter().enumerate() {
+            ensure_non_empty_str(&item.index, &format!("StreamExtract[{i}].Index"))?;
+            ensure_non_empty_str(&item.object, &format!("StreamExtract[{i}].Object"))?;
+        }
         Ok(())
     }
 }

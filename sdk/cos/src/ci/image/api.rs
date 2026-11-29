@@ -17,7 +17,9 @@ impl<'a> CiService<'a> {
 
     /// 对已存在对象执行图片持久化处理（`POST /{key}?image_process`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/115609>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/115609>
+    /// - CI（缩放示例）：<https://cloud.tencent.com/document/product/460/36540>
     pub async fn image_process(
         &self,
         key: impl Into<String>,
@@ -45,6 +47,11 @@ impl<'a> CiService<'a> {
     /// 下载时处理：对对象 GET，并以处理规则作为空值查询参数
     ///
     /// `rule` 形如 `imageMogr2/thumbnail/!50p` 或 `imageView2/1/w/400`。
+    ///
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/113295>
+    /// - CI 缩放：<https://cloud.tencent.com/document/product/460/36540>
+    /// - CI 快速缩略：<https://cloud.tencent.com/document/product/460/6929>
     pub async fn get_with_image_rule(
         &self,
         key: impl Into<String>,
@@ -73,7 +80,9 @@ impl<'a> CiService<'a> {
 
     /// 获取图片基本信息（`?imageInfo`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/113308>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/113308>
+    /// - CI：<https://cloud.tencent.com/document/product/460/6927>
     pub async fn describe_image_info(
         &self,
         key: impl Into<String>,
@@ -83,7 +92,9 @@ impl<'a> CiService<'a> {
 
     /// 获取图片主色调（`?imageAve`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/113310>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/113310>
+    /// - CI：<https://cloud.tencent.com/document/product/460/6928>
     pub async fn describe_image_ave(
         &self,
         key: impl Into<String>,
@@ -93,7 +104,9 @@ impl<'a> CiService<'a> {
 
     /// 获取图片 EXIF（`?exif`），响应为 JSON 对象
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/113309>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/113309>
+    /// - CI：<https://cloud.tencent.com/document/product/460/6926>
     pub async fn describe_image_exif(
         &self,
         key: impl Into<String>,
@@ -125,13 +138,36 @@ impl<'a> CiService<'a> {
         })
     }
 
+    /// 查询图片 AIGC 元数据标识（`GET /{key}?ci-process=ImageAIGCMetadata`）
+    ///
+    /// 官方文档（CI）：<https://cloud.tencent.com/document/product/460/122025>
+    pub async fn describe_image_aigc_metadata(
+        &self,
+        key: impl Into<String>,
+    ) -> CosResult<CosResponse<DescribeImageAigcMetadataResult>> {
+        let key = key.into();
+        ensure_non_empty_str(&key, "key")?;
+        let url = self.client.make_bucket_url(&key)?;
+        let mut parts = RequestParts::default();
+        parts.insert_query("ci-process", "ImageAIGCMetadata");
+        let request = CosRequest::builder()
+            .url(url)
+            .method(Method::GET)
+            .headers(parts.headers)
+            .query(parts.query)
+            .build();
+        self.client.execute(request).await
+    }
+
     // -----------------------------------------------------------------------
     // 样式管理（pic 域名）
     // -----------------------------------------------------------------------
 
     /// 增加图片样式（`PUT /?style`，Host 为 `.pic.`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/119416>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/119416>
+    /// - CI：<https://cloud.tencent.com/document/product/460/30118>
     pub async fn add_image_style(&self, req: AddImageStyleRequest) -> CosResult<CosResponse<()>> {
         req.validate()?;
 
@@ -153,7 +189,9 @@ impl<'a> CiService<'a> {
 
     /// 查询图片样式（`GET /?style`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/119417>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/119417>
+    /// - CI：<https://cloud.tencent.com/document/product/460/30117>
     pub async fn describe_image_styles(
         &self,
         req: Option<DescribeImageStylesRequest>,
@@ -178,7 +216,9 @@ impl<'a> CiService<'a> {
 
     /// 删除图片样式（`DELETE /?style`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/119418>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/119418>
+    /// - CI：<https://cloud.tencent.com/document/product/460/30119>
     pub async fn delete_image_style(
         &self,
         req: DeleteImageStyleRequest,
@@ -207,7 +247,9 @@ impl<'a> CiService<'a> {
 
     /// 获取原图（原图保护开启时，`?ci-process=originImage`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/119346>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/119346>
+    /// - CI：<https://cloud.tencent.com/document/product/460/90744>
     pub async fn get_origin_image(&self, key: impl Into<String>) -> CosResult<ObjectGetResponse> {
         let key = key.into();
         ensure_non_empty_str(&key, "key")?;
@@ -230,7 +272,9 @@ impl<'a> CiService<'a> {
 
     /// 异常图片检测（同步，`?imageInspect`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/115602>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/115602>
+    /// - CI：<https://cloud.tencent.com/document/product/460/75997>
     pub async fn inspect_image(
         &self,
         key: impl Into<String>,
@@ -244,7 +288,9 @@ impl<'a> CiService<'a> {
 
     /// 开通极智压缩（`PUT /?image-slim`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/113320>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/113320>
+    /// - CI：<https://cloud.tencent.com/document/product/460/95042>
     pub async fn put_image_slim(&self, req: PutImageSlimRequest) -> CosResult<CosResponse<()>> {
         req.validate()?;
 
@@ -266,7 +312,9 @@ impl<'a> CiService<'a> {
 
     /// 查询极智压缩状态（`GET /?image-slim`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/113322>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/113322>
+    /// - CI：<https://cloud.tencent.com/document/product/460/95043>
     pub async fn describe_image_slim(&self) -> CosResult<CosResponse<DescribeImageSlimResult>> {
         let url = self.client.make_pic_url("")?;
         let mut parts = RequestParts::default();
@@ -284,7 +332,9 @@ impl<'a> CiService<'a> {
 
     /// 关闭极智压缩（`DELETE /?image-slim`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/113321>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/113321>
+    /// - CI：<https://cloud.tencent.com/document/product/460/95044>
     pub async fn delete_image_slim(&self) -> CosResult<CosResponse<()>> {
         let url = self.client.make_pic_url("")?;
         let mut parts = RequestParts::default();
@@ -302,7 +352,9 @@ impl<'a> CiService<'a> {
 
     /// 开通 Guetzli 压缩（`PUT /?guetzli`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/119420>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/119420>
+    /// - CI：<https://cloud.tencent.com/document/product/460/30112>
     pub async fn put_guetzli(&self) -> CosResult<CosResponse<()>> {
         let url = self.client.make_pic_url("")?;
         let mut parts = RequestParts::default();
@@ -320,7 +372,9 @@ impl<'a> CiService<'a> {
 
     /// 查询 Guetzli 状态（`GET /?guetzli`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/119421>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/119421>
+    /// - CI：<https://cloud.tencent.com/document/product/460/30111>
     pub async fn describe_guetzli(&self) -> CosResult<CosResponse<DescribeGuetzliResult>> {
         let url = self.client.make_pic_url("")?;
         let mut parts = RequestParts::default();
@@ -338,7 +392,9 @@ impl<'a> CiService<'a> {
 
     /// 关闭 Guetzli 压缩（`DELETE /?guetzli`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/119422>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/119422>
+    /// - CI：<https://cloud.tencent.com/document/product/460/30113>
     pub async fn delete_guetzli(&self) -> CosResult<CosResponse<()>> {
         let url = self.client.make_pic_url("")?;
         let mut parts = RequestParts::default();
@@ -402,7 +458,7 @@ impl<'a> CiService<'a> {
     ///
     /// 开通后需配合样式访问；请在请求体中指定生效后缀。
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/460/30121>
+    /// 官方文档（CI）：<https://cloud.tencent.com/document/product/460/30121>
     pub async fn open_origin_protect(
         &self,
         req: OpenOriginProtectRequest,
@@ -427,7 +483,7 @@ impl<'a> CiService<'a> {
 
     /// 查询原图保护状态（`GET /?origin-protect`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/460/30120>
+    /// 官方文档（CI）：<https://cloud.tencent.com/document/product/460/30120>
     pub async fn get_origin_protect(&self) -> CosResult<CosResponse<GetOriginProtectResult>> {
         let url = self.client.make_pic_url("")?;
         let mut parts = RequestParts::default();
@@ -445,7 +501,7 @@ impl<'a> CiService<'a> {
 
     /// 关闭原图保护（`DELETE /?origin-protect`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/460/30122>
+    /// 官方文档（CI）：<https://cloud.tencent.com/document/product/460/30122>
     pub async fn close_origin_protect(&self) -> CosResult<CosResponse<()>> {
         let url = self.client.make_pic_url("")?;
         let mut parts = RequestParts::default();
@@ -467,7 +523,9 @@ impl<'a> CiService<'a> {
 
     /// 开通图片处理（异步）服务（`POST /picbucket`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/115291>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/115291>
+    /// - CI：<https://cloud.tencent.com/document/product/460/95749>
     pub async fn create_pic_process_bucket(
         &self,
     ) -> CosResult<CosResponse<CreatePicProcessBucketResult>> {
@@ -478,7 +536,9 @@ impl<'a> CiService<'a> {
 
     /// 查询图片处理（异步）服务（`GET /picbucket`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/115292>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/115292>
+    /// - CI：<https://cloud.tencent.com/document/product/460/95750>
     pub async fn describe_pic_process_buckets(
         &self,
         opt: Option<DescribePicProcessBucketsOptions>,
@@ -496,7 +556,9 @@ impl<'a> CiService<'a> {
 
     /// 关闭图片处理（异步）服务（`DELETE /picbucket`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/115293>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/115293>
+    /// - CI：<https://cloud.tencent.com/document/product/460/95751>
     pub async fn delete_pic_process_bucket(
         &self,
     ) -> CosResult<CosResponse<DeletePicProcessBucketResult>> {
@@ -507,7 +569,9 @@ impl<'a> CiService<'a> {
 
     /// 创建图片处理模板（`POST /template`，Tag=`PicProcess`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/119457>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/119457>
+    /// - CI：<https://cloud.tencent.com/document/product/460/84735>
     pub async fn create_pic_process_template(
         &self,
         req: CreatePicProcessTemplateRequest,
@@ -531,7 +595,9 @@ impl<'a> CiService<'a> {
 
     /// 更新图片处理模板（`PUT /template/{id}`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/119458>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/119458>
+    /// - CI：<https://cloud.tencent.com/document/product/460/84756>
     pub async fn update_pic_process_template(
         &self,
         template_id: impl Into<String>,
@@ -560,7 +626,9 @@ impl<'a> CiService<'a> {
 
     /// 提交图片处理任务（`POST /jobs`，Tag=`PicProcess`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/119455>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/119455>
+    /// - CI：<https://cloud.tencent.com/document/product/460/84793>
     ///
     /// 查询可用 [`describe_pic_process_job`](CiService::describe_pic_process_job)。
     pub async fn create_pic_process_job(
@@ -586,7 +654,9 @@ impl<'a> CiService<'a> {
 
     /// 提交异常图片检测任务（`POST /jobs`，Tag=`ImageInspect`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/119432>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/119432>
+    /// - CI：<https://cloud.tencent.com/document/product/460/95980>
     pub async fn create_image_inspect_job(
         &self,
         req: CreateImageInspectJobRequest,
@@ -626,7 +696,9 @@ impl<'a> CiService<'a> {
 
     /// 查询图片处理（异步）队列（`GET /picqueue`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/115294>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/115294>
+    /// - CI：<https://cloud.tencent.com/document/product/460/79395>
     pub async fn describe_pic_process_queues(
         &self,
         opt: Option<DescribePicProcessQueuesOptions>,
@@ -644,7 +716,9 @@ impl<'a> CiService<'a> {
 
     /// 更新图片处理（异步）队列（`PUT /picqueue/{queueId}`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/115295>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/115295>
+    /// - CI：<https://cloud.tencent.com/document/product/460/79396>
     pub async fn update_pic_process_queue(
         &self,
         queue_id: impl Into<String>,

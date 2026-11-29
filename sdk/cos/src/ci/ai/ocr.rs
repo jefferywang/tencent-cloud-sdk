@@ -1,14 +1,30 @@
 //! OCR / 卡证识别（同步 + 异步任务 / 模板 / 回调）
 //!
 //! 官方文档：
-//! - 同步 OCR：<https://cloud.tencent.com/document/product/436/115974>
-//! - 异步任务：<https://cloud.tencent.com/document/product/436/115976>
-//! - 回调：<https://cloud.tencent.com/document/product/436/115977>
-//! - 创建模板：<https://cloud.tencent.com/document/product/436/115978>
-//! - 更新模板：<https://cloud.tencent.com/document/product/436/115979>
-//! - 身份证：<https://cloud.tencent.com/document/product/436/121112>
-//! - 卡证定位：<https://cloud.tencent.com/document/product/436/121118>
-//! - 卡证异步：<https://cloud.tencent.com/document/product/436/121120>
+//! - 同步 OCR：
+//!   - COS：<https://cloud.tencent.com/document/product/436/115974>
+//!   - CI：<https://cloud.tencent.com/document/product/460/48638>
+//! - 异步任务：
+//!   - COS：<https://cloud.tencent.com/document/product/436/115976>
+//!   - CI：<https://cloud.tencent.com/document/product/460/102257>
+//! - 回调：
+//!   - COS：<https://cloud.tencent.com/document/product/436/115977>
+//!   - CI：<https://cloud.tencent.com/document/product/460/102328>
+//! - 创建模板：
+//!   - COS：<https://cloud.tencent.com/document/product/436/115978>
+//!   - CI：<https://cloud.tencent.com/document/product/460/102056>
+//! - 更新模板：
+//!   - COS：<https://cloud.tencent.com/document/product/436/115979>
+//!   - CI：<https://cloud.tencent.com/document/product/460/102175>
+//! - 身份证：
+//!   - COS：<https://cloud.tencent.com/document/product/436/121112>
+//!   - CI：<https://cloud.tencent.com/document/product/460/96767>
+//! - 卡证定位：
+//!   - COS：<https://cloud.tencent.com/document/product/436/121118>
+//!   - CI：<https://cloud.tencent.com/document/product/460/117369>
+//! - 卡证异步：
+//!   - COS：<https://cloud.tencent.com/document/product/436/121120>
+//!   - CI：<https://cloud.tencent.com/document/product/460/106750>
 
 use bon::Builder;
 use tencent_cloud_cos_derive::CosOptions;
@@ -374,6 +390,10 @@ pub struct DescribeImageOcrJobResult {
 }
 
 /// OCR 任务回调
+///
+/// 官方文档：
+/// - COS：<https://cloud.tencent.com/document/product/436/115977>
+/// - CI：<https://cloud.tencent.com/document/product/460/102328>
 #[derive(Debug, Clone, Default, serde::Deserialize)]
 #[serde(rename = "Response")]
 pub struct ImageOcrJobCallback {

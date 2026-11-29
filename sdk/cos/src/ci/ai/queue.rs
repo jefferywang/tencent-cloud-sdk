@@ -1,8 +1,12 @@
 //! AI 内容识别队列
 //!
 //! 官方文档：
-//! - 查询：<https://cloud.tencent.com/document/product/436/121106>
-//! - 更新：<https://cloud.tencent.com/document/product/436/116676>
+//! - 查询：
+//!   - COS：<https://cloud.tencent.com/document/product/436/121106>
+//!   - CI：<https://cloud.tencent.com/document/product/460/79394>
+//! - 更新：
+//!   - COS：<https://cloud.tencent.com/document/product/436/116676>
+//!   - CI：<https://cloud.tencent.com/document/product/460/79397>
 
 use bon::Builder;
 use tencent_cloud_cos_derive::CosOptions;

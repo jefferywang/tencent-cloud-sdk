@@ -1,14 +1,30 @@
 //! 媒体工作流 API 类型
 //!
 //! 官方文档：
-//! - 创建：<https://cloud.tencent.com/document/product/436/113261>
-//! - 查询：<https://cloud.tencent.com/document/product/436/113262>
-//! - 删除：<https://cloud.tencent.com/document/product/436/113263>
-//! - 更新 / 启停：<https://cloud.tencent.com/document/product/436/113264>
-//! - 测试触发：<https://cloud.tencent.com/document/product/436/113265>
-//! - 回调内容：<https://cloud.tencent.com/document/product/436/113266>
-//! - 实例详情：<https://cloud.tencent.com/document/product/436/113268>
-//! - 实例列表：<https://cloud.tencent.com/document/product/436/113269>
+//! - 创建：
+//!   - COS：<https://cloud.tencent.com/document/product/436/113261>
+//!   - CI：<https://cloud.tencent.com/document/product/460/76856>
+//! - 查询：
+//!   - COS：<https://cloud.tencent.com/document/product/436/113262>
+//!   - CI：<https://cloud.tencent.com/document/product/460/76857>
+//! - 删除：
+//!   - COS：<https://cloud.tencent.com/document/product/436/113263>
+//!   - CI：<https://cloud.tencent.com/document/product/460/76860>
+//! - 更新 / 启停：
+//!   - COS：<https://cloud.tencent.com/document/product/436/113264>
+//!   - CI：<https://cloud.tencent.com/document/product/460/76861>
+//! - 测试触发：
+//!   - COS：<https://cloud.tencent.com/document/product/436/113265>
+//!   - CI：<https://cloud.tencent.com/document/product/460/76864>
+//! - 回调内容：
+//!   - COS：<https://cloud.tencent.com/document/product/436/113266>
+//!   - CI：<https://cloud.tencent.com/document/product/460/80039>
+//! - 实例详情：
+//!   - COS：<https://cloud.tencent.com/document/product/436/113268>
+//!   - CI：<https://cloud.tencent.com/document/product/460/80044>
+//! - 实例列表：
+//!   - COS：<https://cloud.tencent.com/document/product/436/113269>
+//!   - CI：<https://cloud.tencent.com/document/product/460/80050>
 //!
 //! # 回调结构
 //!

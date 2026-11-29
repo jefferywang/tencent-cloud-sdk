@@ -4,7 +4,7 @@
 
 use std::fmt;
 
-use crate::FromHttpResponse;
+use crate::{FromHttpResponse, ci::MediaAigcMetadata};
 use bon::Builder;
 
 /// `Pic-Operations` JSON 头部内容
@@ -186,6 +186,10 @@ pub struct PicProcessObject {
 }
 
 /// `imageInfo` 响应（JSON）
+///
+/// 官方文档：
+/// - COS：<https://cloud.tencent.com/document/product/436/113308>
+/// - CI：<https://cloud.tencent.com/document/product/460/6927>
 #[derive(Debug, Clone, Default, serde::Deserialize, FromHttpResponse)]
 #[cos(from_http = "json")]
 pub struct ImageInfoResult {
@@ -222,10 +226,27 @@ pub struct ImageInfoResult {
 }
 
 /// `imageAve` 响应（JSON）
+///
+/// 官方文档：
+/// - COS：<https://cloud.tencent.com/document/product/436/113310>
+/// - CI：<https://cloud.tencent.com/document/product/460/6928>
 #[derive(Debug, Clone, Default, serde::Deserialize, FromHttpResponse)]
 #[cos(from_http = "json")]
 pub struct ImageAveResult {
     /// 主色调，如 `0xRRGGBB`
     #[serde(rename = "RGB", default)]
     pub rgb: Option<String>,
+}
+
+/// 查询图片 AIGC 元数据响应（`GET /?ci-process=ImageAIGCMetadata`）
+///
+/// 无标识时响应为 `{}`，`aigc` 为 `None`。
+///
+/// 官方文档（CI）：<https://cloud.tencent.com/document/product/460/122025>
+#[derive(Debug, Clone, Default, serde::Deserialize, FromHttpResponse)]
+#[cos(from_http = "json")]
+pub struct DescribeImageAigcMetadataResult {
+    /// AIGC 元数据
+    #[serde(rename = "AIGC", default)]
+    pub aigc: Option<MediaAigcMetadata>,
 }

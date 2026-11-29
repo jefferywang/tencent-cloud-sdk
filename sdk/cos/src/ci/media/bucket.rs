@@ -1,11 +1,11 @@
 //! 媒体处理服务开通 / 查询 / 关闭 & HLS 播放密钥
 //!
 //! 官方文档：
-//! - 开通：<https://cloud.tencent.com/document/product/436/115297>
-//! - 查询：<https://cloud.tencent.com/document/product/436/115298>
-//! - 关闭：<https://cloud.tencent.com/document/product/436/115299>
-//! - 更新密钥：<https://cloud.tencent.com/document/product/436/115308>
-//! - 查询密钥：<https://cloud.tencent.com/document/product/436/115309>
+//! - 开通：COS <https://cloud.tencent.com/document/product/436/115297> · CI <https://cloud.tencent.com/document/product/460/72823>
+//! - 查询：COS <https://cloud.tencent.com/document/product/436/115298> · CI <https://cloud.tencent.com/document/product/460/38914>
+//! - 关闭：COS <https://cloud.tencent.com/document/product/436/115299> · CI <https://cloud.tencent.com/document/product/460/79399>
+//! - 更新密钥：COS <https://cloud.tencent.com/document/product/436/115308> · CI <https://cloud.tencent.com/document/product/460/104328>
+//! - 查询密钥：COS <https://cloud.tencent.com/document/product/436/115309> · CI <https://cloud.tencent.com/document/product/460/104329>
 
 use bon::Builder;
 use tencent_cloud_cos_derive::CosOptions;

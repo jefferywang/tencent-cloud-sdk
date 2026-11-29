@@ -6,7 +6,9 @@ use super::super::CiService;
 use super::*;
 use crate::{
     CosRequest, CosResponse, CosResult, RequestOptions, RequestParts, Validate,
-    ensure_non_empty_str, ensure_success, object::ObjectGetResponse,
+    ci::{PicOperationRule, PicOperations},
+    ensure_non_empty_str, ensure_success,
+    object::ObjectGetResponse,
 };
 
 impl<'a> CiService<'a> {
@@ -16,7 +18,9 @@ impl<'a> CiService<'a> {
 
     /// 开通 AI 内容识别服务（`POST /ai_bucket`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/116674>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/116674>
+    /// - CI：<https://cloud.tencent.com/document/product/460/79593>
     pub async fn create_ai_bucket(&self) -> CosResult<CosResponse<CreateAiBucketResult>> {
         let url = self.client.make_ci_url("ai_bucket")?;
         let request = self.client.simple_request(url, Method::POST);
@@ -25,7 +29,9 @@ impl<'a> CiService<'a> {
 
     /// 查询 AI 内容识别服务（`GET /ai_bucket`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/116675>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/116675>
+    /// - CI：<https://cloud.tencent.com/document/product/460/79594>
     pub async fn describe_ai_buckets(
         &self,
         opt: Option<DescribeAiBucketsOptions>,
@@ -43,7 +49,9 @@ impl<'a> CiService<'a> {
 
     /// 关闭 AI 内容识别服务（`DELETE /ai_bucket`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/121105>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/121105>
+    /// - CI：<https://cloud.tencent.com/document/product/460/95752>
     pub async fn delete_ai_bucket(&self) -> CosResult<CosResponse<DeleteAiBucketResult>> {
         let url = self.client.make_ci_url("ai_bucket")?;
         let request = self.client.simple_request(url, Method::DELETE);
@@ -52,7 +60,9 @@ impl<'a> CiService<'a> {
 
     /// 查询 AI 内容识别队列（`GET /ai_queue`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/121106>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/121106>
+    /// - CI：<https://cloud.tencent.com/document/product/460/79394>
     pub async fn describe_ai_queues(
         &self,
         opt: Option<DescribeAiQueuesOptions>,
@@ -70,7 +80,9 @@ impl<'a> CiService<'a> {
 
     /// 更新 AI 内容识别队列（`PUT /ai_queue/{queueId}`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/116676>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/116676>
+    /// - CI：<https://cloud.tencent.com/document/product/460/79397>
     pub async fn update_ai_queue(
         &self,
         queue_id: impl Into<String>,
@@ -99,7 +111,9 @@ impl<'a> CiService<'a> {
 
     /// 图片多模态分析（`POST /?ci-process=AIImageAnalysis`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/138401>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/138401>
+    /// - CI：<https://cloud.tencent.com/document/product/460/134575>
     pub async fn ai_image_analysis(
         &self,
         req: AiAnalysisRequest,
@@ -110,7 +124,9 @@ impl<'a> CiService<'a> {
 
     /// 视频多模态分析（`POST /?ci-process=AIMediaAnalysis`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/138402>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/138402>
+    /// - CI：<https://cloud.tencent.com/document/product/460/136880>
     pub async fn ai_media_analysis(
         &self,
         req: AiAnalysisRequest,
@@ -125,7 +141,9 @@ impl<'a> CiService<'a> {
 
     /// 图片上色（`ci-process=AIImageColoring`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/115832>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/115832>
+    /// - CI：<https://cloud.tencent.com/document/product/460/83794>
     pub async fn ai_image_coloring(
         &self,
         key: impl Into<String>,
@@ -137,7 +155,9 @@ impl<'a> CiService<'a> {
 
     /// 图像超分（`ci-process=AISuperResolution`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/117793>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/117793>
+    /// - CI：<https://cloud.tencent.com/document/product/460/83793>
     pub async fn ai_super_resolution(
         &self,
         key: impl Into<String>,
@@ -149,7 +169,9 @@ impl<'a> CiService<'a> {
 
     /// 图像增强（`ci-process=AIEnhanceImage`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/118340>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/118340>
+    /// - CI：<https://cloud.tencent.com/document/product/460/83792>
     pub async fn ai_enhance_image(
         &self,
         key: impl Into<String>,
@@ -161,7 +183,9 @@ impl<'a> CiService<'a> {
 
     /// 图像智能裁剪（`ci-process=AIImageCrop`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/118341>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/118341>
+    /// - CI：<https://cloud.tencent.com/document/product/460/83791>
     pub async fn ai_image_crop(
         &self,
         key: impl Into<String>,
@@ -174,7 +198,9 @@ impl<'a> CiService<'a> {
 
     /// 图像修复（`ci-process=ImageRepair`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/118342>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/118342>
+    /// - CI：<https://cloud.tencent.com/document/product/460/79042>
     pub async fn ai_image_repair(
         &self,
         key: impl Into<String>,
@@ -187,7 +213,9 @@ impl<'a> CiService<'a> {
 
     /// 通用抠图（`ci-process=AIPicMatting`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/121122>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/121122>
+    /// - CI：<https://cloud.tencent.com/document/product/460/63227>
     pub async fn ai_pic_matting(
         &self,
         key: impl Into<String>,
@@ -199,7 +227,9 @@ impl<'a> CiService<'a> {
 
     /// 商品抠图（`ci-process=GoodsMatting`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/117352>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/117352>
+    /// - CI：<https://cloud.tencent.com/document/product/460/79735>
     pub async fn goods_matting(
         &self,
         key: impl Into<String>,
@@ -211,7 +241,9 @@ impl<'a> CiService<'a> {
 
     /// 人像抠图（`ci-process=AIPortraitMatting`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/121123>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/121123>
+    /// - CI：<https://cloud.tencent.com/document/product/460/106751>
     pub async fn ai_portrait_matting(
         &self,
         key: impl Into<String>,
@@ -221,13 +253,72 @@ impl<'a> CiService<'a> {
             .await
     }
 
+    /// 人脸智能美颜（`ci-process=AIFaceBeauty`）
+    ///
+    /// 返回处理后的图片二进制。上传时 / 云上持久化可对 `Pic-Operations` 使用
+    /// `ci-process=AIFaceBeauty`（见 [`image_process`](CiService::image_process)）。
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/460/102258>
+    pub async fn ai_face_beauty(
+        &self,
+        key: impl Into<String>,
+        opt: Option<AiFaceBeautyOptions>,
+    ) -> CosResult<ObjectGetResponse> {
+        if let Some(opt) = opt.as_ref() {
+            opt.validate()?;
+        }
+        self.get_ci_process_binary(key, "AIFaceBeauty", opt.as_ref())
+            .await
+    }
+
+    /// 图片智能打码（云上数据处理，`POST /{key}?image_process` + `ImageTargetRec`）
+    ///
+    /// 仅支持上传时 / 云上 `Pic-Operations`，不支持下载时 GET。上传时处理可将
+    /// [`ImageTargetRecOptions::rule_string`] 写入 `Pic-Operations.rules[].rule`。
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/460/118934>
+    pub async fn image_target_rec(
+        &self,
+        key: impl Into<String>,
+        opt: ImageTargetRecOptions,
+    ) -> CosResult<CosResponse<ImageTargetRecUploadResult>> {
+        let key = key.into();
+        ensure_non_empty_str(&key, "key")?;
+        opt.validate()?;
+
+        let ops = PicOperations {
+            is_pic_info: opt.is_pic_info,
+            rules: vec![PicOperationRule {
+                bucket: opt.bucket.clone(),
+                fileid: opt.fileid.clone(),
+                rule: opt.rule_string(),
+            }],
+        };
+
+        let url = self.client.make_bucket_url(&key)?;
+        let mut parts = RequestParts::default();
+        parts.insert_query("image_process", "");
+        parts.insert_header("pic-operations", &ops.to_json()?)?;
+
+        let request = CosRequest::builder()
+            .url(url)
+            .method(Method::POST)
+            .headers(parts.headers)
+            .query(parts.query)
+            .build();
+
+        self.client.execute(request).await
+    }
+
     // -----------------------------------------------------------------------
     // 同步识别（返回 XML）
     // -----------------------------------------------------------------------
 
     /// 二维码识别（`ci-process=QRcode`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/116534>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/116534>
+    /// - CI：<https://cloud.tencent.com/document/product/460/37513>
     pub async fn detect_qrcode(
         &self,
         key: impl Into<String>,
@@ -238,7 +329,9 @@ impl<'a> CiService<'a> {
 
     /// 二维码生成（`ci-process=qrcode-generate`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/121107>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/121107>
+    /// - CI：<https://cloud.tencent.com/document/product/460/53491>
     pub async fn generate_qrcode(
         &self,
         opt: GenerateQrcodeOptions,
@@ -250,7 +343,9 @@ impl<'a> CiService<'a> {
 
     /// 图片标签（`ci-process=detect-label`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/117371>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/117371>
+    /// - CI：<https://cloud.tencent.com/document/product/460/39082>
     pub async fn detect_label(
         &self,
         key: impl Into<String>,
@@ -262,7 +357,9 @@ impl<'a> CiService<'a> {
 
     /// 图片质量评分（`ci-process=AssessQuality`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/116450>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/116450>
+    /// - CI：<https://cloud.tencent.com/document/product/460/63228>
     pub async fn assess_quality(
         &self,
         key: impl Into<String>,
@@ -273,7 +370,9 @@ impl<'a> CiService<'a> {
 
     /// 人脸检测（`ci-process=DetectFace`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/115972>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/115972>
+    /// - CI：<https://cloud.tencent.com/document/product/460/63223>
     pub async fn detect_face(
         &self,
         key: impl Into<String>,
@@ -285,7 +384,9 @@ impl<'a> CiService<'a> {
 
     /// 人脸特效（`ci-process=face-effect`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/121109>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/121109>
+    /// - CI：<https://cloud.tencent.com/document/product/460/47197>
     pub async fn face_effect(
         &self,
         key: impl Into<String>,
@@ -298,7 +399,9 @@ impl<'a> CiService<'a> {
 
     /// 人体识别（`ci-process=AIBodyRecognition`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/115967>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/115967>
+    /// - CI：<https://cloud.tencent.com/document/product/460/83196>
     pub async fn ai_body_recognition(
         &self,
         key: impl Into<String>,
@@ -310,7 +413,9 @@ impl<'a> CiService<'a> {
 
     /// 车辆车牌识别（`ci-process=DetectCar`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/121116>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/121116>
+    /// - CI：<https://cloud.tencent.com/document/product/460/63225>
     pub async fn detect_car(
         &self,
         key: impl Into<String>,
@@ -457,7 +562,9 @@ impl<'a> CiService<'a> {
 
     /// 同步 OCR（`ci-process=OCR`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/115974>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/115974>
+    /// - CI：<https://cloud.tencent.com/document/product/460/48638>
     pub async fn ocr(
         &self,
         key: impl Into<String>,
@@ -468,7 +575,9 @@ impl<'a> CiService<'a> {
 
     /// 身份证 OCR（`ci-process=IDCardOCR`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/121112>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/121112>
+    /// - CI：<https://cloud.tencent.com/document/product/460/96767>
     pub async fn id_card_ocr(
         &self,
         key: impl Into<String>,
@@ -480,7 +589,9 @@ impl<'a> CiService<'a> {
 
     /// 卡证字段定位（`ci-process=AILicenseRec`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/121118>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/121118>
+    /// - CI：<https://cloud.tencent.com/document/product/460/117369>
     pub async fn ai_license_rec(
         &self,
         key: impl Into<String>,
@@ -497,7 +608,9 @@ impl<'a> CiService<'a> {
 
     /// 创建 OCR 模板（`POST /template`，Tag=`ImageOCR`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/115978>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/115978>
+    /// - CI：<https://cloud.tencent.com/document/product/460/102056>
     pub async fn create_image_ocr_template(
         &self,
         req: CreateImageOcrTemplateRequest,
@@ -508,7 +621,9 @@ impl<'a> CiService<'a> {
 
     /// 更新 OCR 模板（`PUT /template/{id}`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/115979>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/115979>
+    /// - CI：<https://cloud.tencent.com/document/product/460/102175>
     pub async fn update_image_ocr_template(
         &self,
         template_id: impl Into<String>,
@@ -520,7 +635,9 @@ impl<'a> CiService<'a> {
 
     /// 提交 OCR 异步任务（Tag=`ImageOCR`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/115976>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/115976>
+    /// - CI：<https://cloud.tencent.com/document/product/460/102257>
     pub async fn create_image_ocr_job(
         &self,
         req: CreateImageOcrJobRequest,
@@ -531,7 +648,9 @@ impl<'a> CiService<'a> {
 
     /// 提交卡证识别异步任务（Tag=`ImageLicenseRec`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/121120>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/121120>
+    /// - CI：<https://cloud.tencent.com/document/product/460/106750>
     pub async fn create_image_license_rec_job(
         &self,
         req: CreateImageLicenseRecJobRequest,
@@ -542,7 +661,9 @@ impl<'a> CiService<'a> {
 
     /// 创建视频目标检测模板（`POST /template`，Tag=`VideoTargetRec`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/121130>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/121130>
+    /// - CI：<https://cloud.tencent.com/document/product/460/84736>
     pub async fn create_video_target_rec_template(
         &self,
         req: CreateVideoTargetRecTemplateRequest,
@@ -553,7 +674,9 @@ impl<'a> CiService<'a> {
 
     /// 更新视频目标检测模板（`PUT /template/{id}`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/121131>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/121131>
+    /// - CI：<https://cloud.tencent.com/document/product/460/84760>
     pub async fn update_video_target_rec_template(
         &self,
         template_id: impl Into<String>,
@@ -565,7 +688,9 @@ impl<'a> CiService<'a> {
 
     /// 提交视频目标检测任务（Tag=`VideoTargetRec`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/121128>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/121128>
+    /// - CI：<https://cloud.tencent.com/document/product/460/84801>
     pub async fn create_video_target_rec_job(
         &self,
         req: CreateVideoTargetRecJobRequest,
@@ -576,7 +701,9 @@ impl<'a> CiService<'a> {
 
     /// 提交视频人像抠图任务（Tag=`SegmentVideoBody`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/121133>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/121133>
+    /// - CI：<https://cloud.tencent.com/document/product/460/83973>
     pub async fn create_segment_video_body_job(
         &self,
         req: CreateSegmentVideoBodyJobRequest,

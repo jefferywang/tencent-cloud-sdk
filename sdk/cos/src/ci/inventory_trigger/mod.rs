@@ -1,11 +1,21 @@
 //! 存量触发（Inventory Trigger）任务 API 类型
 //!
 //! 官方文档：
-//! - 独立节点：<https://cloud.tencent.com/document/product/436/113271>
-//! - 工作流：<https://cloud.tencent.com/document/product/436/113272>
-//! - 取消：<https://cloud.tencent.com/document/product/436/113273>
-//! - 查询：<https://cloud.tencent.com/document/product/436/113274>
-//! - 列表：<https://cloud.tencent.com/document/product/436/113275>
+//! - 独立节点：
+//!   - COS：<https://cloud.tencent.com/document/product/436/113271>
+//!   - CI：<https://cloud.tencent.com/document/product/460/80155>
+//! - 工作流：
+//!   - COS：<https://cloud.tencent.com/document/product/436/113272>
+//!   - CI：<https://cloud.tencent.com/document/product/460/76887>
+//! - 取消：
+//!   - COS：<https://cloud.tencent.com/document/product/436/113273>
+//!   - CI：<https://cloud.tencent.com/document/product/460/76892>
+//! - 查询：
+//!   - COS：<https://cloud.tencent.com/document/product/436/113274>
+//!   - CI：<https://cloud.tencent.com/document/product/460/76893>
+//! - 列表：
+//!   - COS：<https://cloud.tencent.com/document/product/436/113275>
+//!   - CI：<https://cloud.tencent.com/document/product/460/76894>
 
 mod api;
 mod types;

@@ -1,11 +1,11 @@
 //! 图片审核 API 类型
 //!
 //! 官方文档：
-//! - 单次审核：<https://cloud.tencent.com/document/product/436/119478>
-//! - 批量审核：<https://cloud.tencent.com/document/product/436/119479>
-//! - 查询任务：<https://cloud.tencent.com/document/product/436/119480>
-//! - 回调内容：<https://cloud.tencent.com/document/product/436/116575>
-//! - 结果反馈：<https://cloud.tencent.com/document/product/436/119481>
+//! - 单次审核：COS <https://cloud.tencent.com/document/product/436/119478> · CI <https://cloud.tencent.com/document/product/460/37318>
+//! - 批量审核：COS <https://cloud.tencent.com/document/product/436/119479> · CI <https://cloud.tencent.com/document/product/460/63594>
+//! - 查询任务：COS <https://cloud.tencent.com/document/product/436/119480> · CI <https://cloud.tencent.com/document/product/460/68905>
+//! - 回调内容：COS <https://cloud.tencent.com/document/product/436/116575> · CI <https://cloud.tencent.com/document/product/460/62383>
+//! - 结果反馈：COS <https://cloud.tencent.com/document/product/436/119481> · CI <https://cloud.tencent.com/document/product/460/75498>
 //!
 //! # 回调结构
 //!

@@ -497,7 +497,8 @@ pub struct VideoAuditingTextLibResult {
 
 /// 视频审核简洁回调（`X-Ci-Content-Version: Simple`，JSON）
 ///
-/// 官方文档：<https://cloud.tencent.com/document/product/436/116553>
+/// - COS：<https://cloud.tencent.com/document/product/436/116553>
+/// - CI：<https://cloud.tencent.com/document/product/460/60766>
 #[derive(Debug, Clone, Default, Deserialize)]
 pub struct VideoAuditingSimpleCallback {
     /// 错误码；仅失败时返回

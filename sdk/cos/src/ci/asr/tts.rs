@@ -1,10 +1,18 @@
-//! 语音合成任务 / 模板 / 回调
+//! 语音合成（Tts）任务 / 模板 / 回调
 //!
 //! 官方文档：
-//! - 提交任务：<https://cloud.tencent.com/document/product/436/120985>
-//! - 任务回调：<https://cloud.tencent.com/document/product/436/120986>
-//! - 创建模板：<https://cloud.tencent.com/document/product/436/120987>
-//! - 更新模板：<https://cloud.tencent.com/document/product/436/120988>
+//! - 提交任务：
+//!   - COS：<https://cloud.tencent.com/document/product/436/120985>
+//!   - CI：<https://cloud.tencent.com/document/product/460/84797>
+//! - 任务回调：
+//!   - COS：<https://cloud.tencent.com/document/product/436/120986>
+//!   - CI：<https://cloud.tencent.com/document/product/460/84958>
+//! - 创建模板：
+//!   - COS：<https://cloud.tencent.com/document/product/436/120987>
+//!   - CI：<https://cloud.tencent.com/document/product/460/84499>
+//! - 更新模板：
+//!   - COS：<https://cloud.tencent.com/document/product/436/120988>
+//!   - CI：<https://cloud.tencent.com/document/product/460/84758>
 
 use bon::Builder;
 
@@ -213,6 +221,10 @@ pub struct DescribeTtsJobResult {
 }
 
 /// 语音合成任务回调
+///
+/// 官方文档：
+/// - COS：<https://cloud.tencent.com/document/product/436/120986>
+/// - CI：<https://cloud.tencent.com/document/product/460/84958>
 #[derive(Debug, Clone, Default, serde::Deserialize)]
 #[serde(rename = "Response")]
 pub struct TtsJobCallback {

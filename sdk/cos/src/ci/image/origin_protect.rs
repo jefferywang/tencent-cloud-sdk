@@ -3,7 +3,7 @@
 //! Host 为 `{bucket}.pic.{region}.myqcloud.com`。开启后需配合样式访问；
 //! 有效后缀：`jpg` / `jpeg` / `png` / `webp` / `bmp` / `gif` / `heif`。
 //!
-//! 官方文档：
+//! 官方文档（CI）：
 //! - 开通：<https://cloud.tencent.com/document/product/460/30121>
 //! - 查询：<https://cloud.tencent.com/document/product/460/30120>
 //! - 关闭：<https://cloud.tencent.com/document/product/460/30122>

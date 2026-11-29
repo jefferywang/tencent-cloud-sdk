@@ -12,7 +12,8 @@ impl<'a> CiService<'a> {
 
     /// 提交音频审核任务
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/119488>
+    /// - COS：<https://cloud.tencent.com/document/product/436/119488>
+    /// - CI：<https://cloud.tencent.com/document/product/460/53395>
     ///
     /// 异步接口；提交后通过 [`describe_audio_auditing_job`](Self::describe_audio_auditing_job)
     /// 或回调获取结果。
@@ -38,7 +39,8 @@ impl<'a> CiService<'a> {
 
     /// 查询音频审核任务结果
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/119489>
+    /// - COS：<https://cloud.tencent.com/document/product/436/119489>
+    /// - CI：<https://cloud.tencent.com/document/product/460/53396>
     pub async fn describe_audio_auditing_job(
         &self,
         job_id: impl Into<String>,

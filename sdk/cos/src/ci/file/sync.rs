@@ -1,8 +1,12 @@
-//! 文件处理同步接口
+//! 文件处理同步接口（哈希 / 压缩包预览）
 //!
 //! 官方文档：
-//! - 哈希值计算：<https://cloud.tencent.com/document/product/436/121027>
-//! - 压缩包预览：<https://cloud.tencent.com/document/product/436/121033>
+//! - 哈希值计算：
+//!   - COS：<https://cloud.tencent.com/document/product/436/121027>
+//!   - CI：<https://cloud.tencent.com/document/product/460/83084>
+//! - 压缩包预览：
+//!   - COS：<https://cloud.tencent.com/document/product/436/121033>
+//!   - CI：<https://cloud.tencent.com/document/product/460/93030>
 
 use bon::Builder;
 use tencent_cloud_cos_derive::CosOptions;

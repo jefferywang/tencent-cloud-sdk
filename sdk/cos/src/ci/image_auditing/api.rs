@@ -12,7 +12,8 @@ impl<'a> CiService<'a> {
 
     /// 图片单次审核
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/119478>
+    /// - COS：<https://cloud.tencent.com/document/product/436/119478>
+    /// - CI：<https://cloud.tencent.com/document/product/460/37318>
     ///
     /// 请求发往 COS Host：`GET /{ObjectKey}?ci-process=sensitive-content-recognition`。
     /// 仅使用 `detect_url` 时对象键可省略。
@@ -42,7 +43,8 @@ impl<'a> CiService<'a> {
 
     /// 图片批量审核
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/119479>
+    /// - COS：<https://cloud.tencent.com/document/product/436/119479>
+    /// - CI：<https://cloud.tencent.com/document/product/460/63594>
     pub async fn audit_images(
         &self,
         req: AuditImagesRequest,
@@ -65,7 +67,8 @@ impl<'a> CiService<'a> {
 
     /// 查询图片审核任务结果
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/119480>
+    /// - COS：<https://cloud.tencent.com/document/product/436/119480>
+    /// - CI：<https://cloud.tencent.com/document/product/460/68905>
     pub async fn describe_image_auditing_job(
         &self,
         job_id: impl Into<String>,
@@ -82,7 +85,8 @@ impl<'a> CiService<'a> {
 
     /// 反馈与预期不符的图片审核结果
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/119481>
+    /// - COS：<https://cloud.tencent.com/document/product/436/119481>
+    /// - CI：<https://cloud.tencent.com/document/product/460/75498>
     ///
     /// 本接口不会直接改写审核结果。
     pub async fn report_image_auditing_bad_case(

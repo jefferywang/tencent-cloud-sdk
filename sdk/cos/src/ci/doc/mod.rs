@@ -1,9 +1,14 @@
 //! 文档处理（开通 / 队列 / 同步预览 / 异步转码 / AIGC 元数据）
 //!
 //! 官方文档索引：
-//! - 开通服务：<https://cloud.tencent.com/document/product/436/121084>
-//! - 文档转码：<https://cloud.tencent.com/document/product/436/121090>
+//! - 开通服务：
+//!   - COS：<https://cloud.tencent.com/document/product/436/121084>
+//!   - CI：<https://cloud.tencent.com/document/product/460/103608>
+//! - 文档转码同步：
+//!   - COS：<https://cloud.tencent.com/document/product/436/121090>
+//!   - CI：<https://cloud.tencent.com/document/product/460/47074>
 //! - 文档转 HTML：<https://cloud.tencent.com/document/product/436/121097>
+//! - 获取文档元数据：<https://cloud.tencent.com/document/product/460/139810>
 
 mod api;
 mod bucket;
@@ -171,6 +176,29 @@ mod tests {
         let cb: DocProcessJobCallback = quick_xml::de::from_str(xml)?;
         assert_eq!(cb.event_name.as_deref(), Some("TaskFinish"));
         assert_eq!(cb.jobs_detail[0].tag.as_deref(), Some("DocProcess"));
+        Ok(())
+    }
+
+    #[test]
+    fn test_describe_doc_info_result_xml() -> Result<()> {
+        let xml = r#"
+        <Response>
+          <DocMetadata>
+            <Format>pdf</Format>
+            <TotalPageCount>12</TotalPageCount>
+            <Size>1048576</Size>
+            <Encrypted>false</Encrypted>
+            <CreationDate>2026-08-15T03:20:00Z</CreationDate>
+            <ModifyDate>2026-08-20T09:41:00Z</ModifyDate>
+          </DocMetadata>
+        </Response>
+        "#;
+        let r: DescribeDocInfoResult = quick_xml::de::from_str(xml)?;
+        let meta = r.doc_metadata.expect("DocMetadata");
+        assert_eq!(meta.format.as_deref(), Some("pdf"));
+        assert_eq!(meta.total_page_count.as_deref(), Some("12"));
+        assert_eq!(meta.size.as_deref(), Some("1048576"));
+        assert_eq!(meta.encrypted.as_deref(), Some("false"));
         Ok(())
     }
 }

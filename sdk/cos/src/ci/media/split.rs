@@ -1,8 +1,8 @@
 //! 视频拆条（SplitVideoParts）任务 / 回调
 //!
 //! 官方文档：
-//! - 提交任务：<https://cloud.tencent.com/document/product/436/115933>
-//! - 任务回调：<https://cloud.tencent.com/document/product/436/121074>
+//! - 提交任务：COS <https://cloud.tencent.com/document/product/436/115933> · CI <https://cloud.tencent.com/document/product/460/90888>
+//! - 任务回调：COS <https://cloud.tencent.com/document/product/436/121074> · CI <https://cloud.tencent.com/document/product/460/94311>
 
 use bon::Builder;
 

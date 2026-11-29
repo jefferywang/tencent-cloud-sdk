@@ -1,15 +1,15 @@
 //! 图片处理（异步）：PicBucket / 模板 / 任务 / 队列
 //!
 //! 官方文档：
-//! - 开通服务：<https://cloud.tencent.com/document/product/436/115291>
-//! - 查询服务：<https://cloud.tencent.com/document/product/436/115292>
-//! - 关闭服务：<https://cloud.tencent.com/document/product/436/115293>
-//! - 查询队列：<https://cloud.tencent.com/document/product/436/115294>
-//! - 更新队列：<https://cloud.tencent.com/document/product/436/115295>
-//! - 提交任务：<https://cloud.tencent.com/document/product/436/119455>
-//! - 任务回调：<https://cloud.tencent.com/document/product/436/119456>
-//! - 创建模板：<https://cloud.tencent.com/document/product/436/119457>
-//! - 更新模板：<https://cloud.tencent.com/document/product/436/119458>
+//! - 开通服务：COS <https://cloud.tencent.com/document/product/436/115291> · CI <https://cloud.tencent.com/document/product/460/95749>
+//! - 查询服务：COS <https://cloud.tencent.com/document/product/436/115292> · CI <https://cloud.tencent.com/document/product/460/95750>
+//! - 关闭服务：COS <https://cloud.tencent.com/document/product/436/115293> · CI <https://cloud.tencent.com/document/product/460/95751>
+//! - 查询队列：COS <https://cloud.tencent.com/document/product/436/115294> · CI <https://cloud.tencent.com/document/product/460/79395>
+//! - 更新队列：COS <https://cloud.tencent.com/document/product/436/115295> · CI <https://cloud.tencent.com/document/product/460/79396>
+//! - 提交任务：COS <https://cloud.tencent.com/document/product/436/119455> · CI <https://cloud.tencent.com/document/product/460/84793>
+//! - 任务回调：COS <https://cloud.tencent.com/document/product/436/119456> · CI <https://cloud.tencent.com/document/product/460/84950>
+//! - 创建模板：COS <https://cloud.tencent.com/document/product/436/119457> · CI <https://cloud.tencent.com/document/product/460/84735>
+//! - 更新模板：COS <https://cloud.tencent.com/document/product/436/119458> · CI <https://cloud.tencent.com/document/product/460/84756>
 
 use bon::Builder;
 use tencent_cloud_cos_derive::CosOptions;
@@ -405,6 +405,10 @@ pub struct PicProcessJobDetailInput {
 }
 
 /// 图片处理任务回调
+///
+/// 官方文档：
+/// - COS：<https://cloud.tencent.com/document/product/436/119456>
+/// - CI：<https://cloud.tencent.com/document/product/460/84950>
 #[derive(Debug, Clone, Default, serde::Deserialize)]
 #[serde(rename = "Response")]
 pub struct PicProcessJobCallback {

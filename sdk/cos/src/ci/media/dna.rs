@@ -1,8 +1,9 @@
 //! 视频 DNA 库查询
 //!
 //! 官方文档：
-//! - 查询 DNA 库：<https://cloud.tencent.com/document/product/436/115313>
-//! - 查询 DNA 库文件：<https://cloud.tencent.com/document/product/436/115312>
+//! - 提交任务：COS <https://cloud.tencent.com/document/product/436/115311> · CI <https://cloud.tencent.com/document/product/460/96115>
+//! - 查询 DNA 库：COS <https://cloud.tencent.com/document/product/436/115313> · CI <https://cloud.tencent.com/document/product/460/96117>
+//! - 查询 DNA 库文件：COS <https://cloud.tencent.com/document/product/436/115312> · CI <https://cloud.tencent.com/document/product/460/96116>
 
 use bon::Builder;
 use tencent_cloud_cos_derive::CosOptions;

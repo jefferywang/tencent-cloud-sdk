@@ -1,9 +1,15 @@
 //! AI 内容识别服务开通 / 查询 / 关闭
 //!
 //! 官方文档：
-//! - 开通：<https://cloud.tencent.com/document/product/436/116674>
-//! - 查询：<https://cloud.tencent.com/document/product/436/116675>
-//! - 关闭：<https://cloud.tencent.com/document/product/436/121105>
+//! - 开通：
+//!   - COS：<https://cloud.tencent.com/document/product/436/116674>
+//!   - CI：<https://cloud.tencent.com/document/product/460/79593>
+//! - 查询：
+//!   - COS：<https://cloud.tencent.com/document/product/436/116675>
+//!   - CI：<https://cloud.tencent.com/document/product/460/79594>
+//! - 关闭：
+//!   - COS：<https://cloud.tencent.com/document/product/436/121105>
+//!   - CI：<https://cloud.tencent.com/document/product/460/95752>
 
 use bon::Builder;
 use tencent_cloud_cos_derive::CosOptions;

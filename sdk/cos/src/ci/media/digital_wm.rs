@@ -1,10 +1,10 @@
 //! 数字水印添加 / 提取（DigitalWatermark / ExtractDigitalWatermark）
 //!
 //! 官方文档：
-//! - 添加任务：<https://cloud.tencent.com/document/product/436/115938>
-//! - 添加回调：<https://cloud.tencent.com/document/product/436/121059>
-//! - 提取任务：<https://cloud.tencent.com/document/product/436/115943>
-//! - 提取回调：<https://cloud.tencent.com/document/product/436/121072>
+//! - 添加任务：COS <https://cloud.tencent.com/document/product/436/115938> · CI <https://cloud.tencent.com/document/product/460/84785>
+//! - 添加回调：COS <https://cloud.tencent.com/document/product/436/121059> · CI <https://cloud.tencent.com/document/product/460/84820>
+//! - 提取任务：COS <https://cloud.tencent.com/document/product/436/115943> · CI <https://cloud.tencent.com/document/product/460/84786>
+//! - 提取回调：COS <https://cloud.tencent.com/document/product/436/121072> · CI <https://cloud.tencent.com/document/product/460/84821>
 
 use bon::Builder;
 

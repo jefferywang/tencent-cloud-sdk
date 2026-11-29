@@ -16,7 +16,9 @@ impl<'a> CiService<'a> {
 
     /// 开通文件处理服务（`POST /file_bucket`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/121021>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/121021>
+    /// - CI：<https://cloud.tencent.com/document/product/460/86377>
     pub async fn create_file_bucket(&self) -> CosResult<CosResponse<CreateFileBucketResult>> {
         let url = self.client.make_ci_url("file_bucket")?;
         let request = self.client.simple_request(url, Method::POST);
@@ -25,7 +27,9 @@ impl<'a> CiService<'a> {
 
     /// 查询文件处理服务（`GET /file_bucket`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/121022>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/121022>
+    /// - CI：<https://cloud.tencent.com/document/product/460/95747>
     pub async fn describe_file_buckets(
         &self,
         opt: Option<DescribeFileBucketsOptions>,
@@ -43,7 +47,9 @@ impl<'a> CiService<'a> {
 
     /// 关闭文件处理服务（`DELETE /file_bucket`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/121023>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/121023>
+    /// - CI：<https://cloud.tencent.com/document/product/460/95748>
     pub async fn delete_file_bucket(&self) -> CosResult<CosResponse<DeleteFileBucketResult>> {
         let url = self.client.make_ci_url("file_bucket")?;
         let request = self.client.simple_request(url, Method::DELETE);
@@ -52,7 +58,9 @@ impl<'a> CiService<'a> {
 
     /// 查询文件处理队列（`GET /file_queue`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/121024>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/121024>
+    /// - CI：<https://cloud.tencent.com/document/product/460/86421>
     pub async fn describe_file_queues(
         &self,
         opt: Option<DescribeFileQueuesOptions>,
@@ -70,7 +78,9 @@ impl<'a> CiService<'a> {
 
     /// 更新文件处理队列（`PUT /file_queue/{queueId}`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/121025>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/121025>
+    /// - CI：<https://cloud.tencent.com/document/product/460/86420>
     pub async fn update_file_queue(
         &self,
         queue_id: impl Into<String>,
@@ -99,7 +109,9 @@ impl<'a> CiService<'a> {
 
     /// 哈希值计算同步请求（`ci-process=filehash`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/121027>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/121027>
+    /// - CI：<https://cloud.tencent.com/document/product/460/83084>
     pub async fn describe_file_hash(
         &self,
         key: impl Into<String>,
@@ -122,7 +134,9 @@ impl<'a> CiService<'a> {
 
     /// 压缩包预览（`ci-process=zippreview`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/121033>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/121033>
+    /// - CI：<https://cloud.tencent.com/document/product/460/93030>
     pub async fn zip_preview(
         &self,
         key: impl Into<String>,
@@ -148,7 +162,9 @@ impl<'a> CiService<'a> {
 
     /// 提交哈希值计算任务（Tag=`FileHashCode`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/121028>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/121028>
+    /// - CI：<https://cloud.tencent.com/document/product/460/83085>
     pub async fn create_file_hash_code_job(
         &self,
         req: CreateFileHashCodeJobRequest,
@@ -159,7 +175,9 @@ impl<'a> CiService<'a> {
 
     /// 提交文件解压任务（Tag=`FileUncompress`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/116003>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/116003>
+    /// - CI：<https://cloud.tencent.com/document/product/460/83087>
     pub async fn create_file_uncompress_job(
         &self,
         req: CreateFileUncompressJobRequest,
@@ -170,7 +188,9 @@ impl<'a> CiService<'a> {
 
     /// 提交多文件打包压缩任务（Tag=`FileCompress`）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/121031>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/121031>
+    /// - CI：<https://cloud.tencent.com/document/product/460/83091>
     pub async fn create_file_compress_job(
         &self,
         req: CreateFileCompressJobRequest,
@@ -186,9 +206,9 @@ impl<'a> CiService<'a> {
     /// [`describe_file_hash_code_job`](Self::describe_file_hash_code_job)。
     ///
     /// 官方文档：
-    /// - <https://cloud.tencent.com/document/product/436/121029>
-    /// - <https://cloud.tencent.com/document/product/436/116004>
-    /// - <https://cloud.tencent.com/document/product/436/121032>
+    /// - 查询哈希：COS <https://cloud.tencent.com/document/product/436/121029> · CI <https://cloud.tencent.com/document/product/460/83086>
+    /// - 查询解压：COS <https://cloud.tencent.com/document/product/436/116004> · CI <https://cloud.tencent.com/document/product/460/83088>
+    /// - 查询打包：COS <https://cloud.tencent.com/document/product/436/121032> · CI <https://cloud.tencent.com/document/product/460/83092>
     pub async fn describe_file_process_job(
         &self,
         job_ids: impl Into<String>,

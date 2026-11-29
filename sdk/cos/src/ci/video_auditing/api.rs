@@ -14,7 +14,8 @@ impl<'a> CiService<'a> {
 
     /// 提交视频审核任务
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/119485>
+    /// - COS：<https://cloud.tencent.com/document/product/436/119485>
+    /// - CI：<https://cloud.tencent.com/document/product/460/46427>
     ///
     /// 异步接口；提交后通过 [`describe_video_auditing_job`](Self::describe_video_auditing_job)
     /// 或回调获取结果。
@@ -40,7 +41,8 @@ impl<'a> CiService<'a> {
 
     /// 查询视频审核任务结果
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/119486>
+    /// - COS：<https://cloud.tencent.com/document/product/436/119486>
+    /// - CI：<https://cloud.tencent.com/document/product/460/46926>
     ///
     /// `job_id` 支持逗号分隔传入多个任务 ID，最多 10 个。
     pub async fn describe_video_auditing_job(

@@ -1,8 +1,12 @@
 //! 视频人像抠图（SegmentVideoBody）任务 / 回调
 //!
 //! 官方文档：
-//! - 提交任务：<https://cloud.tencent.com/document/product/436/121133>
-//! - 任务回调：<https://cloud.tencent.com/document/product/436/121134>
+//! - 提交任务：
+//!   - COS：<https://cloud.tencent.com/document/product/436/121133>
+//!   - CI：<https://cloud.tencent.com/document/product/460/83973>
+//! - 任务回调：
+//!   - COS：<https://cloud.tencent.com/document/product/436/121134>
+//!   - CI：<https://cloud.tencent.com/document/product/460/84954>
 
 use bon::Builder;
 
@@ -261,6 +265,10 @@ pub struct DescribeSegmentVideoBodyJobResult {
 }
 
 /// 任务回调
+///
+/// 官方文档：
+/// - COS：<https://cloud.tencent.com/document/product/436/121134>
+/// - CI：<https://cloud.tencent.com/document/product/460/84954>
 #[derive(Debug, Clone, Default, serde::Deserialize)]
 #[serde(rename = "Response")]
 pub struct SegmentVideoBodyJobCallback {

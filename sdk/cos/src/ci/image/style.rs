@@ -1,9 +1,9 @@
 //! 图片样式（Style）管理
 //!
 //! 官方文档：
-//! - 增加：<https://cloud.tencent.com/document/product/436/119416>
-//! - 查询：<https://cloud.tencent.com/document/product/436/119417>
-//! - 删除：<https://cloud.tencent.com/document/product/436/119418>
+//! - 增加：COS <https://cloud.tencent.com/document/product/436/119416> · CI <https://cloud.tencent.com/document/product/460/30118>
+//! - 查询：COS <https://cloud.tencent.com/document/product/436/119417> · CI <https://cloud.tencent.com/document/product/460/30117>
+//! - 删除：COS <https://cloud.tencent.com/document/product/436/119418> · CI <https://cloud.tencent.com/document/product/460/30119>
 
 use crate::FromHttpResponse;
 use bon::Builder;

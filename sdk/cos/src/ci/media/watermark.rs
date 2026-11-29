@@ -1,10 +1,10 @@
 //! 视频明水印（Watermark）任务 / 模板 / 回调
 //!
 //! 官方文档：
-//! - 提交任务：<https://cloud.tencent.com/document/product/436/115919>
-//! - 任务回调：<https://cloud.tencent.com/document/product/436/121046>
-//! - 创建模板：<https://cloud.tencent.com/document/product/436/115921>
-//! - 更新模板：<https://cloud.tencent.com/document/product/436/121047>
+//! - 提交任务：COS <https://cloud.tencent.com/document/product/436/115919> · CI <https://cloud.tencent.com/document/product/460/84781>
+//! - 任务回调：COS <https://cloud.tencent.com/document/product/436/121046> · CI <https://cloud.tencent.com/document/product/460/84816>
+//! - 创建模板：COS <https://cloud.tencent.com/document/product/436/115921> · CI <https://cloud.tencent.com/document/product/460/84725>
+//! - 更新模板：COS <https://cloud.tencent.com/document/product/436/121047> · CI <https://cloud.tencent.com/document/product/460/84748>
 
 use bon::Builder;
 

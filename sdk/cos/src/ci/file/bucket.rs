@@ -1,9 +1,15 @@
 //! 文件处理服务开通 / 查询 / 关闭
 //!
 //! 官方文档：
-//! - 开通：<https://cloud.tencent.com/document/product/436/121021>
-//! - 查询：<https://cloud.tencent.com/document/product/436/121022>
-//! - 关闭：<https://cloud.tencent.com/document/product/436/121023>
+//! - 开通：
+//!   - COS：<https://cloud.tencent.com/document/product/436/121021>
+//!   - CI：<https://cloud.tencent.com/document/product/460/86377>
+//! - 查询：
+//!   - COS：<https://cloud.tencent.com/document/product/436/121022>
+//!   - CI：<https://cloud.tencent.com/document/product/460/95747>
+//! - 关闭：
+//!   - COS：<https://cloud.tencent.com/document/product/436/121023>
+//!   - CI：<https://cloud.tencent.com/document/product/460/95748>
 
 use bon::Builder;
 use tencent_cloud_cos_derive::CosOptions;

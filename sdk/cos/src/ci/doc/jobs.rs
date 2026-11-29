@@ -1,10 +1,18 @@
-//! 文档转码 / AIGC 元数据异步任务
+//! 文档转码异步任务 / AIGC 标识
 //!
 //! 官方文档：
-//! - 提交转码：<https://cloud.tencent.com/document/product/436/121092>
-//! - 查询任务：<https://cloud.tencent.com/document/product/436/121093>
-//! - 拉取任务：<https://cloud.tencent.com/document/product/436/121094>
-//! - 添加 AIGC 标识：<https://cloud.tencent.com/document/product/436/124904>
+//! - 提交转码：
+//!   - COS：<https://cloud.tencent.com/document/product/436/121092>
+//!   - CI：<https://cloud.tencent.com/document/product/460/46942>
+//! - 查询任务：
+//!   - COS：<https://cloud.tencent.com/document/product/436/121093>
+//!   - CI：<https://cloud.tencent.com/document/product/460/46943>
+//! - 拉取任务：
+//!   - COS：<https://cloud.tencent.com/document/product/436/121094>
+//!   - CI：<https://cloud.tencent.com/document/product/460/46944>
+//! - 添加 AIGC 标识：
+//!   - COS：<https://cloud.tencent.com/document/product/436/124904>
+//!   - CI：<https://cloud.tencent.com/document/product/460/123076>
 
 use bon::Builder;
 use tencent_cloud_cos_derive::CosOptions;

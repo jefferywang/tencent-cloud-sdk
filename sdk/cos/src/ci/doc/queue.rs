@@ -1,8 +1,12 @@
 //! 文档转码队列
 //!
 //! 官方文档：
-//! - 查询：<https://cloud.tencent.com/document/product/436/121087>
-//! - 更新：<https://cloud.tencent.com/document/product/436/121088>
+//! - 查询：
+//!   - COS：<https://cloud.tencent.com/document/product/436/121087>
+//!   - CI：<https://cloud.tencent.com/document/product/460/46946>
+//! - 更新：
+//!   - COS：<https://cloud.tencent.com/document/product/436/121088>
+//!   - CI：<https://cloud.tencent.com/document/product/460/46947>
 
 use bon::Builder;
 use tencent_cloud_cos_derive::CosOptions;

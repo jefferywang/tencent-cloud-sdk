@@ -1,6 +1,8 @@
 //! 转封装 / 分段异步任务（Segment）
 //!
-//! 官方文档：<https://cloud.tencent.com/document/product/436/120954>
+//! 官方文档：
+//! - 提交任务：COS <https://cloud.tencent.com/document/product/436/120954> · CI <https://cloud.tencent.com/document/product/460/84789>
+//! - 任务回调：CI <https://cloud.tencent.com/document/product/460/84946>
 
 use bon::Builder;
 

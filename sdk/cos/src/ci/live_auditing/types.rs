@@ -462,7 +462,8 @@ pub struct LiveAuditingTextLibResult {
 
 /// 直播审核简洁回调（`X-Ci-Content-Version: Simple`，JSON）
 ///
-/// 官方文档：<https://cloud.tencent.com/document/product/436/116574>
+/// - COS：<https://cloud.tencent.com/document/product/436/116574>
+/// - CI：<https://cloud.tencent.com/document/product/460/76266>
 #[derive(Debug, Clone, Default, Deserialize)]
 pub struct LiveAuditingSimpleCallback {
     /// 错误码；仅失败时返回

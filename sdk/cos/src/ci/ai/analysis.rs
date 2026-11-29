@@ -1,8 +1,12 @@
 //! 多模态图片 / 视频分析
 //!
 //! 官方文档：
-//! - 图片分析：<https://cloud.tencent.com/document/product/436/138401>
-//! - 视频分析：<https://cloud.tencent.com/document/product/436/138402>
+//! - 图片分析：
+//!   - COS：<https://cloud.tencent.com/document/product/436/138401>
+//!   - CI：<https://cloud.tencent.com/document/product/460/134575>
+//! - 视频分析：
+//!   - COS：<https://cloud.tencent.com/document/product/436/138402>
+//!   - CI：<https://cloud.tencent.com/document/product/460/136880>
 
 use bon::Builder;
 

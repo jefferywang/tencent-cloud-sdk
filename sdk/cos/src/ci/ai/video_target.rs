@@ -1,10 +1,18 @@
 //! 视频目标检测（VideoTargetRec）任务 / 模板 / 回调
 //!
 //! 官方文档：
-//! - 提交任务：<https://cloud.tencent.com/document/product/436/121128>
-//! - 任务回调：<https://cloud.tencent.com/document/product/436/121129>
-//! - 创建模板：<https://cloud.tencent.com/document/product/436/121130>
-//! - 更新模板：<https://cloud.tencent.com/document/product/436/121131>
+//! - 提交任务：
+//!   - COS：<https://cloud.tencent.com/document/product/436/121128>
+//!   - CI：<https://cloud.tencent.com/document/product/460/84801>
+//! - 任务回调：
+//!   - COS：<https://cloud.tencent.com/document/product/436/121129>
+//!   - CI：<https://cloud.tencent.com/document/product/460/84953>
+//! - 创建模板：
+//!   - COS：<https://cloud.tencent.com/document/product/436/121130>
+//!   - CI：<https://cloud.tencent.com/document/product/460/84736>
+//! - 更新模板：
+//!   - COS：<https://cloud.tencent.com/document/product/436/121131>
+//!   - CI：<https://cloud.tencent.com/document/product/460/84760>
 
 use bon::Builder;
 
@@ -350,6 +358,10 @@ pub struct DescribeVideoTargetRecJobResult {
 }
 
 /// 任务回调
+///
+/// 官方文档：
+/// - COS：<https://cloud.tencent.com/document/product/436/121129>
+/// - CI：<https://cloud.tencent.com/document/product/460/84953>
 #[derive(Debug, Clone, Default, serde::Deserialize)]
 #[serde(rename = "Response")]
 pub struct VideoTargetRecJobCallback {

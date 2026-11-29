@@ -365,7 +365,8 @@ pub struct DocumentAuditingImageLibResult {
 
 /// 文档审核回调（JSON，`EventName` 为 `ReviewDocument`）
 ///
-/// 官方文档：<https://cloud.tencent.com/document/product/436/116558>
+/// - COS：<https://cloud.tencent.com/document/product/436/116558>
+/// - CI：<https://cloud.tencent.com/document/product/460/62385>
 #[derive(Debug, Clone, Default, Deserialize)]
 pub struct DocumentAuditingCallback {
     /// 回调事件名

@@ -1,16 +1,21 @@
 //! 图片 / 文字 / 盲水印规则构造
 //!
 //! 官方文档：
-//! - 图片水印：<https://cloud.tencent.com/document/product/436/119424>
-//! - 文字水印：<https://cloud.tencent.com/document/product/436/119425>
-//! - 盲水印：<https://cloud.tencent.com/document/product/436/115949>
-//! - 管道：<https://cloud.tencent.com/document/product/436/119428>
+//! - 图片水印：COS <https://cloud.tencent.com/document/product/436/119424> · CI <https://cloud.tencent.com/document/product/460/6930>
+//! - 文字水印：COS <https://cloud.tencent.com/document/product/436/119425> · CI <https://cloud.tencent.com/document/product/460/6951>
+//! - 盲水印：COS <https://cloud.tencent.com/document/product/436/115949> · CI <https://cloud.tencent.com/document/product/460/19017>
+//! - 管道：COS <https://cloud.tencent.com/document/product/436/119428> · CI <https://cloud.tencent.com/document/product/460/15293>
+//! - 极智压缩（API）：COS <https://cloud.tencent.com/document/product/436/113323> · CI <https://cloud.tencent.com/document/product/460/94856>
 
 use std::fmt;
 
 use crate::url_safe_base64;
 
 /// 将多条处理规则用 `|` 管道拼接（最多 10 层）
+///
+/// 官方文档：
+/// - COS：<https://cloud.tencent.com/document/product/436/119428>
+/// - CI：<https://cloud.tencent.com/document/product/460/15293>
 pub fn pipe_rules(rules: impl IntoIterator<Item = impl AsRef<str>>) -> String {
     rules
         .into_iter()
@@ -22,12 +27,18 @@ pub fn pipe_rules(rules: impl IntoIterator<Item = impl AsRef<str>>) -> String {
 
 /// 极智压缩规则（固定 `imageSlim`）
 ///
-/// 官方文档：<https://cloud.tencent.com/document/product/436/113323>
+/// 官方文档：
+/// - COS：<https://cloud.tencent.com/document/product/436/113323>
+/// - CI：<https://cloud.tencent.com/document/product/460/94856>
 pub fn image_slim_rule() -> &'static str {
     "imageSlim"
 }
 
 /// 图片水印 `watermark/1/...`
+///
+/// 官方文档：
+/// - COS：<https://cloud.tencent.com/document/product/436/119424>
+/// - CI：<https://cloud.tencent.com/document/product/460/6930>
 #[derive(Debug, Clone, Default)]
 pub struct ImageWatermark {
     ops: Vec<String>,
@@ -121,6 +132,10 @@ impl fmt::Display for ImageWatermark {
 }
 
 /// 文字水印 `watermark/2/...`
+///
+/// 官方文档：
+/// - COS：<https://cloud.tencent.com/document/product/436/119425>
+/// - CI：<https://cloud.tencent.com/document/product/460/6951>
 #[derive(Debug, Clone)]
 pub struct TextWatermark {
     ops: Vec<String>,
@@ -225,6 +240,10 @@ impl fmt::Display for TextWatermark {
 }
 
 /// 添加盲水印 `watermark/3/...`
+///
+/// 官方文档：
+/// - COS：<https://cloud.tencent.com/document/product/436/115949>
+/// - CI：<https://cloud.tencent.com/document/product/460/19017>
 #[derive(Debug, Clone)]
 pub struct BlindWatermark {
     ops: Vec<String>,
@@ -275,6 +294,10 @@ impl fmt::Display for BlindWatermark {
 }
 
 /// 提取盲水印 `watermark/4/...`
+///
+/// 官方文档：
+/// - COS：<https://cloud.tencent.com/document/product/436/115949>
+/// - CI：<https://cloud.tencent.com/document/product/460/19017>
 #[derive(Debug, Clone)]
 pub struct ExtractBlindWatermark {
     ops: Vec<String>,

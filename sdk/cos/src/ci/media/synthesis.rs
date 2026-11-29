@@ -1,8 +1,8 @@
 //! 视频合成（VideoSynthesis）任务 / 回调
 //!
 //! 官方文档：
-//! - 提交任务：<https://cloud.tencent.com/document/product/436/115924>
-//! - 任务回调：<https://cloud.tencent.com/document/product/436/121080>
+//! - 提交任务：COS <https://cloud.tencent.com/document/product/436/115924> · CI <https://cloud.tencent.com/document/product/460/96717>
+//! - 任务回调：COS <https://cloud.tencent.com/document/product/436/121080> · CI <https://cloud.tencent.com/document/product/460/96832>
 
 use bon::Builder;
 

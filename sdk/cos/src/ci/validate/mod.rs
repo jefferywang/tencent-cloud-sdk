@@ -13,6 +13,7 @@ mod inventory;
 mod live;
 mod media;
 mod media_template;
+mod metainsight;
 mod text;
 mod video;
 mod virus;
@@ -26,11 +27,12 @@ mod tests {
     use super::*;
     use crate::Validate;
     use crate::ci::{
-        AuditImageOptions, CreateInventoryTriggerJobRequest, CreateMediaWorkflowRequest,
-        CreateVirusJobConf, CreateVirusJobInput, CreateVirusJobRequest, DescribeMediaJobsOptions,
-        InventoryTriggerInput, InventoryTriggerJobParam, InventoryTriggerOperation, MediaWorkflow,
-        MediaWorkflowNode, MediaWorkflowNodeInput, MediaWorkflowTopology,
-        ReportImageAuditingBadCaseRequest, XmlNameMap,
+        AuditImageOptions, CreateDatasetRequest, CreateInventoryTriggerJobRequest,
+        CreateMediaWorkflowRequest, CreateVirusJobConf, CreateVirusJobInput, CreateVirusJobRequest,
+        DatasetSearchImageRequest, DescribeMediaJobsOptions, InventoryTriggerInput,
+        InventoryTriggerJobParam, InventoryTriggerOperation, MediaWorkflow, MediaWorkflowNode,
+        MediaWorkflowNodeInput, MediaWorkflowTopology, ReportImageAuditingBadCaseRequest,
+        XmlNameMap,
     };
 
     #[test]
@@ -57,6 +59,36 @@ mod tests {
             .conf(CreateVirusJobConf::virus())
             .build();
         assert!(neither.validate().is_err());
+    }
+
+    #[test]
+    fn test_create_dataset_validate() {
+        let ok = CreateDatasetRequest::builder()
+            .dataset_name("test-1")
+            .build();
+        assert!(ok.validate().is_ok());
+        let bad = CreateDatasetRequest::builder().dataset_name("Test").build();
+        assert!(bad.validate().is_err());
+    }
+
+    #[test]
+    fn test_dataset_search_image_validate() {
+        let pic = DatasetSearchImageRequest::builder()
+            .dataset_name("img-1")
+            .uri("cos://b/q.jpg")
+            .build();
+        assert!(pic.validate().is_ok());
+        let text = DatasetSearchImageRequest::builder()
+            .dataset_name("img-1")
+            .mode("text")
+            .text("一棵大树")
+            .build();
+        assert!(text.validate().is_ok());
+        let missing_uri = DatasetSearchImageRequest::builder()
+            .dataset_name("img-1")
+            .mode("pic")
+            .build();
+        assert!(missing_uri.validate().is_err());
     }
 
     #[test]
@@ -561,6 +593,45 @@ mod tests {
     }
 
     #[test]
+    fn test_create_media_stream_extract_job_validate() {
+        use crate::ci::{
+            CreateMediaStreamExtractJobRequest, MediaProcessJobInput, MediaStreamExtractItem,
+            MediaStreamExtractOperation, MediaStreamExtractOutput,
+        };
+
+        let bad = CreateMediaStreamExtractJobRequest {
+            tag: "StreamExtract".into(),
+            input: MediaProcessJobInput {
+                object: "a.mp4".into(),
+            },
+            operation: MediaStreamExtractOperation::default(),
+            ..Default::default()
+        };
+        assert!(bad.validate().is_err());
+
+        let ok = CreateMediaStreamExtractJobRequest {
+            tag: "StreamExtract".into(),
+            input: MediaProcessJobInput {
+                object: "a.mp4".into(),
+            },
+            operation: MediaStreamExtractOperation {
+                output: MediaStreamExtractOutput {
+                    region: Some("ap-chongqing".into()),
+                    bucket_id: Some("b-125".into()),
+                    stream_extract: vec![MediaStreamExtractItem {
+                        index: "0".into(),
+                        object: "out0.mp4".into(),
+                    }],
+                    ..Default::default()
+                },
+                ..Default::default()
+            },
+            ..Default::default()
+        };
+        assert!(ok.validate().is_ok());
+    }
+
+    #[test]
     fn test_create_media_transcode_template_validate() {
         use crate::ci::CreateMediaTranscodeTemplateRequest;
 
@@ -631,6 +702,35 @@ mod tests {
             .is_ok()
         );
         assert!(FaceEffectOptions::default().validate().is_err());
+        assert!(
+            crate::ci::AiFaceBeautyOptions {
+                strength: Some(0.5),
+                ..Default::default()
+            }
+            .validate()
+            .is_ok()
+        );
+        assert!(
+            crate::ci::AiFaceBeautyOptions {
+                strength: Some(1.5),
+                ..Default::default()
+            }
+            .validate()
+            .is_err()
+        );
+        assert!(
+            crate::ci::ImageTargetRecOptions {
+                fileid: "out.jpg".into(),
+                ..Default::default()
+            }
+            .validate()
+            .is_ok()
+        );
+        assert!(
+            crate::ci::ImageTargetRecOptions::default()
+                .validate()
+                .is_err()
+        );
         assert!(
             AiLicenseRecOptions {
                 card_type: "IDCard".into(),

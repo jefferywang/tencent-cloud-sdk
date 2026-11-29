@@ -1,12 +1,24 @@
 //! 文件处理异步任务（哈希 / 解压 / 打包）
 //!
 //! 官方文档：
-//! - 哈希任务：<https://cloud.tencent.com/document/product/436/121028>
-//! - 查询哈希：<https://cloud.tencent.com/document/product/436/121029>
-//! - 解压任务：<https://cloud.tencent.com/document/product/436/116003>
-//! - 查询解压：<https://cloud.tencent.com/document/product/436/116004>
-//! - 打包任务：<https://cloud.tencent.com/document/product/436/121031>
-//! - 查询打包：<https://cloud.tencent.com/document/product/436/121032>
+//! - 哈希任务：
+//!   - COS：<https://cloud.tencent.com/document/product/436/121028>
+//!   - CI：<https://cloud.tencent.com/document/product/460/83085>
+//! - 查询哈希：
+//!   - COS：<https://cloud.tencent.com/document/product/436/121029>
+//!   - CI：<https://cloud.tencent.com/document/product/460/83086>
+//! - 解压任务：
+//!   - COS：<https://cloud.tencent.com/document/product/436/116003>
+//!   - CI：<https://cloud.tencent.com/document/product/460/83087>
+//! - 查询解压：
+//!   - COS：<https://cloud.tencent.com/document/product/436/116004>
+//!   - CI：<https://cloud.tencent.com/document/product/460/83088>
+//! - 打包任务：
+//!   - COS：<https://cloud.tencent.com/document/product/436/121031>
+//!   - CI：<https://cloud.tencent.com/document/product/460/83091>
+//! - 查询打包：
+//!   - COS：<https://cloud.tencent.com/document/product/436/121032>
+//!   - CI：<https://cloud.tencent.com/document/product/460/83092>
 
 use bon::Builder;
 

@@ -1,10 +1,10 @@
 //! 视频转动图（Animation）任务 / 模板 / 回调
 //!
 //! 官方文档：
-//! - 提交任务：<https://cloud.tencent.com/document/product/436/116104>
-//! - 任务回调：<https://cloud.tencent.com/document/product/436/121056>
-//! - 创建模板：<https://cloud.tencent.com/document/product/436/121057>
-//! - 更新模板：<https://cloud.tencent.com/document/product/436/115923>
+//! - 提交任务：COS <https://cloud.tencent.com/document/product/436/116104> · CI <https://cloud.tencent.com/document/product/460/84784>
+//! - 任务回调：COS <https://cloud.tencent.com/document/product/436/121056> · CI <https://cloud.tencent.com/document/product/460/84819>
+//! - 创建模板：COS <https://cloud.tencent.com/document/product/436/121057> · CI <https://cloud.tencent.com/document/product/460/84729>
+//! - 更新模板：COS <https://cloud.tencent.com/document/product/436/115923> · CI <https://cloud.tencent.com/document/product/460/84751>
 
 use bon::Builder;
 

@@ -1,11 +1,11 @@
 //! 文本审核 API 类型
 //!
 //! 官方文档：
-//! - 同步审核：<https://cloud.tencent.com/document/product/436/121170>
-//! - 提交任务：<https://cloud.tencent.com/document/product/436/121171>
-//! - 查询任务：<https://cloud.tencent.com/document/product/436/121172>
-//! - 回调内容：<https://cloud.tencent.com/document/product/436/116557>
-//! - 结果反馈：<https://cloud.tencent.com/document/product/436/121173>
+//! - 同步审核：COS <https://cloud.tencent.com/document/product/436/121170> · CI <https://cloud.tencent.com/document/product/460/56285>
+//! - 提交任务：COS <https://cloud.tencent.com/document/product/436/121171> · CI <https://cloud.tencent.com/document/product/460/88135>
+//! - 查询任务：COS <https://cloud.tencent.com/document/product/436/121172> · CI <https://cloud.tencent.com/document/product/460/56284>
+//! - 回调内容：COS <https://cloud.tencent.com/document/product/436/116557> · CI <https://cloud.tencent.com/document/product/460/62384>
+//! - 结果反馈：COS <https://cloud.tencent.com/document/product/436/121173> · CI <https://cloud.tencent.com/document/product/460/75497>
 //!
 //! # 回调结构
 //!

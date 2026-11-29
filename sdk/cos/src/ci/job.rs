@@ -1,9 +1,15 @@
 //! 媒体任务查询 / 取消 API 类型
 //!
 //! 官方文档：
-//! - 取消：<https://cloud.tencent.com/document/product/436/120620>
-//! - 查询指定任务：<https://cloud.tencent.com/document/product/436/120621>
-//! - 任务列表：<https://cloud.tencent.com/document/product/436/120622>
+//! - 取消：
+//!   - COS：<https://cloud.tencent.com/document/product/436/120620>
+//!   - CI：<https://cloud.tencent.com/document/product/460/84803>
+//! - 查询指定任务：
+//!   - COS：<https://cloud.tencent.com/document/product/436/120621>
+//!   - CI：<https://cloud.tencent.com/document/product/460/84765>
+//! - 任务列表：
+//!   - COS：<https://cloud.tencent.com/document/product/436/120622>
+//!   - CI：<https://cloud.tencent.com/document/product/460/84766>
 
 use super::CiService;
 use super::shared::{CallBackMqConfig, CiMediaOutput};
@@ -231,7 +237,9 @@ impl<'a> CiService<'a> {
 
     /// 取消媒体任务（仅未执行任务可取消；最多 10 个 ID，逗号分隔）
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/120620>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/120620>
+    /// - CI：<https://cloud.tencent.com/document/product/460/84803>
     pub async fn cancel_media_job(&self, job_ids: impl Into<String>) -> CosResult<CosResponse<()>> {
         let job_ids = job_ids.into();
         ensure_non_empty_str(&job_ids, "job_ids")?;
@@ -255,7 +263,9 @@ impl<'a> CiService<'a> {
     /// [`describe_media_transcode_job`](Self::describe_media_transcode_job) /
     /// [`describe_voice_separate_job`](Self::describe_voice_separate_job)。
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/120621>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/120621>
+    /// - CI：<https://cloud.tencent.com/document/product/460/84765>
     pub async fn describe_media_job(
         &self,
         job_ids: impl Into<String>,
@@ -280,7 +290,9 @@ impl<'a> CiService<'a> {
 
     /// 获取符合条件的媒体任务列表
     ///
-    /// 官方文档：<https://cloud.tencent.com/document/product/436/120622>
+    /// 官方文档：
+    /// - COS：<https://cloud.tencent.com/document/product/436/120622>
+    /// - CI：<https://cloud.tencent.com/document/product/460/84766>
     pub async fn describe_media_jobs(
         &self,
         opt: DescribeMediaJobsOptions,

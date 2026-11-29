@@ -1,10 +1,10 @@
 //! 音视频拼接（Concat）任务 / 模板 / 回调
 //!
 //! 官方文档：
-//! - 提交任务：<https://cloud.tencent.com/document/product/436/120959>
-//! - 任务回调：<https://cloud.tencent.com/document/product/436/120960>
-//! - 创建模板：<https://cloud.tencent.com/document/product/436/120961>
-//! - 更新模板：<https://cloud.tencent.com/document/product/436/120962>
+//! - 提交任务：COS <https://cloud.tencent.com/document/product/436/120959> · CI <https://cloud.tencent.com/document/product/460/84788>
+//! - 任务回调：COS <https://cloud.tencent.com/document/product/436/120960> · CI <https://cloud.tencent.com/document/product/460/84945>
+//! - 创建模板：COS <https://cloud.tencent.com/document/product/436/120961> · CI <https://cloud.tencent.com/document/product/460/84730>
+//! - 更新模板：COS <https://cloud.tencent.com/document/product/436/120962> · CI <https://cloud.tencent.com/document/product/460/84752>
 
 use bon::Builder;
 
