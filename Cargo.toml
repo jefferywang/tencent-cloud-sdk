@@ -12,6 +12,7 @@ members = [
 ]
 
 [workspace.package]
+version = "0.1.0"
 authors = ["jefferywang <admin@wangjunfeng.com>"]
 edition = "2024"
 license = "MIT"
@@ -66,7 +67,8 @@ tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 url = "2.5.9"
 urlencoding = "2.1"
 wiremock = "0.6"
-# path 供本地联调；version 供 `cargo publish`（发布包会去掉 path，改从 crates.io 解析）
+# path 供本地联调；version 须与上方 [workspace.package].version 保持一致
+# （[workspace.dependencies] 不支持 version.workspace；发布包会去掉 path）
 tencent-cloud-common = { version = "0.1.0", path = "./sdk/common" }
 tencent-cloud-cam = { version = "0.1.0", path = "./sdk/cam" }
 tencent-cloud-cos-derive = { version = "0.1.0", path = "./sdk/cos-derive" }
