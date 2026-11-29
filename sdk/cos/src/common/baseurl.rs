@@ -74,6 +74,21 @@ pub(crate) fn cos_fetch_domain(scheme: &str, region: &Region) -> Url {
         .expect("cos fetch domain must be a valid URL")
 }
 
+/// 构建向量存储账号级域名：`{scheme}://vectors.{region}.coslake.com`
+pub(crate) fn cos_vector_domain(scheme: &str, region: &Region) -> Url {
+    Url::parse(&format!("{}://vectors.{}.coslake.com", scheme, region))
+        .expect("cos vector domain must be a valid URL")
+}
+
+/// 构建向量存储桶级域名：`{scheme}://{bucket}.vectors.{region}.coslake.com`
+pub(crate) fn cos_vector_bucket_domain(scheme: &str, bucket: &str, region: &Region) -> Url {
+    Url::parse(&format!(
+        "{}://{}.vectors.{}.coslake.com",
+        scheme, bucket, region
+    ))
+    .expect("cos vector bucket domain must be a valid URL")
+}
+
 const DEFAULT_SERVICE_URL: &str = "https://service.cos.myqcloud.com";
 
 /// COS 基础 URL 配置
@@ -129,6 +144,10 @@ pub struct BaseUrl {
     ///
     /// 官方文档：<https://cloud.tencent.com/document/product/436/53421>
     pub fetch_url: Option<Url>,
+    /// 向量存储账号级基础 URL
+    ///
+    /// 格式: `https://vectors.{region}.coslake.com`
+    pub vector_url: Option<Url>,
 }
 
 impl BaseUrl {
@@ -148,6 +167,7 @@ impl BaseUrl {
             ci_url: Some(ci_domain(scheme, &bucket_name, &region)),
             pic_url: Some(pic_domain(scheme, &bucket_name, &region)),
             fetch_url: Some(cos_fetch_domain(scheme, &region)),
+            vector_url: Some(cos_vector_domain(scheme, &region)),
         }
     }
 
@@ -177,6 +197,7 @@ impl BaseUrl {
             ci_url: None,
             pic_url: None,
             fetch_url: None,
+            vector_url: None,
         }
     }
 
@@ -190,6 +211,7 @@ impl BaseUrl {
             ci_url: None,
             pic_url: None,
             fetch_url: None,
+            vector_url: None,
         }
     }
 
@@ -205,6 +227,7 @@ impl BaseUrl {
             ci_url: None,
             pic_url: None,
             fetch_url: None,
+            vector_url: None,
         }
     }
 
@@ -224,6 +247,7 @@ impl BaseUrl {
         self.ci_url = None;
         self.pic_url = None;
         self.fetch_url = None;
+        self.vector_url = None;
         self
     }
 
@@ -239,6 +263,13 @@ impl BaseUrl {
         self
     }
 
+    /// 设置向量存储账号级 URL（`vectors.{region}.coslake.com`）
+    pub fn with_vector(mut self, region: Region, secure: bool) -> Self {
+        let scheme = if secure { "https" } else { "http" };
+        self.vector_url = Some(cos_vector_domain(scheme, &region));
+        self
+    }
+
     /// 仅包含 Batch URL 的配置（用于批量处理 API）
     pub fn batch_only(uin: impl Into<String>, region: Region, secure: bool) -> Self {
         let scheme = if secure { "https" } else { "http" };
@@ -249,6 +280,21 @@ impl BaseUrl {
             ci_url: None,
             pic_url: None,
             fetch_url: None,
+            vector_url: None,
+        }
+    }
+
+    /// 仅包含向量存储账号级 URL 的配置
+    pub fn vector_only(region: Region, secure: bool) -> Self {
+        let scheme = if secure { "https" } else { "http" };
+        Self {
+            bucket_url: None,
+            service_url: Some(service_domain(scheme)),
+            batch_url: None,
+            ci_url: None,
+            pic_url: None,
+            fetch_url: None,
+            vector_url: Some(cos_vector_domain(scheme, &region)),
         }
     }
 }
@@ -262,6 +308,7 @@ impl Default for BaseUrl {
             ci_url: None,
             pic_url: None,
             fetch_url: None,
+            vector_url: None,
         }
     }
 }
@@ -293,6 +340,30 @@ mod tests {
         assert_eq!(
             base.fetch_url.as_ref().map(|u| u.as_str()),
             Some("https://ap-guangzhou.migration.myqcloud.com/")
+        );
+        assert_eq!(
+            base.vector_url.as_ref().map(|u| u.as_str()),
+            Some("https://vectors.ap-guangzhou.coslake.com/")
+        );
+    }
+
+    #[test]
+    fn test_vector_domains() {
+        let account = cos_vector_domain("https", &Region::Guangzhou);
+        assert_eq!(
+            account.as_str(),
+            "https://vectors.ap-guangzhou.coslake.com/"
+        );
+        let bucket =
+            cos_vector_bucket_domain("https", "examplebucket-1250000000", &Region::Guangzhou);
+        assert_eq!(
+            bucket.as_str(),
+            "https://examplebucket-1250000000.vectors.ap-guangzhou.coslake.com/"
+        );
+        let only = BaseUrl::vector_only(Region::Shanghai, true);
+        assert_eq!(
+            only.vector_url.as_ref().map(|u| u.as_str()),
+            Some("https://vectors.ap-shanghai.coslake.com/")
         );
     }
 

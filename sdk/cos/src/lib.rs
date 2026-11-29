@@ -74,6 +74,7 @@ pub mod object;
 pub mod service;
 #[cfg(feature = "tracing")]
 pub(crate) mod telemetry;
+pub mod vector;
 
 pub use client::{CosClient, CosClientBuilder, CredentialHandle};
 pub use common::*;

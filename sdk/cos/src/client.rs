@@ -9,7 +9,7 @@ use url::Url;
 use crate::{
     BaseUrl, CosConfig, CosError, CosRequest, CosResponse, CosResult, FromHttpResponse, Region,
     RequestParts, ci_domain, cos_batch_domain, cos_bucket_domain, cos_fetch_domain,
-    cos_rapid_bucket_domain, cos_rapid_service_domain,
+    cos_rapid_bucket_domain, cos_rapid_service_domain, cos_vector_bucket_domain, cos_vector_domain,
     helper::{simplify_object_key, url_encode_path},
     pic_domain,
 };
@@ -169,6 +169,15 @@ impl CosClient {
         crate::ci::CiService { client: self }
     }
 
+    /// 获取向量存储（Vector）服务
+    ///
+    /// 需在 [`BaseUrl`] 中配置 `vector_url`（`vectors.{region}.coslake.com`），
+    /// [`BaseUrl::from_bucket_info`] / [`BaseUrl::vector_only`] /
+    /// [`BaseUrl::with_vector`] 会设置。
+    pub fn vector(&self) -> crate::vector::VectorService<'_> {
+        crate::vector::VectorService { client: self }
+    }
+
     /// 获取 Bucket URL
     pub fn bucket_url(&self) -> CosResult<&Url> {
         self.base_url
@@ -216,6 +225,14 @@ impl CosClient {
             .ok_or_else(|| CosError::InvalidConfig("batch_url is not configured".into()))
     }
 
+    /// 获取向量存储账号级 URL
+    pub fn vector_url(&self) -> CosResult<&Url> {
+        self.base_url
+            .vector_url
+            .as_ref()
+            .ok_or_else(|| CosError::InvalidConfig("vector_url is not configured".into()))
+    }
+
     /// 更新凭证（用于临时密钥刷新）
     ///
     /// 不需要 `&mut self`。通过 [`Clone`] 得到的客户端、以及通过
@@ -252,13 +269,14 @@ impl CosClient {
             .map_err(|e| CosError::Internal(format!("credential lock poisoned: {e}")))
     }
 
-    /// 更新 Bucket URL（同时更新 CI / Fetch URL）
+    /// 更新 Bucket URL（同时更新 CI / Fetch / Vector URL）
     pub fn set_bucket_url(&mut self, bucket_name: &str, region: Region, secure: bool) {
         let scheme = if secure { "https" } else { "http" };
         self.base_url.bucket_url = Some(cos_bucket_domain(scheme, bucket_name, &region));
         self.base_url.ci_url = Some(ci_domain(scheme, bucket_name, &region));
         self.base_url.pic_url = Some(pic_domain(scheme, bucket_name, &region));
         self.base_url.fetch_url = Some(cos_fetch_domain(scheme, &region));
+        self.base_url.vector_url = Some(cos_vector_domain(scheme, &region));
     }
 
     /// 构建指向 Fetch（异步拉取）的完整 URL（如 `/{bucket}/`、`/{bucket}/{taskId}`）
@@ -269,7 +287,7 @@ impl CosClient {
         Ok(Url::parse(&url_str)?)
     }
 
-    /// 切换为 Rapid Bucket URL（同时设置 Rapid Service URL，并清空 CI / pic / fetch）
+    /// 切换为 Rapid Bucket URL（同时设置 Rapid Service URL，并清空 CI / pic / fetch / vector）
     ///
     /// `bucket_name` 须为 Rapid 完整桶名，如 `examplebucket-x--1250000000`。
     pub fn set_rapid_bucket_url(&mut self, bucket_name: &str, region: Region, secure: bool) {
@@ -279,6 +297,7 @@ impl CosClient {
         self.base_url.ci_url = None;
         self.base_url.pic_url = None;
         self.base_url.fetch_url = None;
+        self.base_url.vector_url = None;
     }
 
     /// 更新批量处理 URL
@@ -287,11 +306,49 @@ impl CosClient {
         self.base_url.batch_url = Some(cos_batch_domain(scheme, uin, &region));
     }
 
+    /// 更新向量存储账号级 URL
+    pub fn set_vector_url(&mut self, region: Region, secure: bool) {
+        let scheme = if secure { "https" } else { "http" };
+        self.base_url.vector_url = Some(cos_vector_domain(scheme, &region));
+    }
+
     /// 构建指向 Batch 的完整 URL（如 `/jobs`、`/jobs/{id}`）
     pub(crate) fn make_batch_url(&self, path: &str) -> CosResult<Url> {
         let base = self.batch_url()?;
         let path = path.trim_start_matches('/');
         let url_str = format!("{}/{}", base.as_str().trim_end_matches('/'), path);
+        Ok(Url::parse(&url_str)?)
+    }
+
+    /// 构建指向向量存储账号级 Host 的完整 URL（如 `/CreateVectorBucket`）
+    pub(crate) fn make_vector_url(&self, path: &str) -> CosResult<Url> {
+        let base = self.vector_url()?;
+        let path = path.trim_start_matches('/');
+        let url_str = format!("{}/{}", base.as_str().trim_end_matches('/'), path);
+        Ok(Url::parse(&url_str)?)
+    }
+
+    /// 构建指向向量存储桶级 Host 的完整 URL（如 `/_native/_list_namespaces`）
+    ///
+    /// Host 为 `{bucket}.vectors.{region}.coslake.com`，由账号级 `vector_url` 推导。
+    pub(crate) fn make_vector_bucket_url(&self, bucket: &str, path: &str) -> CosResult<Url> {
+        let base = self.vector_url()?;
+        let host = base
+            .host_str()
+            .ok_or_else(|| CosError::InvalidConfig("vector_url host is missing".into()))?;
+        let path = path.trim_start_matches('/');
+        // Prefer structured builder when host matches `vectors.{region}.coslake.com`.
+        if let Some(region_str) = host
+            .strip_prefix("vectors.")
+            .and_then(|rest| rest.strip_suffix(".coslake.com"))
+        {
+            let region: Region = region_str.parse()?;
+            let mut url = cos_vector_bucket_domain(base.scheme(), bucket, &region);
+            url.set_path(path);
+            return Ok(url);
+        }
+        // Custom / unknown vector endpoint: prefix bucket onto the configured host.
+        let url_str = format!("{}://{bucket}.{host}/{path}", base.scheme());
         Ok(Url::parse(&url_str)?)
     }
 
