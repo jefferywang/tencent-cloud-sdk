@@ -19,8 +19,8 @@ use tencent_cloud_sms::{Client, SendSmsRequest};
 #[tokio::main]
 async fn main() -> Result<()> {
     let credential = Credential::builder()
-        .secret_id(env!("TENCENTCLOUD_SECRET_ID"))
-        .secret_key(env!("TENCENTCLOUD_SECRET_KEY"))
+        .secret_id(std::env::var("TENCENTCLOUD_SECRET_ID")?)
+        .secret_key(std::env::var("TENCENTCLOUD_SECRET_KEY")?)
         .build();
 
     // SMS 资源不区分地域，Region 在创建客户端时一并传入，

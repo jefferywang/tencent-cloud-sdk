@@ -88,6 +88,7 @@ let _bytes = resp.bytes().await?;
 |------|------|
 | 读写 | `get` / `get_to_file` / `put` / `put_file` / `put_from_url` / `append` / `upload` / `download` / `head` / `is_exist` / `delete` / `delete_multiple` / `copy` / `multi_copy` / `post` / `rename`（Rapid） / `put_symlink` / `get_symlink` |
 | 异步拉取 | `put_fetch_task` / `get_fetch_task`（`{region}.migration.myqcloud.com`） |
+| 客户端加密 | `crypto::CryptoClient`：`put`/`get`/`upload`/`multi_upload`/`download`（AES-CTR + AES/KMS 主密钥） |
 | Rapid 预签名 | `get_session_presigned_url`（配合 CreateSession 临时凭证） |
 | 归档 / 锁定 | `restore` / `get_retention` / `put_retention` |
 | Select | `select` / `select_stream` / `select_to_file` |

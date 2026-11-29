@@ -281,7 +281,7 @@ impl<'a> ObjectService<'a> {
     /// 官方文档：<https://cloud.tencent.com/document/product/436/109082>
     ///
     /// `key` 为软链接对象键；`target` 为同桶内源对象的存储路径（写入
-    /// `x-cos-symlink-target`，SDK 会按 COS 规范做 URL 编码，与 Go SDK 一致）。
+    /// `x-cos-symlink-target`，SDK 会按 COS 规范做 URL 编码）。
     /// 创建时不检查源对象是否存在或是否可访问。软链接只能为标准存储。
     pub async fn put_symlink(
         &self,

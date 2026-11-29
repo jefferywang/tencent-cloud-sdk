@@ -43,6 +43,7 @@
 //! | [`service`] | [`CosClient::service`] | 账号级 API（列桶等） |
 //! | [`bucket`] | [`CosClient::bucket`] | 存储桶配置与管理 |
 //! | [`object`] | [`CosClient::object`] | 对象读写、分片、Select、ACL/Tag |
+//! | [`crypto`] | [`crypto::CryptoClient`] | 客户端加密上传 / 下载 |
 //! | [`batch`] | [`CosClient::batch`] | 批量处理任务 |
 //! | [`ci`] | [`CosClient::ci`] | 数据万象：媒体工作流、内容审核等 |
 //!
@@ -66,6 +67,7 @@ pub mod bucket;
 pub mod ci;
 mod client;
 mod common;
+pub mod crypto;
 mod error;
 pub(crate) mod helper;
 pub mod object;

@@ -6,3 +6,4 @@ extend-exclude = ["CHANGELOG.md", "tarpaulin-report.html", "*.md"]
 ND = "ND"
 ba = "ba"
 Snapshoting = "Snapshoting"
+seeked = "seeked"
