@@ -52,7 +52,7 @@ CMK 按地域隔离，创建客户端时必须传入 `Region`。默认接入 `km
 | CMK 计划删除 | `schedule_key_deletion` / `cancel_key_deletion` |
 | CMK 描述 / 别名 | `update_key_description` / `update_alias` |
 | 密钥轮换 | `enable_key_rotation` / `disable_key_rotation` / `get_key_rotation_status` / `rotate_key` |
-| 加解密 / 生成 DataKey | `encrypt` / `decrypt` / `generate_data_key` / `re_encrypt` |
+| 加解密 / 生成 DataKey | `encrypt` / `decrypt` / `generate_data_key` / `re_encrypt`（明文可用 `from_plaintext_bytes` / `plaintext_bytes`） |
 | 后量子加解密 | `post_quantum_crypto_encrypt` / `post_quantum_crypto_decrypt` |
 | 非对称签名 / 验签 / 公钥 | `sign_by_asymmetric_key` / `verify_by_asymmetric_key` / `get_public_key` |
 | 非对称解密 | `asymmetric_sm2_decrypt` / `asymmetric_rsa_decrypt` |

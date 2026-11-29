@@ -34,6 +34,10 @@ pub enum SdkError {
     #[error("Invalid endpoint: {0}")]
     InvalidEndpoint(String),
 
+    /// 本地参数校验失败（未发往服务端）
+    #[error("Invalid parameter `{field}`: {message}")]
+    InvalidParameter { field: String, message: String },
+
     // 验证码错误
     #[error("[CaptchaError] Code={code}, Message={message}, RequestId={request_id}")]
     CaptchaError {

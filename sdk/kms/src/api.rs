@@ -28,6 +28,7 @@ impl Client {
         &self,
         request: GenerateRandomRequest,
     ) -> SdkResult<GenerateRandomResponse> {
+        request.validate()?;
         let req = new_sdk_request("GenerateRandom", request);
         self.execute(req).await
     }
@@ -83,6 +84,7 @@ impl Client {
         &self,
         request: ScheduleDataKeyDeletionRequest,
     ) -> SdkResult<ScheduleDataKeyDeletionResponse> {
+        request.validate()?;
         let req = new_sdk_request("ScheduleDataKeyDeletion", request);
         self.execute(req).await
     }
@@ -278,6 +280,7 @@ impl Client {
         &self,
         request: UpdateAliasRequest,
     ) -> SdkResult<UpdateAliasResponse> {
+        request.validate()?;
         let req = new_sdk_request("UpdateAlias", request);
         self.execute(req).await
     }
@@ -360,6 +363,7 @@ impl Client {
         &self,
         request: crate::GenerateDataKeyRequest,
     ) -> SdkResult<crate::GenerateDataKeyResponse> {
+        request.validate()?;
         let req = new_sdk_request("GenerateDataKey", request);
         self.execute(req).await
     }
@@ -503,6 +507,7 @@ impl Client {
         &self,
         request: crate::CreateKeyRequest,
     ) -> SdkResult<crate::CreateKeyResponse> {
+        request.validate()?;
         let req = new_sdk_request("CreateKey", request);
         self.execute(req).await
     }
@@ -514,6 +519,7 @@ impl Client {
         &self,
         request: crate::ScheduleKeyDeletionRequest,
     ) -> SdkResult<crate::ScheduleKeyDeletionResponse> {
+        request.validate()?;
         let req = new_sdk_request("ScheduleKeyDeletion", request);
         self.execute(req).await
     }
@@ -745,6 +751,7 @@ impl Client {
         &self,
         request: crate::CreateWhiteBoxKeyRequest,
     ) -> SdkResult<crate::CreateWhiteBoxKeyResponse> {
+        request.validate()?;
         let req = new_sdk_request("CreateWhiteBoxKey", request);
         self.execute(req).await
     }

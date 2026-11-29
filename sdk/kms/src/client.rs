@@ -109,8 +109,13 @@ impl Client {
         T: Serialize + Send,
         R: DeserializeOwned + Send,
     {
-        req.region = Some(self.region.clone());
+        bind_request_region(&mut req, &self.region);
         let base: BaseResponse<R> = self.inner.execute_raw(req).await?;
         base.into()
     }
+}
+
+/// 将客户端绑定的业务 [`Region`] 写入请求（对应公共参数 / `X-TC-Region`）。
+pub(crate) fn bind_request_region<T: Serialize>(req: &mut SdkRequest<T>, region: &Region) {
+    req.region = Some(region.clone());
 }

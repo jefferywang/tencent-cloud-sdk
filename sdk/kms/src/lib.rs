@@ -86,20 +86,24 @@
 
 mod api;
 mod client;
+mod codec;
 mod domain;
 mod models;
 mod types;
+mod util;
+mod validate;
 
 pub use client::*;
 pub use models::*;
 use serde::Serialize;
 use tencent_cloud_common::SdkRequest;
+pub use util::{decode_standard, encode_standard};
 
 /// KMS 接口版本，固定值 `"2019-01-18"`。
-const API_VERSION: &str = "2019-01-18";
+pub(crate) const API_VERSION: &str = "2019-01-18";
 
 /// 腾讯云 KMS service 名称（用于 TC3 签名）。
-const SERVICE_NAME: &str = "kms";
+pub(crate) const SERVICE_NAME: &str = "kms";
 
 /// 构造一个 kms 服务的 [`SdkRequest`]，自动填充 service/version。
 ///
@@ -111,4 +115,167 @@ pub(crate) fn new_sdk_request<T: Serialize>(action: &str, payload: T) -> SdkRequ
         .version(API_VERSION)
         .payload(payload)
         .build()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tencent_cloud_common::Region;
+
+    /// api.rs 中所有 `new_sdk_request("…")` 的 Action，拼写错误时本表与源码对不上会失败。
+    const API_ACTIONS: &[&str] = &[
+        "GenerateRandom",
+        "UnbindCloudResource",
+        "BindCloudResource",
+        "UpdateDataKeyName",
+        "UpdateDataKeyDescription",
+        "ScheduleDataKeyDeletion",
+        "ListDataKeys",
+        "ListDataKeyDetail",
+        "ImportDataKey",
+        "GetDataKeyPlaintext",
+        "GetDataKeyCiphertextBlob",
+        "EnableDataKeys",
+        "EnableDataKey",
+        "DisableDataKeys",
+        "DisableDataKey",
+        "ImportKeyMaterial",
+        "GetParametersForImport",
+        "DescribeDataKeys",
+        "DeleteImportedKeyMaterial",
+        "CancelDataKeyDeletion",
+        "DescribeDataKey",
+        "RotateKey",
+        "UpdateKeyDescription",
+        "UpdateAlias",
+        "ReEncrypt",
+        "ListKeys",
+        "ListKeyDetail",
+        "CancelKeyArchive",
+        "GetServiceStatus",
+        "ArchiveKey",
+        "GetKeyRotationStatus",
+        "GenerateDataKey",
+        "Encrypt",
+        "PostQuantumCryptoEncrypt",
+        "EnableKeys",
+        "PostQuantumCryptoDecrypt",
+        "EnableKeyRotation",
+        "EnableKey",
+        "DisableKeys",
+        "DisableKeyRotation",
+        "DisableKey",
+        "DescribeKeys",
+        "DescribeKey",
+        "Decrypt",
+        "CreateKey",
+        "ScheduleKeyDeletion",
+        "CancelKeyDeletion",
+        "ListAlgorithms",
+        "GetRegions",
+        "VerifyByAsymmetricKey",
+        "SignByAsymmetricKey",
+        "PostQuantumCryptoVerify",
+        "PostQuantumCryptoSign",
+        "GetPublicKey",
+        "AsymmetricSm2Decrypt",
+        "AsymmetricRsaDecrypt",
+        "EncryptByWhiteBox",
+        "EnableWhiteBoxKeys",
+        "EnableWhiteBoxKey",
+        "DisableWhiteBoxKeys",
+        "DisableWhiteBoxKey",
+        "DescribeWhiteBoxServiceStatus",
+        "DescribeWhiteBoxKeyDetails",
+        "DescribeWhiteBoxKey",
+        "DescribeWhiteBoxDecryptKey",
+        "DeleteWhiteBoxKey",
+        "CreateWhiteBoxKey",
+        "OverwriteWhiteBoxDeviceFingerprints",
+        "DescribeWhiteBoxDeviceFingerprints",
+        "CreateKmsInstance",
+    ];
+
+    #[test]
+    fn new_sdk_request_fills_service_version_action() {
+        let req = new_sdk_request(
+            "GenerateRandom",
+            GenerateRandomRequest::builder().number_of_bytes(16).build(),
+        );
+        assert_eq!(req.action, "GenerateRandom");
+        assert_eq!(req.service, "kms");
+        assert_eq!(req.version, "2019-01-18");
+        assert!(req.region.is_none());
+        assert!(req.payload.is_some());
+    }
+
+    #[test]
+    fn all_api_actions_build_kms_v2019_envelope() {
+        assert_eq!(API_ACTIONS.len(), 70);
+        for action in API_ACTIONS {
+            let req = new_sdk_request(action, serde_json::json!({}));
+            assert_eq!(&req.action, action);
+            assert_eq!(req.service, SERVICE_NAME);
+            assert_eq!(req.version, API_VERSION);
+            assert!(
+                req.region.is_none(),
+                "{action}: region must stay unset until Client::execute"
+            );
+        }
+    }
+
+    #[test]
+    fn api_rs_action_literals_match_registry() {
+        let api_src = include_str!("api.rs");
+        let mut from_source = Vec::new();
+        for line in api_src.lines() {
+            let Some(rest) = line.trim().strip_prefix("let req = new_sdk_request(\"") else {
+                continue;
+            };
+            let action = rest
+                .split('"')
+                .next()
+                .expect("action string after new_sdk_request(\"");
+            from_source.push(action);
+        }
+        assert_eq!(
+            from_source, API_ACTIONS,
+            "api.rs Action 字面量与 tests::API_ACTIONS 不一致，请同步更新"
+        );
+    }
+
+    #[test]
+    fn bind_request_region_sets_business_region() {
+        let mut req = new_sdk_request(
+            "Encrypt",
+            EncryptRequest::builder()
+                .key_id("k1")
+                .plaintext("dGVzdAo=")
+                .build(),
+        );
+        assert!(req.region.is_none());
+        client::bind_request_region(&mut req, &Region::Guangzhou);
+        assert_eq!(
+            req.region.as_ref().map(Region::as_str),
+            Some("ap-guangzhou")
+        );
+        assert_eq!(req.action, "Encrypt");
+        assert_eq!(req.version, API_VERSION);
+    }
+
+    #[test]
+    fn encrypt_request_matches_official_sample_shape() {
+        // 官方文档示例：https://cloud.tencent.com/document/product/573/34420
+        let req = EncryptRequest::builder()
+            .key_id("93866e69-9755-11ef-8e65-52540089bc41")
+            .plaintext("dGVzdAo=")
+            .encryption_context(r#"{"key1":"value1"}"#)
+            .build();
+        let envelope = new_sdk_request("Encrypt", req);
+        assert_eq!(envelope.action, "Encrypt");
+        let body = serde_json::to_value(envelope.payload.as_ref().unwrap()).unwrap();
+        assert_eq!(body["KeyId"], "93866e69-9755-11ef-8e65-52540089bc41");
+        assert_eq!(body["Plaintext"], "dGVzdAo=");
+        assert_eq!(body["EncryptionContext"], r#"{"key1":"value1"}"#);
+    }
 }

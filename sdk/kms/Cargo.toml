@@ -13,6 +13,7 @@ keywords = ["tencent-cloud", "kms", "sdk", "encryption"]
 categories = ["api-bindings"]
 
 [dependencies]
+base64 = { workspace = true }
 bon = { workspace = true }
 serde = { workspace = true }
 tencent-cloud-common = { workspace = true }

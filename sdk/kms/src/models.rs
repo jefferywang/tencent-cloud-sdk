@@ -27,7 +27,7 @@ pub struct GenerateRandomRequest {
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct GenerateRandomResponse {
-    /// 随机数明文（Base64）。调用方需自行解码。
+    /// 随机数明文（Base64）。可用 [`GenerateRandomResponse::plaintext_bytes`] 解码。
     pub plaintext: String,
 }
 
