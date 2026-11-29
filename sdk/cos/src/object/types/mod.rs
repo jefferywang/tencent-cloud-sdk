@@ -2,6 +2,7 @@ mod acl;
 mod append;
 mod copy;
 mod delete;
+mod fetch;
 mod get;
 mod head;
 mod options;
@@ -11,12 +12,14 @@ mod rename;
 mod restore;
 mod retention;
 mod sse;
+mod symlink;
 mod tagging;
 
 pub use acl::*;
 pub use append::*;
 pub use copy::*;
 pub use delete::*;
+pub use fetch::*;
 pub use get::*;
 pub use head::*;
 pub use options::*;
@@ -26,6 +29,7 @@ pub use rename::*;
 pub use restore::*;
 pub use retention::*;
 pub use sse::*;
+pub use symlink::*;
 pub use tagging::*;
 
 #[cfg(test)]
@@ -451,6 +455,47 @@ mod tests {
             .build();
         let parts = RequestParts::from_options(Some(&opt))?;
         assert_eq!(parts.headers["x-cos-forbid-overwrite"], "true");
+        Ok(())
+    }
+
+    #[test]
+    fn test_put_symlink_options_headers() -> CosResult<()> {
+        let opt = ObjectPutSymlinkOptions::builder()
+            .acl(AclHeaderOptions::builder().x_cos_acl("private").build())
+            .storage_class("STANDARD")
+            .content_type("image/jpeg")
+            .forbid_overwrite(true)
+            .build();
+        let parts = RequestParts::from_options(Some(&opt))?;
+        assert_eq!(parts.headers["x-cos-acl"], "private");
+        assert_eq!(parts.headers["x-cos-storage-class"], "STANDARD");
+        assert_eq!(parts.headers["content-type"], "image/jpeg");
+        assert_eq!(parts.headers["x-cos-forbid-overwrite"], "true");
+        Ok(())
+    }
+
+    #[test]
+    fn test_get_symlink_options_version_id() -> CosResult<()> {
+        let opt = ObjectGetSymlinkOptions::builder().version_id("v1").build();
+        let parts = RequestParts::from_options(Some(&opt))?;
+        assert_eq!(parts.query.get("versionId").map(String::as_str), Some("v1"));
+        Ok(())
+    }
+
+    #[test]
+    fn test_get_symlink_response_headers() -> CosResult<()> {
+        use crate::FromResponseHeaders;
+        let mut headers = http::HeaderMap::new();
+        headers.insert("x-cos-symlink-target", "dir/photo.jpg".parse().unwrap());
+        headers.insert("etag", "\"abc\"".parse().unwrap());
+        headers.insert(
+            "x-cos-hash-crc64ecma",
+            "16749565679157681890".parse().unwrap(),
+        );
+        let resp = ObjectGetSymlinkResponse::from_headers(&headers)?;
+        assert_eq!(resp.symlink_target, "dir/photo.jpg");
+        assert_eq!(resp.etag.as_deref(), Some("\"abc\""));
+        assert_eq!(resp.crc64, Some(16749565679157681890));
         Ok(())
     }
 

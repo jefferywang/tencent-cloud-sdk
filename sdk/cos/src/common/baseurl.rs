@@ -66,6 +66,14 @@ pub(crate) fn cos_batch_domain(scheme: &str, uin: &str, region: &Region) -> Url 
     .expect("cos batch domain must be a valid URL")
 }
 
+/// 构建异步拉取（Fetch）域名：`{scheme}://{region}.migration.myqcloud.com`
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/436/53420>
+pub(crate) fn cos_fetch_domain(scheme: &str, region: &Region) -> Url {
+    Url::parse(&format!("{}://{}.migration.myqcloud.com", scheme, region))
+        .expect("cos fetch domain must be a valid URL")
+}
+
 const DEFAULT_SERVICE_URL: &str = "https://service.cos.myqcloud.com";
 
 /// COS 基础 URL 配置
@@ -115,8 +123,11 @@ pub struct BaseUrl {
     /// 图片样式等 pic 域名操作的基础 URL
     /// 格式: `https://{bucket-name}-{appid}.pic.{region}.myqcloud.com`
     pub pic_url: Option<Url>,
-    /// 异步拉取（FetchURL）操作的基础 URL
-    /// 格式: `https://{bucket-name}-{appid}.cos.{region}.myqcloud.com`
+    /// 异步拉取（Fetch）操作的基础 URL
+    ///
+    /// 格式: `https://{region}.migration.myqcloud.com`
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/53421>
     pub fetch_url: Option<Url>,
 }
 
@@ -136,7 +147,7 @@ impl BaseUrl {
             batch_url: None,
             ci_url: Some(ci_domain(scheme, &bucket_name, &region)),
             pic_url: Some(pic_domain(scheme, &bucket_name, &region)),
-            fetch_url: Some(cos_bucket_domain(scheme, &bucket_name, &region)),
+            fetch_url: Some(cos_fetch_domain(scheme, &region)),
         }
     }
 
@@ -281,7 +292,7 @@ mod tests {
         );
         assert_eq!(
             base.fetch_url.as_ref().map(|u| u.as_str()),
-            Some("https://examplebucket-1250000000.cos.ap-guangzhou.myqcloud.com/")
+            Some("https://ap-guangzhou.migration.myqcloud.com/")
         );
     }
 

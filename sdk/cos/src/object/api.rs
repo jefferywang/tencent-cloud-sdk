@@ -7,15 +7,16 @@ use url::Url;
 
 use crate::{
     CosError, CosRequest, CosResponse, CosResult, PresignedURLOptions, RequestParts, Validate,
-    build_post_object_auth, get_presigned_url,
-    helper::{cal_crc64, cal_crc64_file, md5_base64, url_encode_path, verify_crc64},
+    build_post_object_auth, ensure_non_empty_str, get_presigned_url,
+    helper::{cal_crc64, cal_crc64_file, md5_base64, url_encode, url_encode_path, verify_crc64},
     object::{
         CopyObjectResult, DeleteMultipleObjectsRequest, DeleteMultipleObjectsResult,
         ObjectAppendResponse, ObjectCopyOptions, ObjectDeleteOptions, ObjectDeleteResponse,
-        ObjectGetOptions, ObjectGetResponse, ObjectHeadOptions, ObjectHeadResponse,
-        ObjectPutOptions, ObjectPutResponse, ObjectRenameOptions, ObjectRetention, ObjectService,
-        OptionsObjectOptions, OptionsObjectResponse, PostObjectOptions, PostObjectResponse,
-        RestoreObjectRequest,
+        ObjectGetOptions, ObjectGetResponse, ObjectGetSymlinkOptions, ObjectGetSymlinkResponse,
+        ObjectHeadOptions, ObjectHeadResponse, ObjectPutOptions, ObjectPutResponse,
+        ObjectPutSymlinkOptions, ObjectPutSymlinkResponse, ObjectRenameOptions, ObjectRetention,
+        ObjectService, OptionsObjectOptions, OptionsObjectResponse, PostObjectOptions,
+        PostObjectResponse, RestoreObjectRequest,
     },
 };
 
@@ -270,6 +271,61 @@ impl<'a> ObjectService<'a> {
             .maybe_body(parts.body)
             .build();
 
+        self.client.execute(request).await
+    }
+
+    /// 创建软链接（PUT Symlink）
+    ///
+    /// 对应 COS API: PUT Symlink
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/109082>
+    ///
+    /// `key` 为软链接对象键；`target` 为同桶内源对象的存储路径（写入
+    /// `x-cos-symlink-target`，SDK 会按 COS 规范做 URL 编码，与 Go SDK 一致）。
+    /// 创建时不检查源对象是否存在或是否可访问。软链接只能为标准存储。
+    pub async fn put_symlink(
+        &self,
+        key: impl Into<String>,
+        target: impl Into<String>,
+        opt: Option<ObjectPutSymlinkOptions>,
+    ) -> CosResult<CosResponse<ObjectPutSymlinkResponse>> {
+        let target = target.into();
+        ensure_non_empty_str(&target, "symlink_target")?;
+
+        let mut url = self.client.make_bucket_url(&key.into())?;
+        url.query_pairs_mut().append_key_only("symlink");
+
+        let mut parts = RequestParts::from_options(opt.as_ref())?;
+        parts.insert_header("x-cos-symlink-target", &url_encode(&target))?;
+
+        let request = CosRequest::builder()
+            .url(url)
+            .method(Method::PUT)
+            .headers(parts.headers)
+            .query(parts.query)
+            .maybe_body(parts.body)
+            .build();
+
+        self.client.execute(request).await
+    }
+
+    /// 获取软链接本身（GET Symlink）
+    ///
+    /// 对应 COS API: GET Symlink
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/109082>
+    ///
+    /// 返回响应头中的源对象路径 [`ObjectGetSymlinkResponse::symlink_target`]。
+    /// 通过软链接下载源文件内容请使用普通 [`get`](Self::get) / [`head`](Self::head)。
+    pub async fn get_symlink(
+        &self,
+        key: impl Into<String>,
+        opt: Option<ObjectGetSymlinkOptions>,
+    ) -> CosResult<CosResponse<ObjectGetSymlinkResponse>> {
+        let mut url = self.client.make_bucket_url(&key.into())?;
+        url.query_pairs_mut().append_key_only("symlink");
+
+        let request = self.client.build_request(url, Method::GET, opt.as_ref())?;
         self.client.execute(request).await
     }
 
