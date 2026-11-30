@@ -20,21 +20,21 @@ repository = "https://github.com/jefferywang/tencent-cloud-sdk"
 homepage = "https://github.com/jefferywang/tencent-cloud-sdk"
 
 [workspace.dependencies]
-aes = "0.8"
+aes = "0.9"
 anyhow = "1.0"
 base64 = "0.23"
 bon = "3.10"
-bytes = "1.12.2"
-cipher = "0.4"
+bytes = "1.12"
+cipher = "0.5"
 crc = "3"
-ctr = "0.9"
+ctr = "0.10"
 futures-util = "0.3"
-getrandom = "0.3"
+getrandom = "0.4"
 getset = "0.1"
 hex = "0.4"
 hmac = "0.13"
 http = "1"
-jiff = { version = "1.0.2", default-features = false, features = ["std"] }
+jiff = { version = "1.0", default-features = false, features = ["std"] }
 md-5 = "0.11"
 percent-encoding = "2"
 proc-macro2 = "1"
@@ -64,7 +64,7 @@ tokio = { version = "1.54", features = [
 tokio-util = { version = "0.7", features = ["io"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
-url = "2.5.9"
+url = "2.5"
 urlencoding = "2.1"
 wiremock = "0.6"
 # path 供本地联调；version 须与上方 [workspace.package].version 保持一致
