@@ -40,6 +40,7 @@ tracing = { workspace = true, optional = true }
 url = { workspace = true }
 tencent-cloud-common = { workspace = true }
 tencent-cloud-cos-derive = { workspace = true }
+tencent-cloud-kms = { workspace = true }
 
 [features]
 # 启用后在请求发送链路产生 tracing 的 span 与事件；默认关闭，零开销。

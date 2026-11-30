@@ -24,6 +24,7 @@ use crate::domain::get_domain;
 /// | [`Client::new`] | 必填 | 就近节点（默认） |
 /// | [`Client::new_with_region`] | 必填 | 跟随业务 region |
 /// | [`Client::new_with_params`] | 必填 | 由参数显式控制 |
+/// | [`Client::new_with_endpoint`] | 必填 | 自定义域名（如内网） |
 ///
 /// 金融区（上海金融 / 深圳金融）与非金融区隔离，须使用
 /// [`Client::new_with_region`] 或 [`Client::new_with_params`] 指定金融区域名，
@@ -84,6 +85,35 @@ impl Client {
         http_profile: Option<HttpProfile>,
     ) -> SdkResult<Self> {
         let endpoint = get_domain(&endpoint_region);
+        Self::build(
+            credential,
+            region,
+            endpoint,
+            endpoint_region,
+            client_profile,
+            http_profile,
+        )
+    }
+
+    /// 使用自定义接入域名创建客户端（如内网 `kms.internal.tencentcloudapi.com`）。
+    ///
+    /// 业务 [`Region`] 仍会写入每次请求的 `X-TC-Region`。
+    pub fn new_with_endpoint(
+        credential: Credential,
+        region: Region,
+        endpoint: impl Into<String>,
+    ) -> SdkResult<Self> {
+        Self::build(credential, region, endpoint.into(), None, None, None)
+    }
+
+    fn build(
+        credential: Credential,
+        region: Region,
+        endpoint: String,
+        endpoint_region: Option<Region>,
+        client_profile: Option<ClientProfile>,
+        http_profile: Option<HttpProfile>,
+    ) -> SdkResult<Self> {
         let client = SdkClient::builder()
             .maybe_region(endpoint_region)
             .credential(credential)

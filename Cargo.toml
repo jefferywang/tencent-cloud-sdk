@@ -72,3 +72,4 @@ wiremock = "0.6"
 tencent-cloud-common = { version = "0.1.0", path = "./sdk/common" }
 tencent-cloud-cam = { version = "0.1.0", path = "./sdk/cam" }
 tencent-cloud-cos-derive = { version = "0.1.0", path = "./sdk/cos-derive" }
+tencent-cloud-kms = { version = "0.1.0", path = "./sdk/kms" }
