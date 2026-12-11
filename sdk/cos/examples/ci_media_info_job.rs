@@ -28,7 +28,7 @@ async fn main() -> Result<()> {
 
     let client = CosClient::builder()
         .credential(credential)
-        .base_url(BaseUrl::from_bucket_info(bucket, Region::Shanghai, true))
+        .base_url(BaseUrl::from_bucket_info(bucket, Region::Shanghai, true)?)
         .build()?;
 
     let ci = client.ci();

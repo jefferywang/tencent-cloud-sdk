@@ -270,13 +270,24 @@ impl CosClient {
     }
 
     /// 更新 Bucket URL（同时更新 CI / Fetch / Vector URL）
-    pub fn set_bucket_url(&mut self, bucket_name: &str, region: Region, secure: bool) {
+    pub fn set_bucket_url(
+        &mut self,
+        bucket_name: &str,
+        region: Region,
+        secure: bool,
+    ) -> CosResult<()> {
         let scheme = if secure { "https" } else { "http" };
-        self.base_url.bucket_url = Some(cos_bucket_domain(scheme, bucket_name, &region));
-        self.base_url.ci_url = Some(ci_domain(scheme, bucket_name, &region));
-        self.base_url.pic_url = Some(pic_domain(scheme, bucket_name, &region));
-        self.base_url.fetch_url = Some(cos_fetch_domain(scheme, &region));
-        self.base_url.vector_url = Some(cos_vector_domain(scheme, &region));
+        let bucket_url = cos_bucket_domain(scheme, bucket_name, &region)?;
+        let ci_url = ci_domain(scheme, bucket_name, &region)?;
+        let pic_url = pic_domain(scheme, bucket_name, &region)?;
+        let fetch_url = cos_fetch_domain(scheme, &region)?;
+        let vector_url = cos_vector_domain(scheme, &region)?;
+        self.base_url.bucket_url = Some(bucket_url);
+        self.base_url.ci_url = Some(ci_url);
+        self.base_url.pic_url = Some(pic_url);
+        self.base_url.fetch_url = Some(fetch_url);
+        self.base_url.vector_url = Some(vector_url);
+        Ok(())
     }
 
     /// 构建指向 Fetch（异步拉取）的完整 URL（如 `/{bucket}/`、`/{bucket}/{taskId}`）
@@ -290,26 +301,36 @@ impl CosClient {
     /// 切换为 Rapid Bucket URL（同时设置 Rapid Service URL，并清空 CI / pic / fetch / vector）
     ///
     /// `bucket_name` 须为 Rapid 完整桶名，如 `examplebucket-x--1250000000`。
-    pub fn set_rapid_bucket_url(&mut self, bucket_name: &str, region: Region, secure: bool) {
+    pub fn set_rapid_bucket_url(
+        &mut self,
+        bucket_name: &str,
+        region: Region,
+        secure: bool,
+    ) -> CosResult<()> {
         let scheme = if secure { "https" } else { "http" };
-        self.base_url.bucket_url = Some(cos_rapid_bucket_domain(scheme, bucket_name, &region));
-        self.base_url.service_url = Some(cos_rapid_service_domain(scheme, &region));
+        let bucket_url = cos_rapid_bucket_domain(scheme, bucket_name, &region)?;
+        let service_url = cos_rapid_service_domain(scheme, &region)?;
+        self.base_url.bucket_url = Some(bucket_url);
+        self.base_url.service_url = Some(service_url);
         self.base_url.ci_url = None;
         self.base_url.pic_url = None;
         self.base_url.fetch_url = None;
         self.base_url.vector_url = None;
+        Ok(())
     }
 
     /// 更新批量处理 URL
-    pub fn set_batch_url(&mut self, uin: &str, region: Region, secure: bool) {
+    pub fn set_batch_url(&mut self, uin: &str, region: Region, secure: bool) -> CosResult<()> {
         let scheme = if secure { "https" } else { "http" };
-        self.base_url.batch_url = Some(cos_batch_domain(scheme, uin, &region));
+        self.base_url.batch_url = Some(cos_batch_domain(scheme, uin, &region)?);
+        Ok(())
     }
 
     /// 更新向量存储账号级 URL
-    pub fn set_vector_url(&mut self, region: Region, secure: bool) {
+    pub fn set_vector_url(&mut self, region: Region, secure: bool) -> CosResult<()> {
         let scheme = if secure { "https" } else { "http" };
-        self.base_url.vector_url = Some(cos_vector_domain(scheme, &region));
+        self.base_url.vector_url = Some(cos_vector_domain(scheme, &region)?);
+        Ok(())
     }
 
     /// 构建指向 Batch 的完整 URL（如 `/jobs`、`/jobs/{id}`）
@@ -342,8 +363,10 @@ impl CosClient {
             .strip_prefix("vectors.")
             .and_then(|rest| rest.strip_suffix(".coslake.com"))
         {
-            let region: Region = region_str.parse()?;
-            let mut url = cos_vector_bucket_domain(base.scheme(), bucket, &region);
+            let region: Region = region_str
+                .parse()
+                .map_err(|e| CosError::InvalidConfig(format!("invalid vector region: {e}")))?;
+            let mut url = cos_vector_bucket_domain(base.scheme(), bucket, &region)?;
             url.set_path(path);
             return Ok(url);
         }
@@ -696,11 +719,14 @@ mod tests {
     fn test_make_ci_account_url() {
         let client = CosClient::builder()
             .credential(Credential::new("id", "key"))
-            .base_url(crate::BaseUrl::from_bucket_info(
-                "examplebucket-1250000000",
-                Region::Guangzhou,
-                true,
-            ))
+            .base_url(
+                crate::BaseUrl::from_bucket_info(
+                    "examplebucket-1250000000",
+                    Region::Guangzhou,
+                    true,
+                )
+                .unwrap(),
+            )
             .build()
             .unwrap();
         let url = client.make_ci_account_url("cibuckets").unwrap();

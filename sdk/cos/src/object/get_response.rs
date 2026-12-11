@@ -9,9 +9,12 @@ use reqwest::Response;
 use tokio::io::AsyncWriteExt;
 
 use crate::{
-    CosError, CosResult, FromResponseHeaders, ResponseMeta,
+    CosError, CosResult,
     helper::{Crc64Hasher, cal_crc64, verify_crc64},
+    response_header_optional,
 };
+
+const HEADER_CRC64ECMA: &str = "x-cos-hash-crc64ecma";
 
 /// [`ObjectService::get`](super::ObjectService::get) 的返回值
 ///
@@ -58,14 +61,20 @@ impl ObjectGetResponse {
         self.inner
     }
 
+    fn parse_server_crc64(&self) -> CosResult<Option<u64>> {
+        response_header_optional(self.inner.headers(), HEADER_CRC64ECMA)
+    }
+
     /// 读取完整 body；在启用 CRC 时与服务端头比对
     pub async fn bytes(self) -> CosResult<Bytes> {
-        let enable_crc = self.enable_crc;
-        let headers = self.inner.headers().clone();
+        let server_crc = if self.enable_crc {
+            self.parse_server_crc64()?
+        } else {
+            None
+        };
         let data = self.inner.bytes().await.map_err(CosError::Http)?;
-        if enable_crc {
-            let server = ResponseMeta::from_headers(&headers)?.crc64;
-            verify_crc64(true, server, cal_crc64(&data))?;
+        if self.enable_crc {
+            verify_crc64(true, server_crc, cal_crc64(&data))?;
         }
         Ok(data)
     }
@@ -79,14 +88,12 @@ impl ObjectGetResponse {
 
     /// 流式写入 `writer`；在启用 CRC 时边写边算并在结束后校验
     pub async fn write_to(self, writer: &mut (impl AsyncWriteExt + Unpin)) -> CosResult<()> {
-        let enable_crc = self.enable_crc;
-        let headers = self.inner.headers().clone();
-        let server_crc = if enable_crc {
-            ResponseMeta::from_headers(&headers)?.crc64
+        let server_crc = if self.enable_crc {
+            self.parse_server_crc64()?
         } else {
             None
         };
-        let mut hasher = (enable_crc && server_crc.is_some()).then(Crc64Hasher::new);
+        let mut hasher = (self.enable_crc && server_crc.is_some()).then(Crc64Hasher::new);
 
         let mut stream = self.inner.bytes_stream();
         while let Some(chunk) = stream.next().await {

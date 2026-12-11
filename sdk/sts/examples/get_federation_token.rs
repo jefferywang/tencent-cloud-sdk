@@ -24,8 +24,7 @@ async fn main() -> Result<()> {
         .build();
     let res = client.get_federation_token(request).await;
     if let Ok(res) = res {
-        let res_json = serde_json::to_string(&res)?;
-        println!("res_json: {}", res_json);
+        println!("res: {:?}", res);
     } else {
         println!("err: {:?}", res);
     }

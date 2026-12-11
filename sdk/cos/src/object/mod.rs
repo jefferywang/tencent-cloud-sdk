@@ -33,7 +33,7 @@
 //!         "examplebucket-1250000000",
 //!         Region::Shanghai,
 //!         true,
-//!     ))
+//!     )?)
 //!     .build()?;
 //!
 //! client

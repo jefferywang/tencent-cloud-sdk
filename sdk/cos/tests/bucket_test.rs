@@ -28,7 +28,7 @@ mod common;
 async fn bucket_exist() -> Result<()> {
     common::init_tracing();
     let mut client = common::get_client()?;
-    client.set_bucket_url("not-exist-10000", Region::Chengdu, true);
+    client.set_bucket_url("not-exist-10000", Region::Chengdu, true)?;
 
     let result = client.bucket().is_exist().await?;
     assert!(!result);

@@ -75,19 +75,22 @@ pub struct Statement {
     pub condition: Option<Condition>,
 }
 
-impl Display for Policy {
-    fn fmt(&self, f: &mut Formatter<'_>) -> Result {
-        write!(f, "{}", serde_json::to_string(self).unwrap_or_default())
+impl Policy {
+    /// 序列化为紧凑 JSON 字符串。
+    pub fn to_json(&self) -> serde_json::Result<String> {
+        serde_json::to_string(self)
+    }
+
+    /// 序列化为 JSON 并执行 URL 编码（常用于 STS `Policy` 请求参数）。
+    pub fn to_url_encoded(&self) -> serde_json::Result<String> {
+        let json = self.to_json()?;
+        Ok(urlencoding::encode(&json).into_owned())
     }
 }
 
-impl From<Policy> for Option<String> {
-    fn from(val: Policy) -> Self {
-        if let Ok(json) = serde_json::to_string(&val) {
-            Some(urlencoding::encode(&json).into_owned())
-        } else {
-            None
-        }
+impl Display for Policy {
+    fn fmt(&self, f: &mut Formatter<'_>) -> Result {
+        write!(f, "{}", self.to_json().unwrap_or_default())
     }
 }
 
@@ -162,12 +165,10 @@ mod tests {
                 condition: None,
             }])
             .build();
-        // `Into<String>` 产出未编码 JSON；`Into<Option<String>>` 产出 URL 编码后的 JSON
-        let json = policy.to_string();
+        let json = policy.to_json().unwrap();
         let encoded = urlencoding::encode(&json).into_owned();
 
-        let ret: Option<String> = policy.clone().into();
-        assert_eq!(ret, Some(encoded));
+        assert_eq!(policy.to_url_encoded().unwrap(), encoded);
 
         let ret: String = policy.into();
         assert_eq!(ret, json);

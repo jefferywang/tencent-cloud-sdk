@@ -27,8 +27,8 @@
 //!     "examplebucket-1250000000",
 //!     Region::Shanghai,
 //!     true,
-//! )
-//! .with_batch("100000000001", Region::Shanghai, true);
+//! )?
+//! .with_batch("100000000001", Region::Shanghai, true)?;
 //!
 //! let client = CosClient::builder()
 //!     .credential(

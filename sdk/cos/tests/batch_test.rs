@@ -31,7 +31,7 @@ fn get_batch_client() -> Result<Option<(CosClient, String)>> {
         .secret_id(secret_id)
         .secret_key(secret_key)
         .build();
-    let base_url = BaseUrl::batch_only(uin, region, true);
+    let base_url = BaseUrl::batch_only(uin, region, true)?;
     let client = CosClient::builder()
         .credential(credential)
         .base_url(base_url)

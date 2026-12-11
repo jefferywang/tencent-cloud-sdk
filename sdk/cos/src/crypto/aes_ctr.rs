@@ -11,18 +11,12 @@ type Aes256Ctr = Ctr128BE<Aes256>;
 
 /// 用给定 CEK/IV 对数据做 AES-256-CTR（原地 XOR，密文长度=明文长度）
 pub fn aes_ctr_xor(key: &[u8], iv: &[u8], data: &mut [u8]) -> CosResult<()> {
-    if key.len() != 32 {
-        return Err(CosError::InvalidParameter(format!(
-            "AES-CTR key must be 32 bytes, got {}",
-            key.len()
-        )));
-    }
-    if iv.len() != 16 {
-        return Err(CosError::InvalidParameter(format!(
-            "AES-CTR IV must be 16 bytes, got {}",
-            iv.len()
-        )));
-    }
+    let key: &[u8; 32] = key.try_into().map_err(|_| {
+        CosError::InvalidParameter(format!("AES-CTR key must be 32 bytes, got {}", key.len()))
+    })?;
+    let iv: &[u8; 16] = iv.try_into().map_err(|_| {
+        CosError::InvalidParameter(format!("AES-CTR IV must be 16 bytes, got {}", iv.len()))
+    })?;
     let mut cipher = Aes256Ctr::new(key.into(), iv.into());
     cipher.apply_keystream(data);
     Ok(())

@@ -1,7 +1,8 @@
 //! 本地 AES-256-ECB 主密钥（便于单测）
 
 use aes::Aes256;
-use aes::cipher::{BlockDecrypt, BlockEncrypt, KeyInit, generic_array::GenericArray};
+use aes::cipher::{BlockCipherDecrypt, BlockCipherEncrypt, KeyInit};
+use secrecy::{ExposeSecret, SecretBox};
 
 use super::cipher_data::WRAP_ALG_AES_ECB;
 use crate::{CosError, CosResult};
@@ -10,17 +11,25 @@ use crate::{CosError, CosResult};
 ///
 /// 仅包装 16 字节对齐的 CEK（32B）/ IV（16B）。
 /// 与 `KMS/TencentCloud` 包装的加密对象**不互操作**。
-#[derive(Clone)]
 pub struct AesMasterCipher {
-    key: [u8; 32],
+    key: SecretBox<[u8; 32]>,
     mat_desc: String,
+}
+
+impl Clone for AesMasterCipher {
+    fn clone(&self) -> Self {
+        Self {
+            key: SecretBox::new(Box::new(*self.key.expose_secret())),
+            mat_desc: self.mat_desc.clone(),
+        }
+    }
 }
 
 impl AesMasterCipher {
     /// 使用 32 字节原始主密钥
     pub fn new(key: [u8; 32]) -> Self {
         Self {
-            key,
+            key: SecretBox::new(Box::new(key)),
             mat_desc: String::new(),
         }
     }
@@ -65,7 +74,7 @@ impl AesMasterCipher {
     }
 
     fn cipher(&self) -> Aes256 {
-        Aes256::new(GenericArray::from_slice(&self.key))
+        Aes256::new(self.key.expose_secret().into())
     }
 
     pub(crate) fn encrypt_sync(&self, plaintext: &[u8]) -> CosResult<Vec<u8>> {
@@ -77,8 +86,7 @@ impl AesMasterCipher {
         let cipher = self.cipher();
         let mut out = plaintext.to_vec();
         for chunk in out.as_chunks_mut::<16>().0 {
-            let block = GenericArray::from_mut_slice(chunk);
-            cipher.encrypt_block(block);
+            cipher.encrypt_block(chunk.into());
         }
         Ok(out)
     }
@@ -92,8 +100,7 @@ impl AesMasterCipher {
         let cipher = self.cipher();
         let mut out = ciphertext.to_vec();
         for chunk in out.as_chunks_mut::<16>().0 {
-            let block = GenericArray::from_mut_slice(chunk);
-            cipher.decrypt_block(block);
+            cipher.decrypt_block(chunk.into());
         }
         Ok(out)
     }

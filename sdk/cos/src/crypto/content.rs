@@ -27,8 +27,8 @@ impl ContentCipherBuilder {
         let mut cd = CipherData::random_key_iv()?;
         cd.wrap_algorithm = self.master.wrap_algorithm().to_string();
         cd.mat_desc = self.master.mat_desc().to_string();
-        cd.encrypted_key = self.master.encrypt(&cd.key).await?;
-        cd.encrypted_iv = self.master.encrypt(&cd.iv).await?;
+        cd.encrypted_key = self.master.encrypt(cd.key()).await?;
+        cd.encrypted_iv = self.master.encrypt(cd.iv()).await?;
         Ok(ContentCipher { data: cd })
     }
 
@@ -36,17 +36,13 @@ impl ContentCipherBuilder {
     pub async fn content_cipher_env(&self, envelope: Envelope) -> CosResult<ContentCipher> {
         let key = self.master.decrypt(&envelope.cipher_key).await?;
         let iv = self.master.decrypt(&envelope.iv).await?;
-        Ok(ContentCipher {
-            data: CipherData {
-                key,
-                iv,
-                encrypted_key: envelope.cipher_key,
-                encrypted_iv: envelope.iv,
-                wrap_algorithm: envelope.wrap_alg,
-                cek_algorithm: envelope.cek_alg,
-                mat_desc: envelope.mat_desc,
-            },
-        })
+        let mut data = CipherData::from_key_iv(key, iv)?;
+        data.encrypted_key = envelope.cipher_key;
+        data.encrypted_iv = envelope.iv;
+        data.wrap_algorithm = envelope.wrap_alg;
+        data.cek_algorithm = envelope.cek_alg;
+        data.mat_desc = envelope.mat_desc;
+        Ok(ContentCipher { data })
     }
 }
 
@@ -69,7 +65,7 @@ impl ContentCipher {
 
     /// 对齐长度（16）
     pub fn align_len(&self) -> usize {
-        self.data.iv.len()
+        self.data.iv().len()
     }
 
     /// CTR 密文与明文等长
@@ -79,12 +75,12 @@ impl ContentCipher {
 
     /// 加密整段明文
     pub fn encrypt(&self, plaintext: &[u8]) -> CosResult<Vec<u8>> {
-        aes_ctr_encrypt(&self.data.key, &self.data.iv, plaintext)
+        aes_ctr_encrypt(self.data.key(), self.data.iv(), plaintext)
     }
 
     /// 解密整段密文
     pub fn decrypt(&self, ciphertext: &[u8]) -> CosResult<Vec<u8>> {
-        aes_ctr_decrypt(&self.data.key, &self.data.iv, ciphertext)
+        aes_ctr_decrypt(self.data.key(), self.data.iv(), ciphertext)
     }
 
     /// 克隆并 SeekIV 到指定对象字节偏移

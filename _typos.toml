@@ -8,3 +8,5 @@ OT = "OT"
 ba = "ba"
 Snapshoting = "Snapshoting"
 seeked = "seeked"
+# 腾讯云 CI API 字段名 SDRtoHDR（MediaSDRtoHDR），需与服务端协议保持一致
+Rto = "Rto"

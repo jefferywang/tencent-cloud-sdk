@@ -7,6 +7,7 @@ pub type CosResult<T> = Result<T, CosError>;
 
 /// COS SDK 错误类型
 #[derive(Debug, thiserror::Error)]
+#[non_exhaustive]
 pub enum CosError {
     /// COS 服务端返回的错误
     #[error("COS server error: {0}")]

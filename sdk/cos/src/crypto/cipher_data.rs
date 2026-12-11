@@ -3,6 +3,7 @@
 use std::collections::BTreeMap;
 
 use base64::{Engine, engine::general_purpose::STANDARD as B64};
+use secrecy::{ExposeSecret, SecretBox};
 
 use crate::{CosError, CosResult};
 
@@ -37,32 +38,48 @@ pub(crate) const AES_KEY_SIZE: usize = 32;
 pub(crate) const IV_SIZE: usize = 16;
 
 /// 单次上传的内容密钥材料
-#[derive(Clone)]
+///
+/// 明文 CEK 使用 [`SecretBox`] 保护（Drop 时自动 zeroize 清零），
+/// `key` 与 `iv` 以定长数组维护长度不变式（32B / 16B）。
 pub struct CipherData {
     /// 明文 CEK（32 字节）
-    pub key: Vec<u8>,
+    key: SecretBox<[u8; AES_KEY_SIZE]>,
     /// 明文 IV（16 字节：nonce 8 + counter 8 BE）
-    pub iv: Vec<u8>,
+    iv: [u8; IV_SIZE],
     /// 主密钥包装后的 CEK
-    pub encrypted_key: Vec<u8>,
+    pub(crate) encrypted_key: Vec<u8>,
     /// 主密钥包装后的 IV
-    pub encrypted_iv: Vec<u8>,
+    pub(crate) encrypted_iv: Vec<u8>,
     /// 包装算法
-    pub wrap_algorithm: String,
+    pub(crate) wrap_algorithm: String,
     /// 内容算法
-    pub cek_algorithm: String,
+    pub(crate) cek_algorithm: String,
     /// 材料描述
-    pub mat_desc: String,
+    pub(crate) mat_desc: String,
+}
+
+impl Clone for CipherData {
+    fn clone(&self) -> Self {
+        Self {
+            key: SecretBox::new(Box::new(*self.key.expose_secret())),
+            iv: self.iv,
+            encrypted_key: self.encrypted_key.clone(),
+            encrypted_iv: self.encrypted_iv.clone(),
+            wrap_algorithm: self.wrap_algorithm.clone(),
+            cek_algorithm: self.cek_algorithm.clone(),
+            mat_desc: self.mat_desc.clone(),
+        }
+    }
 }
 
 impl CipherData {
     /// 随机生成 CEK/IV
     pub fn random_key_iv() -> CosResult<Self> {
-        let mut key = vec![0u8; AES_KEY_SIZE];
+        let mut key = [0u8; AES_KEY_SIZE];
         getrandom::fill(&mut key)
             .map_err(|e| CosError::Internal(format!("getrandom failed: {e}")))?;
 
-        let mut iv = vec![0u8; IV_SIZE];
+        let mut iv = [0u8; IV_SIZE];
         getrandom::fill(&mut iv[..IV_SIZE - 8])
             .map_err(|e| CosError::Internal(format!("getrandom failed: {e}")))?;
         // 低 4 字节随机，高 4 字节为 0，避免 SeekIV 溢出
@@ -73,7 +90,7 @@ impl CipherData {
         iv[IV_SIZE - 8..].copy_from_slice(&counter.to_be_bytes());
 
         Ok(Self {
-            key,
+            key: SecretBox::new(Box::new(key)),
             iv,
             encrypted_key: Vec::new(),
             encrypted_iv: Vec::new(),
@@ -83,39 +100,68 @@ impl CipherData {
         })
     }
 
+    /// 明文 CEK（32 字节）
+    pub fn key(&self) -> &[u8; AES_KEY_SIZE] {
+        self.key.expose_secret()
+    }
+
+    /// 明文 IV（16 字节）
+    pub fn iv(&self) -> &[u8; IV_SIZE] {
+        &self.iv
+    }
+
+    /// 主密钥包装后的 CEK
+    pub fn encrypted_key(&self) -> &[u8] {
+        &self.encrypted_key
+    }
+
+    /// 主密钥包装后的 IV
+    pub fn encrypted_iv(&self) -> &[u8] {
+        &self.encrypted_iv
+    }
+
+    /// 包装算法
+    pub fn wrap_algorithm(&self) -> &str {
+        &self.wrap_algorithm
+    }
+
+    /// 内容算法
+    pub fn cek_algorithm(&self) -> &str {
+        &self.cek_algorithm
+    }
+
+    /// 材料描述
+    pub fn mat_desc(&self) -> &str {
+        &self.mat_desc
+    }
+
     fn counter(&self) -> u64 {
         let mut buf = [0u8; 8];
-        buf.copy_from_slice(&self.iv[self.iv.len() - 8..]);
+        buf.copy_from_slice(&self.iv[IV_SIZE - 8..]);
         u64::from_be_bytes(buf)
     }
 
     fn set_counter(&mut self, counter: u64) {
-        let len = self.iv.len();
-        self.iv[len - 8..].copy_from_slice(&counter.to_be_bytes());
+        self.iv[IV_SIZE - 8..].copy_from_slice(&counter.to_be_bytes());
     }
 
     /// 按对象字节偏移推进 CTR（`start_pos / iv_len`）
     pub fn seek_iv(&mut self, start_pos: u64) {
-        let step = self.iv.len() as u64;
-        self.set_counter(self.counter() + start_pos / step);
+        self.set_counter(self.counter().wrapping_add(start_pos / IV_SIZE as u64));
     }
 
     /// 使用给定明文 CEK/IV 构造（测试与确定性加密）
     pub fn from_key_iv(key: Vec<u8>, iv: Vec<u8>) -> CosResult<Self> {
-        if key.len() != AES_KEY_SIZE {
-            return Err(CosError::InvalidParameter(format!(
-                "CEK must be {AES_KEY_SIZE} bytes, got {}",
-                key.len()
-            )));
-        }
-        if iv.len() != IV_SIZE {
-            return Err(CosError::InvalidParameter(format!(
-                "IV must be {IV_SIZE} bytes, got {}",
-                iv.len()
-            )));
-        }
+        let key_len = key.len();
+        let key: [u8; AES_KEY_SIZE] = key.try_into().map_err(|_| {
+            CosError::InvalidParameter(format!("CEK must be {AES_KEY_SIZE} bytes, got {key_len}"))
+        })?;
+        let iv_len = iv.len();
+        let iv: [u8; IV_SIZE] = iv.try_into().map_err(|_| {
+            CosError::InvalidParameter(format!("IV must be {IV_SIZE} bytes, got {iv_len}"))
+        })?;
         Ok(Self {
-            key,
+            key: SecretBox::new(Box::new(key)),
             iv,
             encrypted_key: Vec::new(),
             encrypted_iv: Vec::new(),
@@ -147,7 +193,7 @@ mod tests {
         let (key, iv) = fixed_key_iv();
         let mut cd = CipherData::from_key_iv(key, iv).unwrap();
         cd.seek_iv(16); // partNumber=2, part_size=16
-        assert_eq!(hex::encode(&cd.iv), "a0a1a2a3a4a5a6a70000000000012346");
+        assert_eq!(hex::encode(cd.iv()), "a0a1a2a3a4a5a6a70000000000012346");
     }
 
     #[test]
@@ -156,7 +202,7 @@ mod tests {
         let mut cd = CipherData::from_key_iv(key.clone(), iv).unwrap();
         cd.seek_iv(16);
         let plain2 = b"0123456789ABCDEFGHIJ";
-        let cipher = aes_ctr_encrypt(&cd.key, &cd.iv, plain2).unwrap();
+        let cipher = aes_ctr_encrypt(cd.key(), cd.iv(), plain2).unwrap();
         assert_eq!(
             hex::encode(&cipher),
             "42497c45c8d0eb7b8111c7d50780a762164e207e"
@@ -169,8 +215,8 @@ mod tests {
         let master = AesMasterCipher::new([0x5a; 32]);
         let mut cd = CipherData::from_key_iv(key, iv).unwrap();
         cd.wrap_algorithm = WRAP_ALG_AES_ECB.to_string();
-        cd.encrypted_key = master.encrypt_sync(&cd.key).unwrap();
-        cd.encrypted_iv = master.encrypt_sync(&cd.iv).unwrap();
+        cd.encrypted_key = master.encrypt_sync(cd.key()).unwrap();
+        cd.encrypted_iv = master.encrypt_sync(cd.iv()).unwrap();
         let meta = crypto_metadata(&cd);
         assert_eq!(
             meta.get(META_KEY).map(String::as_str),

@@ -23,7 +23,7 @@ async fn main() -> Result<()> {
     let bucket = std::env::var("TENCENT_COS_BUCKET").context("TENCENT_COS_BUCKET")?;
     let client = CosClient::builder()
         .credential(credential)
-        .base_url(BaseUrl::from_bucket_info(bucket, Region::Shanghai, true))
+        .base_url(BaseUrl::from_bucket_info(bucket, Region::Shanghai, true)?)
         .build()?;
 
     let key = "examples/hello.txt";

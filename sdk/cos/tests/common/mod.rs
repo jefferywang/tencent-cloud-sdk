@@ -53,7 +53,7 @@ pub fn get_client() -> Result<CosClient> {
         .secret_id(secret_id)
         .secret_key(secret_key)
         .build();
-    let base_url = BaseUrl::from_bucket_info(bucket_name, Region::Shanghai, true);
+    let base_url = BaseUrl::from_bucket_info(bucket_name, Region::Shanghai, true)?;
     let client = CosClient::builder()
         .credential(credential)
         .base_url(base_url)

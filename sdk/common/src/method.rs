@@ -38,13 +38,12 @@ impl FromStr for ReqMethod {
     type Err = SdkError;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
-        // 大小写不敏感，并兼容下划线写法（例如 `ap_beijing`）。
-        let normalized = s.trim().to_ascii_lowercase().replace('_', "-");
+        let normalized = s.trim().to_ascii_lowercase();
         let method = match normalized.as_str() {
             // "get" => ReqMethod::Get,
             "post" => ReqMethod::Post,
             _ => {
-                return Err(SdkError::ParseSignMethodError(s.to_owned()));
+                return Err(SdkError::ParseReqMethodError(s.to_owned()));
             }
         };
         Ok(method)
@@ -101,7 +100,10 @@ mod tests {
         assert_eq!("POST".parse::<ReqMethod>().unwrap(), ReqMethod::Post);
         // assert_eq!("get".parse::<ReqMethod>().unwrap(), ReqMethod::Get);
         assert_eq!("post".parse::<ReqMethod>().unwrap(), ReqMethod::Post);
-        assert!("invalid".parse::<ReqMethod>().is_err());
+        assert!(matches!(
+            "invalid".parse::<ReqMethod>(),
+            Err(SdkError::ParseReqMethodError(_))
+        ));
 
         // from String
         // assert_eq!(

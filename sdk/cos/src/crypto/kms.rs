@@ -47,8 +47,7 @@ impl KmsMasterCipher {
                 "KMS key_id must not be empty".into(),
             ));
         }
-        let region = Region::try_from(region.as_ref())
-            .map_err(|e| CosError::InvalidParameter(format!("invalid kms region: {e}")))?;
+        let region = Region::from(region.as_ref());
         let client = KmsClient::new_with_endpoint(credential, region, endpoint.into())
             .map_err(|e| CosError::InvalidConfig(format!("kms client: {e}")))?;
         Ok(Self {

@@ -5,7 +5,6 @@ authors.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
-homepage.workspace = true
 documentation = "https://docs.rs/tencent-cloud-cos"
 description = "Tencent Cloud COS Rust SDK"
 readme = "README.md"
@@ -30,6 +29,7 @@ md-5 = { workspace = true }
 percent-encoding = { workspace = true }
 quick-xml = { workspace = true }
 reqwest = { workspace = true }
+secrecy = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 sha1 = { workspace = true }

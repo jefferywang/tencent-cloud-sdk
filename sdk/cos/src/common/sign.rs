@@ -235,7 +235,6 @@ pub struct PostObjectAuth {
 /// * `credential` - 腾讯云凭证
 /// * `auth_time` - 签名时间范围
 /// * `form_fields` - 业务表单字段（由 `RequestParts::from_options` 产生）
-/// * `extra_conditions` - 用户自定义的额外 policy conditions（原始 JSON 片段）
 pub fn build_post_object_auth(
     credential: &Credential,
     auth_time: &AuthTime,
@@ -251,24 +250,26 @@ pub fn build_post_object_auth(
         ts.strftime("%Y-%m-%dT%H:%M:%S%.3fZ").to_string()
     };
 
-    // 构建 conditions
-    let mut conditions: Vec<String> = vec![
-        r#"{"q-sign-algorithm":"sha1"}"#.to_string(),
-        format!(r#"{{"q-ak":"{}"}}"#, credential.secret_id()),
-        format!(r#"{{"q-sign-time":"{}"}}"#, key_time),
+    // 构建 conditions（使用 serde_json 结构化构造，避免手工拼接导致的 JSON 注入）
+    let mut conditions = vec![
+        serde_json::json!({ "q-sign-algorithm": "sha1" }),
+        serde_json::json!({ "q-ak": credential.secret_id() }),
+        serde_json::json!({ "q-sign-time": key_time }),
     ];
     if let Some(token) = credential.token().filter(|t| !t.is_empty()) {
-        conditions.push(format!(r#"{{"x-cos-security-token":"{}"}}"#, token));
+        conditions.push(serde_json::json!({ "x-cos-security-token": token }));
     }
     for (name, value) in form_fields {
-        conditions.push(format!(r#"{{"{}":{}}}"#, name, serde_json::json!(value)));
+        let mut entry = serde_json::Map::with_capacity(1);
+        entry.insert(name.clone(), serde_json::Value::String(value.clone()));
+        conditions.push(serde_json::Value::Object(entry));
     }
 
-    let policy_json = format!(
-        r#"{{"expiration":"{}","conditions":[{}]}}"#,
-        expiration,
-        conditions.join(",")
-    );
+    let policy = serde_json::json!({
+        "expiration": expiration,
+        "conditions": conditions,
+    });
+    let policy_json = serde_json::to_string(&policy)?;
 
     // 计算签名
     let (policy_b64, signature) =
@@ -373,6 +374,7 @@ pub fn get_presigned_url(
         url_params.push(format!("{}={}", url_encode(k), url_encode(v)));
     }
 
+    let base_url = base_url.trim_end_matches('/');
     format!("{}{}?{}", base_url, uri_path, url_params.join("&"))
 }
 
@@ -385,6 +387,40 @@ mod tests {
         let sign_key = cal_sign_key("test_secret_key", "1557989151;1557996351");
         assert!(!sign_key.is_empty());
         assert_eq!(sign_key.len(), 40);
+    }
+
+    #[test]
+    fn test_get_presigned_url_trims_trailing_slash() {
+        let cred = Credential::builder()
+            .secret_id("AKID_TEST")
+            .secret_key("SECRET_TEST")
+            .build();
+        let url_without_slash = get_presigned_url(
+            &cred,
+            "GET",
+            "https://example-1250000000.cos.ap-guangzhou.myqcloud.com",
+            "dir/file.txt",
+            Duration::from_secs(3600),
+            None,
+        );
+        let url_with_slash = get_presigned_url(
+            &cred,
+            "GET",
+            "https://example-1250000000.cos.ap-guangzhou.myqcloud.com/",
+            "dir/file.txt",
+            Duration::from_secs(3600),
+            None,
+        );
+        assert!(
+            url_without_slash.starts_with(
+                "https://example-1250000000.cos.ap-guangzhou.myqcloud.com/dir/file.txt?"
+            )
+        );
+        assert!(
+            url_with_slash.starts_with(
+                "https://example-1250000000.cos.ap-guangzhou.myqcloud.com/dir/file.txt?"
+            )
+        );
     }
 
     #[test]
@@ -452,5 +488,47 @@ mod tests {
     fn test_gen_format_string() {
         let result = gen_format_string("get", "/testfile", "max-keys=100", "host=example.com");
         assert_eq!(result, "get\n/testfile\nmax-keys=100\nhost=example.com\n");
+    }
+
+    #[test]
+    fn test_build_post_object_auth_escapes_json_special_chars() {
+        use base64::Engine;
+
+        let credential = Credential::builder()
+            .secret_id("AKID\"inject\\id")
+            .secret_key("SECRETKEYEXAMPLE")
+            .token("tok\"en\\with\nnewline")
+            .build();
+        let auth_time = AuthTime::builder()
+            .sign_start_time(1557989151)
+            .sign_end_time(1557996351)
+            .key_start_time(1557989151)
+            .key_end_time(1557996351)
+            .build();
+        let form_fields = BTreeMap::from([(
+            "x-cos-meta-\"bad\\key".to_string(),
+            "val\"one\\}\n".to_string(),
+        )]);
+
+        let auth = build_post_object_auth(&credential, &auth_time, &form_fields).unwrap();
+        let policy_b64 = auth
+            .fields
+            .iter()
+            .find(|(k, _)| k == "policy")
+            .map(|(_, v)| v.as_str())
+            .unwrap();
+        let policy_bytes = base64::engine::general_purpose::STANDARD
+            .decode(policy_b64)
+            .unwrap();
+        let policy: serde_json::Value = serde_json::from_slice(&policy_bytes).unwrap();
+
+        let conditions = policy["conditions"].as_array().unwrap();
+        assert!(conditions.contains(&serde_json::json!({ "q-ak": "AKID\"inject\\id" })));
+        assert!(conditions.contains(&serde_json::json!({
+            "x-cos-security-token": "tok\"en\\with\nnewline"
+        })));
+        assert!(conditions.contains(&serde_json::json!({
+            "x-cos-meta-\"bad\\key": "val\"one\\}\n"
+        })));
     }
 }

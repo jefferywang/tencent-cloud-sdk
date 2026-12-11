@@ -1,9 +1,11 @@
-use std::{fmt::Display, str::FromStr};
-
-use crate::SdkError;
+use std::convert::Infallible;
+use std::fmt::Display;
+use std::hash::{Hash, Hasher};
+use std::str::FromStr;
 
 /// 语言(Language)
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Default)]
+#[derive(Debug, Clone, Default)]
+#[non_exhaustive]
 pub enum Language {
     /// 中文(zh-CN)
     #[default]
@@ -24,6 +26,30 @@ impl Language {
             Language::Custom(s) => s.as_str(),
         }
     }
+
+    fn parse_str(s: &str) -> Self {
+        // 大小写不敏感，并兼容下划线写法（例如 `zh_CN`）。
+        let normalized = s.trim().to_ascii_lowercase().replace('_', "-");
+        match normalized.as_str() {
+            "zh-cn" => Language::ZhCN,
+            "en-us" => Language::EnUS,
+            _ => Language::Custom(s.trim().to_string()),
+        }
+    }
+}
+
+impl PartialEq for Language {
+    fn eq(&self, other: &Self) -> bool {
+        self.as_str() == other.as_str()
+    }
+}
+
+impl Eq for Language {}
+
+impl Hash for Language {
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        self.as_str().hash(state);
+    }
 }
 
 impl Display for Language {
@@ -39,41 +65,28 @@ impl AsRef<str> for Language {
 }
 
 impl FromStr for Language {
-    type Err = SdkError;
+    type Err = Infallible;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
-        // 大小写不敏感，并兼容下划线写法（例如 `ap_beijing`）。
-        let normalized = s.trim().to_ascii_lowercase().replace('_', "-");
-        let method = match normalized.as_str() {
-            "zh-cn" => Language::ZhCN,
-            "en-us" => Language::EnUS,
-            _ => Language::Custom(s.trim().to_string()),
-        };
-        Ok(method)
+        Ok(Self::parse_str(s))
     }
 }
 
-impl TryFrom<&str> for Language {
-    type Error = SdkError;
-
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
-        value.parse()
+impl From<&str> for Language {
+    fn from(value: &str) -> Self {
+        Self::parse_str(value)
     }
 }
 
-impl TryFrom<String> for Language {
-    type Error = SdkError;
-
-    fn try_from(value: String) -> Result<Self, Self::Error> {
-        value.parse()
+impl From<String> for Language {
+    fn from(value: String) -> Self {
+        Self::parse_str(&value)
     }
 }
 
-impl TryFrom<&String> for Language {
-    type Error = SdkError;
-
-    fn try_from(value: &String) -> Result<Self, Self::Error> {
-        value.as_str().parse()
+impl From<&String> for Language {
+    fn from(value: &String) -> Self {
+        Self::parse_str(value)
     }
 }
 
@@ -112,40 +125,28 @@ mod tests {
             Language::Custom("zh-TW".to_string())
         );
 
-        // try from &str
-        assert_eq!(Language::try_from("zh-CN").unwrap(), Language::ZhCN);
-        assert_eq!(Language::try_from("en-US").unwrap(), Language::EnUS);
+        // from &str / String / &String
+        assert_eq!(Language::from("zh-CN"), Language::ZhCN);
+        assert_eq!(Language::from("en-US"), Language::EnUS);
         assert_eq!(
-            Language::try_from("zh-TW").unwrap(),
+            Language::from("zh-TW"),
+            Language::Custom("zh-TW".to_string())
+        );
+        assert_eq!(Language::from("zh-CN".to_string()), Language::ZhCN);
+        assert_eq!(Language::from("en-US".to_string()), Language::EnUS);
+        assert_eq!(
+            Language::from("zh-TW".to_string()),
+            Language::Custom("zh-TW".to_string())
+        );
+        assert_eq!(Language::from(&"zh-CN".to_string()), Language::ZhCN);
+        assert_eq!(Language::from(&"en-US".to_string()), Language::EnUS);
+        assert_eq!(
+            Language::from(&"zh-TW".to_string()),
             Language::Custom("zh-TW".to_string())
         );
 
-        // try from String
-        assert_eq!(
-            Language::try_from("zh-CN".to_string()).unwrap(),
-            Language::ZhCN
-        );
-        assert_eq!(
-            Language::try_from("en-US".to_string()).unwrap(),
-            Language::EnUS
-        );
-        assert_eq!(
-            Language::try_from("zh-TW".to_string()).unwrap(),
-            Language::Custom("zh-TW".to_string())
-        );
-
-        // try from &String
-        assert_eq!(
-            Language::try_from(&"zh-CN".to_string()).unwrap(),
-            Language::ZhCN
-        );
-        assert_eq!(
-            Language::try_from(&"en-US".to_string()).unwrap(),
-            Language::EnUS
-        );
-        assert_eq!(
-            Language::try_from(&"zh-TW".to_string()).unwrap(),
-            Language::Custom("zh-TW".to_string())
-        );
+        // Custom 与已知变体比较语义一致
+        assert_eq!(Language::Custom("zh-CN".to_string()), Language::ZhCN);
+        assert_eq!(Language::Custom("en-US".to_string()), Language::EnUS);
     }
 }

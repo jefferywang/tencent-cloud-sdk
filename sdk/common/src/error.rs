@@ -4,6 +4,7 @@ use thiserror::Error;
 
 /// SDK error
 #[derive(Debug, Error)]
+#[non_exhaustive]
 pub enum SdkError {
     #[error("Unknown error: {0}")]
     Unknown(String),
@@ -11,6 +12,10 @@ pub enum SdkError {
     /// 签名方法格式化错误（Failed to parse sign method）
     #[error("Failed to parse sign method: {0}")]
     ParseSignMethodError(String),
+
+    /// 请求方法格式化错误（Failed to parse request method）
+    #[error("Failed to parse request method: {0}")]
+    ParseReqMethodError(String),
 
     /// 协议格式化错误（Failed to parse schema）
     #[error("Failed to parse schema: {0}")]
@@ -37,14 +42,6 @@ pub enum SdkError {
     /// 本地参数校验失败（未发往服务端）
     #[error("Invalid parameter `{field}`: {message}")]
     InvalidParameter { field: String, message: String },
-
-    // 验证码错误
-    #[error("[CaptchaError] Code={code}, Message={message}, RequestId={request_id}")]
-    CaptchaError {
-        code: i64,
-        message: String,
-        request_id: String,
-    },
 
     /// API错误（TencentCloudAPIError）
     #[error("[TencentCloudAPIError] Code={code}, Message={message}, RequestId={request_id}")]

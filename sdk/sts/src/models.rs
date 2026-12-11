@@ -1,5 +1,25 @@
 use bon::Builder;
-use serde::{Deserialize, Serialize};
+use secrecy::{ExposeSecret, SecretString};
+use serde::{Deserialize, Serialize, Serializer};
+use tencent_cloud_cam::Policy;
+
+fn serialize_policy_url_encoded<S: Serializer>(
+    policy: &Policy,
+    serializer: S,
+) -> Result<S::Ok, S::Error> {
+    let encoded = policy.to_url_encoded().map_err(serde::ser::Error::custom)?;
+    serializer.serialize_str(&encoded)
+}
+
+fn serialize_option_policy_url_encoded<S: Serializer>(
+    policy: &Option<Policy>,
+    serializer: S,
+) -> Result<S::Ok, S::Error> {
+    match policy {
+        Some(p) => serialize_policy_url_encoded(p, serializer),
+        None => serializer.serialize_none(),
+    }
+}
 
 /// 获取当前调用者身份信息返回
 ///
@@ -73,17 +93,17 @@ pub struct ApiKey {
 /// 获取联合身份临时访问凭证请求
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/1312/48195>
-#[derive(Debug, Clone, Serialize, Deserialize, Builder)]
+#[derive(Debug, Clone, Serialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct GetFederationTokenRequest {
     /// 自定义调用方英文名称，由字母组成。示例值：`"readOnly"`
     #[builder(into)]
     pub name: String,
 
-    /// CAM 策略语法。
-    /// 注意：不能包含 `principal` 元素；需要 URL 编码，服务端会做 URL 解码。
-    #[builder(into)]
-    pub policy: String,
+    /// CAM 策略语法（序列化时会自动转为 URL 编码后的 JSON）。
+    /// 注意：不能包含 `principal` 元素。
+    #[serde(serialize_with = "serialize_policy_url_encoded")]
+    pub policy: Policy,
 
     /// 临时证书有效期，单位：秒。默认 `1800` 秒。
     /// 主账号最长 `7200` 秒，子账号最长 `129600` 秒。示例值：`1800`
@@ -94,7 +114,7 @@ pub struct GetFederationTokenRequest {
 /// 获取联合身份临时访问凭证返回
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/1312/48195>
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct GetFederationTokenResponse {
     /// 临时访问凭证
@@ -113,18 +133,43 @@ pub struct GetFederationTokenResponse {
 /// 被 `AssumeRole` / `AssumeRoleWithSAML` / `AssumeRoleWithWebIdentity` /
 /// `GetFederationToken` / `GetSessionToken` 等接口共用。
 ///
+/// `token` 与 `tmp_secret_key` 使用 [`SecretString`] 保护，避免通过 `Debug` 或
+/// 意外序列化泄漏明文；需读取明文时可调用 [`Credentials::token`] /
+/// [`Credentials::tmp_secret_key`]。
+///
 /// 官方文档：<https://cloud.tencent.com/document/product/1312/48198#Credentials>
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct Credentials {
     /// token，长度与绑定的策略有关，最长不超过 4096 字节。示例值：`"kTRt***"`
-    pub token: String,
+    pub token: SecretString,
 
     /// 临时证书密钥 ID，最长不超过 1024 字节。示例值：`"AKID***"`
     pub tmp_secret_id: String,
 
     /// 临时证书密钥 Key，最长不超过 1024 字节。示例值：`"Eo28***"`
-    pub tmp_secret_key: String,
+    pub tmp_secret_key: SecretString,
+}
+
+impl Credentials {
+    /// 返回临时证书密钥 ID（非敏感标识）。
+    pub fn tmp_secret_id(&self) -> &str {
+        &self.tmp_secret_id
+    }
+
+    /// 暴露临时证书密钥 Key 明文。
+    ///
+    /// **注意**：调用后不要将返回值长期保存或克隆到非 zeroize 容器中。
+    pub fn tmp_secret_key(&self) -> &str {
+        self.tmp_secret_key.expose_secret()
+    }
+
+    /// 暴露临时凭证 Token 明文。
+    ///
+    /// **注意**：调用后不要将返回值长期保存或克隆到非 zeroize 容器中。
+    pub fn token(&self) -> &str {
+        self.token.expose_secret()
+    }
 }
 
 /// 根据 SAML 断言申请角色临时访问凭证请求
@@ -158,7 +203,7 @@ pub struct AssumeRoleWithSAMLRequest {
 /// 根据 SAML 断言申请角色临时访问凭证返回
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/1312/48196>
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct AssumeRoleWithSAMLResponse {
     /// 临时访问凭证
@@ -175,7 +220,7 @@ pub struct AssumeRoleWithSAMLResponse {
 /// 申请扮演角色临时访问凭证请求
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/1312/48197>
-#[derive(Debug, Clone, Serialize, Deserialize, Builder)]
+#[derive(Debug, Clone, Serialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct AssumeRoleRequest {
     /// 角色的资源描述（ARN）。
@@ -191,10 +236,12 @@ pub struct AssumeRoleRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub duration_seconds: Option<u32>,
 
-    /// 策略描述（需 urlencode），CAM 策略语法，不能包含 `principal` 元素。
-    #[builder(into)]
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub policy: Option<String>,
+    /// CAM 策略语法（序列化时会自动转为 URL 编码后的 JSON），不能包含 `principal` 元素。
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        serialize_with = "serialize_option_policy_url_encoded"
+    )]
+    pub policy: Option<Policy>,
 
     /// 角色外部 ID，长度 2–128，正则 `[\w+=,.@:/-]*`。
     #[builder(into)]
@@ -224,7 +271,7 @@ pub struct AssumeRoleRequest {
 /// 申请扮演角色临时访问凭证返回
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/1312/48197>
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct AssumeRoleResponse {
     /// 临时访问凭证
@@ -278,7 +325,7 @@ pub struct GetSessionTokenRequest {
 /// 获取 MFA 临时证书返回
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/1312/117839>
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct GetSessionTokenResponse {
     /// 临时访问凭证
@@ -322,7 +369,7 @@ pub struct AssumeRoleWithWebIdentityRequest {
 /// 申请 OIDC 角色临时访问凭证返回
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/1312/73070>
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct AssumeRoleWithWebIdentityResponse {
     /// 临时访问凭证
@@ -334,4 +381,63 @@ pub struct AssumeRoleWithWebIdentityResponse {
     /// 临时访问凭证过期时间，ISO8601 格式的 UTC 时间。
     /// 注意：此字段可能返回 null，表示取不到有效值。示例值：`"2018-12-04T09:06:16Z"`
     pub expiration: Option<String>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_credentials_deserialize_and_redact_debug() {
+        let json = r#"{
+            "Token": "VERY_SENSITIVE_STS_TOKEN",
+            "TmpSecretId": "AKID_PUBLIC_TMP_ID",
+            "TmpSecretKey": "VERY_SENSITIVE_TMP_KEY"
+        }"#;
+        let creds: Credentials = serde_json::from_str(json).unwrap();
+        assert_eq!(creds.tmp_secret_id(), "AKID_PUBLIC_TMP_ID");
+        assert_eq!(creds.tmp_secret_key(), "VERY_SENSITIVE_TMP_KEY");
+        assert_eq!(creds.token(), "VERY_SENSITIVE_STS_TOKEN");
+
+        let debug_repr = format!("{creds:?}");
+        assert!(debug_repr.contains("AKID_PUBLIC_TMP_ID"));
+        assert!(!debug_repr.contains("VERY_SENSITIVE_TMP_KEY"));
+        assert!(!debug_repr.contains("VERY_SENSITIVE_STS_TOKEN"));
+    }
+
+    #[test]
+    fn test_request_policy_serializes_as_url_encoded() {
+        let policy = Policy::builder()
+            .statement(vec![
+                tencent_cloud_cam::Statement::builder()
+                    .effect(tencent_cloud_cam::Effect::Allow)
+                    .action("cos:GetObject")
+                    .resource("*")
+                    .build(),
+            ])
+            .build();
+        let expected = policy.to_url_encoded().unwrap();
+
+        let fed_req = GetFederationTokenRequest::builder()
+            .name("readOnly")
+            .policy(policy.clone())
+            .build();
+        let fed_json = serde_json::to_value(&fed_req).unwrap();
+        assert_eq!(fed_json["Policy"], expected);
+
+        let assume_req = AssumeRoleRequest::builder()
+            .role_arn("qcs::cam::uin/12345678:roleName/testRole")
+            .role_session_name("session")
+            .policy(policy)
+            .build();
+        let assume_json = serde_json::to_value(&assume_req).unwrap();
+        assert_eq!(assume_json["Policy"], expected);
+
+        let assume_without_policy = AssumeRoleRequest::builder()
+            .role_arn("qcs::cam::uin/12345678:roleName/testRole")
+            .role_session_name("session")
+            .build();
+        let assume_none_json = serde_json::to_value(&assume_without_policy).unwrap();
+        assert!(assume_none_json.get("Policy").is_none());
+    }
 }

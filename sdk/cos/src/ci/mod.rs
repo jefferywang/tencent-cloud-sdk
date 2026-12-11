@@ -90,7 +90,7 @@
 //!         "examplebucket-1250000000",
 //!         Region::Shanghai,
 //!         true,
-//!     ))
+//!     )?)
 //!     .build()?;
 //!
 //! // 文本同步审核（Content 为 Base64）

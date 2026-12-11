@@ -80,8 +80,8 @@ impl Client {
         let (captcha, request_id) = base.into_inner_with_request_id()?;
 
         if captcha.captcha_code != 0 && captcha.captcha_code != 1 {
-            return Err(SdkError::CaptchaError {
-                code: captcha.captcha_code,
+            return Err(SdkError::ApiError {
+                code: captcha.captcha_code.to_string(),
                 message: captcha.captcha_msg,
                 request_id,
             });
@@ -109,8 +109,8 @@ impl Client {
         let (captcha, request_id) = base.into_inner_with_request_id()?;
 
         if captcha.captcha_code != 0 && captcha.captcha_code != 1 {
-            return Err(SdkError::CaptchaError {
-                code: captcha.captcha_code,
+            return Err(SdkError::ApiError {
+                code: captcha.captcha_code.to_string(),
                 message: captcha.captcha_msg,
                 request_id,
             });

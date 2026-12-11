@@ -49,12 +49,11 @@
 //!
 //! ## 错误处理
 //!
-//! 所有 API 返回 [`tencent_cloud_common::SdkResult`]，包含三类错误：
+//! 所有 API 返回 [`SdkResult`](tencent_cloud_common::SdkResult)，包含两类错误：
 //!
 //! | 错误变体 | 触发场景 |
 //! |---|---|
-//! | [`SdkError::CaptchaError`](tencent_cloud_common::SdkError::CaptchaError) | 业务层错误（`CaptchaCode != 0` && `CaptchaCode != 1`），带 RequestId |
-//! | [`SdkError::ApiError`](tencent_cloud_common::SdkError::ApiError) | API 层错误（HTTP 200 + `Error` 字段），带 RequestId |
+//! | [`SdkError::ApiError`](tencent_cloud_common::SdkError::ApiError) | 云 API `Error` 字段或验证码业务层错误（`CaptchaCode != 0` && `CaptchaCode != 1`），带 RequestId |
 //! | [`SdkError::HttpError`](tencent_cloud_common::SdkError::HttpError) | 网络/超时/反序列化错误 |
 //!
 //! 所有携带 `RequestId` 的错误都可直接用于腾讯云客服支持工单。

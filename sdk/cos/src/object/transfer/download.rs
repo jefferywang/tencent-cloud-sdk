@@ -111,23 +111,24 @@ impl<'a> ObjectService<'a> {
             }
         }
 
-        let file = if resumable {
-            tokio::fs::OpenOptions::new()
-                .read(true)
-                .write(true)
-                .open(local_path)
-                .await
-        } else {
-            tokio::fs::OpenOptions::new()
-                .write(true)
-                .create(true)
-                .truncate(true)
-                .open(local_path)
-                .await
+        {
+            let file = if resumable {
+                tokio::fs::OpenOptions::new()
+                    .read(true)
+                    .write(true)
+                    .open(local_path)
+                    .await
+            } else {
+                tokio::fs::OpenOptions::new()
+                    .write(true)
+                    .create(true)
+                    .truncate(true)
+                    .open(local_path)
+                    .await
+            }
+            .map_err(CosError::Io)?;
+            file.set_len(total_bytes).await.map_err(CosError::Io)?;
         }
-        .map_err(CosError::Io)?;
-        file.set_len(total_bytes).await.map_err(CosError::Io)?;
-        let file = Arc::new(Mutex::new(file));
 
         let cp_state = Arc::new(Mutex::new(if resumable {
             load_download_checkpoint_raw(&cp_path)
@@ -145,7 +146,7 @@ impl<'a> ObjectService<'a> {
             let this = self;
             let key = key.clone();
             let obj = obj.clone();
-            let file = Arc::clone(&file);
+            let path = local_path.to_path_buf();
             let cp_state = Arc::clone(&cp_state);
             let cp_path = cp_path.clone();
             let checkpoint = opt.checkpoint;
@@ -161,7 +162,7 @@ impl<'a> ObjectService<'a> {
                 );
                 let resp = this.get(&key, Some(get_opt)).await?;
                 let (written, part_crc) =
-                    write_range_stream(resp, &file, chunk.offset, chunk.size, enable_crc).await?;
+                    write_range_stream(resp, &path, chunk.offset, chunk.size, enable_crc).await?;
 
                 if checkpoint {
                     let mut guard = cp_state.lock().await;
@@ -303,34 +304,43 @@ impl DownloadObjectOptions {
 
 async fn write_range_stream(
     resp: crate::object::ObjectGetResponse,
-    file: &Mutex<tokio::fs::File>,
+    local_path: &Path,
     offset: u64,
     expected_size: u64,
     hash_crc: bool,
 ) -> CosResult<(u64, Option<u64>)> {
-    use futures_util::StreamExt;
+    let mut file = tokio::fs::OpenOptions::new()
+        .write(true)
+        .open(local_path)
+        .await
+        .map_err(CosError::Io)?;
+    file.seek(std::io::SeekFrom::Start(offset))
+        .await
+        .map_err(CosError::Io)?;
 
     let raw = resp.into_raw();
     let mut stream = raw.bytes_stream();
     let mut hasher = hash_crc.then(Crc64Hasher::new);
     let mut written = 0u64;
 
-    let mut guard = file.lock().await;
-    guard
-        .seek(std::io::SeekFrom::Start(offset))
-        .await
-        .map_err(CosError::Io)?;
-
     while let Some(chunk) = stream.next().await {
         let chunk = chunk.map_err(CosError::Http)?;
+        let next_written = written.saturating_add(chunk.len() as u64);
+        if next_written > expected_size {
+            return Err(CosError::InvalidResponseHeader {
+                name: "content-length".into(),
+                reason: format!(
+                    "range body exceeds expected size: got at least {next_written}, want {expected_size}"
+                ),
+            });
+        }
         if let Some(hasher) = hasher.as_mut() {
             hasher.update(&chunk);
         }
-        guard.write_all(&chunk).await.map_err(CosError::Io)?;
-        written += chunk.len() as u64;
+        file.write_all(&chunk).await.map_err(CosError::Io)?;
+        written = next_written;
     }
-    guard.flush().await.map_err(CosError::Io)?;
-    drop(guard);
+    file.flush().await.map_err(CosError::Io)?;
 
     if written != expected_size {
         return Err(CosError::InvalidResponseHeader {
@@ -412,4 +422,106 @@ async fn save_download_checkpoint(path: &Path, info: &DownloadCheckpoint) -> Cos
         .map_err(|e| CosError::Internal(format!("checkpoint serialize: {e}")))?;
     tokio::fs::write(path, data).await.map_err(CosError::Io)?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use std::time::Duration;
+
+    use bytes::Bytes;
+    use tokio::sync::Barrier;
+
+    use super::*;
+    use crate::{helper::cal_crc64, object::ObjectGetResponse};
+
+    fn make_chunked_response(
+        first: &'static [u8],
+        second: &'static [u8],
+        barrier: Arc<Barrier>,
+    ) -> ObjectGetResponse {
+        let s = stream::unfold(0u8, move |step| {
+            let barrier = Arc::clone(&barrier);
+            async move {
+                match step {
+                    0 => Some((Ok::<Bytes, std::io::Error>(Bytes::from_static(first)), 1)),
+                    1 => {
+                        barrier.wait().await;
+                        Some((Ok(Bytes::from_static(second)), 2))
+                    }
+                    _ => None,
+                }
+            }
+        });
+        let http_resp = http::Response::builder()
+            .status(206)
+            .body(reqwest::Body::wrap_stream(s))
+            .unwrap();
+        ObjectGetResponse::new(reqwest::Response::from(http_resp), false)
+    }
+
+    fn temp_file_path(name: &str) -> PathBuf {
+        std::env::temp_dir().join(format!(
+            "cos-sdk-download-test-{name}-{}.bin",
+            std::process::id()
+        ))
+    }
+
+    /// 验证多个分片流可以真正并发写入各自偏移区间，不因跨 `.await` 持锁而死锁或串行化。
+    #[tokio::test]
+    async fn test_write_range_stream_concurrent_non_blocking() {
+        let path = temp_file_path("concurrent");
+        {
+            let f = tokio::fs::File::create(&path).await.unwrap();
+            f.set_len(16).await.unwrap();
+        }
+
+        let barrier = Arc::new(Barrier::new(2));
+        let resp1 = make_chunked_response(b"AAAA", b"BBBB", Arc::clone(&barrier));
+        let resp2 = make_chunked_response(b"CCCC", b"DDDD", Arc::clone(&barrier));
+
+        let (r1, r2) = tokio::time::timeout(Duration::from_secs(3), async {
+            tokio::join!(
+                write_range_stream(resp1, &path, 0, 8, true),
+                write_range_stream(resp2, &path, 8, 8, true),
+            )
+        })
+        .await
+        .expect("concurrent range writes must not deadlock");
+
+        let (w1, crc1) = r1.unwrap();
+        let (w2, crc2) = r2.unwrap();
+        assert_eq!(w1, 8);
+        assert_eq!(w2, 8);
+        assert_eq!(crc1, Some(cal_crc64(b"AAAABBBB")));
+        assert_eq!(crc2, Some(cal_crc64(b"CCCCDDDD")));
+
+        let content = tokio::fs::read(&path).await.unwrap();
+        assert_eq!(content, b"AAAABBBBCCCCDDDD");
+
+        let _ = tokio::fs::remove_file(&path).await;
+    }
+
+    /// 服务端返回的字节数超过 expected_size 时必须报错，不能越界覆盖相邻分片。
+    #[tokio::test]
+    async fn test_write_range_stream_rejects_oversized_body() {
+        let path = temp_file_path("oversize");
+        tokio::fs::write(&path, b"0000XXXX").await.unwrap();
+
+        let http_resp = http::Response::builder()
+            .status(206)
+            .body(reqwest::Body::from("123456"))
+            .unwrap();
+        let resp = ObjectGetResponse::new(reqwest::Response::from(http_resp), false);
+
+        let err = write_range_stream(resp, &path, 0, 4, false)
+            .await
+            .unwrap_err();
+        assert!(matches!(err, CosError::InvalidResponseHeader { .. }));
+
+        // 相邻分片数据未被破坏
+        let content = tokio::fs::read(&path).await.unwrap();
+        assert_eq!(&content[4..], b"XXXX");
+
+        let _ = tokio::fs::remove_file(&path).await;
+    }
 }

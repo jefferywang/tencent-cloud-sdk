@@ -1,12 +1,14 @@
-use std::collections::HashMap;
+use std::collections::BTreeMap;
+use std::fmt::{Display, Formatter};
 
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 use crate::Value;
 
-/// 生效条件（Condition）：三层嵌套映射
+/// 生效条件（Condition）：三层嵌套有序映射
 /// **操作符 → 条件键 → 条件值**。
 ///
+/// 使用 [`BTreeMap`] 保证 JSON 序列化输出顺序完全确定，便于签名、缓存与对比。
 /// 对应 [`Statement::condition`](crate::Statement::condition)。外层 key 是
 /// [`ConditionOperator`]（如何比较），内层 key 是 [`ConditionKey`]（比较哪个键），
 /// value 是 [`Value`]（期望的取值，单个或数组）。
@@ -14,16 +16,16 @@ use crate::Value;
 /// # 示例
 ///
 /// ```
-/// use std::collections::HashMap;
+/// use std::collections::BTreeMap;
 /// use tencent_cloud_cam::{Condition, ConditionKey, ConditionOperator, Value};
 ///
-/// let mut condition: Condition = HashMap::new();
+/// let mut condition: Condition = BTreeMap::new();
 /// condition.insert(
 ///     ConditionOperator::IpEqual,
-///     HashMap::from([(ConditionKey::Ip, Value::from(vec!["10.9.189.79"]))]),
+///     BTreeMap::from([(ConditionKey::Ip, Value::from(vec!["10.9.189.79"]))]),
 /// );
 /// ```
-pub type Condition = HashMap<ConditionOperator, HashMap<ConditionKey, Value>>;
+pub type Condition = BTreeMap<ConditionOperator, BTreeMap<ConditionKey, Value>>;
 
 /// CAM 策略条件操作符（Condition Operator）
 ///
@@ -34,7 +36,7 @@ pub type Condition = HashMap<ConditionOperator, HashMap<ConditionKey, Value>>;
 ///
 /// 序列化为小写下划线命名（`snake_case`），例如 [`StringEqual`](Self::StringEqual)
 /// → `string_equal`。
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ConditionOperator {
     // ===== 字符串条件运算符 =====
@@ -100,21 +102,77 @@ pub enum ConditionOperator {
 
 /// CAM 条件键（Condition Key）
 ///
-/// 通用条件键统一以 `qcs:` 为前缀，区分大小写，可应用于全局服务或特定服务。
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+/// 通用条件键统一以 `qcs:` 为前缀，区分大小写，可应用于全局服务或特定服务；
+/// 各产品特有条件键（如 `cos:prefix`、`qcs:resource_tag/env`）可通过 [`ConditionKey::Custom`] 表达。
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[non_exhaustive]
 pub enum ConditionKey {
     /// Web Server 接收到请求的时间（Date and time 类型，ISO8601 标准、UTC 时间）
-    #[serde(rename = "qcs:current_time")]
     CurrentTime,
     /// 发起请求的 IP 地址（IP address 类型，需符合 CIDR 规范）
-    #[serde(rename = "qcs:ip")]
     Ip,
     /// 基于资源上的标签控制访问（String 类型）
-    #[serde(rename = "qcs:resource_tag")]
     ResourceTag,
     /// 控制请求中可传递的标签（String 类型）
-    #[serde(rename = "qcs:request_tag")]
     RequestTag,
+    /// 自定义或产品特有条件键（如 `"cos:prefix"`、`"qcs:resource_tag/env"`）
+    Custom(String),
+}
+
+impl ConditionKey {
+    /// 返回条件键对应的协议字符串表示。
+    pub fn as_str(&self) -> &str {
+        match self {
+            Self::CurrentTime => "qcs:current_time",
+            Self::Ip => "qcs:ip",
+            Self::ResourceTag => "qcs:resource_tag",
+            Self::RequestTag => "qcs:request_tag",
+            Self::Custom(s) => s.as_str(),
+        }
+    }
+}
+
+impl Display for ConditionKey {
+    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+impl From<&str> for ConditionKey {
+    fn from(s: &str) -> Self {
+        match s {
+            "qcs:current_time" => Self::CurrentTime,
+            "qcs:ip" => Self::Ip,
+            "qcs:resource_tag" => Self::ResourceTag,
+            "qcs:request_tag" => Self::RequestTag,
+            other => Self::Custom(other.to_owned()),
+        }
+    }
+}
+
+impl From<String> for ConditionKey {
+    fn from(s: String) -> Self {
+        match s.as_str() {
+            "qcs:current_time" => Self::CurrentTime,
+            "qcs:ip" => Self::Ip,
+            "qcs:resource_tag" => Self::ResourceTag,
+            "qcs:request_tag" => Self::RequestTag,
+            _ => Self::Custom(s),
+        }
+    }
+}
+
+impl Serialize for ConditionKey {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        serializer.serialize_str(self.as_str())
+    }
+}
+
+impl<'de> Deserialize<'de> for ConditionKey {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let s = String::deserialize(deserializer)?;
+        Ok(Self::from(s))
+    }
 }
 
 #[cfg(test)]
@@ -178,28 +236,47 @@ mod tests {
             serde_json::to_string(&ConditionKey::RequestTag).unwrap(),
             r#""qcs:request_tag""#
         );
+        assert_eq!(
+            serde_json::to_string(&ConditionKey::Custom("cos:prefix".to_owned())).unwrap(),
+            r#""cos:prefix""#
+        );
     }
 
     #[test]
     fn deserialize_condition_key() {
         let key: ConditionKey = serde_json::from_str(r#""qcs:ip""#).unwrap();
         assert_eq!(key, ConditionKey::Ip);
+
+        let custom: ConditionKey = serde_json::from_str(r#""cos:prefix""#).unwrap();
+        assert_eq!(custom, ConditionKey::Custom("cos:prefix".to_owned()));
     }
 
     #[test]
     fn condition_uses_operator_key() {
-        let mut condition: Condition = HashMap::new();
+        let mut condition: Condition = BTreeMap::new();
         condition.insert(
             ConditionOperator::IpEqual,
             [(ConditionKey::Ip, vec!["10.9.189.79"].into())]
                 .into_iter()
                 .collect(),
         );
+        condition.insert(
+            ConditionOperator::StringEqual,
+            [(
+                ConditionKey::Custom("cos:prefix".to_owned()),
+                "logs/".into(),
+            )]
+            .into_iter()
+            .collect(),
+        );
 
         let json = serde_json::to_value(&condition).unwrap();
         assert_eq!(
             json,
-            serde_json::json!({ "ip_equal": { "qcs:ip": ["10.9.189.79"] } })
+            serde_json::json!({
+                "string_equal": { "cos:prefix": "logs/" },
+                "ip_equal": { "qcs:ip": ["10.9.189.79"] }
+            })
         );
     }
 

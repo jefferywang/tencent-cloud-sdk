@@ -70,7 +70,7 @@
 //!             .secret_key("xxxxxxxx")
 //!             .build(),
 //!     )
-//!     .base_url(BaseUrl::vector_only(Region::Guangzhou, true))
+//!     .base_url(BaseUrl::vector_only(Region::Guangzhou, true)?)
 //!     .build()?;
 //!
 //! let _ = client

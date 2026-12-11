@@ -17,7 +17,6 @@ authors = ["jefferywang <admin@wangjunfeng.com>"]
 edition = "2024"
 license = "MIT"
 repository = "https://github.com/jefferywang/tencent-cloud-sdk"
-homepage = "https://github.com/jefferywang/tencent-cloud-sdk"
 
 [workspace.dependencies]
 aes = "0.9"

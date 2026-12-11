@@ -38,14 +38,14 @@
 //! 条件值可以是单个标量或数组，通过 [`Into`] 便捷构造。
 //!
 //! ```
-//! use std::collections::HashMap;
+//! use std::collections::BTreeMap;
 //! use tencent_cloud_cam::{Condition, ConditionKey, ConditionOperator, Value};
 //!
 //! // 仅当来源 IP 命中指定网段时才生效
-//! let mut condition: Condition = HashMap::new();
+//! let mut condition: Condition = BTreeMap::new();
 //! condition.insert(
 //!     ConditionOperator::IpEqual,
-//!     HashMap::from([(ConditionKey::Ip, Value::from(vec!["10.9.189.79"]))]),
+//!     BTreeMap::from([(ConditionKey::Ip, Value::from(vec!["10.9.189.79"]))]),
 //! );
 //!
 //! let json = serde_json::to_value(&condition).unwrap();
@@ -76,13 +76,13 @@
 //! - [`Value`] 使用 `#[serde(untagged)]`，单值与数组按内容自适应
 //! - [`Statement`] 中的 `principal` / `condition` 为 `None` 时不参与序列化
 
-mod condation;
+mod condition;
 mod effect;
 mod policy;
 mod principal;
 mod value;
 
-pub use condation::*;
+pub use condition::*;
 pub use effect::*;
 pub use policy::*;
 pub use principal::*;

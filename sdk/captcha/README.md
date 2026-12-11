@@ -67,8 +67,7 @@ API 返回 `tencent_cloud_common::SdkResult`：
 
 | 变体 | 场景 |
 |------|------|
-| `SdkError::CaptchaError` | 业务层错误（`CaptchaCode` 非成功） |
-| `SdkError::ApiError` | 云 API `Error` 字段 |
+| `SdkError::ApiError` | 云 API `Error` 字段或业务层错误（`CaptchaCode` 非成功） |
 | `SdkError::HttpError` | 网络 / 超时 / 反序列化 |
 
 带 `RequestId` 的错误可直接用于工单排查。
