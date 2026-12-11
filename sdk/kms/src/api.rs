@@ -1,4 +1,4 @@
-use tencent_cloud_common::SdkResult;
+use tencent_cloud_common::{SdkResponse, SdkResult};
 
 use crate::{
     BindCloudResourceRequest, BindCloudResourceResponse, CancelDataKeyDeletionRequest,
@@ -27,7 +27,7 @@ impl Client {
     pub async fn generate_random(
         &self,
         request: GenerateRandomRequest,
-    ) -> SdkResult<GenerateRandomResponse> {
+    ) -> SdkResult<SdkResponse<GenerateRandomResponse>> {
         request.validate()?;
         let req = new_sdk_request("GenerateRandom", request);
         self.execute(req).await
@@ -39,7 +39,7 @@ impl Client {
     pub async fn unbind_cloud_resource(
         &self,
         request: UnbindCloudResourceRequest,
-    ) -> SdkResult<UnbindCloudResourceResponse> {
+    ) -> SdkResult<SdkResponse<UnbindCloudResourceResponse>> {
         let req = new_sdk_request("UnbindCloudResource", request);
         self.execute(req).await
     }
@@ -50,7 +50,7 @@ impl Client {
     pub async fn bind_cloud_resource(
         &self,
         request: BindCloudResourceRequest,
-    ) -> SdkResult<BindCloudResourceResponse> {
+    ) -> SdkResult<SdkResponse<BindCloudResourceResponse>> {
         let req = new_sdk_request("BindCloudResource", request);
         self.execute(req).await
     }
@@ -61,7 +61,7 @@ impl Client {
     pub async fn update_data_key_name(
         &self,
         request: UpdateDataKeyNameRequest,
-    ) -> SdkResult<UpdateDataKeyNameResponse> {
+    ) -> SdkResult<SdkResponse<UpdateDataKeyNameResponse>> {
         let req = new_sdk_request("UpdateDataKeyName", request);
         self.execute(req).await
     }
@@ -72,7 +72,7 @@ impl Client {
     pub async fn update_data_key_description(
         &self,
         request: UpdateDataKeyDescriptionRequest,
-    ) -> SdkResult<UpdateDataKeyDescriptionResponse> {
+    ) -> SdkResult<SdkResponse<UpdateDataKeyDescriptionResponse>> {
         let req = new_sdk_request("UpdateDataKeyDescription", request);
         self.execute(req).await
     }
@@ -83,7 +83,7 @@ impl Client {
     pub async fn schedule_data_key_deletion(
         &self,
         request: ScheduleDataKeyDeletionRequest,
-    ) -> SdkResult<ScheduleDataKeyDeletionResponse> {
+    ) -> SdkResult<SdkResponse<ScheduleDataKeyDeletionResponse>> {
         request.validate()?;
         let req = new_sdk_request("ScheduleDataKeyDeletion", request);
         self.execute(req).await
@@ -95,7 +95,7 @@ impl Client {
     pub async fn list_data_keys(
         &self,
         request: ListDataKeysRequest,
-    ) -> SdkResult<ListDataKeysResponse> {
+    ) -> SdkResult<SdkResponse<ListDataKeysResponse>> {
         let req = new_sdk_request("ListDataKeys", request);
         self.execute(req).await
     }
@@ -106,7 +106,7 @@ impl Client {
     pub async fn list_data_key_detail(
         &self,
         request: ListDataKeyDetailRequest,
-    ) -> SdkResult<ListDataKeyDetailResponse> {
+    ) -> SdkResult<SdkResponse<ListDataKeyDetailResponse>> {
         let req = new_sdk_request("ListDataKeyDetail", request);
         self.execute(req).await
     }
@@ -117,7 +117,7 @@ impl Client {
     pub async fn import_data_key(
         &self,
         request: ImportDataKeyRequest,
-    ) -> SdkResult<ImportDataKeyResponse> {
+    ) -> SdkResult<SdkResponse<ImportDataKeyResponse>> {
         let req = new_sdk_request("ImportDataKey", request);
         self.execute(req).await
     }
@@ -128,7 +128,7 @@ impl Client {
     pub async fn get_data_key_plaintext(
         &self,
         request: GetDataKeyPlaintextRequest,
-    ) -> SdkResult<GetDataKeyPlaintextResponse> {
+    ) -> SdkResult<SdkResponse<GetDataKeyPlaintextResponse>> {
         let req = new_sdk_request("GetDataKeyPlaintext", request);
         self.execute(req).await
     }
@@ -139,7 +139,7 @@ impl Client {
     pub async fn get_data_key_ciphertext_blob(
         &self,
         request: GetDataKeyCiphertextBlobRequest,
-    ) -> SdkResult<GetDataKeyCiphertextBlobResponse> {
+    ) -> SdkResult<SdkResponse<GetDataKeyCiphertextBlobResponse>> {
         let req = new_sdk_request("GetDataKeyCiphertextBlob", request);
         self.execute(req).await
     }
@@ -150,7 +150,7 @@ impl Client {
     pub async fn enable_data_keys(
         &self,
         request: EnableDataKeysRequest,
-    ) -> SdkResult<EnableDataKeysResponse> {
+    ) -> SdkResult<SdkResponse<EnableDataKeysResponse>> {
         let req = new_sdk_request("EnableDataKeys", request);
         self.execute(req).await
     }
@@ -161,7 +161,7 @@ impl Client {
     pub async fn enable_data_key(
         &self,
         request: EnableDataKeyRequest,
-    ) -> SdkResult<EnableDataKeyResponse> {
+    ) -> SdkResult<SdkResponse<EnableDataKeyResponse>> {
         let req = new_sdk_request("EnableDataKey", request);
         self.execute(req).await
     }
@@ -172,7 +172,7 @@ impl Client {
     pub async fn disable_data_keys(
         &self,
         request: DisableDataKeysRequest,
-    ) -> SdkResult<DisableDataKeysResponse> {
+    ) -> SdkResult<SdkResponse<DisableDataKeysResponse>> {
         let req = new_sdk_request("DisableDataKeys", request);
         self.execute(req).await
     }
@@ -183,7 +183,7 @@ impl Client {
     pub async fn disable_data_key(
         &self,
         request: DisableDataKeyRequest,
-    ) -> SdkResult<DisableDataKeyResponse> {
+    ) -> SdkResult<SdkResponse<DisableDataKeyResponse>> {
         let req = new_sdk_request("DisableDataKey", request);
         self.execute(req).await
     }
@@ -194,7 +194,7 @@ impl Client {
     pub async fn import_key_material(
         &self,
         request: ImportKeyMaterialRequest,
-    ) -> SdkResult<ImportKeyMaterialResponse> {
+    ) -> SdkResult<SdkResponse<ImportKeyMaterialResponse>> {
         let req = new_sdk_request("ImportKeyMaterial", request);
         self.execute(req).await
     }
@@ -205,7 +205,7 @@ impl Client {
     pub async fn get_parameters_for_import(
         &self,
         request: GetParametersForImportRequest,
-    ) -> SdkResult<GetParametersForImportResponse> {
+    ) -> SdkResult<SdkResponse<GetParametersForImportResponse>> {
         let req = new_sdk_request("GetParametersForImport", request);
         self.execute(req).await
     }
@@ -216,7 +216,7 @@ impl Client {
     pub async fn describe_data_keys(
         &self,
         request: DescribeDataKeysRequest,
-    ) -> SdkResult<DescribeDataKeysResponse> {
+    ) -> SdkResult<SdkResponse<DescribeDataKeysResponse>> {
         let req = new_sdk_request("DescribeDataKeys", request);
         self.execute(req).await
     }
@@ -227,7 +227,7 @@ impl Client {
     pub async fn delete_imported_key_material(
         &self,
         request: DeleteImportedKeyMaterialRequest,
-    ) -> SdkResult<DeleteImportedKeyMaterialResponse> {
+    ) -> SdkResult<SdkResponse<DeleteImportedKeyMaterialResponse>> {
         let req = new_sdk_request("DeleteImportedKeyMaterial", request);
         self.execute(req).await
     }
@@ -238,7 +238,7 @@ impl Client {
     pub async fn cancel_data_key_deletion(
         &self,
         request: CancelDataKeyDeletionRequest,
-    ) -> SdkResult<CancelDataKeyDeletionResponse> {
+    ) -> SdkResult<SdkResponse<CancelDataKeyDeletionResponse>> {
         let req = new_sdk_request("CancelDataKeyDeletion", request);
         self.execute(req).await
     }
@@ -249,7 +249,7 @@ impl Client {
     pub async fn describe_data_key(
         &self,
         request: DescribeDataKeyRequest,
-    ) -> SdkResult<DescribeDataKeyResponse> {
+    ) -> SdkResult<SdkResponse<DescribeDataKeyResponse>> {
         let req = new_sdk_request("DescribeDataKey", request);
         self.execute(req).await
     }
@@ -257,7 +257,10 @@ impl Client {
     /// 立即轮转指定密钥
     ///
     /// 官方文档：<https://cloud.tencent.com/document/product/573/135527>
-    pub async fn rotate_key(&self, request: RotateKeyRequest) -> SdkResult<RotateKeyResponse> {
+    pub async fn rotate_key(
+        &self,
+        request: RotateKeyRequest,
+    ) -> SdkResult<SdkResponse<RotateKeyResponse>> {
         let req = new_sdk_request("RotateKey", request);
         self.execute(req).await
     }
@@ -268,7 +271,7 @@ impl Client {
     pub async fn update_key_description(
         &self,
         request: UpdateKeyDescriptionRequest,
-    ) -> SdkResult<UpdateKeyDescriptionResponse> {
+    ) -> SdkResult<SdkResponse<UpdateKeyDescriptionResponse>> {
         let req = new_sdk_request("UpdateKeyDescription", request);
         self.execute(req).await
     }
@@ -279,7 +282,7 @@ impl Client {
     pub async fn update_alias(
         &self,
         request: UpdateAliasRequest,
-    ) -> SdkResult<UpdateAliasResponse> {
+    ) -> SdkResult<SdkResponse<UpdateAliasResponse>> {
         request.validate()?;
         let req = new_sdk_request("UpdateAlias", request);
         self.execute(req).await
@@ -288,7 +291,10 @@ impl Client {
     /// 密文刷新（使用目标 CMK 重新加密）
     ///
     /// 官方文档：<https://cloud.tencent.com/document/product/573/34414>
-    pub async fn re_encrypt(&self, request: ReEncryptRequest) -> SdkResult<ReEncryptResponse> {
+    pub async fn re_encrypt(
+        &self,
+        request: ReEncryptRequest,
+    ) -> SdkResult<SdkResponse<ReEncryptResponse>> {
         let req = new_sdk_request("ReEncrypt", request);
         self.execute(req).await
     }
@@ -296,7 +302,10 @@ impl Client {
     /// 获取主密钥 ID 列表
     ///
     /// 官方文档：<https://cloud.tencent.com/document/product/573/34415>
-    pub async fn list_keys(&self, request: ListKeysRequest) -> SdkResult<ListKeysResponse> {
+    pub async fn list_keys(
+        &self,
+        request: ListKeysRequest,
+    ) -> SdkResult<SdkResponse<ListKeysResponse>> {
         let req = new_sdk_request("ListKeys", request);
         self.execute(req).await
     }
@@ -307,7 +316,7 @@ impl Client {
     pub async fn list_key_detail(
         &self,
         request: ListKeyDetailRequest,
-    ) -> SdkResult<ListKeyDetailResponse> {
+    ) -> SdkResult<SdkResponse<ListKeyDetailResponse>> {
         let req = new_sdk_request("ListKeyDetail", request);
         self.execute(req).await
     }
@@ -318,7 +327,7 @@ impl Client {
     pub async fn cancel_key_archive(
         &self,
         request: crate::CancelKeyArchiveRequest,
-    ) -> SdkResult<crate::CancelKeyArchiveResponse> {
+    ) -> SdkResult<SdkResponse<crate::CancelKeyArchiveResponse>> {
         let req = new_sdk_request("CancelKeyArchive", request);
         self.execute(req).await
     }
@@ -329,7 +338,7 @@ impl Client {
     pub async fn get_service_status(
         &self,
         request: crate::GetServiceStatusRequest,
-    ) -> SdkResult<crate::GetServiceStatusResponse> {
+    ) -> SdkResult<SdkResponse<crate::GetServiceStatusResponse>> {
         let req = new_sdk_request("GetServiceStatus", request);
         self.execute(req).await
     }
@@ -340,7 +349,7 @@ impl Client {
     pub async fn archive_key(
         &self,
         request: crate::ArchiveKeyRequest,
-    ) -> SdkResult<crate::ArchiveKeyResponse> {
+    ) -> SdkResult<SdkResponse<crate::ArchiveKeyResponse>> {
         let req = new_sdk_request("ArchiveKey", request);
         self.execute(req).await
     }
@@ -351,7 +360,7 @@ impl Client {
     pub async fn get_key_rotation_status(
         &self,
         request: crate::GetKeyRotationStatusRequest,
-    ) -> SdkResult<crate::GetKeyRotationStatusResponse> {
+    ) -> SdkResult<SdkResponse<crate::GetKeyRotationStatusResponse>> {
         let req = new_sdk_request("GetKeyRotationStatus", request);
         self.execute(req).await
     }
@@ -362,7 +371,7 @@ impl Client {
     pub async fn generate_data_key(
         &self,
         request: crate::GenerateDataKeyRequest,
-    ) -> SdkResult<crate::GenerateDataKeyResponse> {
+    ) -> SdkResult<SdkResponse<crate::GenerateDataKeyResponse>> {
         request.validate()?;
         let req = new_sdk_request("GenerateDataKey", request);
         self.execute(req).await
@@ -374,7 +383,7 @@ impl Client {
     pub async fn encrypt(
         &self,
         request: crate::EncryptRequest,
-    ) -> SdkResult<crate::EncryptResponse> {
+    ) -> SdkResult<SdkResponse<crate::EncryptResponse>> {
         let req = new_sdk_request("Encrypt", request);
         self.execute(req).await
     }
@@ -385,7 +394,7 @@ impl Client {
     pub async fn post_quantum_crypto_encrypt(
         &self,
         request: crate::PostQuantumCryptoEncryptRequest,
-    ) -> SdkResult<crate::PostQuantumCryptoEncryptResponse> {
+    ) -> SdkResult<SdkResponse<crate::PostQuantumCryptoEncryptResponse>> {
         let req = new_sdk_request("PostQuantumCryptoEncrypt", request);
         self.execute(req).await
     }
@@ -396,7 +405,7 @@ impl Client {
     pub async fn enable_keys(
         &self,
         request: crate::EnableKeysRequest,
-    ) -> SdkResult<crate::EnableKeysResponse> {
+    ) -> SdkResult<SdkResponse<crate::EnableKeysResponse>> {
         let req = new_sdk_request("EnableKeys", request);
         self.execute(req).await
     }
@@ -407,7 +416,7 @@ impl Client {
     pub async fn post_quantum_crypto_decrypt(
         &self,
         request: crate::PostQuantumCryptoDecryptRequest,
-    ) -> SdkResult<crate::PostQuantumCryptoDecryptResponse> {
+    ) -> SdkResult<SdkResponse<crate::PostQuantumCryptoDecryptResponse>> {
         let req = new_sdk_request("PostQuantumCryptoDecrypt", request);
         self.execute(req).await
     }
@@ -418,7 +427,7 @@ impl Client {
     pub async fn enable_key_rotation(
         &self,
         request: crate::EnableKeyRotationRequest,
-    ) -> SdkResult<crate::EnableKeyRotationResponse> {
+    ) -> SdkResult<SdkResponse<crate::EnableKeyRotationResponse>> {
         let req = new_sdk_request("EnableKeyRotation", request);
         self.execute(req).await
     }
@@ -429,7 +438,7 @@ impl Client {
     pub async fn enable_key(
         &self,
         request: crate::EnableKeyRequest,
-    ) -> SdkResult<crate::EnableKeyResponse> {
+    ) -> SdkResult<SdkResponse<crate::EnableKeyResponse>> {
         let req = new_sdk_request("EnableKey", request);
         self.execute(req).await
     }
@@ -440,7 +449,7 @@ impl Client {
     pub async fn disable_keys(
         &self,
         request: crate::DisableKeysRequest,
-    ) -> SdkResult<crate::DisableKeysResponse> {
+    ) -> SdkResult<SdkResponse<crate::DisableKeysResponse>> {
         let req = new_sdk_request("DisableKeys", request);
         self.execute(req).await
     }
@@ -451,7 +460,7 @@ impl Client {
     pub async fn disable_key_rotation(
         &self,
         request: crate::DisableKeyRotationRequest,
-    ) -> SdkResult<crate::DisableKeyRotationResponse> {
+    ) -> SdkResult<SdkResponse<crate::DisableKeyRotationResponse>> {
         let req = new_sdk_request("DisableKeyRotation", request);
         self.execute(req).await
     }
@@ -462,7 +471,7 @@ impl Client {
     pub async fn disable_key(
         &self,
         request: crate::DisableKeyRequest,
-    ) -> SdkResult<crate::DisableKeyResponse> {
+    ) -> SdkResult<SdkResponse<crate::DisableKeyResponse>> {
         let req = new_sdk_request("DisableKey", request);
         self.execute(req).await
     }
@@ -473,7 +482,7 @@ impl Client {
     pub async fn describe_keys(
         &self,
         request: crate::DescribeKeysRequest,
-    ) -> SdkResult<crate::DescribeKeysResponse> {
+    ) -> SdkResult<SdkResponse<crate::DescribeKeysResponse>> {
         let req = new_sdk_request("DescribeKeys", request);
         self.execute(req).await
     }
@@ -484,7 +493,7 @@ impl Client {
     pub async fn describe_key(
         &self,
         request: crate::DescribeKeyRequest,
-    ) -> SdkResult<crate::DescribeKeyResponse> {
+    ) -> SdkResult<SdkResponse<crate::DescribeKeyResponse>> {
         let req = new_sdk_request("DescribeKey", request);
         self.execute(req).await
     }
@@ -495,7 +504,7 @@ impl Client {
     pub async fn decrypt(
         &self,
         request: crate::DecryptRequest,
-    ) -> SdkResult<crate::DecryptResponse> {
+    ) -> SdkResult<SdkResponse<crate::DecryptResponse>> {
         let req = new_sdk_request("Decrypt", request);
         self.execute(req).await
     }
@@ -506,7 +515,7 @@ impl Client {
     pub async fn create_key(
         &self,
         request: crate::CreateKeyRequest,
-    ) -> SdkResult<crate::CreateKeyResponse> {
+    ) -> SdkResult<SdkResponse<crate::CreateKeyResponse>> {
         request.validate()?;
         let req = new_sdk_request("CreateKey", request);
         self.execute(req).await
@@ -518,7 +527,7 @@ impl Client {
     pub async fn schedule_key_deletion(
         &self,
         request: crate::ScheduleKeyDeletionRequest,
-    ) -> SdkResult<crate::ScheduleKeyDeletionResponse> {
+    ) -> SdkResult<SdkResponse<crate::ScheduleKeyDeletionResponse>> {
         request.validate()?;
         let req = new_sdk_request("ScheduleKeyDeletion", request);
         self.execute(req).await
@@ -530,7 +539,7 @@ impl Client {
     pub async fn cancel_key_deletion(
         &self,
         request: crate::CancelKeyDeletionRequest,
-    ) -> SdkResult<crate::CancelKeyDeletionResponse> {
+    ) -> SdkResult<SdkResponse<crate::CancelKeyDeletionResponse>> {
         let req = new_sdk_request("CancelKeyDeletion", request);
         self.execute(req).await
     }
@@ -541,7 +550,7 @@ impl Client {
     pub async fn list_algorithms(
         &self,
         request: crate::ListAlgorithmsRequest,
-    ) -> SdkResult<crate::ListAlgorithmsResponse> {
+    ) -> SdkResult<SdkResponse<crate::ListAlgorithmsResponse>> {
         let req = new_sdk_request("ListAlgorithms", request);
         self.execute(req).await
     }
@@ -552,7 +561,7 @@ impl Client {
     pub async fn get_regions(
         &self,
         request: crate::GetRegionsRequest,
-    ) -> SdkResult<crate::GetRegionsResponse> {
+    ) -> SdkResult<SdkResponse<crate::GetRegionsResponse>> {
         let req = new_sdk_request("GetRegions", request);
         self.execute(req).await
     }
@@ -563,7 +572,7 @@ impl Client {
     pub async fn verify_by_asymmetric_key(
         &self,
         request: crate::VerifyByAsymmetricKeyRequest,
-    ) -> SdkResult<crate::VerifyByAsymmetricKeyResponse> {
+    ) -> SdkResult<SdkResponse<crate::VerifyByAsymmetricKeyResponse>> {
         let req = new_sdk_request("VerifyByAsymmetricKey", request);
         self.execute(req).await
     }
@@ -574,7 +583,7 @@ impl Client {
     pub async fn sign_by_asymmetric_key(
         &self,
         request: crate::SignByAsymmetricKeyRequest,
-    ) -> SdkResult<crate::SignByAsymmetricKeyResponse> {
+    ) -> SdkResult<SdkResponse<crate::SignByAsymmetricKeyResponse>> {
         let req = new_sdk_request("SignByAsymmetricKey", request);
         self.execute(req).await
     }
@@ -585,7 +594,7 @@ impl Client {
     pub async fn post_quantum_crypto_verify(
         &self,
         request: crate::PostQuantumCryptoVerifyRequest,
-    ) -> SdkResult<crate::PostQuantumCryptoVerifyResponse> {
+    ) -> SdkResult<SdkResponse<crate::PostQuantumCryptoVerifyResponse>> {
         let req = new_sdk_request("PostQuantumCryptoVerify", request);
         self.execute(req).await
     }
@@ -596,7 +605,7 @@ impl Client {
     pub async fn post_quantum_crypto_sign(
         &self,
         request: crate::PostQuantumCryptoSignRequest,
-    ) -> SdkResult<crate::PostQuantumCryptoSignResponse> {
+    ) -> SdkResult<SdkResponse<crate::PostQuantumCryptoSignResponse>> {
         let req = new_sdk_request("PostQuantumCryptoSign", request);
         self.execute(req).await
     }
@@ -607,7 +616,7 @@ impl Client {
     pub async fn get_public_key(
         &self,
         request: crate::GetPublicKeyRequest,
-    ) -> SdkResult<crate::GetPublicKeyResponse> {
+    ) -> SdkResult<SdkResponse<crate::GetPublicKeyResponse>> {
         let req = new_sdk_request("GetPublicKey", request);
         self.execute(req).await
     }
@@ -618,7 +627,7 @@ impl Client {
     pub async fn asymmetric_sm2_decrypt(
         &self,
         request: crate::AsymmetricSm2DecryptRequest,
-    ) -> SdkResult<crate::AsymmetricSm2DecryptResponse> {
+    ) -> SdkResult<SdkResponse<crate::AsymmetricSm2DecryptResponse>> {
         let req = new_sdk_request("AsymmetricSm2Decrypt", request);
         self.execute(req).await
     }
@@ -629,7 +638,7 @@ impl Client {
     pub async fn asymmetric_rsa_decrypt(
         &self,
         request: crate::AsymmetricRsaDecryptRequest,
-    ) -> SdkResult<crate::AsymmetricRsaDecryptResponse> {
+    ) -> SdkResult<SdkResponse<crate::AsymmetricRsaDecryptResponse>> {
         let req = new_sdk_request("AsymmetricRsaDecrypt", request);
         self.execute(req).await
     }
@@ -640,7 +649,7 @@ impl Client {
     pub async fn encrypt_by_white_box(
         &self,
         request: crate::EncryptByWhiteBoxRequest,
-    ) -> SdkResult<crate::EncryptByWhiteBoxResponse> {
+    ) -> SdkResult<SdkResponse<crate::EncryptByWhiteBoxResponse>> {
         let req = new_sdk_request("EncryptByWhiteBox", request);
         self.execute(req).await
     }
@@ -651,7 +660,7 @@ impl Client {
     pub async fn enable_white_box_keys(
         &self,
         request: crate::EnableWhiteBoxKeysRequest,
-    ) -> SdkResult<crate::EnableWhiteBoxKeysResponse> {
+    ) -> SdkResult<SdkResponse<crate::EnableWhiteBoxKeysResponse>> {
         let req = new_sdk_request("EnableWhiteBoxKeys", request);
         self.execute(req).await
     }
@@ -662,7 +671,7 @@ impl Client {
     pub async fn enable_white_box_key(
         &self,
         request: crate::EnableWhiteBoxKeyRequest,
-    ) -> SdkResult<crate::EnableWhiteBoxKeyResponse> {
+    ) -> SdkResult<SdkResponse<crate::EnableWhiteBoxKeyResponse>> {
         let req = new_sdk_request("EnableWhiteBoxKey", request);
         self.execute(req).await
     }
@@ -673,7 +682,7 @@ impl Client {
     pub async fn disable_white_box_keys(
         &self,
         request: crate::DisableWhiteBoxKeysRequest,
-    ) -> SdkResult<crate::DisableWhiteBoxKeysResponse> {
+    ) -> SdkResult<SdkResponse<crate::DisableWhiteBoxKeysResponse>> {
         let req = new_sdk_request("DisableWhiteBoxKeys", request);
         self.execute(req).await
     }
@@ -684,7 +693,7 @@ impl Client {
     pub async fn disable_white_box_key(
         &self,
         request: crate::DisableWhiteBoxKeyRequest,
-    ) -> SdkResult<crate::DisableWhiteBoxKeyResponse> {
+    ) -> SdkResult<SdkResponse<crate::DisableWhiteBoxKeyResponse>> {
         let req = new_sdk_request("DisableWhiteBoxKey", request);
         self.execute(req).await
     }
@@ -695,7 +704,7 @@ impl Client {
     pub async fn describe_white_box_service_status(
         &self,
         request: crate::DescribeWhiteBoxServiceStatusRequest,
-    ) -> SdkResult<crate::DescribeWhiteBoxServiceStatusResponse> {
+    ) -> SdkResult<SdkResponse<crate::DescribeWhiteBoxServiceStatusResponse>> {
         let req = new_sdk_request("DescribeWhiteBoxServiceStatus", request);
         self.execute(req).await
     }
@@ -706,7 +715,7 @@ impl Client {
     pub async fn describe_white_box_key_details(
         &self,
         request: crate::DescribeWhiteBoxKeyDetailsRequest,
-    ) -> SdkResult<crate::DescribeWhiteBoxKeyDetailsResponse> {
+    ) -> SdkResult<SdkResponse<crate::DescribeWhiteBoxKeyDetailsResponse>> {
         let req = new_sdk_request("DescribeWhiteBoxKeyDetails", request);
         self.execute(req).await
     }
@@ -717,7 +726,7 @@ impl Client {
     pub async fn describe_white_box_key(
         &self,
         request: crate::DescribeWhiteBoxKeyRequest,
-    ) -> SdkResult<crate::DescribeWhiteBoxKeyResponse> {
+    ) -> SdkResult<SdkResponse<crate::DescribeWhiteBoxKeyResponse>> {
         let req = new_sdk_request("DescribeWhiteBoxKey", request);
         self.execute(req).await
     }
@@ -728,7 +737,7 @@ impl Client {
     pub async fn describe_white_box_decrypt_key(
         &self,
         request: crate::DescribeWhiteBoxDecryptKeyRequest,
-    ) -> SdkResult<crate::DescribeWhiteBoxDecryptKeyResponse> {
+    ) -> SdkResult<SdkResponse<crate::DescribeWhiteBoxDecryptKeyResponse>> {
         let req = new_sdk_request("DescribeWhiteBoxDecryptKey", request);
         self.execute(req).await
     }
@@ -739,7 +748,7 @@ impl Client {
     pub async fn delete_white_box_key(
         &self,
         request: crate::DeleteWhiteBoxKeyRequest,
-    ) -> SdkResult<crate::DeleteWhiteBoxKeyResponse> {
+    ) -> SdkResult<SdkResponse<crate::DeleteWhiteBoxKeyResponse>> {
         let req = new_sdk_request("DeleteWhiteBoxKey", request);
         self.execute(req).await
     }
@@ -750,7 +759,7 @@ impl Client {
     pub async fn create_white_box_key(
         &self,
         request: crate::CreateWhiteBoxKeyRequest,
-    ) -> SdkResult<crate::CreateWhiteBoxKeyResponse> {
+    ) -> SdkResult<SdkResponse<crate::CreateWhiteBoxKeyResponse>> {
         request.validate()?;
         let req = new_sdk_request("CreateWhiteBoxKey", request);
         self.execute(req).await
@@ -762,7 +771,7 @@ impl Client {
     pub async fn overwrite_white_box_device_fingerprints(
         &self,
         request: crate::OverwriteWhiteBoxDeviceFingerprintsRequest,
-    ) -> SdkResult<crate::OverwriteWhiteBoxDeviceFingerprintsResponse> {
+    ) -> SdkResult<SdkResponse<crate::OverwriteWhiteBoxDeviceFingerprintsResponse>> {
         let req = new_sdk_request("OverwriteWhiteBoxDeviceFingerprints", request);
         self.execute(req).await
     }
@@ -773,7 +782,7 @@ impl Client {
     pub async fn describe_white_box_device_fingerprints(
         &self,
         request: crate::DescribeWhiteBoxDeviceFingerprintsRequest,
-    ) -> SdkResult<crate::DescribeWhiteBoxDeviceFingerprintsResponse> {
+    ) -> SdkResult<SdkResponse<crate::DescribeWhiteBoxDeviceFingerprintsResponse>> {
         let req = new_sdk_request("DescribeWhiteBoxDeviceFingerprints", request);
         self.execute(req).await
     }
@@ -784,7 +793,7 @@ impl Client {
     pub async fn create_kms_instance(
         &self,
         request: crate::CreateKmsInstanceRequest,
-    ) -> SdkResult<crate::CreateKmsInstanceResponse> {
+    ) -> SdkResult<SdkResponse<crate::CreateKmsInstanceResponse>> {
         let req = new_sdk_request("CreateKmsInstance", request);
         self.execute(req).await
     }

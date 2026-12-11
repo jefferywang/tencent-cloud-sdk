@@ -61,11 +61,14 @@ pub(crate) fn verify_crc64(enable: bool, server_crc: Option<u64>, local_crc: u64
     Ok(())
 }
 
+const CRC_FILE_BUF_SIZE: usize = 256 * 1024; // 256KB
+
 /// 计算文件的 CRC64-ECMA 校验值（异步，流式读取）
+#[allow(dead_code)]
 pub async fn cal_crc64_file(path: impl AsRef<std::path::Path>) -> std::io::Result<u64> {
     let mut hasher = Crc64Hasher::new();
     let mut file = tokio::fs::File::open(path).await?;
-    let mut buf = vec![0u8; 8 * 1024 * 1024]; // 8MB buffer
+    let mut buf = vec![0u8; CRC_FILE_BUF_SIZE];
     loop {
         let n = file.read(&mut buf).await?;
         if n == 0 {
@@ -88,7 +91,7 @@ pub(crate) async fn cal_crc64_file_range(
     let mut file = tokio::fs::File::open(path).await?;
     file.seek(std::io::SeekFrom::Start(offset)).await?;
     let mut remaining = size;
-    let mut buf = vec![0u8; (8 * 1024 * 1024).min(size.max(1) as usize)];
+    let mut buf = vec![0u8; CRC_FILE_BUF_SIZE.min(size.max(1) as usize)];
     while remaining > 0 {
         let to_read = (buf.len() as u64).min(remaining) as usize;
         file.read_exact(&mut buf[..to_read]).await?;

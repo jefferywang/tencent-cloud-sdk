@@ -94,12 +94,24 @@ impl<'a> ObjectService<'a> {
                 load_upload_checkpoint(&cp_path, &key, total_bytes, file_mtime_secs, part_size)
                     .await?
         {
-            let parts = self
+            match self
                 .reconcile_upload_checkpoint(&key, &cp, &mut chunks)
-                .await?;
-            upload_id = cp.upload_id;
-            completed = parts;
-            resumed = true;
+                .await
+            {
+                Ok(parts) => {
+                    upload_id = cp.upload_id;
+                    completed = parts;
+                    resumed = true;
+                }
+                Err(err) if is_stale_upload_checkpoint(&err) => {
+                    // 服务端分片会话已失效或分片状态不一致，清理旧 checkpoint 并自动降级从头重传
+                    for chunk in &mut chunks {
+                        chunk.done = false;
+                    }
+                    let _ = tokio::fs::remove_file(&cp_path).await;
+                }
+                Err(err) => return Err(err),
+            }
         }
 
         if !resumed {
@@ -315,9 +327,13 @@ async fn load_upload_checkpoint(
     Ok(Some(cp))
 }
 
+/// 判断断点续传校验错误是否属于服务端分片失效/不一致（可安全降级从头重传）。
+fn is_stale_upload_checkpoint(err: &CosError) -> bool {
+    crate::is_no_such_upload_error(err) || matches!(err, CosError::InvalidParameter(_))
+}
+
 async fn save_upload_checkpoint(path: &Path, cp: &UploadCheckpoint) -> CosResult<()> {
     let data = serde_json::to_vec_pretty(cp)
         .map_err(|e| CosError::Internal(format!("checkpoint serialize: {e}")))?;
-    tokio::fs::write(path, data).await.map_err(CosError::Io)?;
-    Ok(())
+    super::atomic_write_file(path, &data).await
 }

@@ -1,6 +1,6 @@
 #![allow(deprecated)] // 仍保留 deprecated 接口的调用便于向后兼容
 
-use tencent_cloud_common::{EmptyData, SdkRequest, SdkResult};
+use tencent_cloud_common::{EmptyData, SdkRequest, SdkResponse, SdkResult};
 
 use crate::{
     CaptchaStatisticDataResponse, Client, DescribeCaptchaAppIdInfoRequest,
@@ -25,7 +25,7 @@ impl Client {
     pub async fn describe_captcha_appid_info(
         &self,
         request: DescribeCaptchaAppIdInfoRequest,
-    ) -> SdkResult<DescribeCaptchaAppIdInfoResponse> {
+    ) -> SdkResult<SdkResponse<DescribeCaptchaAppIdInfoResponse>> {
         let req = new_sdk_request("DescribeCaptchaAppIdInfo", request);
         self.execute(req).await
     }
@@ -36,7 +36,7 @@ impl Client {
     pub async fn describe_captcha_data(
         &self,
         request: DescribeCaptchaDataRequest,
-    ) -> SdkResult<DescribeCaptchaDataResponse> {
+    ) -> SdkResult<SdkResponse<DescribeCaptchaDataResponse>> {
         let req = new_sdk_request("DescribeCaptchaData", request);
         self.execute(req).await
     }
@@ -47,7 +47,7 @@ impl Client {
     pub async fn describe_captcha_data_sum(
         &self,
         request: DescribeCaptchaDataSumRequest,
-    ) -> SdkResult<DescribeCaptchaDataSumResponse> {
+    ) -> SdkResult<SdkResponse<DescribeCaptchaDataSumResponse>> {
         let req = new_sdk_request("DescribeCaptchaDataSum", request);
         self.execute(req).await
     }
@@ -58,7 +58,7 @@ impl Client {
     pub async fn describe_captcha_mini_data(
         &self,
         request: DescribeCaptchaMiniDataRequest,
-    ) -> SdkResult<DescribeCaptchaMiniDataResponse> {
+    ) -> SdkResult<SdkResponse<DescribeCaptchaMiniDataResponse>> {
         let req = new_sdk_request("DescribeCaptchaMiniData", request);
         self.execute(req).await
     }
@@ -69,7 +69,7 @@ impl Client {
     pub async fn describe_captcha_mini_data_sum(
         &self,
         request: DescribeCaptchaMiniDataSumRequest,
-    ) -> SdkResult<DescribeCaptchaMiniDataSumResponse> {
+    ) -> SdkResult<SdkResponse<DescribeCaptchaMiniDataSumResponse>> {
         let req = new_sdk_request("DescribeCaptchaMiniDataSum", request);
         self.execute(req).await
     }
@@ -80,7 +80,7 @@ impl Client {
     pub async fn describe_captcha_mini_oper_data(
         &self,
         request: DescribeCaptchaMiniOperDataRequest,
-    ) -> SdkResult<DescribeCaptchaMiniOperDataResponse> {
+    ) -> SdkResult<SdkResponse<DescribeCaptchaMiniOperDataResponse>> {
         let req = new_sdk_request("DescribeCaptchaMiniOperData", request);
         self.execute(req).await
     }
@@ -91,7 +91,7 @@ impl Client {
     pub async fn describe_captcha_oper_data(
         &self,
         request: DescribeCaptchaOperDataRequest,
-    ) -> SdkResult<DescribeCaptchaOperDataResponse> {
+    ) -> SdkResult<SdkResponse<DescribeCaptchaOperDataResponse>> {
         let req = new_sdk_request("DescribeCaptchaOperData", request);
         self.execute(req).await
     }
@@ -102,7 +102,7 @@ impl Client {
     pub async fn describe_captcha_ticket_data(
         &self,
         request: DescribeCaptchaTicketDataRequest,
-    ) -> SdkResult<DescribeCaptchaTicketDataResponse> {
+    ) -> SdkResult<SdkResponse<DescribeCaptchaTicketDataResponse>> {
         let req = new_sdk_request("DescribeCaptchaTicketData", request);
         self.execute(req).await
     }
@@ -112,7 +112,7 @@ impl Client {
     /// 官方文档：<https://cloud.tencent.com/document/product/1110/40476>
     pub async fn describe_captcha_user_all_app_id(
         &self,
-    ) -> SdkResult<DescribeCaptchaUserAllAppIdResponse> {
+    ) -> SdkResult<SdkResponse<DescribeCaptchaUserAllAppIdResponse>> {
         let req: SdkRequest<EmptyData> =
             new_sdk_request("DescribeCaptchaUserAllAppId", EmptyData::default());
         self.execute(req).await
@@ -124,7 +124,7 @@ impl Client {
     pub async fn update_captcha_app_id_info(
         &self,
         request: UpdateCaptchaAppIdInfoRequest,
-    ) -> SdkResult<()> {
+    ) -> SdkResult<SdkResponse<()>> {
         let req = new_sdk_request("UpdateCaptchaAppIdInfo", request);
         self.execute_no_data(req).await
     }
@@ -135,7 +135,7 @@ impl Client {
     pub async fn get_request_statistics(
         &self,
         request: GetRequestStatisticsRequest,
-    ) -> SdkResult<CaptchaStatisticDataResponse> {
+    ) -> SdkResult<SdkResponse<CaptchaStatisticDataResponse>> {
         let req = new_sdk_request("GetRequestStatistics", request);
         self.execute(req).await
     }
@@ -146,7 +146,7 @@ impl Client {
     pub async fn get_ticket_statistics(
         &self,
         request: GetTicketStatisticsRequest,
-    ) -> SdkResult<CaptchaStatisticDataResponse> {
+    ) -> SdkResult<SdkResponse<CaptchaStatisticDataResponse>> {
         let req = new_sdk_request("GetTicketStatistics", request);
         self.execute(req).await
     }
@@ -157,7 +157,7 @@ impl Client {
     pub async fn get_total_request_statistics(
         &self,
         request: GetTotalRequestStatisticsRequest,
-    ) -> SdkResult<CaptchaStatisticDataResponse> {
+    ) -> SdkResult<SdkResponse<CaptchaStatisticDataResponse>> {
         let req = new_sdk_request("GetTotalRequestStatistics", request);
         self.execute(req).await
     }
@@ -168,7 +168,7 @@ impl Client {
     pub async fn get_total_ticket_statistics(
         &self,
         request: GetTotalTicketStatisticsRequest,
-    ) -> SdkResult<CaptchaStatisticDataResponse> {
+    ) -> SdkResult<SdkResponse<CaptchaStatisticDataResponse>> {
         let req = new_sdk_request("GetTotalTicketStatistics", request);
         self.execute(req).await
     }
@@ -179,7 +179,7 @@ impl Client {
     pub async fn describe_captcha_mini_result(
         &self,
         request: DescribeCaptchaMiniResultRequest,
-    ) -> SdkResult<()> {
+    ) -> SdkResult<SdkResponse<()>> {
         let req = new_sdk_request("DescribeCaptchaMiniResult", request);
         self.execute_no_data(req).await
     }
@@ -191,7 +191,7 @@ impl Client {
     pub async fn describe_captcha_mini_risk_result(
         &self,
         request: DescribeCaptchaMiniRiskResultRequest,
-    ) -> SdkResult<DescribeCaptchaMiniRiskResultResponse> {
+    ) -> SdkResult<SdkResponse<DescribeCaptchaMiniRiskResultResponse>> {
         let req = new_sdk_request("DescribeCaptchaMiniRiskResult", request);
         self.execute(req).await
     }
@@ -202,7 +202,7 @@ impl Client {
     pub async fn describe_captcha_result(
         &self,
         request: DescribeCaptchaResultRequest,
-    ) -> SdkResult<DescribeCaptchaResultResponse> {
+    ) -> SdkResult<SdkResponse<DescribeCaptchaResultResponse>> {
         let req = new_sdk_request("DescribeCaptchaResult", request);
         self.execute(req).await
     }
@@ -213,7 +213,7 @@ impl Client {
     pub async fn describe_captcha_rce_result(
         &self,
         request: DescribeCaptchaRceResultRequest,
-    ) -> SdkResult<DescribeCaptchaRceResultResponse> {
+    ) -> SdkResult<SdkResponse<DescribeCaptchaRceResultResponse>> {
         let req = new_sdk_request("DescribeCaptchaRceResult", request);
         self.execute(req).await
     }

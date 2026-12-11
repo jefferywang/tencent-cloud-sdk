@@ -3,7 +3,7 @@ use reqwest::header::{AUTHORIZATION, CONTENT_TYPE, HOST, HeaderMap};
 use serde::Serialize;
 
 use crate::{
-    SdkClient, SdkRequest, SdkResult,
+    SdkClient, SdkError, SdkRequest, SdkResult,
     utils::{hmac_sha256, sha256_hex},
 };
 
@@ -19,33 +19,55 @@ fn format_sign_date(time: Timestamp) -> String {
 
 impl SdkClient {
     // 获取请求地址
+    #[allow(dead_code)]
     pub(crate) fn get_url(&self) -> String {
-        format!(
-            "{}://{}",
-            self.http_profile().schema().as_str(),
-            self.endpoint()
-        )
+        self.get_url_for(self.endpoint())
     }
 
+    pub(crate) fn get_url_for(&self, endpoint: &str) -> String {
+        format!("{}://{}", self.http_profile().schema().as_str(), endpoint)
+    }
+
+    #[allow(dead_code)]
     pub(crate) fn get_auth_headers<T: Serialize>(
         &self,
         request: &SdkRequest<T>,
         body: &[u8],
     ) -> SdkResult<HeaderMap> {
-        self.get_auth_headers_at(request, Timestamp::now(), body)
+        self.get_auth_headers_for(request, body, self.endpoint())
     }
 
+    pub(crate) fn get_auth_headers_for<T: Serialize>(
+        &self,
+        request: &SdkRequest<T>,
+        body: &[u8],
+        endpoint: &str,
+    ) -> SdkResult<HeaderMap> {
+        self.get_auth_headers_at_for(request, Timestamp::now(), body, endpoint)
+    }
+
+    #[allow(dead_code)]
     pub(crate) fn get_auth_headers_at<T: Serialize>(
         &self,
         request: &SdkRequest<T>,
         time: Timestamp,
         body: &[u8],
     ) -> SdkResult<HeaderMap> {
+        self.get_auth_headers_at_for(request, time, body, self.endpoint())
+    }
+
+    pub(crate) fn get_auth_headers_at_for<T: Serialize>(
+        &self,
+        request: &SdkRequest<T>,
+        time: Timestamp,
+        body: &[u8],
+        endpoint: &str,
+    ) -> SdkResult<HeaderMap> {
         let service = request.service().as_str();
         let timestamp = time.as_second().to_string();
         let date = format_sign_date(time);
 
-        let mut headers = self.get_default_headers(request, &timestamp)?;
+        let mut headers = self.get_default_headers_for(request, &timestamp, endpoint)?;
 
         if request.skip_sign {
             headers.insert(AUTHORIZATION, "SKIP".try_into()?);
@@ -54,7 +76,7 @@ impl SdkClient {
 
         // 拼接规范请求串
         let (canonical_request, signed_headers) =
-            self.get_canonical_request_string(request.action().as_str(), body)?;
+            self.get_canonical_request_string_for(request.action().as_str(), body, endpoint)?;
 
         // 凭证范围
         let credential_scope = self.get_credential_scope(date.as_str(), service);
@@ -66,12 +88,16 @@ impl SdkClient {
             &canonical_request,
         )?;
 
+        let credential = self
+            .current_credential()
+            .ok_or(SdkError::MissingCredential)?;
+
         // 计算签名
         let signature = self.get_signature(service, time, &string_to_sign)?;
 
         // 拼接 Authorization 头
         let authorization = self.get_authorization(
-            self.credential().secret_id().as_str(),
+            credential.secret_id().as_str(),
             &credential_scope,
             &signed_headers,
             &signature,
@@ -107,8 +133,11 @@ impl SdkClient {
         time: Timestamp,
         string_to_sign: &str,
     ) -> SdkResult<String> {
+        let credential = self
+            .current_credential()
+            .ok_or(SdkError::MissingCredential)?;
         let secret_date = hmac_sha256(
-            format!("TC3{}", self.credential().secret_key()).as_bytes(),
+            format!("TC3{}", credential.secret_key()).as_bytes(),
             format_sign_date(time).as_bytes(),
         )?;
         let secret_service = hmac_sha256(&secret_date, service.as_bytes())?;
@@ -137,10 +166,20 @@ impl SdkClient {
     }
 
     /// 拼接规范请求串
+    #[allow(dead_code)]
     pub(crate) fn get_canonical_request_string(
         &self,
         action: &str,
         body: &[u8],
+    ) -> SdkResult<(String, String)> {
+        self.get_canonical_request_string_for(action, body, self.endpoint())
+    }
+
+    pub(crate) fn get_canonical_request_string_for(
+        &self,
+        action: &str,
+        body: &[u8],
+        endpoint: &str,
     ) -> SdkResult<(String, String)> {
         let http_method = self.http_profile().req_method().to_string();
         let canonical_uri = "/";
@@ -148,7 +187,7 @@ impl SdkClient {
         let canonical_headers = format!(
             "content-type:{}\nhost:{}\nx-tc-action:{}\n",
             CONTENT_TYPE_JSON.to_lowercase(),
-            self.endpoint().to_lowercase(),
+            endpoint.to_lowercase(),
             action.to_lowercase()
         );
         let signed_headers = "content-type;host;x-tc-action";
@@ -166,21 +205,35 @@ impl SdkClient {
         Ok((result, signed_headers.to_string()))
     }
 
+    #[allow(dead_code)]
     pub(crate) fn get_default_headers<T: Serialize>(
         &self,
         request: &SdkRequest<T>,
         timestamp: &str,
     ) -> SdkResult<HeaderMap> {
+        self.get_default_headers_for(request, timestamp, self.endpoint())
+    }
+
+    pub(crate) fn get_default_headers_for<T: Serialize>(
+        &self,
+        request: &SdkRequest<T>,
+        timestamp: &str,
+        endpoint: &str,
+    ) -> SdkResult<HeaderMap> {
         let mut headers = HeaderMap::new();
-        headers.insert(HOST, self.endpoint().as_str().try_into()?);
+        headers.insert(HOST, endpoint.try_into()?);
         headers.insert(CONTENT_TYPE, CONTENT_TYPE_JSON.try_into()?);
         headers.insert("X-TC-Action", request.action().try_into()?);
-        if let Some(region) = request.region() {
+        if let Some(region) = request.region().as_ref().or(self.region().as_ref()) {
             headers.insert("X-TC-Region", region.to_string().try_into()?);
         }
         headers.insert("X-TC-Timestamp", timestamp.try_into()?);
         headers.insert("X-TC-Version", request.version().try_into()?);
-        if let Some(token) = self.credential().token() {
+        if let Some(token) = self
+            .current_credential()
+            .as_ref()
+            .and_then(|c| c.token().map(str::to_owned))
+        {
             headers.insert("X-TC-Token", token.try_into()?);
         }
         headers.insert(
@@ -304,7 +357,7 @@ e1005524ea095c3336443cb1480843cab56ee836081866460a1e7d34b92dc5e6"#;
         );
 
         let authorization = client.get_authorization(
-            client.credential().secret_id().as_str(),
+            client.current_credential().unwrap().secret_id().as_str(),
             &credential_scope,
             &signed_headers,
             &signature,
@@ -396,6 +449,75 @@ e1005524ea095c3336443cb1480843cab56ee836081866460a1e7d34b92dc5e6"#;
         let headers =
             client.get_default_headers(&request, TIMESTAMP.as_second().to_string().as_str())?;
         assert_eq!(headers.get("X-TC-Region").unwrap(), "");
+        Ok(())
+    }
+
+    #[test]
+    fn test_anonymous_client_skip_sign_and_missing_credential() -> Result<()> {
+        let client = SdkClient::builder()
+            .endpoint("sts.tencentcloudapi.com")
+            .client_name("SDK_RUST_TEST")
+            .build()?;
+
+        let mut skip_req = SdkRequest::builder()
+            .service("sts")
+            .action("AssumeRoleWithWebIdentity")
+            .version("2018-08-13")
+            .payload(DemoRequest {})
+            .build();
+        skip_req.skip_sign = true;
+
+        let body = serde_json::to_vec(skip_req.payload())?;
+        let headers = client.get_auth_headers_at(&skip_req, TIMESTAMP, &body)?;
+        assert_eq!(headers.get(AUTHORIZATION).unwrap(), "SKIP");
+
+        let signed_req = SdkRequest::builder()
+            .service("sts")
+            .action("GetCallerIdentity")
+            .version("2018-08-13")
+            .payload(DemoRequest {})
+            .build();
+        let err = client
+            .get_auth_headers_at(&signed_req, TIMESTAMP, &body)
+            .unwrap_err();
+        assert!(matches!(err, SdkError::MissingCredential));
+        Ok(())
+    }
+
+    #[test]
+    fn test_default_region_fallback() -> Result<()> {
+        use crate::Region;
+
+        let client = SdkClient::builder()
+            .region(Region::Shanghai)
+            .endpoint("cvm.tencentcloudapi.com")
+            .client_name("SDK_RUST_TEST")
+            .build()?;
+
+        // 请求未指定 region 时，回退到 SdkClient 的默认 region
+        let req_without_region = SdkRequest::builder()
+            .service("cvm")
+            .action("DescribeRegions")
+            .version("2017-03-12")
+            .payload(DemoRequest {})
+            .build();
+        let headers = client.get_default_headers(
+            &req_without_region,
+            TIMESTAMP.as_second().to_string().as_str(),
+        )?;
+        assert_eq!(headers.get("X-TC-Region").unwrap(), "ap-shanghai");
+
+        // 请求显式指定 region 时，优先使用请求级 region
+        let req_with_region = SdkRequest::builder()
+            .region(Region::Beijing)
+            .service("cvm")
+            .action("DescribeRegions")
+            .version("2017-03-12")
+            .payload(DemoRequest {})
+            .build();
+        let headers = client
+            .get_default_headers(&req_with_region, TIMESTAMP.as_second().to_string().as_str())?;
+        assert_eq!(headers.get("X-TC-Region").unwrap(), "ap-beijing");
         Ok(())
     }
 }

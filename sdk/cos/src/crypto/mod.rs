@@ -20,11 +20,13 @@ mod aes_ctr;
 mod aes_master;
 mod cipher_data;
 mod content;
+#[cfg(feature = "crypto-kms")]
 mod kms;
 mod master;
 mod object;
 mod transfer;
 
+pub use aes_ctr::AesCtrStream;
 pub use aes_master::AesMasterCipher;
 pub use cipher_data::{
     CEK_ALG_AES_CTR, META_CEK_ALG, META_DATA_SIZE, META_KEY, META_MATDESC, META_PART_SIZE,
@@ -32,7 +34,8 @@ pub use cipher_data::{
     WRAP_ALG_AES_ECB, WRAP_ALG_KMS,
 };
 pub use content::{ContentCipher, ContentCipherBuilder};
+#[cfg(feature = "crypto-kms")]
 pub use kms::KmsMasterCipher;
-pub use master::MasterCipher;
+pub use master::{BoxFuture, MasterCipher};
 pub use object::{CryptoClient, CryptoContext, CryptoObjectService};
 pub use transfer::CryptoUploadOptions;

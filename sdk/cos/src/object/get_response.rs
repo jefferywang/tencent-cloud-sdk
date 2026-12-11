@@ -1,9 +1,11 @@
 //! 流式 GET Object 响应（可选 CRC64 校验）
 
 use std::fmt;
+use std::pin::Pin;
+use std::task::{Context, Poll};
 
 use bytes::Bytes;
-use futures_util::StreamExt;
+use futures_util::{Stream, StreamExt};
 use http::HeaderMap;
 use reqwest::Response;
 use tokio::io::AsyncWriteExt;
@@ -109,5 +111,120 @@ impl ObjectGetResponse {
             verify_crc64(true, server_crc, hasher.finalize())?;
         }
         Ok(())
+    }
+
+    /// 将响应体转换为带 CRC64 校验的字节流。
+    ///
+    /// 在启用 CRC 且响应头包含 `x-cos-hash-crc64ecma` 时，流会在消费每个 chunk 时增量计算
+    /// CRC64；底层流结束时自动比对服务端校验值，若不匹配则在流末尾产出 `Err(CosError::CrcMismatch { .. })`。
+    pub fn into_bytes_stream(self) -> CosResult<CrcBytesStream> {
+        let server_crc = if self.enable_crc {
+            self.parse_server_crc64()?
+        } else {
+            None
+        };
+        let inner = Box::pin(
+            self.inner
+                .bytes_stream()
+                .map(|res| res.map_err(CosError::Http)),
+        );
+        Ok(CrcBytesStream::new(inner, self.enable_crc, server_crc))
+    }
+}
+
+type BoxByteStream = Pin<Box<dyn Stream<Item = CosResult<Bytes>> + Send>>;
+
+/// 带可选 CRC64 校验的流式响应体，由 [`ObjectGetResponse::into_bytes_stream`] 返回。
+pub struct CrcBytesStream {
+    inner: BoxByteStream,
+    server_crc: Option<u64>,
+    hasher: Option<Crc64Hasher>,
+    finished: bool,
+}
+
+impl CrcBytesStream {
+    fn new(inner: BoxByteStream, enable_crc: bool, server_crc: Option<u64>) -> Self {
+        let hasher = (enable_crc && server_crc.is_some()).then(Crc64Hasher::new);
+        Self {
+            inner,
+            server_crc,
+            hasher,
+            finished: false,
+        }
+    }
+}
+
+impl Stream for CrcBytesStream {
+    type Item = CosResult<Bytes>;
+
+    fn poll_next(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Option<Self::Item>> {
+        let this = self.get_mut();
+        if this.finished {
+            return Poll::Ready(None);
+        }
+
+        match this.inner.as_mut().poll_next(cx) {
+            Poll::Pending => Poll::Pending,
+            Poll::Ready(Some(Ok(chunk))) => {
+                if let Some(hasher) = this.hasher.as_mut() {
+                    hasher.update(&chunk);
+                }
+                Poll::Ready(Some(Ok(chunk)))
+            }
+            Poll::Ready(Some(Err(err))) => {
+                this.finished = true;
+                Poll::Ready(Some(Err(err)))
+            }
+            Poll::Ready(None) => {
+                this.finished = true;
+                if let Some(hasher) = this.hasher.take()
+                    && let Err(err) = verify_crc64(true, this.server_crc, hasher.finalize())
+                {
+                    return Poll::Ready(Some(Err(err)));
+                }
+                Poll::Ready(None)
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use futures_util::stream;
+
+    #[tokio::test]
+    async fn test_crc_bytes_stream_verifies_ok() {
+        let chunks = vec![
+            Ok(Bytes::from_static(b"hello ")),
+            Ok(Bytes::from_static(b"world")),
+        ];
+        let expected_crc = cal_crc64(b"hello world");
+        let mut s = CrcBytesStream::new(Box::pin(stream::iter(chunks)), true, Some(expected_crc));
+
+        let mut out = Vec::new();
+        while let Some(item) = s.next().await {
+            out.extend_from_slice(&item.unwrap());
+        }
+        assert_eq!(out, b"hello world");
+    }
+
+    #[tokio::test]
+    async fn test_crc_bytes_stream_detects_mismatch() {
+        let chunks = vec![
+            Ok(Bytes::from_static(b"hello ")),
+            Ok(Bytes::from_static(b"world")),
+        ];
+        let wrong_crc = cal_crc64(b"other data");
+        let mut s = CrcBytesStream::new(Box::pin(stream::iter(chunks)), true, Some(wrong_crc));
+
+        let mut results = Vec::new();
+        while let Some(item) = s.next().await {
+            results.push(item);
+        }
+        assert_eq!(results.len(), 3);
+        assert!(results[0].is_ok());
+        assert!(results[1].is_ok());
+        assert!(matches!(results[2], Err(CosError::CrcMismatch { .. })));
     }
 }

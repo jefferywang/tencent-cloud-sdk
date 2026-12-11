@@ -1,9 +1,17 @@
 use std::fmt::{Display, Formatter, Result};
 
 use bon::Builder;
+use percent_encoding::{AsciiSet, NON_ALPHANUMERIC, utf8_percent_encode};
 use serde::{Deserialize, Serialize};
 
 use crate::{Condition, Effect, Principal, Value};
+
+/// RFC 3986 unreserved 字符集之外的字符全部执行百分号编码（与 `urlencoding::encode` 一致）。
+const POLICY_ENCODE_SET: &AsciiSet = &NON_ALPHANUMERIC
+    .remove(b'-')
+    .remove(b'_')
+    .remove(b'.')
+    .remove(b'~');
 
 /// CAM 策略（Policy），策略语法的顶层结构。
 ///
@@ -84,7 +92,7 @@ impl Policy {
     /// 序列化为 JSON 并执行 URL 编码（常用于 STS `Policy` 请求参数）。
     pub fn to_url_encoded(&self) -> serde_json::Result<String> {
         let json = self.to_json()?;
-        Ok(urlencoding::encode(&json).into_owned())
+        Ok(utf8_percent_encode(&json, POLICY_ENCODE_SET).to_string())
     }
 }
 
@@ -166,7 +174,7 @@ mod tests {
             }])
             .build();
         let json = policy.to_json().unwrap();
-        let encoded = urlencoding::encode(&json).into_owned();
+        let encoded = utf8_percent_encode(&json, POLICY_ENCODE_SET).to_string();
 
         assert_eq!(policy.to_url_encoded().unwrap(), encoded);
 

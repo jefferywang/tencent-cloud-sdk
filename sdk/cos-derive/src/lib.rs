@@ -89,6 +89,36 @@ enum FromHttpMode {
     Headers,
 }
 
+fn parse_cos_crate(input: &DeriveInput) -> syn::Result<TokenStream2> {
+    let mut custom: Option<syn::Path> = None;
+    for attr in input.attrs.iter().filter(|a| a.path().is_ident("cos")) {
+        attr.parse_nested_meta(|meta| {
+            if meta.path.is_ident("crate") {
+                let value: LitStr = meta.value()?.parse()?;
+                if custom.is_some() {
+                    return Err(meta.error("duplicate #[cos(crate = ...)]"));
+                }
+                let path: syn::Path = value.parse()?;
+                custom = Some(path);
+                Ok(())
+            } else {
+                // 跳过同一 #[cos(...)] 内的其他容器属性（如 from_http = "..."）
+                if meta.input.peek(syn::Token![=]) {
+                    let _: syn::Expr = meta.value()?.parse()?;
+                }
+                Ok(())
+            }
+        })?;
+    }
+    if let Some(path) = custom {
+        Ok(quote! { #path })
+    } else if std::env::var("CARGO_PKG_NAME").as_deref() == Ok("tencent-cloud-cos") {
+        Ok(quote! { crate })
+    } else {
+        Ok(quote! { ::tencent_cloud_cos })
+    }
+}
+
 fn parse_from_http_mode(input: &DeriveInput) -> syn::Result<FromHttpMode> {
     let mut mode = None;
     for attr in input.attrs.iter().filter(|a| a.path().is_ident("cos")) {
@@ -112,9 +142,12 @@ fn parse_from_http_mode(input: &DeriveInput) -> syn::Result<FromHttpMode> {
                     }
                 });
                 Ok(())
+            } else if meta.path.is_ident("crate") {
+                let _: LitStr = meta.value()?.parse()?;
+                Ok(())
             } else {
                 Err(meta.error(
-                    r#"unknown cos attribute for FromHttpResponse; expected from_http = "xml"|"json"|"headers""#,
+                    r#"unknown cos attribute for FromHttpResponse; expected from_http = "xml"|"json"|"headers" or crate = "...""#,
                 ))
             }
         })?;
@@ -135,6 +168,7 @@ fn expand_from_http_response(input: DeriveInput) -> syn::Result<TokenStream2> {
         ));
     }
 
+    let cos_crate = parse_cos_crate(&input)?;
     let mode = parse_from_http_mode(&input)?;
     let name = &input.ident;
     let (impl_generics, ty_generics, where_clause) = input.generics.split_for_impl();
@@ -145,7 +179,7 @@ fn expand_from_http_response(input: DeriveInput) -> syn::Result<TokenStream2> {
                 _: u16,
                 _: &::http::HeaderMap,
                 body: ::bytes::Bytes,
-            ) -> crate::CosResult<Self> {
+            ) -> #cos_crate::CosResult<Self> {
                 ::core::result::Result::Ok(::quick_xml::de::from_reader(body.as_ref())?)
             }
         },
@@ -154,7 +188,7 @@ fn expand_from_http_response(input: DeriveInput) -> syn::Result<TokenStream2> {
                 _: u16,
                 _: &::http::HeaderMap,
                 body: ::bytes::Bytes,
-            ) -> crate::CosResult<Self> {
+            ) -> #cos_crate::CosResult<Self> {
                 ::core::result::Result::Ok(::serde_json::from_slice(body.as_ref())?)
             }
         },
@@ -163,14 +197,14 @@ fn expand_from_http_response(input: DeriveInput) -> syn::Result<TokenStream2> {
                 _: u16,
                 headers: &::http::HeaderMap,
                 _: ::bytes::Bytes,
-            ) -> crate::CosResult<Self> {
-                crate::FromResponseHeaders::from_headers(headers)
+            ) -> #cos_crate::CosResult<Self> {
+                #cos_crate::FromResponseHeaders::from_headers(headers)
             }
         },
     };
 
     Ok(quote! {
-        impl #impl_generics crate::FromHttpResponse for #name #ty_generics #where_clause {
+        impl #impl_generics #cos_crate::FromHttpResponse for #name #ty_generics #where_clause {
             #body
         }
     })
@@ -213,6 +247,7 @@ fn named_fields<'a>(input: &'a DeriveInput, derive: &str) -> syn::Result<&'a Fie
 }
 
 fn expand(input: DeriveInput) -> syn::Result<TokenStream2> {
+    let cos_crate = parse_cos_crate(&input)?;
     let fields = named_fields(&input, "CosOptions")?;
 
     let mut headers = HashSet::new();
@@ -242,7 +277,7 @@ fn expand(input: DeriveInput) -> syn::Result<TokenStream2> {
             Location::Body(_) => has_body = true,
             _ => {}
         }
-        if let Some(stmt) = field_stmt(field, &location) {
+        if let Some(stmt) = field_stmt(field, &location, &cos_crate) {
             stmts.push(stmt);
         }
     }
@@ -250,9 +285,9 @@ fn expand(input: DeriveInput) -> syn::Result<TokenStream2> {
     let name = &input.ident;
     let (impl_generics, ty_generics, where_clause) = input.generics.split_for_impl();
     Ok(quote! {
-        impl #impl_generics crate::RequestOptions for #name #ty_generics #where_clause {
+        impl #impl_generics #cos_crate::RequestOptions for #name #ty_generics #where_clause {
             #[allow(unused_variables)]
-            fn apply(&self, parts: &mut crate::RequestParts) -> crate::CosResult<()> {
+            fn apply(&self, parts: &mut #cos_crate::RequestParts) -> #cos_crate::CosResult<()> {
                 #(#stmts)*
                 ::core::result::Result::Ok(())
             }
@@ -261,6 +296,7 @@ fn expand(input: DeriveInput) -> syn::Result<TokenStream2> {
 }
 
 fn expand_response_headers(input: DeriveInput) -> syn::Result<TokenStream2> {
+    let cos_crate = parse_cos_crate(&input)?;
     let fields = named_fields(&input, "FromResponseHeaders")?;
 
     let mut headers = HashSet::new();
@@ -277,13 +313,14 @@ fn expand_response_headers(input: DeriveInput) -> syn::Result<TokenStream2> {
                     return Err(syn::Error::new(name.span(), "duplicate header name"));
                 }
                 if optional {
-                    quote! { crate::response_header_optional(__headers, #name)? }
+                    quote! { #cos_crate::response_header_optional(__headers, #name)? }
                 } else {
-                    quote! { crate::response_header_required(__headers, #name)? }
+                    quote! { #cos_crate::response_header_required(__headers, #name)? }
                 }
             }
             Location::HeaderPrefix(prefix) => {
-                let pairs = quote! { crate::response_headers_with_prefix(__headers, #prefix)? };
+                let pairs =
+                    quote! { #cos_crate::response_headers_with_prefix(__headers, #prefix)? };
                 if optional {
                     quote! {{
                         let __pairs = #pairs;
@@ -306,7 +343,7 @@ fn expand_response_headers(input: DeriveInput) -> syn::Result<TokenStream2> {
                         "#[cos(flatten)] field must not be Option in FromResponseHeaders",
                     ));
                 }
-                quote! { crate::FromResponseHeaders::from_headers(__headers)? }
+                quote! { #cos_crate::FromResponseHeaders::from_headers(__headers)? }
             }
             Location::Skip => quote! { ::core::default::Default::default() },
             Location::Query(name) => {
@@ -340,9 +377,9 @@ fn expand_response_headers(input: DeriveInput) -> syn::Result<TokenStream2> {
     let name = &input.ident;
     let (impl_generics, ty_generics, where_clause) = input.generics.split_for_impl();
     Ok(quote! {
-        impl #impl_generics crate::FromResponseHeaders for #name #ty_generics #where_clause {
+        impl #impl_generics #cos_crate::FromResponseHeaders for #name #ty_generics #where_clause {
             #[allow(unused_variables)]
-            fn from_headers(__headers: &::http::HeaderMap) -> crate::CosResult<Self> {
+            fn from_headers(__headers: &::http::HeaderMap) -> #cos_crate::CosResult<Self> {
                 ::core::result::Result::Ok(Self { #(#inits),* })
             }
         }
@@ -450,7 +487,11 @@ fn validate_header_name(name: &LitStr) -> syn::Result<()> {
 }
 
 /// 为单个字段生成写入语句，`Option<T>` 仅在 `Some` 时写入
-fn field_stmt(field: &Field, location: &Location) -> Option<TokenStream2> {
+fn field_stmt(
+    field: &Field,
+    location: &Location,
+    cos_crate: &TokenStream2,
+) -> Option<TokenStream2> {
     let apply = match location {
         Location::Header(name) => quote! { parts.insert_header(#name, __value)?; },
         Location::HeaderPrefix(prefix) => quote! {
@@ -469,7 +510,7 @@ fn field_stmt(field: &Field, location: &Location) -> Option<TokenStream2> {
         Location::Body(BodyKind::Raw) => quote! {
             parts.set_body(::core::clone::Clone::clone(__value))?;
         },
-        Location::Flatten => quote! { crate::RequestOptions::apply(__value, parts)?; },
+        Location::Flatten => quote! { #cos_crate::RequestOptions::apply(__value, parts)?; },
         Location::Skip => return None,
     };
 
@@ -533,14 +574,16 @@ mod tests {
         .unwrap()
         .to_string();
 
-        assert!(tokens.contains("impl crate :: RequestOptions for Demo"));
+        assert!(tokens.contains("impl :: tencent_cloud_cos :: RequestOptions for Demo"));
         assert!(tokens.contains("parts . insert_header (\"x-cos-acl\" , __value)"));
         assert!(
             tokens.contains("parts . insert_prefixed_header (\"x-cos-meta-\" , __key , __val)")
         );
         assert!(tokens.contains("parts . insert_query (\"max-keys\" , __value)"));
         assert!(tokens.contains("parts . set_xml_body (__value)"));
-        assert!(tokens.contains("crate :: RequestOptions :: apply (__value , parts)"));
+        assert!(
+            tokens.contains(":: tencent_cloud_cos :: RequestOptions :: apply (__value , parts)")
+        );
         assert!(!tokens.contains("ignored"));
     }
 
@@ -555,7 +598,7 @@ mod tests {
         .unwrap()
         .to_string();
         assert!(tokens.contains(
-            "impl < 'a , T : Display > crate :: RequestOptions for Demo < 'a , T > where T : Clone"
+            "impl < 'a , T : Display > :: tencent_cloud_cos :: RequestOptions for Demo < 'a , T > where T : Clone"
         ));
     }
 
@@ -671,23 +714,22 @@ mod tests {
         .unwrap()
         .to_string();
 
-        assert!(tokens.contains("impl crate :: FromResponseHeaders for Demo"));
+        assert!(tokens.contains("impl :: tencent_cloud_cos :: FromResponseHeaders for Demo"));
         assert!(tokens.contains(
-            "region : crate :: response_header_optional (__headers , \"x-cos-bucket-region\") ?"
+            "region : :: tencent_cloud_cos :: response_header_optional (__headers , \"x-cos-bucket-region\") ?"
         ));
         assert!(tokens.contains(
-            "size : crate :: response_header_required (__headers , \"content-length\") ?"
+            "size : :: tencent_cloud_cos :: response_header_required (__headers , \"content-length\") ?"
         ));
-        assert!(
-            tokens
-                .contains("crate :: response_headers_with_prefix (__headers , \"x-cos-meta-\") ?")
-        );
-        assert!(
-            tokens.contains("crate :: response_headers_with_prefix (__headers , \"x-cos-tag-\") ?")
-        );
-        assert!(
-            tokens.contains("common : crate :: FromResponseHeaders :: from_headers (__headers) ?")
-        );
+        assert!(tokens.contains(
+            ":: tencent_cloud_cos :: response_headers_with_prefix (__headers , \"x-cos-meta-\") ?"
+        ));
+        assert!(tokens.contains(
+            ":: tencent_cloud_cos :: response_headers_with_prefix (__headers , \"x-cos-tag-\") ?"
+        ));
+        assert!(tokens.contains(
+            "common : :: tencent_cloud_cos :: FromResponseHeaders :: from_headers (__headers) ?"
+        ));
         assert!(tokens.contains("ignored : :: core :: default :: Default :: default ()"));
     }
 
@@ -765,7 +807,7 @@ mod tests {
         })
         .unwrap()
         .to_string();
-        assert!(tokens.contains("impl crate :: FromHttpResponse for Demo"));
+        assert!(tokens.contains("impl :: tencent_cloud_cos :: FromHttpResponse for Demo"));
         assert!(tokens.contains("quick_xml :: de :: from_reader"));
     }
 
@@ -780,7 +822,7 @@ mod tests {
         })
         .unwrap()
         .to_string();
-        assert!(tokens.contains("impl crate :: FromHttpResponse for Demo"));
+        assert!(tokens.contains("impl :: tencent_cloud_cos :: FromHttpResponse for Demo"));
         assert!(tokens.contains("FromResponseHeaders :: from_headers"));
     }
 
@@ -812,7 +854,7 @@ mod tests {
         })
         .unwrap()
         .to_string();
-        assert!(tokens.contains("impl crate :: FromHttpResponse for Demo"));
+        assert!(tokens.contains("impl :: tencent_cloud_cos :: FromHttpResponse for Demo"));
         assert!(tokens.contains("serde_json :: from_slice"));
     }
 
@@ -826,5 +868,20 @@ mod tests {
             err.contains("FromHttpResponse can only be derived for structs"),
             "{err}"
         );
+    }
+
+    #[test]
+    fn test_custom_cos_crate_path() {
+        let tokens = expand_from_http_response(parse_quote! {
+            #[cos(from_http = "headers", crate = "my_cos::reexport")]
+            struct Demo {
+                #[cos(header = "etag")]
+                etag: Option<String>,
+            }
+        })
+        .unwrap()
+        .to_string();
+        assert!(tokens.contains("impl my_cos :: reexport :: FromHttpResponse for Demo"));
+        assert!(tokens.contains("my_cos :: reexport :: FromResponseHeaders :: from_headers"));
     }
 }

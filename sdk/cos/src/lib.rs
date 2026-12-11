@@ -62,11 +62,14 @@
 
 #![warn(missing_docs)]
 
+#[cfg(feature = "batch")]
 pub mod batch;
 pub mod bucket;
+#[cfg(feature = "ci")]
 pub mod ci;
 mod client;
 mod common;
+#[cfg(feature = "crypto")]
 pub mod crypto;
 mod error;
 pub(crate) mod helper;
@@ -74,6 +77,7 @@ pub mod object;
 pub mod service;
 #[cfg(feature = "tracing")]
 pub(crate) mod telemetry;
+#[cfg(feature = "vector")]
 pub mod vector;
 
 pub use client::{CosClient, CosClientBuilder, CredentialHandle};

@@ -106,6 +106,7 @@ pub(crate) fn cos_vector_domain(scheme: &str, region: &Region) -> CosResult<Url>
 }
 
 /// 构建向量存储桶级域名：`{scheme}://{bucket}.vectors.{region}.coslake.com`
+#[cfg(any(feature = "vector", test))]
 pub(crate) fn cos_vector_bucket_domain(
     scheme: &str,
     bucket: &str,

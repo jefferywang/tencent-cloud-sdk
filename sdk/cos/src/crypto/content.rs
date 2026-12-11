@@ -1,6 +1,8 @@
 //! ContentCipher：生成 / 恢复 CEK 并对内容加解密
 
-use super::aes_ctr::{aes_ctr_decrypt, aes_ctr_encrypt};
+use std::sync::Arc;
+
+use super::aes_ctr::{AesCtrStream, aes_ctr_decrypt, aes_ctr_encrypt};
 use super::cipher_data::{CipherData, Envelope};
 use super::master::MasterCipher;
 use crate::CosResult;
@@ -8,12 +10,19 @@ use crate::CosResult;
 /// 内容密码器构建器（持有主密钥）
 #[derive(Clone)]
 pub struct ContentCipherBuilder {
-    master: MasterCipher,
+    master: Arc<dyn MasterCipher>,
 }
 
 impl ContentCipherBuilder {
-    /// 使用主密钥构建
-    pub fn new(master: MasterCipher) -> Self {
+    /// 使用任意实现 [`MasterCipher`] 的主密钥构建
+    pub fn new(master: impl MasterCipher + 'static) -> Self {
+        Self {
+            master: Arc::new(master),
+        }
+    }
+
+    /// 使用共享的 `Arc<dyn MasterCipher>` 构建
+    pub fn from_arc(master: Arc<dyn MasterCipher>) -> Self {
         Self { master }
     }
 
@@ -81,6 +90,11 @@ impl ContentCipher {
     /// 解密整段密文
     pub fn decrypt(&self, ciphertext: &[u8]) -> CosResult<Vec<u8>> {
         aes_ctr_decrypt(self.data.key(), self.data.iv(), ciphertext)
+    }
+
+    /// 构造流式 AES-256-CTR 加解密器（用于边读边加密或边下边解密）
+    pub fn stream_cipher(&self) -> AesCtrStream {
+        AesCtrStream::new(self.data.key(), self.data.iv())
     }
 
     /// 克隆并 SeekIV 到指定对象字节偏移

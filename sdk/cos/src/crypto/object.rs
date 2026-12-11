@@ -2,9 +2,13 @@
 
 use std::collections::BTreeMap;
 use std::path::Path;
+use std::sync::Arc;
 
 use base64::{Engine, engine::general_purpose::STANDARD as B64};
 use bytes::Bytes;
+use futures_util::StreamExt;
+use http::Method;
+use tokio::io::AsyncWriteExt;
 
 use super::cipher_data::{
     Envelope, META_CEK_ALG, META_DATA_SIZE, META_KEY, META_MATDESC, META_PART_SIZE, META_START,
@@ -14,7 +18,7 @@ use super::cipher_data::{
 use super::content::{ContentCipher, ContentCipherBuilder};
 use super::master::MasterCipher;
 use crate::{
-    CosError, CosResponse, CosResult, format_range,
+    CosError, CosRequest, CosResponse, CosResult, RequestParts, format_range,
     object::{
         CompleteMultipartUploadOptions, CompleteMultipartUploadRequest,
         CompleteMultipartUploadResult, FilePartRange, InitiateMultipartUploadOptions,
@@ -31,11 +35,19 @@ pub struct CryptoClient {
 }
 
 impl CryptoClient {
-    /// 使用已有 [`CosClient`](crate::CosClient) 与主密钥创建
-    pub fn new(cos: crate::CosClient, master: MasterCipher) -> Self {
+    /// 使用已有 [`CosClient`](crate::CosClient) 与任意实现 [`MasterCipher`] 的主密钥创建
+    pub fn new(cos: crate::CosClient, master: impl MasterCipher + 'static) -> Self {
         Self {
             cos,
             builder: ContentCipherBuilder::new(master),
+        }
+    }
+
+    /// 使用已有 [`CosClient`](crate::CosClient) 与共享的 `Arc<dyn MasterCipher>` 创建
+    pub fn from_arc(cos: crate::CosClient, master: Arc<dyn MasterCipher>) -> Self {
+        Self {
+            cos,
+            builder: ContentCipherBuilder::from_arc(master),
         }
     }
 
@@ -95,31 +107,55 @@ impl<'a> CryptoObjectService<'a> {
         self.inner.put(key, cipher, Some(opt)).await
     }
 
-    /// 读取本地文件后加密上传（整文件进内存；大文件请用 [`upload`](Self::upload)）
+    /// 流式加密上传本地文件（边读边加密，不将整文件载入内存）
     pub async fn put_file(
         &self,
         key: impl Into<String>,
         local_path: impl AsRef<Path>,
         opt: Option<ObjectPutOptions>,
     ) -> CosResult<CosResponse<ObjectPutResponse>> {
-        let data = tokio::fs::read(local_path.as_ref())
+        let file = tokio::fs::File::open(local_path.as_ref())
             .await
             .map_err(CosError::Io)?;
-        self.put(key, data, opt).await
+        let len = file.metadata().await.map_err(CosError::Io)?.len();
+        let cc = self.builder.content_cipher().await?;
+        let mut stream_cipher = cc.stream_cipher();
+        let opt = prepare_put_options(opt, &cc, len);
+
+        let stream = tokio_util::io::ReaderStream::new(file).map(move |chunk| {
+            chunk.map(|bytes| {
+                let mut buf = bytes.to_vec();
+                stream_cipher.apply_keystream(&mut buf);
+                Bytes::from(buf)
+            })
+        });
+        let body = reqwest::Body::wrap_stream(stream);
+
+        let url = self.inner.client.make_bucket_url(&key.into())?;
+        let mut parts = RequestParts::from_options(Some(&opt))?;
+        parts.insert_header("content-length", &len)?;
+
+        let request = CosRequest::builder()
+            .url(url)
+            .method(Method::PUT)
+            .headers(parts.headers)
+            .query(parts.query)
+            .stream(body)
+            .build();
+
+        self.inner.client.execute_streaming(request).await
     }
 
-    /// 解密 GET Object（非加密对象回退明文 GET）
-    pub async fn get(
+    /// 预处理加密 GET：执行 HEAD 获取元数据与 ETag，构造带 `If-Match` 防 TOCTOU 的选项
+    async fn prepare_encrypted_get(
         &self,
-        key: impl Into<String>,
+        key: &str,
         opt: Option<ObjectGetOptions>,
-    ) -> CosResult<Bytes> {
-        let key = key.into();
-        let head = self.inner.head(&key, None).await?;
+    ) -> CosResult<Option<(ContentCipher, ObjectGetOptions, u64)>> {
+        let head = self.inner.head(key, None).await?;
         let meta = head.data.metadata.as_ref();
         if !is_encrypted_meta(meta) {
-            let resp = self.inner.get(key, opt).await?;
-            return resp.bytes().await;
+            return Ok(None);
         }
 
         let envelope = envelope_from_metadata(meta.unwrap())?;
@@ -140,6 +176,11 @@ impl<'a> CryptoObjectService<'a> {
         let align = cc.align_len() as u64;
 
         let mut get_opt = opt.unwrap_or_default();
+        // 自动注入 If-Match 防止 HEAD 与 GET 之间对象被覆写（TOCTOU）导致使用旧 CEK 解出乱码
+        if get_opt.if_match.is_none() {
+            get_opt.if_match = head.headers.etag;
+        }
+
         let mut discard = 0u64;
         let cipher_for_body = if let Some(range) = get_opt.range.clone() {
             if let Some((start, end)) = parse_bytes_range(&range) {
@@ -154,32 +195,75 @@ impl<'a> CryptoObjectService<'a> {
             cc
         };
 
-        let resp = self.inner.get(key, Some(get_opt)).await?;
-        let raw = resp.into_raw();
-        let cipher_bytes = raw.bytes().await.map_err(CosError::Http)?;
-        let mut plain = cipher_for_body.decrypt(&cipher_bytes)?;
-        if discard > 0 {
-            let d = discard as usize;
-            if d > plain.len() {
-                return Err(CosError::Internal("range discard exceeds body".into()));
-            }
-            plain.drain(..d);
-        }
-        Ok(Bytes::from(plain))
+        Ok(Some((cipher_for_body, get_opt, discard)))
     }
 
-    /// 解密下载到本地文件
+    /// 解密 GET Object（非加密对象回退明文 GET；自动注入 `If-Match` 防止 TOCTOU）
+    pub async fn get(
+        &self,
+        key: impl Into<String>,
+        opt: Option<ObjectGetOptions>,
+    ) -> CosResult<Bytes> {
+        let mut buf = Vec::new();
+        self.get_to_writer(key, &mut buf, opt).await?;
+        Ok(Bytes::from(buf))
+    }
+
+    /// 流式解密 GET Object 并写入 `writer`（非加密对象回退流式明文下载；自动注入 `If-Match` 防 TOCTOU）
+    pub async fn get_to_writer(
+        &self,
+        key: impl Into<String>,
+        writer: &mut (impl AsyncWriteExt + Unpin),
+        opt: Option<ObjectGetOptions>,
+    ) -> CosResult<()> {
+        let key = key.into();
+        let Some((cipher_for_body, get_opt, mut discard)) =
+            self.prepare_encrypted_get(&key, opt.clone()).await?
+        else {
+            let resp = self.inner.get(key, opt).await?;
+            return resp.write_to(writer).await;
+        };
+
+        let resp = self.inner.get(key, Some(get_opt)).await?;
+        let mut stream = resp.into_raw().bytes_stream();
+        let mut stream_cipher = cipher_for_body.stream_cipher();
+
+        while let Some(chunk) = stream.next().await {
+            let chunk = chunk.map_err(CosError::Http)?;
+            let mut buf = chunk.to_vec();
+            stream_cipher.apply_keystream(&mut buf);
+
+            if discard > 0 {
+                let drop_len = (discard as usize).min(buf.len());
+                discard -= drop_len as u64;
+                if drop_len < buf.len() {
+                    writer
+                        .write_all(&buf[drop_len..])
+                        .await
+                        .map_err(CosError::Io)?;
+                }
+            } else {
+                writer.write_all(&buf).await.map_err(CosError::Io)?;
+            }
+        }
+        if discard > 0 {
+            return Err(CosError::Internal("range discard exceeds body".into()));
+        }
+        writer.flush().await.map_err(CosError::Io)?;
+        Ok(())
+    }
+
+    /// 流式解密下载到本地文件（边下边解密落盘，不将整文件载入内存）
     pub async fn get_to_file(
         &self,
         key: impl Into<String>,
         local_path: impl AsRef<Path>,
         opt: Option<ObjectGetOptions>,
     ) -> CosResult<()> {
-        let data = self.get(key, opt).await?;
-        tokio::fs::write(local_path.as_ref(), &data)
+        let mut file = tokio::fs::File::create(local_path.as_ref())
             .await
             .map_err(CosError::Io)?;
-        Ok(())
+        self.get_to_writer(key, &mut file, opt).await
     }
 
     /// 初始化加密分片上传

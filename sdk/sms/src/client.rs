@@ -1,7 +1,8 @@
+use bon::bon;
 use serde::{Serialize, de::DeserializeOwned};
 use tencent_cloud_common::{
-    BaseResponse, ClientProfile, Credential, HttpProfile, Region, SdkClient, SdkRequest, SdkResult,
-    get_sdk_client_name,
+    BaseResponse, ClientProfile, Credential, HttpProfile, Region, SdkClient, SdkRequest,
+    SdkResponse, SdkResult, get_sdk_client_name, reqwest,
 };
 
 use crate::domain::get_domain;
@@ -54,20 +55,54 @@ use crate::domain::get_domain;
 /// # Ok(())
 /// # }
 /// ```
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct Client {
     pub(crate) inner: SdkClient,
     pub(crate) region: Region,
 }
 
+#[bon]
 impl Client {
+    /// 使用 Builder 模式构造 SMS 客户端。
+    ///
+    /// 支持自定义 `endpoint`（如内网域名或测试地址）与注入自定义 [`reqwest::Client`]。
+    #[builder]
+    pub fn builder(
+        credential: Credential,
+        region: Region,
+        endpoint_region: Option<Region>,
+        #[builder(into)] endpoint: Option<String>,
+        http_client: Option<reqwest::Client>,
+        client_profile: Option<ClientProfile>,
+        http_profile: Option<HttpProfile>,
+    ) -> SdkResult<Self> {
+        let endpoint = endpoint.unwrap_or_else(|| get_domain(&endpoint_region));
+        let client = SdkClient::builder()
+            .maybe_region(endpoint_region)
+            .credential(credential)
+            .maybe_http_client(http_client)
+            .client_name(get_sdk_client_name!())
+            .endpoint(endpoint)
+            .maybe_http_profile(http_profile)
+            .maybe_client_profile(client_profile)
+            .build()?;
+
+        Ok(Self {
+            inner: client,
+            region,
+        })
+    }
+
     /// 通过 AK/SK 和业务 `region` 创建客户端，**服务节点使用就近节点**
     /// （`sms.tencentcloudapi.com`，由腾讯云 DNS 智能解析到延迟最低的集群）。
     ///
     /// 这是大多数场景的推荐选择。如需锁定具体地域节点，请使用
-    /// [`Client::new_with_local_endpoint`] 或 [`Client::new_with_params`]。
+    /// [`Client::new_with_local_endpoint`] 或 [`Client::builder`]。
     pub fn new(credential: Credential, region: Region) -> SdkResult<Self> {
-        Self::new_with_params(credential, region, None, None, None)
+        Self::builder()
+            .credential(credential)
+            .region(region)
+            .build()
     }
 
     /// 通过 AK/SK 和业务 `region` 创建客户端，**服务节点跟随业务 region**。
@@ -75,7 +110,11 @@ impl Client {
     /// 例如 `region = Region::Guangzhou` 时连接 `sms.ap-guangzhou.tencentcloudapi.com`。
     /// 适用于需要把流量锁定到具体地域的场景（金融区合规、网络专线、灰度等）。
     pub fn new_with_local_endpoint(credential: Credential, region: Region) -> SdkResult<Self> {
-        Self::new_with_params(credential, region.clone(), Some(region), None, None)
+        Self::builder()
+            .credential(credential)
+            .region(region.clone())
+            .endpoint_region(region)
+            .build()
     }
 
     /// 创建客户端，可自定义服务节点和 [`ClientProfile`] / [`HttpProfile`]。
@@ -91,20 +130,13 @@ impl Client {
         client_profile: Option<ClientProfile>,
         http_profile: Option<HttpProfile>,
     ) -> SdkResult<Self> {
-        let endpoint = get_domain(&endpoint_region);
-        let client = SdkClient::builder()
-            .maybe_region(endpoint_region)
+        Self::builder()
             .credential(credential)
-            .client_name(get_sdk_client_name!())
-            .endpoint(endpoint)
-            .maybe_http_profile(http_profile)
+            .region(region)
+            .maybe_endpoint_region(endpoint_region)
             .maybe_client_profile(client_profile)
-            .build()?;
-
-        Ok(Self {
-            inner: client,
-            region,
-        })
+            .maybe_http_profile(http_profile)
+            .build()
     }
 
     /// 返回客户端绑定的业务 [`Region`]（即每次 API 请求注入的 `Region` 参数）。
@@ -116,7 +148,7 @@ impl Client {
     ///
     /// 短信接口的 Response 直接包含业务字段（如 `AddTemplateStatus`），
     /// 不像 captcha 有外层的 `CaptchaCode` 包装。
-    pub(crate) async fn execute<T, R>(&self, mut req: SdkRequest<T>) -> SdkResult<R>
+    pub(crate) async fn execute<T, R>(&self, mut req: SdkRequest<T>) -> SdkResult<SdkResponse<R>>
     where
         T: Serialize + Send,
         R: DeserializeOwned + Send,

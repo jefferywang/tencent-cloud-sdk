@@ -1,5 +1,44 @@
 //! 日志辅助（仅在启用 `tracing` feature 时编译）。
 
+use std::collections::BTreeMap;
+
+use http::HeaderMap;
+
+/// 判断请求头名称是否属于敏感头（需在日志中脱敏）。
+fn is_sensitive_header(name: &str) -> bool {
+    matches!(
+        name.to_ascii_lowercase().as_str(),
+        "authorization"
+            | "proxy-authorization"
+            | "x-cos-security-token"
+            | "x-cos-server-side-encryption-customer-key"
+            | "x-cos-server-side-encryption-customer-key-md5"
+            | "x-cos-copy-source-server-side-encryption-customer-key"
+            | "x-cos-copy-source-server-side-encryption-customer-key-md5"
+            | "x-cos-server-side-encryption-context"
+            | "x-cos-meta-client-side-encryption-key"
+            | "x-cos-meta-client-side-encryption-start"
+    )
+}
+
+/// 生成脱敏后的请求头映射，避免日志泄漏签名、临时凭证与 SSE-C/客户端加密密钥。
+pub(crate) fn redact_headers(headers: &HeaderMap) -> BTreeMap<String, String> {
+    let mut out = BTreeMap::new();
+    for (name, value) in headers {
+        let key = name.as_str().to_string();
+        let val = if is_sensitive_header(&key) {
+            "<REDACTED>".to_string()
+        } else {
+            value
+                .to_str()
+                .map(str::to_owned)
+                .unwrap_or_else(|_| "<non-utf8>".to_string())
+        };
+        out.insert(key, val);
+    }
+    out
+}
+
 /// 判断 Content-Type 是否为 XML，如 `application/xml`、`text/xml`、`application/atom+xml`。
 pub(crate) fn is_xml(content_type: Option<&str>) -> bool {
     content_type
@@ -79,5 +118,50 @@ mod tests {
         let preview = body_log(Some("text/xml"), &body);
         assert!(preview.starts_with("<A>"));
         assert!(preview.ends_with(&format!("(<{} bytes total>)", body.len())));
+    }
+
+    #[test]
+    fn test_redact_headers() {
+        let mut headers = HeaderMap::new();
+        headers.insert(
+            "authorization",
+            "q-sign-algorithm=sha1&q-signature=secret".parse().unwrap(),
+        );
+        headers.insert("x-cos-security-token", "sts-secret-token".parse().unwrap());
+        headers.insert(
+            "x-cos-server-side-encryption-customer-key",
+            "base64-ssec-key".parse().unwrap(),
+        );
+        headers.insert(
+            "x-cos-copy-source-server-side-encryption-customer-key",
+            "base64-copy-ssec-key".parse().unwrap(),
+        );
+        headers.insert("content-type", "application/xml".parse().unwrap());
+
+        let redacted = redact_headers(&headers);
+        assert_eq!(
+            redacted.get("authorization").map(String::as_str),
+            Some("<REDACTED>")
+        );
+        assert_eq!(
+            redacted.get("x-cos-security-token").map(String::as_str),
+            Some("<REDACTED>")
+        );
+        assert_eq!(
+            redacted
+                .get("x-cos-server-side-encryption-customer-key")
+                .map(String::as_str),
+            Some("<REDACTED>")
+        );
+        assert_eq!(
+            redacted
+                .get("x-cos-copy-source-server-side-encryption-customer-key")
+                .map(String::as_str),
+            Some("<REDACTED>")
+        );
+        assert_eq!(
+            redacted.get("content-type").map(String::as_str),
+            Some("application/xml")
+        );
     }
 }

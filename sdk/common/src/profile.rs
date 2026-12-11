@@ -3,10 +3,12 @@ use std::time::Duration;
 use bon::Builder;
 use getset::Getters;
 
-use crate::{BackoffFn, Language, ReqMethod, Schema, SignMethod, exponential_backoff};
+use crate::{
+    BackoffFn, Language, ReqMethod, Schema, SignMethod, backoff::default_exponential_backoff,
+};
 
 /// 客户端配置(Client Profile)
-#[derive(Debug, Builder, Getters)]
+#[derive(Debug, Clone, Builder, Getters)]
 #[getset(get = "pub")]
 pub struct ClientProfile {
     /// 签名方式(Sign Method)
@@ -30,7 +32,7 @@ pub struct ClientProfile {
     network_failure_max_retries: u32,
 
     /// 网络失败重试间隔(Network Failure Retry Duration)
-    #[builder(default = exponential_backoff)]
+    #[builder(default = default_exponential_backoff(), into)]
     network_failure_retry_duration: BackoffFn,
 
     /// 限流超过最大重试次数(Rate Limit Exceeded Max Retries)
@@ -38,7 +40,7 @@ pub struct ClientProfile {
     rate_limit_exceeded_max_retries: u32,
 
     /// 限流超过重试间隔(Rate Limit Exceeded Retry Duration)
-    #[builder(default = exponential_backoff)]
+    #[builder(default = default_exponential_backoff(), into)]
     rate_limit_exceeded_retry_duration: BackoffFn,
 
     /// 配置此客户端：当遭遇连接问题时，是否进行重试。
@@ -49,7 +51,7 @@ pub struct ClientProfile {
 }
 
 /// HTTP 配置(Http Profile)
-#[derive(Debug, Builder, Getters)]
+#[derive(Debug, Clone, Builder, Getters)]
 #[getset(get = "pub")]
 pub struct HttpProfile {
     /// 请求方式(Request Method)
@@ -65,6 +67,7 @@ pub struct HttpProfile {
     schema: Schema,
 
     /// 代理(Proxy)
+    #[builder(into)]
     proxy: Option<String>,
 }
 

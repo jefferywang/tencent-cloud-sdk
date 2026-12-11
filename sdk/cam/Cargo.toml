@@ -3,6 +3,7 @@ name = "tencent-cloud-cam"
 version.workspace = true
 authors.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 documentation = "https://docs.rs/tencent-cloud-cam"
@@ -15,4 +16,4 @@ categories = ["api-bindings"]
 bon = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
-urlencoding = { workspace = true }
+percent-encoding = { workspace = true }

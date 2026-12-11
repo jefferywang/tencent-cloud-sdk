@@ -3,6 +3,7 @@ name = "tencent-cloud-cos"
 version.workspace = true
 authors.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 documentation = "https://docs.rs/tencent-cloud-cos"
@@ -12,13 +13,13 @@ keywords = ["tencent-cloud", "cos", "object-storage", "ci", "sdk"]
 categories = ["api-bindings"]
 
 [dependencies]
-aes = { workspace = true }
+aes = { workspace = true, optional = true }
 base64 = { workspace = true }
 bon = { workspace = true }
 bytes = { workspace = true }
-cipher = { workspace = true }
+cipher = { workspace = true, optional = true }
 crc = { workspace = true }
-ctr = { workspace = true }
+ctr = { workspace = true, optional = true }
 futures-util = { workspace = true }
 getrandom = { workspace = true }
 hex = { workspace = true }
@@ -28,27 +29,58 @@ jiff = { workspace = true }
 md-5 = { workspace = true }
 percent-encoding = { workspace = true }
 quick-xml = { workspace = true }
-reqwest = { workspace = true }
+reqwest = { workspace = true, features = ["json", "query", "stream", "multipart"] }
 secrecy = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 sha1 = { workspace = true }
 thiserror = { workspace = true }
-tokio = { workspace = true }
+tokio = { workspace = true, features = ["fs", "io-util", "sync", "time"] }
 tokio-util = { workspace = true }
 tracing = { workspace = true, optional = true }
 url = { workspace = true }
-tencent-cloud-common = { workspace = true }
+tencent-cloud-common = { workspace = true, default-features = false }
 tencent-cloud-cos-derive = { workspace = true }
-tencent-cloud-kms = { workspace = true }
+tencent-cloud-kms = { workspace = true, default-features = false, optional = true }
 
 [features]
+default = ["rustls"]
+rustls = ["reqwest/rustls", "tencent-cloud-common/rustls", "tencent-cloud-kms?/rustls"]
+native-tls = ["reqwest/native-tls", "tencent-cloud-common/native-tls", "tencent-cloud-kms?/native-tls"]
+# 数据万象（CI）
+ci = []
+# 向量存储（Vector）
+vector = []
+# 批量处理（Batch）
+batch = []
+# 客户端加密（AES-256-CTR + AES 主密钥）
+crypto = ["dep:aes", "dep:cipher", "dep:ctr"]
+# 客户端加密 KMS 主密钥支持
+crypto-kms = ["crypto", "dep:tencent-cloud-kms"]
+# 启用全部可选业务模块（不含 tracing）
+full = ["ci", "vector", "batch", "crypto-kms"]
 # 启用后在请求发送链路产生 tracing 的 span 与事件；默认关闭，零开销。
 # 使用方需自行初始化 subscriber（如 tracing-subscriber）并设置 RUST_LOG 查看输出。
 tracing = ["dep:tracing"]
 
+[[example]]
+name = "ci_media_info"
+required-features = ["ci"]
+
+[[example]]
+name = "ci_media_info_job"
+required-features = ["ci"]
+
+[[test]]
+name = "ci_test"
+required-features = ["ci"]
+
+[[test]]
+name = "batch_test"
+required-features = ["batch"]
+
 [dev-dependencies]
 http = { workspace = true }
 anyhow = { workspace = true }
-tokio = { workspace = true }
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
 tracing-subscriber = { workspace = true }

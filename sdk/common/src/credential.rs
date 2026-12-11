@@ -1,6 +1,13 @@
+use std::sync::{Arc, RwLock};
+
 use bon::Builder;
 use getset::Getters;
 use secrecy::{ExposeSecret, SecretString};
+
+/// 可在多个客户端之间共享并热更新的凭证句柄。
+///
+/// 通过任一持有者写入新 [`Credential`] 后，共享同一句柄的所有客户端都会立即生效。
+pub type CredentialHandle = Arc<RwLock<Credential>>;
 
 /// 腾讯云 API 请求凭证
 #[derive(Debug, Clone, Builder, Getters)]
@@ -39,6 +46,11 @@ impl Credential {
     /// **注意**：调用后不要将返回值长期保存或克隆到非 zeroize 容器中。
     pub fn token(&self) -> Option<&str> {
         self.token.as_ref().map(ExposeSecret::expose_secret)
+    }
+
+    /// 包装为可跨客户端共享热更新的 [`CredentialHandle`]。
+    pub fn into_handle(self) -> CredentialHandle {
+        Arc::new(RwLock::new(self))
     }
 }
 

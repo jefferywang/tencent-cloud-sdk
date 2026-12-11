@@ -1,23 +1,25 @@
 use std::sync::{Arc, RwLock};
 use std::time::Duration;
 
-use http::Method;
+use http::{HeaderMap, Method, StatusCode};
 use reqwest::Response;
 use tencent_cloud_common::Credential;
 use url::Url;
 
+#[cfg(feature = "vector")]
+use crate::cos_vector_bucket_domain;
 use crate::{
     BaseUrl, CosConfig, CosError, CosRequest, CosResponse, CosResult, FromHttpResponse, Region,
     RequestParts, ci_domain, cos_batch_domain, cos_bucket_domain, cos_fetch_domain,
-    cos_rapid_bucket_domain, cos_rapid_service_domain, cos_vector_bucket_domain, cos_vector_domain,
+    cos_rapid_bucket_domain, cos_rapid_service_domain, cos_vector_domain,
     helper::{simplify_object_key, url_encode_path},
     pic_domain,
 };
 
-/// 可在多个 [`CosClient`] 之间共享的凭证句柄。
+/// 可在多个 [`CosClient`] 之间共享的凭证句柄（复用 [`tencent_cloud_common::CredentialHandle`]）。
 ///
 /// 通过任一客户端的 [`CosClient::set_credential`] 更新后，持有同一句柄的客户端会立即看到新凭证。
-pub type CredentialHandle = Arc<RwLock<Credential>>;
+pub use tencent_cloud_common::CredentialHandle;
 
 /// COS 客户端 - SDK 核心入口
 ///
@@ -154,6 +156,7 @@ impl CosClient {
     ///
     /// 需在 [`BaseUrl`] 中配置 `batch_url`（`{uin}.cos-control.{region}.myqcloud.com`）。
     /// `appid` 会作为 `x-cos-appid` 写入该服务下的全部请求。
+    #[cfg(feature = "batch")]
     pub fn batch(&self, appid: impl Into<String>) -> crate::batch::BatchService<'_> {
         crate::batch::BatchService {
             client: self,
@@ -165,6 +168,7 @@ impl CosClient {
     ///
     /// 需在 [`BaseUrl`] 中配置 `ci_url`（`{bucket}.ci.{region}.myqcloud.com`），
     /// [`BaseUrl::from_bucket_info`] 会自动设置。
+    #[cfg(feature = "ci")]
     pub fn ci(&self) -> crate::ci::CiService<'_> {
         crate::ci::CiService { client: self }
     }
@@ -174,6 +178,7 @@ impl CosClient {
     /// 需在 [`BaseUrl`] 中配置 `vector_url`（`vectors.{region}.coslake.com`），
     /// [`BaseUrl::from_bucket_info`] / [`BaseUrl::vector_only`] /
     /// [`BaseUrl::with_vector`] 会设置。
+    #[cfg(feature = "vector")]
     pub fn vector(&self) -> crate::vector::VectorService<'_> {
         crate::vector::VectorService { client: self }
     }
@@ -334,6 +339,7 @@ impl CosClient {
     }
 
     /// 构建指向 Batch 的完整 URL（如 `/jobs`、`/jobs/{id}`）
+    #[cfg(feature = "batch")]
     pub(crate) fn make_batch_url(&self, path: &str) -> CosResult<Url> {
         let base = self.batch_url()?;
         let path = path.trim_start_matches('/');
@@ -342,6 +348,7 @@ impl CosClient {
     }
 
     /// 构建指向向量存储账号级 Host 的完整 URL（如 `/CreateVectorBucket`）
+    #[cfg(feature = "vector")]
     pub(crate) fn make_vector_url(&self, path: &str) -> CosResult<Url> {
         let base = self.vector_url()?;
         let path = path.trim_start_matches('/');
@@ -352,6 +359,7 @@ impl CosClient {
     /// 构建指向向量存储桶级 Host 的完整 URL（如 `/_native/_list_namespaces`）
     ///
     /// Host 为 `{bucket}.vectors.{region}.coslake.com`，由账号级 `vector_url` 推导。
+    #[cfg(feature = "vector")]
     pub(crate) fn make_vector_bucket_url(&self, bucket: &str, path: &str) -> CosResult<Url> {
         let base = self.vector_url()?;
         let host = base
@@ -376,6 +384,7 @@ impl CosClient {
     }
 
     /// 构建指向 CI 的完整 URL（如 `/virus/detect`）
+    #[cfg(feature = "ci")]
     pub(crate) fn make_ci_url(&self, path: &str) -> CosResult<Url> {
         let base = self.ci_url()?;
         let path = path.trim_start_matches('/');
@@ -386,6 +395,7 @@ impl CosClient {
     /// 构建账号级 CI URL（`ci.{region}.myqcloud.com`，如 `/cibuckets`）
     ///
     /// 由桶级 Host `{bucket}.ci.{region}.myqcloud.com` 推导。
+    #[cfg(any(feature = "ci", test))]
     pub(crate) fn make_ci_account_url(&self, path: &str) -> CosResult<Url> {
         let base = self.ci_url()?;
         let mut url = base.clone();
@@ -403,6 +413,7 @@ impl CosClient {
     /// 构建 MetaInsight URL（`{appid}.ci.{region}.myqcloud.com`）
     ///
     /// 由桶级 Host `{bucket}-{appid}.ci.{region}.myqcloud.com` 提取 APPID。
+    #[cfg(any(feature = "ci", test))]
     pub(crate) fn make_metainsight_url(&self, path: &str) -> CosResult<Url> {
         let base = self.ci_url()?;
         let mut url = base.clone();
@@ -426,6 +437,7 @@ impl CosClient {
     }
 
     /// 构建指向 pic 域名的完整 URL（样式管理等）
+    #[cfg(feature = "ci")]
     pub(crate) fn make_pic_url(&self, path: &str) -> CosResult<Url> {
         let base = self.pic_url()?;
         let path = path.trim_start_matches('/');
@@ -519,8 +531,10 @@ impl CosClient {
     /// 发送请求（带重试）
     ///
     /// - 每次尝试都重新签名，防止长时间重试后签名过期
-    /// - 网络错误与 5xx 响应会按指数退避重试，最多 `retry_count` 次
-    /// - 最后一次的 5xx 响应原样返回，由 `CosResponse` 统一解析为 `CosError::Server`
+    /// - 区分 HTTP 幂等性：幂等方法（GET/HEAD/PUT/DELETE/OPTIONS）在 5xx、429 与网络错误时重试；
+    ///   非幂等方法（POST 等）仅在收到 `429 Too Many Requests` 或连接建立前失败（`is_connect`）时重试
+    /// - 支持解析 `Retry-After` 响应头，退避采用带 Equal Jitter 的指数退避并限制最大等待上限
+    /// - 最后一次的 5xx/429 响应原样返回，由 `CosResponse` 统一解析为 `CosError::Server`
     #[cfg_attr(
         feature = "tracing",
         tracing::instrument(
@@ -539,7 +553,7 @@ impl CosClient {
                 .and_then(|v| v.to_str().ok());
             tracing::trace!(
                 query = ?req.query,
-                headers = ?req.headers,
+                headers = ?req.headers.as_ref().map(crate::telemetry::redact_headers),
                 body = %req
                     .body
                     .as_deref()
@@ -549,24 +563,27 @@ impl CosClient {
             );
         }
 
+        let idempotent = is_idempotent_method(&req.method);
         let mut attempt = 0;
         loop {
             let credential = self.credential_snapshot()?;
             let request = req.to_signed_request(&credential, self.config.sign_expire)?;
             let can_retry = attempt < self.config.retry_count;
 
-            match self.http_client.execute(request).await {
-                Ok(resp) if can_retry && resp.status().is_server_error() => {
+            let delay_override = match self.http_client.execute(request).await {
+                Ok(resp) if can_retry && should_retry_status(resp.status(), idempotent) => {
                     #[cfg(feature = "tracing")]
                     tracing::warn!(
                         status = %resp.status(),
                         attempt,
-                        "COS 服务端错误，准备重试"
+                        "COS 服务端返回可重试状态码，准备重试"
                     );
+                    parse_retry_after(resp.headers())
                 }
-                Err(_e) if can_retry => {
+                Err(e) if can_retry && should_retry_error(&e, idempotent) => {
                     #[cfg(feature = "tracing")]
-                    tracing::warn!(error = %_e, attempt, "COS 请求失败，准备重试");
+                    tracing::warn!(error = %e, attempt, "COS 请求失败，准备重试");
+                    None
                 }
                 result => {
                     #[cfg(feature = "tracing")]
@@ -576,10 +593,11 @@ impl CosClient {
                     }
                     return Ok(result?);
                 }
-            }
+            };
 
             attempt += 1;
-            tokio::time::sleep(self.retry_delay(attempt)).await;
+            let delay = delay_override.unwrap_or_else(|| self.retry_delay(attempt));
+            tokio::time::sleep(delay).await;
         }
     }
 
@@ -606,7 +624,7 @@ impl CosClient {
     /// POST Object 使用独立的 policy 签名机制，不走统一的 Authorization 签名。
     /// 每次重试都重新计算 policy + 签名并构建新 form。
     ///
-    /// - 网络错误与 5xx 响应会按指数退避重试，最多 `retry_count` 次
+    /// - 仅在 `429 Too Many Requests` 或连接建立前失败（`is_connect`）时重试，遵循 `Retry-After` 与指数退避 + Jitter
     /// - 返回的响应需由调用方检查状态码（通过 [`crate::ensure_success`]）
     #[cfg_attr(
         feature = "tracing",
@@ -638,18 +656,20 @@ impl CosClient {
 
             let can_retry = attempt < self.config.retry_count;
 
-            match self.http_client.execute(request).await {
-                Ok(resp) if can_retry && resp.status().is_server_error() => {
+            let delay_override = match self.http_client.execute(request).await {
+                Ok(resp) if can_retry && should_retry_status(resp.status(), false) => {
                     #[cfg(feature = "tracing")]
                     tracing::warn!(
                         status = %resp.status(),
                         attempt,
-                        "POST 表单请求服务端错误，准备重试"
+                        "POST 表单请求被限流，准备重试"
                     );
+                    parse_retry_after(resp.headers())
                 }
-                Err(_e) if can_retry => {
+                Err(e) if can_retry && should_retry_error(&e, false) => {
                     #[cfg(feature = "tracing")]
-                    tracing::warn!(error = %_e, attempt, "POST 表单请求失败，准备重试");
+                    tracing::warn!(error = %e, attempt, "POST 表单请求连接失败，准备重试");
+                    None
                 }
                 result => {
                     #[cfg(feature = "tracing")]
@@ -659,19 +679,77 @@ impl CosClient {
                     }
                     return Ok(result?);
                 }
-            }
+            };
 
             attempt += 1;
-            tokio::time::sleep(self.retry_delay(attempt)).await;
+            let delay = delay_override.unwrap_or_else(|| self.retry_delay(attempt));
+            tokio::time::sleep(delay).await;
         }
     }
 
-    /// 第 `attempt` 次重试前的等待时间：`retry_interval * 2^(attempt - 1)`
+    /// 第 `attempt` 次重试前的等待时间：
+    /// `min(retry_interval * 2^(attempt - 1), MAX_RETRY_DELAY)` 并施加 Equal Jitter（`[base/2, base]`）。
     fn retry_delay(&self, attempt: u32) -> Duration {
-        self.config
-            .retry_interval
-            .saturating_mul(2u32.saturating_pow(attempt.saturating_sub(1)))
+        compute_retry_delay(self.config.retry_interval, attempt)
     }
+}
+
+/// 单次重试最大等待时间上限，避免大 `retry_count` 导致退避时间失控。
+const MAX_RETRY_DELAY: Duration = Duration::from_secs(30);
+
+/// 判断 HTTP 方法是否幂等（GET/HEAD/PUT/DELETE/OPTIONS）。
+fn is_idempotent_method(method: &Method) -> bool {
+    matches!(
+        *method,
+        Method::GET | Method::HEAD | Method::PUT | Method::DELETE | Method::OPTIONS
+    )
+}
+
+/// 判断响应状态码是否可重试：
+/// - `429 Too Many Requests` 表示被限流未执行，任意方法均可重试
+/// - `5xx` 仅在请求方法幂等时重试
+fn should_retry_status(status: StatusCode, idempotent: bool) -> bool {
+    status == StatusCode::TOO_MANY_REQUESTS || (idempotent && status.is_server_error())
+}
+
+/// 判断传输层错误是否可重试：
+/// - 幂等方法所有网络错误均可重试
+/// - 非幂等方法仅在连接建立前失败（`is_connect`）时重试
+fn should_retry_error(err: &reqwest::Error, idempotent: bool) -> bool {
+    idempotent || err.is_connect()
+}
+
+/// 解析响应头中的 `Retry-After`（支持十进制秒数），并限制不超过 [`MAX_RETRY_DELAY`]。
+fn parse_retry_after(headers: &HeaderMap) -> Option<Duration> {
+    let raw = headers
+        .get(http::header::RETRY_AFTER)?
+        .to_str()
+        .ok()?
+        .trim();
+    let secs = raw.parse::<u64>().ok()?;
+    Some(Duration::from_secs(secs).min(MAX_RETRY_DELAY))
+}
+
+/// 计算带上限与 Equal Jitter（`[base / 2, base]`）的指数退避时间。
+fn compute_retry_delay(base_interval: Duration, attempt: u32) -> Duration {
+    let shift = attempt.saturating_sub(1).min(31);
+    let factor = 1u32.checked_shl(shift).unwrap_or(u32::MAX);
+    let capped = base_interval.saturating_mul(factor).min(MAX_RETRY_DELAY);
+    if capped.is_zero() {
+        return Duration::ZERO;
+    }
+    let half = capped / 2;
+    let span_nanos = (capped - half).as_nanos() as u64;
+    if span_nanos == 0 {
+        return capped;
+    }
+    let mut bytes = [0u8; 8];
+    let rand_u64 = if getrandom::fill(&mut bytes).is_ok() {
+        u64::from_ne_bytes(bytes)
+    } else {
+        span_nanos / 2
+    };
+    half + Duration::from_nanos(rand_u64 % (span_nanos + 1))
 }
 
 #[cfg(test)]
@@ -739,5 +817,59 @@ mod tests {
             mi.as_str(),
             "https://1250000000.ci.ap-guangzhou.myqcloud.com/dataset"
         );
+    }
+
+    #[test]
+    fn test_retry_policy_idempotency_and_status() {
+        assert!(is_idempotent_method(&Method::GET));
+        assert!(is_idempotent_method(&Method::HEAD));
+        assert!(is_idempotent_method(&Method::PUT));
+        assert!(is_idempotent_method(&Method::DELETE));
+        assert!(is_idempotent_method(&Method::OPTIONS));
+        assert!(!is_idempotent_method(&Method::POST));
+
+        // 幂等方法重试 5xx 与 429，不重试 400
+        assert!(should_retry_status(StatusCode::INTERNAL_SERVER_ERROR, true));
+        assert!(should_retry_status(StatusCode::TOO_MANY_REQUESTS, true));
+        assert!(!should_retry_status(StatusCode::BAD_REQUEST, true));
+
+        // 非幂等方法仅重试 429，不重试 5xx
+        assert!(should_retry_status(StatusCode::TOO_MANY_REQUESTS, false));
+        assert!(!should_retry_status(
+            StatusCode::INTERNAL_SERVER_ERROR,
+            false
+        ));
+    }
+
+    #[test]
+    fn test_parse_retry_after() {
+        let mut headers = HeaderMap::new();
+        assert_eq!(parse_retry_after(&headers), None);
+
+        headers.insert(http::header::RETRY_AFTER, "3".parse().unwrap());
+        assert_eq!(parse_retry_after(&headers), Some(Duration::from_secs(3)));
+
+        // 超过上限时封顶到 MAX_RETRY_DELAY
+        headers.insert(http::header::RETRY_AFTER, "999".parse().unwrap());
+        assert_eq!(parse_retry_after(&headers), Some(MAX_RETRY_DELAY));
+
+        headers.insert(http::header::RETRY_AFTER, "not-a-number".parse().unwrap());
+        assert_eq!(parse_retry_after(&headers), None);
+    }
+
+    #[test]
+    fn test_compute_retry_delay_bounds_and_cap() {
+        let base = Duration::from_millis(200);
+        for _ in 0..32 {
+            let d1 = compute_retry_delay(base, 1);
+            assert!(d1 >= Duration::from_millis(100) && d1 <= Duration::from_millis(200));
+
+            let d3 = compute_retry_delay(base, 3);
+            assert!(d3 >= Duration::from_millis(400) && d3 <= Duration::from_millis(800));
+
+            // 极大 attempt 不会溢出且不超过 MAX_RETRY_DELAY
+            let d_huge = compute_retry_delay(base, 100);
+            assert!(d_huge >= MAX_RETRY_DELAY / 2 && d_huge <= MAX_RETRY_DELAY);
+        }
     }
 }

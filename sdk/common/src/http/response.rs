@@ -1,17 +1,71 @@
-use serde::Deserialize;
+use std::ops::{Deref, DerefMut};
+
+use serde::{Deserialize, Deserializer, Serialize, de};
 
 use crate::{SdkError, SdkResult};
 
+/// 腾讯云 TC3 API 成功响应包装，保留业务数据 `data` 与服务端 `request_id`。
+///
+/// 实现了 [`Deref`] / [`DerefMut`] 指向内部业务数据 `T`，可直接访问业务字段；
+/// 需要审计或排查工单时可通过 [`SdkResponse::request_id`] 获取 `RequestId`，
+/// 或通过 [`SdkResponse::into_inner`] / [`SdkResponse::into_parts`] 拆包。
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct SdkResponse<T> {
+    pub data: T,
+    pub request_id: String,
+}
+
+impl<T> SdkResponse<T> {
+    /// 构造携带 `request_id` 的响应包装。
+    pub fn new(data: T, request_id: String) -> Self {
+        Self { data, request_id }
+    }
+
+    /// 获取服务端返回的 `RequestId`。
+    pub fn request_id(&self) -> &str {
+        &self.request_id
+    }
+
+    /// 消费包装并返回内部业务数据。
+    pub fn into_inner(self) -> T {
+        self.data
+    }
+
+    /// 消费包装并返回 `(data, request_id)`。
+    pub fn into_parts(self) -> (T, String) {
+        (self.data, self.request_id)
+    }
+}
+
+impl<T> Deref for SdkResponse<T> {
+    type Target = T;
+
+    fn deref(&self) -> &Self::Target {
+        &self.data
+    }
+}
+
+impl<T> DerefMut for SdkResponse<T> {
+    fn deref_mut(&mut self) -> &mut Self::Target {
+        &mut self.data
+    }
+}
+
 /// 腾讯云 API 响应
 #[derive(Debug, Deserialize)]
-#[serde(rename_all = "PascalCase")]
+#[serde(
+    rename_all = "PascalCase",
+    bound(deserialize = "T: de::DeserializeOwned")
+)]
 pub struct BaseResponse<T> {
     pub response: ApiResponse<T>,
 }
 
 /// API响应 Response 内容
-#[derive(Debug, Deserialize)]
-#[serde(rename_all = "PascalCase")]
+///
+/// 采用两阶段反序列化：先解析 `RequestId` 与 `Error`；若无 `Error`，再将响应体反序列化为 `T`，
+/// 避免 `#[serde(flatten)] Option<T>` 静默吞掉字段解析错误。
+#[derive(Debug)]
 pub struct ApiResponse<T> {
     /// 请求ID(Request ID)
     pub request_id: String,
@@ -20,8 +74,52 @@ pub struct ApiResponse<T> {
     pub error: Option<ApiError>,
 
     /// 实际数据
-    #[serde(flatten)]
     pub data: Option<T>,
+}
+
+impl<'de, T> Deserialize<'de> for ApiResponse<T>
+where
+    T: serde::de::DeserializeOwned,
+{
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: Deserializer<'de>,
+    {
+        let value = serde_json::Value::deserialize(deserializer)?;
+        let obj = value
+            .as_object()
+            .ok_or_else(|| de::Error::custom("expected Response to be a JSON object"))?;
+
+        let request_id = obj
+            .get("RequestId")
+            .and_then(serde_json::Value::as_str)
+            .ok_or_else(|| de::Error::missing_field("RequestId"))?
+            .to_owned();
+
+        let error = match obj.get("Error") {
+            Some(err_val) if !err_val.is_null() => {
+                let api_err: ApiError =
+                    serde_json::from_value(err_val.clone()).map_err(de::Error::custom)?;
+                Some(api_err)
+            }
+            _ => None,
+        };
+
+        if error.is_some() {
+            return Ok(Self {
+                request_id,
+                error,
+                data: None,
+            });
+        }
+
+        let data: T = serde_json::from_value(value).map_err(de::Error::custom)?;
+        Ok(Self {
+            request_id,
+            error: None,
+            data: Some(data),
+        })
+    }
 }
 
 /// API 错误信息

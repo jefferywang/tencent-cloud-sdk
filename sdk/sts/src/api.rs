@@ -1,4 +1,4 @@
-use tencent_cloud_common::{EmptyData, SdkResult};
+use tencent_cloud_common::{EmptyData, SdkResponse, SdkResult};
 
 use crate::{
     AssumeRoleRequest, AssumeRoleResponse, AssumeRoleWithSAMLRequest, AssumeRoleWithSAMLResponse,
@@ -12,7 +12,7 @@ impl Client {
     /// 获取当前调用者的身份信息
     ///
     /// 官方文档：<https://cloud.tencent.com/document/product/1312/66098>
-    pub async fn get_caller_identity(&self) -> SdkResult<GetCallerIdentityResponse> {
+    pub async fn get_caller_identity(&self) -> SdkResult<SdkResponse<GetCallerIdentityResponse>> {
         let req = new_sdk_request("GetCallerIdentity", EmptyData::default());
         self.execute(req).await
     }
@@ -23,7 +23,7 @@ impl Client {
     pub async fn query_api_key(
         &self,
         request: QueryApiKeyRequest,
-    ) -> SdkResult<QueryApiKeyResponse> {
+    ) -> SdkResult<SdkResponse<QueryApiKeyResponse>> {
         let req = new_sdk_request("QueryApiKey", request);
         self.execute(req).await
     }
@@ -34,7 +34,7 @@ impl Client {
     pub async fn get_federation_token(
         &self,
         request: GetFederationTokenRequest,
-    ) -> SdkResult<GetFederationTokenResponse> {
+    ) -> SdkResult<SdkResponse<GetFederationTokenResponse>> {
         let req = new_sdk_request("GetFederationToken", request);
         self.execute(req).await
     }
@@ -45,7 +45,7 @@ impl Client {
     pub async fn assume_role_with_saml(
         &self,
         request: AssumeRoleWithSAMLRequest,
-    ) -> SdkResult<AssumeRoleWithSAMLResponse> {
+    ) -> SdkResult<SdkResponse<AssumeRoleWithSAMLResponse>> {
         let mut req = new_sdk_request("AssumeRoleWithSAML", request);
         req.skip_sign = true;
         self.execute(req).await
@@ -54,7 +54,10 @@ impl Client {
     /// 申请扮演角色临时访问凭证
     ///
     /// 官方文档：<https://cloud.tencent.com/document/product/1312/48197>
-    pub async fn assume_role(&self, request: AssumeRoleRequest) -> SdkResult<AssumeRoleResponse> {
+    pub async fn assume_role(
+        &self,
+        request: AssumeRoleRequest,
+    ) -> SdkResult<SdkResponse<AssumeRoleResponse>> {
         let req = new_sdk_request("AssumeRole", request);
         self.execute(req).await
     }
@@ -65,7 +68,7 @@ impl Client {
     pub async fn get_session_token(
         &self,
         request: GetSessionTokenRequest,
-    ) -> SdkResult<GetSessionTokenResponse> {
+    ) -> SdkResult<SdkResponse<GetSessionTokenResponse>> {
         let req = new_sdk_request("GetSessionToken", request);
         self.execute(req).await
     }
@@ -76,7 +79,7 @@ impl Client {
     pub async fn assume_role_with_web_identity(
         &self,
         request: AssumeRoleWithWebIdentityRequest,
-    ) -> SdkResult<AssumeRoleWithWebIdentityResponse> {
+    ) -> SdkResult<SdkResponse<AssumeRoleWithWebIdentityResponse>> {
         let mut req = new_sdk_request("AssumeRoleWithWebIdentity", request);
         req.skip_sign = true;
         self.execute(req).await

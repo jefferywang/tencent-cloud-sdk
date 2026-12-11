@@ -77,7 +77,7 @@ impl KmsMasterCipher {
             .encrypt(request)
             .await
             .map_err(|e| CosError::Internal(format!("kms Encrypt: {e}")))?;
-        Ok(resp.ciphertext_blob.into_bytes())
+        Ok(resp.into_inner().ciphertext_blob.into_bytes())
     }
 
     pub(crate) async fn decrypt(&self, ciphertext: &[u8]) -> CosResult<Vec<u8>> {

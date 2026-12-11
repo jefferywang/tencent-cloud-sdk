@@ -1,7 +1,8 @@
+use bon::bon;
 use serde::{Serialize, de::DeserializeOwned};
 use tencent_cloud_common::{
-    BaseResponse, ClientProfile, Credential, HttpProfile, Region, SdkClient, SdkRequest, SdkResult,
-    get_sdk_client_name,
+    BaseResponse, ClientProfile, Credential, HttpProfile, Region, SdkClient, SdkRequest,
+    SdkResponse, SdkResult, get_sdk_client_name, reqwest,
 };
 
 use crate::domain::get_domain;
@@ -49,27 +50,66 @@ use crate::domain::get_domain;
 /// # Ok(())
 /// # }
 /// ```
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct Client {
     pub(crate) inner: SdkClient,
     pub(crate) region: Region,
 }
 
+#[bon]
 impl Client {
+    /// 使用 Builder 模式构造 KMS 客户端。
+    ///
+    /// 支持自定义 `endpoint`（如内网域名 `kms.internal.tencentcloudapi.com` 或测试地址）
+    /// 与注入自定义 [`reqwest::Client`]。
+    #[builder]
+    pub fn builder(
+        credential: Credential,
+        region: Region,
+        endpoint_region: Option<Region>,
+        #[builder(into)] endpoint: Option<String>,
+        http_client: Option<reqwest::Client>,
+        client_profile: Option<ClientProfile>,
+        http_profile: Option<HttpProfile>,
+    ) -> SdkResult<Self> {
+        let endpoint = endpoint.unwrap_or_else(|| get_domain(&endpoint_region));
+        let client = SdkClient::builder()
+            .maybe_region(endpoint_region)
+            .credential(credential)
+            .maybe_http_client(http_client)
+            .client_name(get_sdk_client_name!())
+            .endpoint(endpoint)
+            .maybe_http_profile(http_profile)
+            .maybe_client_profile(client_profile)
+            .build()?;
+
+        Ok(Self {
+            inner: client,
+            region,
+        })
+    }
+
     /// 通过 AK/SK 和业务 `region` 创建客户端，**服务节点使用就近接入**
     /// （`kms.tencentcloudapi.com`）。
     ///
     /// 金融区请使用 [`Client::new_with_region`]。
     pub fn new(credential: Credential, region: Region) -> SdkResult<Self> {
-        Self::new_with_params(credential, region, None, None, None)
+        Self::builder()
+            .credential(credential)
+            .region(region)
+            .build()
     }
 
     /// 通过 AK/SK 和业务 `region` 创建客户端，**服务节点跟随业务 region**。
     ///
     /// 例如 `region = Region::Guangzhou` 时连接 `kms.ap-guangzhou.tencentcloudapi.com`。
-    /// 金融区必须使用本方法（或 [`Client::new_with_params`]）指定对应域名。
+    /// 金融区必须使用本方法（或 [`Client::builder`]）指定对应域名。
     pub fn new_with_region(credential: Credential, region: Region) -> SdkResult<Self> {
-        Self::new_with_params(credential, region.clone(), Some(region), None, None)
+        Self::builder()
+            .credential(credential)
+            .region(region.clone())
+            .endpoint_region(region)
+            .build()
     }
 
     /// 创建客户端，可自定义服务节点和 [`ClientProfile`] / [`HttpProfile`]。
@@ -84,15 +124,13 @@ impl Client {
         client_profile: Option<ClientProfile>,
         http_profile: Option<HttpProfile>,
     ) -> SdkResult<Self> {
-        let endpoint = get_domain(&endpoint_region);
-        Self::build(
-            credential,
-            region,
-            endpoint,
-            endpoint_region,
-            client_profile,
-            http_profile,
-        )
+        Self::builder()
+            .credential(credential)
+            .region(region)
+            .maybe_endpoint_region(endpoint_region)
+            .maybe_client_profile(client_profile)
+            .maybe_http_profile(http_profile)
+            .build()
     }
 
     /// 使用自定义接入域名创建客户端（如内网 `kms.internal.tencentcloudapi.com`）。
@@ -103,30 +141,11 @@ impl Client {
         region: Region,
         endpoint: impl Into<String>,
     ) -> SdkResult<Self> {
-        Self::build(credential, region, endpoint.into(), None, None, None)
-    }
-
-    fn build(
-        credential: Credential,
-        region: Region,
-        endpoint: String,
-        endpoint_region: Option<Region>,
-        client_profile: Option<ClientProfile>,
-        http_profile: Option<HttpProfile>,
-    ) -> SdkResult<Self> {
-        let client = SdkClient::builder()
-            .maybe_region(endpoint_region)
+        Self::builder()
             .credential(credential)
-            .client_name(get_sdk_client_name!())
+            .region(region)
             .endpoint(endpoint)
-            .maybe_http_profile(http_profile)
-            .maybe_client_profile(client_profile)
-            .build()?;
-
-        Ok(Self {
-            inner: client,
-            region,
-        })
+            .build()
     }
 
     /// 返回客户端绑定的业务 [`Region`]（写入 `X-TC-Region`）。
@@ -134,7 +153,7 @@ impl Client {
         &self.region
     }
 
-    pub(crate) async fn execute<T, R>(&self, mut req: SdkRequest<T>) -> SdkResult<R>
+    pub(crate) async fn execute<T, R>(&self, mut req: SdkRequest<T>) -> SdkResult<SdkResponse<R>>
     where
         T: Serialize + Send,
         R: DeserializeOwned + Send,

@@ -2,6 +2,7 @@ use bon::Builder;
 use secrecy::{ExposeSecret, SecretString};
 use serde::{Deserialize, Serialize, Serializer};
 use tencent_cloud_cam::Policy;
+use tencent_cloud_common::Credential;
 
 fn serialize_policy_url_encoded<S: Serializer>(
     policy: &Policy,
@@ -169,6 +170,26 @@ impl Credentials {
     /// **注意**：调用后不要将返回值长期保存或克隆到非 zeroize 容器中。
     pub fn token(&self) -> &str {
         self.token.expose_secret()
+    }
+}
+
+impl From<Credentials> for Credential {
+    fn from(creds: Credentials) -> Self {
+        Credential::builder()
+            .secret_id(creds.tmp_secret_id)
+            .secret_key(creds.tmp_secret_key)
+            .token(creds.token)
+            .build()
+    }
+}
+
+impl From<&Credentials> for Credential {
+    fn from(creds: &Credentials) -> Self {
+        Credential::builder()
+            .secret_id(creds.tmp_secret_id.clone())
+            .secret_key(creds.tmp_secret_key.clone())
+            .token(creds.token.clone())
+            .build()
     }
 }
 
@@ -403,6 +424,16 @@ mod tests {
         assert!(debug_repr.contains("AKID_PUBLIC_TMP_ID"));
         assert!(!debug_repr.contains("VERY_SENSITIVE_TMP_KEY"));
         assert!(!debug_repr.contains("VERY_SENSITIVE_STS_TOKEN"));
+
+        let common_cred_ref: Credential = (&creds).into();
+        assert_eq!(common_cred_ref.secret_id(), "AKID_PUBLIC_TMP_ID");
+        assert_eq!(common_cred_ref.secret_key(), "VERY_SENSITIVE_TMP_KEY");
+        assert_eq!(common_cred_ref.token(), Some("VERY_SENSITIVE_STS_TOKEN"));
+
+        let common_cred: Credential = creds.into();
+        assert_eq!(common_cred.secret_id(), "AKID_PUBLIC_TMP_ID");
+        assert_eq!(common_cred.secret_key(), "VERY_SENSITIVE_TMP_KEY");
+        assert_eq!(common_cred.token(), Some("VERY_SENSITIVE_STS_TOKEN"));
     }
 
     #[test]

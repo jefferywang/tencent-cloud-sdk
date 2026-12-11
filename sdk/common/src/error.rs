@@ -36,12 +36,20 @@ pub enum SdkError {
     #[error("HTTP error: {0}")]
     HttpError(#[from] reqwest::Error),
 
+    /// 非 2xx HTTP 状态码错误
+    #[error("HTTP status error {status}: {body}")]
+    HttpStatus { status: u16, body: String },
+
     #[error("Invalid endpoint: {0}")]
     InvalidEndpoint(String),
 
     /// 本地参数校验失败（未发往服务端）
     #[error("Invalid parameter `{field}`: {message}")]
     InvalidParameter { field: String, message: String },
+
+    /// 签名请求缺少访问凭证
+    #[error("Missing credential for signed request")]
+    MissingCredential,
 
     /// API错误（TencentCloudAPIError）
     #[error("[TencentCloudAPIError] Code={code}, Message={message}, RequestId={request_id}")]

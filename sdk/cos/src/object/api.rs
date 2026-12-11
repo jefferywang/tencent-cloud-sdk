@@ -1,6 +1,11 @@
-use std::{path::Path, time::Duration};
+use std::{
+    path::Path,
+    sync::{Arc, Mutex},
+    time::Duration,
+};
 
 use bytes::Bytes;
+use futures_util::StreamExt;
 use http::Method;
 use tencent_cloud_common::Credential;
 use url::Url;
@@ -8,7 +13,7 @@ use url::Url;
 use crate::{
     CosError, CosRequest, CosResponse, CosResult, PresignedURLOptions, RequestParts, Validate,
     build_post_object_auth, ensure_non_empty_str, get_presigned_url,
-    helper::{cal_crc64, cal_crc64_file, md5_base64, url_encode, url_encode_path, verify_crc64},
+    helper::{Crc64Hasher, cal_crc64, md5_base64, url_encode, url_encode_path, verify_crc64},
     object::{
         CopyObjectResult, DeleteMultipleObjectsRequest, DeleteMultipleObjectsResult,
         ObjectAppendResponse, ObjectCopyOptions, ObjectDeleteOptions, ObjectDeleteResponse,
@@ -152,8 +157,8 @@ impl<'a> ObjectService<'a> {
     ///
     /// 注意：流式请求体无法重放，因此此方法**不参与重试**（与 [`put`](Self::put) 不同）。
     ///
-    /// 当 [`CosConfig::enable_crc`](crate::CosConfig::enable_crc) 为 `true` 时，会先流式
-    /// 计算本地文件 CRC64，上传后再与响应头比对（多一次本地读盘）。
+    /// 当 [`CosConfig::enable_crc`](crate::CosConfig::enable_crc) 为 `true` 时，会边读边算
+    /// 本地文件 CRC64，上传后再与响应头比对（仅读一次磁盘）。
     pub async fn put_file(
         &self,
         key: impl Into<String>,
@@ -161,18 +166,33 @@ impl<'a> ObjectService<'a> {
         opt: Option<ObjectPutOptions>,
     ) -> CosResult<CosResponse<ObjectPutResponse>> {
         let local_path = local_path.as_ref();
-        let local_crc = if self.client.config.enable_crc {
-            Some(cal_crc64_file(local_path).await.map_err(CosError::Io)?)
-        } else {
-            None
-        };
-
         let file = tokio::fs::File::open(local_path)
             .await
             .map_err(CosError::Io)?;
         let len = file.metadata().await.map_err(CosError::Io)?.len();
-        let stream = tokio_util::io::ReaderStream::new(file);
-        let body = reqwest::Body::wrap_stream(stream);
+
+        let crc_hasher = self
+            .client
+            .config
+            .enable_crc
+            .then(|| Arc::new(Mutex::new(Some(Crc64Hasher::new()))));
+
+        let stream = tokio_util::io::ReaderStream::with_capacity(file, 256 * 1024);
+        let body = if let Some(hasher_slot) = crc_hasher.clone() {
+            reqwest::Body::wrap_stream(stream.map(move |chunk| {
+                if let Ok(bytes) = &chunk
+                    && let Some(hasher) = hasher_slot
+                        .lock()
+                        .unwrap_or_else(|p| p.into_inner())
+                        .as_mut()
+                {
+                    hasher.update(bytes);
+                }
+                chunk
+            }))
+        } else {
+            reqwest::Body::wrap_stream(stream)
+        };
 
         let url = self.client.make_bucket_url(&key.into())?;
         let mut parts = RequestParts::from_options(opt.as_ref())?;
@@ -187,8 +207,10 @@ impl<'a> ObjectService<'a> {
             .build();
 
         let resp = self.client.execute_streaming(request).await?;
-        if let Some(local_crc) = local_crc {
-            verify_crc64(true, resp.headers.crc64, local_crc)?;
+        if let Some(hasher_slot) = crc_hasher
+            && let Some(hasher) = hasher_slot.lock().unwrap_or_else(|p| p.into_inner()).take()
+        {
+            verify_crc64(true, resp.headers.crc64, hasher.finalize())?;
         }
         Ok(resp)
     }

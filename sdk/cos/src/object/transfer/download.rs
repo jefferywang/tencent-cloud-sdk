@@ -420,8 +420,7 @@ async fn load_download_checkpoint_raw(path: &Path) -> CosResult<Option<DownloadC
 async fn save_download_checkpoint(path: &Path, info: &DownloadCheckpoint) -> CosResult<()> {
     let data = serde_json::to_vec_pretty(info)
         .map_err(|e| CosError::Internal(format!("checkpoint serialize: {e}")))?;
-    tokio::fs::write(path, data).await.map_err(CosError::Io)?;
-    Ok(())
+    super::atomic_write_file(path, &data).await
 }
 
 #[cfg(test)]

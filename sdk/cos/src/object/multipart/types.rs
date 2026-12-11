@@ -364,6 +364,7 @@ pub struct CompleteMultipartUploadOptions {
     /// Complete 时图片处理（`Pic-Operations` JSON）
     ///
     /// 官方文档：<https://cloud.tencent.com/document/product/436/115609>
+    #[cfg(feature = "ci")]
     #[builder(into)]
     #[cos(header = "pic-operations")]
     pub pic_operations: Option<crate::ci::PicOperations>,

@@ -1,4 +1,4 @@
-use tencent_cloud_common::SdkResult;
+use tencent_cloud_common::{SdkResponse, SdkResult};
 
 use crate::{
     AddSmsSignRequest, AddSmsSignResponse, AddSmsTemplateRequest, AddSmsTemplateResponse,
@@ -27,7 +27,7 @@ impl Client {
     pub async fn callback_status_statistics(
         &self,
         request: CallbackStatusStatisticsRequest,
-    ) -> SdkResult<CallbackStatusStatisticsResponse> {
+    ) -> SdkResult<SdkResponse<CallbackStatusStatisticsResponse>> {
         let req = new_sdk_request("CallbackStatusStatistics", request);
         self.execute(req).await
     }
@@ -38,7 +38,7 @@ impl Client {
     pub async fn send_status_statistics(
         &self,
         request: SendStatusStatisticsRequest,
-    ) -> SdkResult<SendStatusStatisticsResponse> {
+    ) -> SdkResult<SdkResponse<SendStatusStatisticsResponse>> {
         let req = new_sdk_request("SendStatusStatistics", request);
         self.execute(req).await
     }
@@ -49,7 +49,7 @@ impl Client {
     pub async fn sms_packages_statistics(
         &self,
         request: SmsPackagesStatisticsRequest,
-    ) -> SdkResult<SmsPackagesStatisticsResponse> {
+    ) -> SdkResult<SdkResponse<SmsPackagesStatisticsResponse>> {
         let req = new_sdk_request("SmsPackagesStatistics", request);
         self.execute(req).await
     }
@@ -64,7 +64,7 @@ impl Client {
     pub async fn add_sms_template(
         &self,
         request: AddSmsTemplateRequest,
-    ) -> SdkResult<AddSmsTemplateResponse> {
+    ) -> SdkResult<SdkResponse<AddSmsTemplateResponse>> {
         let req = new_sdk_request("AddSmsTemplate", request);
         self.execute(req).await
     }
@@ -75,7 +75,7 @@ impl Client {
     pub async fn delete_sms_template(
         &self,
         request: DeleteSmsTemplateRequest,
-    ) -> SdkResult<DeleteSmsTemplateResponse> {
+    ) -> SdkResult<SdkResponse<DeleteSmsTemplateResponse>> {
         let req = new_sdk_request("DeleteSmsTemplate", request);
         self.execute(req).await
     }
@@ -86,7 +86,7 @@ impl Client {
     pub async fn describe_sms_template_list(
         &self,
         request: DescribeSmsTemplateListRequest,
-    ) -> SdkResult<DescribeSmsTemplateListResponse> {
+    ) -> SdkResult<SdkResponse<DescribeSmsTemplateListResponse>> {
         let req = new_sdk_request("DescribeSmsTemplateList", request);
         self.execute(req).await
     }
@@ -97,7 +97,7 @@ impl Client {
     pub async fn modify_sms_template(
         &self,
         request: ModifySmsTemplateRequest,
-    ) -> SdkResult<ModifySmsTemplateResponse> {
+    ) -> SdkResult<SdkResponse<ModifySmsTemplateResponse>> {
         let req = new_sdk_request("ModifySmsTemplate", request);
         self.execute(req).await
     }
@@ -109,7 +109,10 @@ impl Client {
     /// 添加短信签名
     ///
     /// 官方文档：<https://cloud.tencent.com/document/product/382/55971>
-    pub async fn add_sms_sign(&self, request: AddSmsSignRequest) -> SdkResult<AddSmsSignResponse> {
+    pub async fn add_sms_sign(
+        &self,
+        request: AddSmsSignRequest,
+    ) -> SdkResult<SdkResponse<AddSmsSignResponse>> {
         let req = new_sdk_request("AddSmsSign", request);
         self.execute(req).await
     }
@@ -120,7 +123,7 @@ impl Client {
     pub async fn delete_sms_sign(
         &self,
         request: DeleteSmsSignRequest,
-    ) -> SdkResult<DeleteSmsSignResponse> {
+    ) -> SdkResult<SdkResponse<DeleteSmsSignResponse>> {
         let req = new_sdk_request("DeleteSmsSign", request);
         self.execute(req).await
     }
@@ -131,7 +134,7 @@ impl Client {
     pub async fn describe_sms_sign_list(
         &self,
         request: DescribeSmsSignListRequest,
-    ) -> SdkResult<DescribeSmsSignListResponse> {
+    ) -> SdkResult<SdkResponse<DescribeSmsSignListResponse>> {
         let req = new_sdk_request("DescribeSmsSignList", request);
         self.execute(req).await
     }
@@ -142,7 +145,7 @@ impl Client {
     pub async fn modify_sms_sign(
         &self,
         request: ModifySmsSignRequest,
-    ) -> SdkResult<ModifySmsSignResponse> {
+    ) -> SdkResult<SdkResponse<ModifySmsSignResponse>> {
         let req = new_sdk_request("ModifySmsSign", request);
         self.execute(req).await
     }
@@ -159,7 +162,7 @@ impl Client {
     pub async fn pull_sms_reply_status(
         &self,
         request: PullSmsReplyStatusRequest,
-    ) -> SdkResult<PullSmsReplyStatusResponse> {
+    ) -> SdkResult<SdkResponse<PullSmsReplyStatusResponse>> {
         let req = new_sdk_request("PullSmsReplyStatus", request);
         self.execute(req).await
     }
@@ -170,7 +173,7 @@ impl Client {
     pub async fn pull_sms_reply_status_by_phone_number(
         &self,
         request: PullSmsReplyStatusByPhoneNumberRequest,
-    ) -> SdkResult<PullSmsReplyStatusByPhoneNumberResponse> {
+    ) -> SdkResult<SdkResponse<PullSmsReplyStatusByPhoneNumberResponse>> {
         let req = new_sdk_request("PullSmsReplyStatusByPhoneNumber", request);
         self.execute(req).await
     }
@@ -183,7 +186,7 @@ impl Client {
     pub async fn pull_sms_send_status(
         &self,
         request: PullSmsSendStatusRequest,
-    ) -> SdkResult<PullSmsSendStatusResponse> {
+    ) -> SdkResult<SdkResponse<PullSmsSendStatusResponse>> {
         let req = new_sdk_request("PullSmsSendStatus", request);
         self.execute(req).await
     }
@@ -194,7 +197,7 @@ impl Client {
     pub async fn pull_sms_send_status_by_phone_number(
         &self,
         request: PullSmsSendStatusByPhoneNumberRequest,
-    ) -> SdkResult<PullSmsSendStatusByPhoneNumberResponse> {
+    ) -> SdkResult<SdkResponse<PullSmsSendStatusByPhoneNumberResponse>> {
         let req = new_sdk_request("PullSmsSendStatusByPhoneNumber", request);
         self.execute(req).await
     }
@@ -211,7 +214,7 @@ impl Client {
     pub async fn describe_phone_number_info(
         &self,
         request: DescribePhoneNumberInfoRequest,
-    ) -> SdkResult<DescribePhoneNumberInfoResponse> {
+    ) -> SdkResult<SdkResponse<DescribePhoneNumberInfoResponse>> {
         let req = new_sdk_request("DescribePhoneNumberInfo", request);
         self.execute(req).await
     }
@@ -228,7 +231,7 @@ impl Client {
     pub async fn report_conversion(
         &self,
         request: ReportConversionRequest,
-    ) -> SdkResult<ReportConversionResponse> {
+    ) -> SdkResult<SdkResponse<ReportConversionResponse>> {
         let req = new_sdk_request("ReportConversion", request);
         self.execute(req).await
     }
@@ -243,7 +246,10 @@ impl Client {
     /// 单次请求最多支持 200 个手机号且要求全为境内手机号或全为境外手机号。
     ///
     /// 官方文档：<https://cloud.tencent.com/document/product/382/55981>
-    pub async fn send_sms(&self, request: SendSmsRequest) -> SdkResult<SendSmsResponse> {
+    pub async fn send_sms(
+        &self,
+        request: SendSmsRequest,
+    ) -> SdkResult<SdkResponse<SendSmsResponse>> {
         let req = new_sdk_request("SendSms", request);
         self.execute(req).await
     }
@@ -257,7 +263,7 @@ impl Client {
     pub async fn send_multi_global_sms(
         &self,
         request: SendMultiGlobalSmsRequest,
-    ) -> SdkResult<SendMultiGlobalSmsResponse> {
+    ) -> SdkResult<SdkResponse<SendMultiGlobalSmsResponse>> {
         let req = new_sdk_request("SendMultiGlobalSms", request);
         self.execute(req).await
     }
