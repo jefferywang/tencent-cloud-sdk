@@ -16,9 +16,17 @@ tencent-cloud-common = { path = "sdk/common" }
 
 可选 feature：
 
-| Feature | 说明 |
-|---------|------|
-| `tracing` | 在请求发送链路输出 span / 事件；需自行初始化 subscriber |
+| Feature | 默认 | 说明 |
+|---------|------|------|
+| `rustls` | 是 | 使用 `rustls` 作为 TLS 后端 |
+| `native-tls` | 否 | 使用系统原生 TLS 后端（需配合 `default-features = false`） |
+| `ci` | 否 | 启用数据万象（CI）模块 |
+| `vector` | 否 | 启用向量存储（Vector）模块 |
+| `batch` | 否 | 启用批量处理（Batch）模块 |
+| `crypto` | 否 | 启用客户端加密（AES-256-CTR + 本地 AES 主密钥） |
+| `crypto-kms` | 否 | 启用客户端加密并支持腾讯云 KMS 主密钥（隐含 `crypto`） |
+| `full` | 否 | 一键启用全部可选业务模块（`ci`、`vector`、`batch`、`crypto-kms`） |
+| `tracing` | 否 | 在请求发送链路输出脱敏后的 span / 事件；需自行初始化 subscriber |
 
 ## 快速开始
 
@@ -53,15 +61,17 @@ let _bytes = resp.bytes().await?;
 
 ## 模块入口
 
-| 模块 | 入口 | 说明 |
-|------|------|------|
-| `service` | `client.service()` | 账号级 API（列桶等） |
-| `bucket` | `client.bucket()` | 存储桶配置与管理 |
-| `object` | `client.object()` | 对象读写、分片、Select、ACL/Tag |
-| `batch` | `client.batch(appid)` | 批量处理任务 |
-| `ci` | `client.ci()` | 数据万象：媒体、审核、文档、文件、智能语音等 |
+| 模块 | 入口 | Feature | 说明 |
+|------|------|---------|------|
+| `service` | `client.service()` | 默认 | 账号级 API（列桶等） |
+| `bucket` | `client.bucket()` | 默认 | 存储桶配置与管理 |
+| `object` | `client.object()` | 默认 | 对象读写、分片、Select、ACL/Tag |
+| `crypto` | `crypto::CryptoClient` | `crypto` / `crypto-kms` | 客户端加密上传 / 下载（AES / KMS） |
+| `batch` | `client.batch(appid)` | `batch` | 批量处理任务 |
+| `ci` | `client.ci()` | `ci` | 数据万象：媒体、审核、文档、文件、智能语音等 |
+| `vector` | `client.vector()` | `vector` | 向量存储 |
 
-更细的方法级说明见各模块 rustdoc（`cargo doc -p tencent-cloud-cos --open`）。
+更细的方法级说明见 [docs.rs/tencent-cloud-cos](https://docs.rs/tencent-cloud-cos) 各模块文档。
 
 ## 能力清单
 
@@ -86,9 +96,9 @@ let _bytes = resp.bytes().await?;
 
 | 类别 | 能力 |
 |------|------|
-| 读写 | `get` / `get_to_file` / `put` / `put_file` / `put_from_url` / `append` / `upload` / `download` / `head` / `is_exist` / `delete` / `delete_multiple` / `copy` / `multi_copy` / `post` / `rename`（Rapid） / `put_symlink` / `get_symlink` |
+| 读写 | `get`（支持 `bytes` / `write_to` / 带 CRC64 校验的 `into_bytes_stream`） / `get_to_file` / `put` / `put_file`（边读边算 CRC64） / `put_from_url` / `append` / `upload` / `download` / `head` / `is_exist` / `delete` / `delete_multiple` / `copy` / `multi_copy` / `post` / `rename`（Rapid） / `put_symlink` / `get_symlink` |
 | 异步拉取 | `put_fetch_task` / `get_fetch_task`（`{region}.migration.myqcloud.com`） |
-| 客户端加密 | `crypto::CryptoClient`：`put`/`get`/`upload`/`multi_upload`/`download`（AES-CTR + AES/KMS 主密钥） |
+| 客户端加密 | `crypto::CryptoClient`：`put`/`put_file`/`get`/`get_to_writer`/`get_to_file`/`upload`/`multi_upload`/`download`（AES-256-CTR 流式加解密、`If-Match` 防 TOCTOU、可扩展 `MasterCipher` trait，内置 AES/KMS 主密钥） |
 | Rapid 预签名 | `get_session_presigned_url`（配合 CreateSession 临时凭证） |
 | 归档 / 锁定 | `restore` / `get_retention` / `put_retention` |
 | Select | `select` / `select_stream` / `select_to_file` |
@@ -96,7 +106,14 @@ let _bytes = resp.bytes().await?;
 | ACL / Tag | get/put ACL，get/put/delete Tagging |
 | 其它 | `get_object_url` / `options` |
 
-### Batch（批量处理）
+### Vector（向量存储，需启用 `vector` feature）
+
+| 能力 | 说明 |
+|------|------|
+| 向量桶与索引 | 向量存储桶管理、命名空间、向量索引创建与查询 |
+| 向量数据 | 向量写入、检索、删除与元数据过滤 |
+
+### Batch（批量处理，需启用 `batch` feature）
 
 | 能力 | 方法 |
 |------|------|
@@ -156,7 +173,7 @@ for bucket in &resp.data.buckets.bucket {
 # }
 ```
 
-### 获取媒体信息（CI 同步）
+### 获取媒体信息（CI 同步，需启用 `ci` feature）
 
 ```rust,no_run
 use tencent_cloud_common::Credential;
@@ -174,7 +191,7 @@ let client = CosClient::builder()
         "examplebucket-1250000000",
         Region::Shanghai,
         true,
-    ))
+    )?)
     .build()?;
 
 let resp = client.ci().describe_media_info("videos/demo.mp4").await?;
@@ -185,7 +202,7 @@ if let Some(format) = resp.data.media_info.as_ref().and_then(|m| m.format.as_ref
 # }
 ```
 
-### 提交并查询 MediaInfo 异步任务
+### 提交并查询 MediaInfo 异步任务（需启用 `ci` feature）
 
 ```rust,no_run
 use tencent_cloud_common::Credential;
@@ -195,7 +212,7 @@ use tencent_cloud_cos::{BaseUrl, CosClient, Region};
 # async fn example() -> tencent_cloud_cos::CosResult<()> {
 # let client = CosClient::builder()
 #     .credential(Credential::builder().secret_id("AKIDxxxxxxxx").secret_key("xxxxxxxx").build())
-#     .base_url(BaseUrl::from_bucket_info("examplebucket-1250000000", Region::Shanghai, true))
+#     .base_url(BaseUrl::from_bucket_info("examplebucket-1250000000", Region::Shanghai, true)?)
 #     .build()?;
 let ci = client.ci();
 let created = ci
@@ -214,12 +231,14 @@ println!("state={:?}", resp.data.jobs_detail[0].state);
 ## 设计要点
 
 - **Builder + Validate**：复杂请求体多用 `bon::Builder`，调用前可做参数校验。
-- **多 Host**：`BaseUrl` 分别维护 service / bucket / ci / batch 域名；Rapid 桶用 `from_rapid_bucket_info` / `rapid_service_only`（`*.cosrapid.{region}.myqcloud.com`）。
-- **统一错误**：公开 API 返回 `CosResult` / `CosError`。
-- **CRC64**：默认开启对象上传 / 下载校验（可在 `CosClientBuilder::enable_crc` 关闭）。
+- **多 Host**：`BaseUrl` 分别维护 service / bucket / ci / batch / vector 域名（构造器返回 `CosResult` 不对外部输入 panic）；Rapid 桶用 `from_rapid_bucket_info` / `rapid_service_only`（`*.cosrapid.{region}.myqcloud.com`）。
+- **统一错误**：公开 API 返回 `CosResult` / `CosError`（`#[non_exhaustive]`）。
+- **CRC64 与流式传输**：默认开启对象上传 / 下载校验（可在 `CosClientBuilder::enable_crc` 关闭）；支持 `put_file` 边读边算 CRC64 与 `ObjectGetResponse::into_bytes_stream` 流式校验。
+- **重试与断点续传**：内置 429/`Retry-After`、幂等性区分与 jitter 重试；断点续传采用临时文件 + `rename` 原子写并在服务端分片失效时自动降级重传。
+- **凭证热更新与脱敏观测**：通过 `CredentialHandle` 支持无锁/并发安全的临时凭证刷新；启用 `tracing` feature 后对敏感请求头自动脱敏。
 
 ## 相关文档
 
 - COS：https://cloud.tencent.com/document/product/436
 - 数据万象（CI）：https://cloud.tencent.com/document/product/460
-- API 文档：`cargo doc -p tencent-cloud-cos --open`
+- API 文档：https://docs.rs/tencent-cloud-cos

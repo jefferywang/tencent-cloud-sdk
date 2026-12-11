@@ -55,4 +55,4 @@ tencent-cloud-cos-derive = { path = "../cos-derive" }
 ## 相关文档
 
 - 对象存储 SDK：`tencent-cloud-cos`
-- API 文档：`cargo doc -p tencent-cloud-cos-derive --open`
+- API 文档：https://docs.rs/tencent-cloud-cos-derive

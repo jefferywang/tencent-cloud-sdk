@@ -13,6 +13,13 @@ tencent-cloud-common = { path = "sdk/common" }
 
 发布到 crates.io 后改为版本号即可。多数产品 crate 已再导出或直接依赖本库，业务侧通常只需声明对应产品 crate。
 
+### Feature Flags
+
+| Feature | 默认 | 说明 |
+|---------|------|------|
+| `rustls` | 是 | 使用 `rustls` 作为 TLS 后端 |
+| `native-tls` | 否 | 使用系统原生 TLS 后端（需配合 `default-features = false`） |
+
 ## 主要类型
 
 | 类型 | 说明 |
@@ -55,4 +62,4 @@ let _ = credential;
 ## 相关文档
 
 - 云 API 签名：https://cloud.tencent.com/document/api/213/30654
-- API 文档：`cargo doc -p tencent-cloud-common --open`
+- API 文档：https://docs.rs/tencent-cloud-common

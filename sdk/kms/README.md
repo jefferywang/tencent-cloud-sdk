@@ -13,6 +13,13 @@ tencent-cloud-common = { path = "sdk/common" }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
+### Feature Flags
+
+| Feature | 默认 | 说明 |
+|---------|------|------|
+| `rustls` | 是 | 使用 `rustls` 作为 TLS 后端 |
+| `native-tls` | 否 | 使用系统原生 TLS 后端（需配合 `default-features = false`） |
+
 ## 快速开始
 
 ```rust,no_run
@@ -68,4 +75,4 @@ CMK 按地域隔离，创建客户端时必须传入 `Region`。默认接入 `km
 ## 相关文档
 
 - 产品文档：https://cloud.tencent.com/document/product/573
-- API 文档：`cargo doc -p tencent-cloud-kms --open`
+- API 文档：https://docs.rs/tencent-cloud-kms

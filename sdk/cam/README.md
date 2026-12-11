@@ -57,4 +57,4 @@ assert!(json.contains("\"version\": \"2.0\""));
 
 - 策略语法：https://cloud.tencent.com/document/product/598/10603
 - 条件操作符：https://cloud.tencent.com/document/product/598/10608
-- API 文档：`cargo doc -p tencent-cloud-cam --open`
+- API 文档：https://docs.rs/tencent-cloud-cam

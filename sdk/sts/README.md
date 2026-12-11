@@ -13,6 +13,13 @@ tencent-cloud-cam = { path = "sdk/cam" }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
+### Feature Flags
+
+| Feature | 默认 | 说明 |
+|---------|------|------|
+| `rustls` | 是 | 使用 `rustls` 作为 TLS 后端 |
+| `native-tls` | 否 | 使用系统原生 TLS 后端（需配合 `default-features = false`） |
+
 ## Region 说明
 
 STS 资源本身不区分地域，但请求体需带 `Region`。创建 `Client` 时绑定业务 region 并自动注入：
@@ -61,4 +68,4 @@ println!("ARN: {}, AccountId: {}", resp.arn, resp.account_id);
 ## 相关文档
 
 - 产品文档：https://cloud.tencent.com/document/product/1312
-- API 文档：`cargo doc -p tencent-cloud-sts --open`
+- API 文档：https://docs.rs/tencent-cloud-sts
