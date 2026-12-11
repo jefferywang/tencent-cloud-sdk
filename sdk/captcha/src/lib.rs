@@ -22,10 +22,16 @@
 //!         .captcha_app_id(196783454)
 //!         .build();
 //!     let resp = client.describe_captcha_appid_info(req).await?;
-//!     println!("应用名称: {resp:?}");
+//!     println!("RequestId: {}, 应用名称: {resp:?}", resp.request_id);
 //!     Ok(())
 //! }
 //! ```
+//!
+//! ## 进阶用法
+//!
+//! - **自定义构造**：通过 [`Client::builder`] 自定义 `endpoint`、注入自定义 `reqwest::Client`、配置重试/代理（`ClientProfile`）或使用可热更新的 `CredentialHandle`。
+//! - **响应元数据**：所有接口返回 `SdkResponse<T>`，可通过 `resp.request_id` 获取腾讯云 `RequestId`。
+//! - **TLS 切换**：默认启用 `rustls`；如需切换原生 TLS，请使用 `default-features = false, features = ["native-tls"]`。
 //!
 //! ## 接口分类
 //!
@@ -54,7 +60,8 @@
 //! | 错误变体 | 触发场景 |
 //! |---|---|
 //! | [`SdkError::ApiError`](tencent_cloud_common::SdkError::ApiError) | 云 API `Error` 字段或验证码业务层错误（`CaptchaCode != 0` && `CaptchaCode != 1`），带 RequestId |
-//! | [`SdkError::HttpError`](tencent_cloud_common::SdkError::HttpError) | 网络/超时/反序列化错误 |
+//! | [`SdkError::HttpStatus`](tencent_cloud_common::SdkError::HttpStatus) | 非 2xx HTTP 状态码（含响应体） |
+//! | [`SdkError::HttpError`](tencent_cloud_common::SdkError::HttpError) | 网络 / 超时 / 连接错误 |
 //!
 //! 所有携带 `RequestId` 的错误都可直接用于腾讯云客服支持工单。
 

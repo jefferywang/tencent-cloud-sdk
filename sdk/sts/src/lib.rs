@@ -33,10 +33,21 @@
 //!     let client = Client::new(credential, Region::Guangzhou)?;
 //!
 //!     let resp = client.get_caller_identity().await?;
-//!     println!("ARN: {}, AccountId: {}", resp.arn, resp.account_id);
+//!     println!(
+//!         "RequestId: {}, ARN: {}, AccountId: {}",
+//!         resp.request_id, resp.arn, resp.account_id
+//!     );
 //!     Ok(())
 //! }
 //! ```
+//!
+//! ## 进阶用法
+//!
+//! - **自定义构造**：通过 [`Client::builder`] 自定义 `endpoint`、注入自定义 `reqwest::Client`、配置重试/代理（`ClientProfile`）或使用可热更新的 `CredentialHandle`。
+//! - **免签名匿名客户端**：调用 [`Client::assume_role_with_saml`] / [`Client::assume_role_with_web_identity`] 时，可使用 [`Client::new_anonymous`]，无需传入长期 `Credential`。
+//! - **临时凭证转换**：接口返回的 [`Credentials`] 实现了 `Into<tencent_cloud_common::Credential>`，可直接用于构造 COS、KMS 等其他产品客户端。
+//! - **响应元数据**：所有接口返回 `SdkResponse<T>`，除通过 `Deref` 直接访问业务字段外，还可通过 `resp.request_id` 获取腾讯云 `RequestId`。
+//! - **TLS 切换**：默认启用 `rustls`；如需切换原生 TLS，请使用 `default-features = false, features = ["native-tls"]`。
 //!
 //! ## 接口分类
 //!
@@ -61,8 +72,9 @@
 //! 且**不会**携带 `X-TC-Token`（文档要求，详见
 //! [根据 SAML 断言申请角色临时访问凭证](https://cloud.tencent.com/document/product/1312/48196)）。
 //!
-//! 注意：由于客户端仍需传入 [`Credential`](tencent_cloud_common::Credential) 才能构造，
-//! 对于这两个接口，`Credential` 的 `secret_key` 不会被用于签名，可填入任意占位值。
+//! 推荐直接使用 [`Client::new_anonymous`]（或 [`Client::builder`] 不传 `credential`）构造匿名客户端来调用这两个接口，
+//! 无需构造占位 [`Credential`](tencent_cloud_common::Credential)；若通过匿名客户端调用其他需要签名的接口，
+//! 会返回 [`SdkError::MissingCredential`](tencent_cloud_common::SdkError::MissingCredential)。
 //!
 //! ## 错误处理
 //!
@@ -71,7 +83,9 @@
 //! | 错误变体 | 触发场景 |
 //! |---|---|
 //! | [`SdkError::ApiError`](tencent_cloud_common::SdkError::ApiError) | API 层错误（HTTP 200 + `Error` 字段），带 `RequestId` |
-//! | [`SdkError::HttpError`](tencent_cloud_common::SdkError::HttpError) | 网络 / 超时 / 反序列化错误 |
+//! | [`SdkError::HttpStatus`](tencent_cloud_common::SdkError::HttpStatus) | 非 2xx HTTP 状态码（含响应体） |
+//! | [`SdkError::MissingCredential`](tencent_cloud_common::SdkError::MissingCredential) | 匿名客户端调用需要签名的接口 |
+//! | [`SdkError::HttpError`](tencent_cloud_common::SdkError::HttpError) | 网络 / 超时 / 连接错误 |
 //!
 //! 所有携带 `RequestId` 的错误可直接用于腾讯云客服支持工单。
 

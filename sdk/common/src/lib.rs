@@ -1,3 +1,19 @@
+//! # 腾讯云 Rust SDK 公共基础设施（`tencent-cloud-common`）
+//!
+//! 本 crate 为各腾讯云产品 SDK 提供统一的底层能力：
+//!
+//! - **TC3-HMAC-SHA256 签名与请求执行**：[`SdkClient`] 支持网络/5xx 重试、限流（429 /
+//!   `RequestLimitExceeded*`）退避重试、`backup_endpoint` 故障切换、`HttpProfile::proxy`
+//!   代理以及默认 [`Region`] 回退。
+//! - **共享热更新凭证**：[`Credential`] 与 [`CredentialHandle`]，可在多个产品客户端间安全共享并动态轮换临时凭证。
+//! - **统一响应与错误**：[`SdkResponse`] 保留 `request_id` 并实现 `Deref`/`DerefMut` 透传业务数据；[`SdkError`] 统一封装网络、HTTP 状态码、反序列化与云 API 业务错误。
+//! - **公共枚举**：[`Region`]、[`Language`]、[`ReqMethod`]、[`Schema`]、[`SignMethod`]。
+//!
+//! ## Feature Flags
+//!
+//! - `rustls`（默认）：使用 `rustls` 作为 TLS 后端。
+//! - `native-tls`：使用系统原生 TLS 后端（需配合 `default-features = false`）。
+
 mod backoff;
 mod client;
 mod credential;
@@ -31,7 +47,7 @@ pub use sign_method::SignMethod;
 /// SDK Result 结果(Result type for all SDK operations)
 pub type SdkResult<T> = Result<T, SdkError>;
 
-/// Convert BaseResponse to SdkResult<SdkResponse<T>>
+/// Convert `BaseResponse` to `SdkResult<SdkResponse<T>>`
 impl<T> From<BaseResponse<T>> for SdkResult<SdkResponse<T>> {
     fn from(response: BaseResponse<T>) -> Self {
         let inner = response.response;

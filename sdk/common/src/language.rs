@@ -3,7 +3,11 @@ use std::fmt::Display;
 use std::hash::{Hash, Hasher};
 use std::str::FromStr;
 
-/// 语言(Language)
+/// 语言（Language）
+///
+/// - `FromStr::Err = Infallible`，并实现 `From<&str>` / `From<String>`。
+/// - `PartialEq` / `Eq` / `Hash` 按规范语言字符串比较，因此
+///   `Language::Custom("zh-CN".into()) == Language::ZhCN` 且哈希一致。
 #[derive(Debug, Clone, Default)]
 #[non_exhaustive]
 pub enum Language {

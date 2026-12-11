@@ -33,7 +33,7 @@ let credential = Credential::builder()
     .build();
 
 // 同时配置 bucket / ci 域名
-let base_url = BaseUrl::from_bucket_info("examplebucket-1250000000", Region::Shanghai, true);
+let base_url = BaseUrl::from_bucket_info("examplebucket-1250000000", Region::Shanghai, true)?;
 
 let client = CosClient::builder()
     .credential(credential)

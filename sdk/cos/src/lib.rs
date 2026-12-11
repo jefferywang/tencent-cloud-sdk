@@ -38,21 +38,34 @@
 //!
 //! # 模块导航
 //!
-//! | 模块 | 入口 | 说明 |
-//! |------|------|------|
-//! | [`service`] | [`CosClient::service`] | 账号级 API（列桶等） |
-//! | [`bucket`] | [`CosClient::bucket`] | 存储桶配置与管理 |
-//! | [`object`] | [`CosClient::object`] | 对象读写、分片、Select、ACL/Tag |
-//! | [`crypto`] | [`crypto::CryptoClient`] | 客户端加密上传 / 下载 |
-//! | [`batch`] | [`CosClient::batch`] | 批量处理任务 |
-//! | [`ci`] | [`CosClient::ci`] | 数据万象：媒体工作流、内容审核等 |
+//! | 模块 | 入口 | Feature | 说明 |
+//! |------|------|---------|------|
+//! | [`service`] | [`CosClient::service`] | 默认 | 账号级 API（列桶等） |
+//! | [`bucket`] | [`CosClient::bucket`] | 默认 | 存储桶配置与管理 |
+//! | [`object`] | [`CosClient::object`] | 默认 | 对象读写、分片、Select、ACL/Tag |
+//! | `crypto` | `crypto::CryptoClient` | `crypto` / `crypto-kms` | 客户端加密上传 / 下载（AES / KMS） |
+//! | `batch` | `CosClient::batch` | `batch` | 批量处理任务 |
+//! | `ci` | `CosClient::ci` | `ci` | 数据万象：媒体工作流、内容审核等 |
+//! | `vector` | `CosClient::vector` | `vector` | 向量存储 |
+//!
+//! # Feature Flags
+//!
+//! - `rustls`（默认）：使用 `rustls` 作为 TLS 后端。
+//! - `native-tls`：使用系统原生 TLS 后端（需配合 `default-features = false`）。
+//! - `ci` / `vector` / `batch`：按需启用对应业务模块。
+//! - `crypto`：启用客户端加密（AES-256-CTR + 本地 AES 主密钥）。
+//! - `crypto-kms`：启用客户端加密并支持腾讯云 KMS 主密钥（隐含 `crypto`）。
+//! - `full`：一键启用全部可选业务模块（`ci`、`vector`、`batch`、`crypto-kms`）。
+//! - `tracing`：在请求发送链路产生脱敏后的 `tracing` span 与事件；默认关闭，零开销。
 //!
 //! # 设计要点
 //!
 //! - **Builder + Validate**：复杂请求体多用 `bon::Builder`；调用前可通过 [`Validate`] 做参数校验。
 //! - **多 Host**：[`BaseUrl`] 分别维护 service / bucket / ci / batch 域名。
-//! - **统一错误**：公开 API 返回 [`CosResult`] / [`CosError`]。
-//! - **可选 tracing**：启用 feature `tracing` 后，在请求发送链路输出 span 与事件。
+//! - **统一错误**：公开 API 返回 [`CosResult`] / [`CosError`]（`#[non_exhaustive]`）；[`BaseUrl`] 构造器返回 `CosResult` 不对外部输入 panic。
+//! - **流式与传输可靠性**：下载支持带 CRC64 校验的 [`object::ObjectGetResponse::into_bytes_stream`]；断点续传采用临时文件 + `rename` 原子写并在分片失效时自动降级重传；重试支持 429/`Retry-After`、幂等性区分与 jitter。
+//! - **可扩展客户端加密**：启用 `crypto`/`crypto-kms` 后，可通过 `MasterCipher` trait 接入自定义 KMS/HSM，支持流式加解密与 `If-Match` 防 TOCTOU。
+//! - **可选 tracing**：启用 feature `tracing` 后，在请求发送链路输出脱敏后的 span 与事件。
 //! - **凭证**：[`Credential`](tencent_cloud_common::Credential) 来自 `tencent-cloud-common`，与其它产品 crate 共用，本 crate 不再导出。
 //!
 //! # 相关文档

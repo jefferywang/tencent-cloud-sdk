@@ -264,7 +264,7 @@ impl<'a> ObjectService<'a> {
     ///
     /// Complete 在服务端不是幂等的：合并成功后 UploadId 失效，客户端若未收到成功响应再
     /// 重试会得到 `404 NoSuchUpload`，但对象可能已生成。本方法在 Complete 返回
-    /// [`is_no_such_upload_error`](crate::is_no_such_upload_error) 时对同一 key 做 HEAD：
+    /// [`is_no_such_upload_error`] 时对同一 key 做 HEAD：
     /// - 对象不存在 → 返回原 Complete 错误
     /// - HEAD 失败 → 返回原 Complete 错误
     /// - HEAD 成功且未指定 `expected_crc64` → 视为成功，用 HEAD 元数据构造结果

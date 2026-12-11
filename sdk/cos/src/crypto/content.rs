@@ -62,7 +62,7 @@ pub struct ContentCipher {
 }
 
 impl ContentCipher {
-    /// 从已有 [`CipherData`] 构造（密钥须已就绪；用于确定性加解密）
+    /// 从已有 `CipherData` 构造（密钥须已就绪；用于确定性加解密）
     pub fn from_cipher_data(data: CipherData) -> Self {
         Self { data }
     }

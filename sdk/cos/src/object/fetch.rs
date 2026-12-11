@@ -55,7 +55,7 @@ impl<'a> ObjectService<'a> {
     ///
     /// 官方文档：<https://cloud.tencent.com/document/product/436/53418>
     ///
-    /// `task_id` 来自 [`PutFetchTaskResult`](crate::object::PutFetchTaskResult) 的
+    /// `task_id` 来自 [`PutFetchTaskResult`] 的
     /// [`task_id`](crate::object::PutFetchTaskData::task_id)。
     /// `bucket` 省略规则同 [`put_fetch_task`](Self::put_fetch_task)。
     pub async fn get_fetch_task(

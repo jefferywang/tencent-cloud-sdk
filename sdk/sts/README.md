@@ -50,7 +50,7 @@ println!("ARN: {}, AccountId: {}", resp.arn, resp.account_id);
 
 ### 联合身份接口说明
 
-`assume_role_with_saml` 与 `assume_role_with_web_identity` 通过请求体中的 SAML 断言 / OIDC 令牌鉴权，发送时使用 `Authorization: SKIP`，且不携带 `X-TC-Token`。客户端仍需传入 `Credential` 以完成构造，但这两个接口不会用 `secret_key` 做 TC3 签名，可填占位值。
+`assume_role_with_saml` 与 `assume_role_with_web_identity` 通过请求体中的 SAML 断言 / OIDC 令牌鉴权，发送时使用 `Authorization: SKIP`，且不携带 `X-TC-Token`。推荐使用 `Client::new_anonymous(region)` 构造匿名客户端调用，无需传入占位 `Credential`。
 
 策略 JSON 建议用 `tencent-cloud-cam` 的 `Policy` 构造后再序列化传入。
 

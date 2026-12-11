@@ -10,6 +10,10 @@ use serde::{Deserialize, Deserializer, Serialize, Serializer};
 ///
 /// 统一覆盖云 API（TC3）与 COS 公有云/金融云地域。
 /// 未在枚举中列出的地域可用 [`Region::Custom`] 承载任意标识。
+///
+/// - `FromStr::Err = Infallible`，并实现 `From<&str>` / `From<String>`。
+/// - `PartialEq` / `Eq` / `Hash` 按规范地域字符串比较，因此
+///   `Region::Custom("ap-beijing".into()) == Region::Beijing` 且哈希一致。
 #[derive(Debug, Clone, Default)]
 #[non_exhaustive]
 pub enum Region {

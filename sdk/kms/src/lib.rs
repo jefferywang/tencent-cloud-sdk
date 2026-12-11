@@ -31,10 +31,16 @@
 //!     let resp = client
 //!         .generate_random(GenerateRandomRequest::builder().number_of_bytes(16).build())
 //!         .await?;
-//!     println!("plaintext(base64): {}", resp.plaintext);
+//!     println!("RequestId: {}, plaintext(base64): {}", resp.request_id, resp.plaintext);
 //!     Ok(())
 //! }
 //! ```
+//!
+//! ## 进阶用法
+//!
+//! - **自定义构造**：通过 [`Client::builder`] 自定义 `endpoint`、注入自定义 `reqwest::Client`、配置重试/代理（`ClientProfile`）或使用可热更新的 `CredentialHandle`。
+//! - **响应元数据**：所有接口返回 `SdkResponse<T>`，可通过 `resp.request_id` 获取腾讯云 `RequestId`。
+//! - **TLS 切换**：默认启用 `rustls`；如需切换原生 TLS，请使用 `default-features = false, features = ["native-tls"]`。
 //!
 //! ## 已封装接口
 //!

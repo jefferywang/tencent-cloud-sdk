@@ -1,6 +1,7 @@
 //! Tencent Cloud COS SDK 的过程宏
 //!
-//! 生成的代码引用 `crate::` 下的类型与函数，因此仅用于 `tencent-cloud-cos` crate 内部。
+//! 默认在 `tencent-cloud-cos` 内部生成 `crate::` 路径，在外部 crate 中生成
+//! `::tencent_cloud_cos::` 路径，也支持通过容器属性 `#[cos(crate = "path::to::cos")]` 显式覆盖。
 //! 每个字段都必须有且仅有一个 `#[cos(...)]` 标注，防止新增字段时遗漏。
 //!
 //! # `#[derive(CosOptions)]`：请求选项 → 请求

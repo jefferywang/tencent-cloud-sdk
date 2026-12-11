@@ -27,8 +27,10 @@
 //!     ])
 //!     .build();
 //!
-//! let json = serde_json::to_string_pretty(&policy).unwrap();
-//! assert!(json.contains("\"version\": \"2.0\""));
+//! let json = policy.to_json().unwrap();
+//! assert!(json.contains("\"version\":\"2.0\""));
+//! // 用于 STS `Policy` 参数时可直接 URL 编码：
+//! let _encoded = policy.to_url_encoded().unwrap();
 //! ```
 //!
 //! ## 带条件（Condition）的策略
