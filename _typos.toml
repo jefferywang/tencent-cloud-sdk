@@ -15,3 +15,5 @@ referers = "referers"
 Orgin = "Orgin"
 Rewirte = "Rewirte"
 emty = "emty"
+# 腾讯云 CVM 官方字段名 UnsupportNetworks，需与服务端协议保持一致
+unsupport = "unsupport"

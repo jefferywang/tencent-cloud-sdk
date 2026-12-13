@@ -1,0 +1,28 @@
+[package]
+name = "tencent-cloud-cvm"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+documentation = "https://docs.rs/tencent-cloud-cvm"
+readme = "README.md"
+description = "Tencent Cloud CVM (Cloud Virtual Machine) Rust SDK"
+keywords = ["tencent-cloud", "cvm", "ecs", "sdk"]
+categories = ["api-bindings"]
+
+[dependencies]
+bon = { workspace = true }
+serde = { workspace = true }
+tencent-cloud-common = { workspace = true, default-features = false }
+
+[features]
+default = ["rustls"]
+rustls = ["tencent-cloud-common/rustls"]
+native-tls = ["tencent-cloud-common/native-tls"]
+
+[dev-dependencies]
+anyhow = { workspace = true }
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+serde_json = { workspace = true }

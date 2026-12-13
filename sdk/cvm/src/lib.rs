@@ -1,0 +1,134 @@
+//! # 腾讯云云服务器（CVM）Rust SDK
+//!
+//! 本 crate 提供了腾讯云 [云服务器 CVM](https://cloud.tencent.com/document/product/213)
+//! 的 Rust 客户端封装。接口版本固定为 `2017-03-12`，走云 API 3.0（TC3）。
+//!
+//! 接口清单见：<https://cloud.tencent.com/document/product/213/15689>
+//!
+//! ## Region 设计说明
+//!
+//! CVM 资源按地域隔离，公共参数 `Region` 为必填：
+//!
+//! - 创建 [`Client`] 时传入业务 [`Region`](tencent_cloud_common::Region)，SDK 会注入每次请求
+//! - 默认接入就近域名 `cvm.tencentcloudapi.com`（仅非金融区）
+//! - 锁定地域节点或访问金融区时使用 [`Client::new_with_region`]
+//!
+//! 请求结构见：<https://cloud.tencent.com/document/product/213/15691>
+//!
+//! ## 快速开始
+//!
+//! ```no_run
+//! use anyhow::Result;
+//! use tencent_cloud_common::{Credential, Region};
+//! use tencent_cloud_cvm::{Client, DescribeInstancesRequest};
+//!
+//! #[tokio::main]
+//! async fn main() -> Result<()> {
+//!     let credential = Credential::builder()
+//!         .secret_id("AKIDxxxxxxxxxxxxxxxx")
+//!         .secret_key("xxxxxxxxxxxxxxxx")
+//!         .build();
+//!
+//!     let client = Client::new(credential, Region::Guangzhou)?;
+//!     let resp = client
+//!         .describe_instances(DescribeInstancesRequest::builder().limit(20).build())
+//!         .await?;
+//!     println!("RequestId: {}, total={:?}", resp.request_id, resp.total_count);
+//!     Ok(())
+//! }
+//! ```
+//!
+//! ## 进阶用法
+//!
+//! - **自定义构造**：通过 [`Client::builder`] 自定义 `endpoint`、注入自定义 `reqwest::Client`、配置重试/代理（`ClientProfile`）。
+//! - **响应元数据**：所有接口返回 `SdkResponse<T>`，可通过 `resp.request_id` 获取腾讯云 `RequestId`。
+//! - **TLS 切换**：默认启用 `rustls`；如需切换原生 TLS，请使用 `default-features = false, features = ["native-tls"]`。
+//!
+//! ## 接口分类（与官方概览一致）
+//!
+//! 源码按 [API 概览](https://cloud.tencent.com/document/product/213/15689) 分组拆分到 `api/` 与 `models/`：
+//! 地域、实例、专用宿主机（CDH）、云托付物理服务器（CHC）、置放群组、镜像、密钥、安全组、
+//! 网络、实例启动模板、维修任务、高性能计算集群等。
+//! 对外类型与方法仍从 crate 根路径导出。
+//!
+//! ## 错误处理
+//!
+//! 所有 API 返回 [`tencent_cloud_common::SdkResult`]：
+//!
+//! | 错误变体 | 触发场景 |
+//! |---|---|
+//! | [`SdkError::ApiError`](tencent_cloud_common::SdkError::ApiError) | API 层错误（HTTP 200 + `Error` 字段），带 RequestId |
+//! | [`SdkError::HttpError`](tencent_cloud_common::SdkError::HttpError) | 网络 / 超时 / 反序列化错误 |
+//!
+//! 携带 `RequestId` 的错误可直接用于腾讯云工单。
+
+mod api;
+mod client;
+mod domain;
+mod models;
+
+pub use client::*;
+pub use models::*;
+use serde::Serialize;
+use tencent_cloud_common::SdkRequest;
+
+/// CVM 接口版本，固定值 `"2017-03-12"`。
+pub(crate) const API_VERSION: &str = "2017-03-12";
+
+/// 腾讯云 CVM service 名称（用于 TC3 签名）。
+pub(crate) const SERVICE_NAME: &str = "cvm";
+
+/// 构造一个 cvm 服务的 [`SdkRequest`]，自动填充 service/version。
+pub(crate) fn new_sdk_request<T: Serialize>(action: &str, payload: T) -> SdkRequest<T> {
+    SdkRequest::builder()
+        .action(action)
+        .service(SERVICE_NAME)
+        .version(API_VERSION)
+        .payload(payload)
+        .build()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tencent_cloud_common::Region;
+
+    #[test]
+    fn new_sdk_request_fills_service_version_action() {
+        let req = new_sdk_request(
+            "DescribeInstances",
+            DescribeInstancesRequest::builder().limit(20).build(),
+        );
+        assert_eq!(req.action, "DescribeInstances");
+        assert_eq!(req.service, "cvm");
+        assert_eq!(req.version, "2017-03-12");
+        assert!(req.region.is_none());
+        assert!(req.payload.is_some());
+    }
+
+    #[test]
+    fn bind_request_region_sets_business_region() {
+        let mut req = new_sdk_request(
+            "StartInstances",
+            StartInstancesRequest::builder()
+                .instance_ids(vec!["ins-xxxxxxxx".into()])
+                .build(),
+        );
+        assert!(req.region.is_none());
+        client::bind_request_region(&mut req, &Region::Guangzhou);
+        assert_eq!(
+            req.region.as_ref().map(Region::as_str),
+            Some("ap-guangzhou")
+        );
+    }
+
+    #[test]
+    fn start_instances_request_required_fields_serialize() {
+        let req = StartInstancesRequest::builder()
+            .instance_ids(vec!["ins-a".into(), "ins-b".into()])
+            .build();
+        let envelope = new_sdk_request("StartInstances", req);
+        let body = serde_json::to_value(envelope.payload.as_ref().unwrap()).unwrap();
+        assert_eq!(body["InstanceIds"], serde_json::json!(["ins-a", "ins-b"]));
+    }
+}
