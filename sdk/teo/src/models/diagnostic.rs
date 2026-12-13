@@ -1,0 +1,37 @@
+//! 诊断工具相关接口 — 请求 / 响应与相关数据类型。
+
+#![allow(clippy::derivable_impls)]
+
+use bon::Builder;
+use serde::{Deserialize, Serialize};
+
+#[allow(unused_imports)]
+use super::common::*;
+
+/// `DescribeIPRegionRequest` 请求参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/102227>
+#[derive(Debug, Clone, Serialize, Deserialize, Builder)]
+#[serde(rename_all = "PascalCase")]
+pub struct DescribeIPRegionRequest {
+    /// 待查询的 IP 列表，支持 IPV4 和 IPV6，最大可查询 100 条。
+    #[builder(into)]
+    pub i_ps: Vec<String>,
+}
+
+/// Predefined struct for user
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[serde(rename_all = "PascalCase", default)]
+pub struct DescribeIPRegionResponse {
+    /// IP 归属信息列表。
+    pub ip_region_info: Option<Vec<IPRegionInfo>>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[serde(rename_all = "PascalCase", default)]
+pub struct IPRegionInfo {
+    /// IP 地址，IPV4 或 IPV6。
+    pub ip: Option<String>,
+    /// IP 是否属于 EdgeOne 节点，取值有： yes：该 IP 属于 EdgeOne 节点； no：该 IP 不属于 EdgeOne 节点。
+    pub is_edge_one_ip: Option<String>,
+}

@@ -9,6 +9,7 @@ members = [
     "sdk/kms",
     "sdk/sms",
     "sdk/sts",
+    "sdk/teo",
 ]
 
 [workspace.package]

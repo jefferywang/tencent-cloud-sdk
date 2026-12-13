@@ -1,0 +1,139 @@
+//! # 腾讯云边缘安全加速平台（EdgeOne / TEO）Rust SDK
+//!
+//! 本 crate 提供了腾讯云 [边缘安全加速平台 EO](https://cloud.tencent.com/document/product/1552)
+//! 的 Rust 客户端封装。接口版本固定为 `2022-09-01`，走云 API 3.0（TC3）。
+//!
+//! 接口清单见：<https://cloud.tencent.com/document/product/1552/80731>
+//!
+//! ## Region 设计说明
+//!
+//! TEO 多数接口的公共参数 `Region` 为可选。因此：
+//!
+//! - [`Client::new`] 默认就近接入 `teo.tencentcloudapi.com`，不强制注入 Region
+//! - 需要锁定地域节点时使用 [`Client::new_with_region`]
+//!
+//! ## 快速开始
+//!
+//! ```no_run
+//! use anyhow::Result;
+//! use tencent_cloud_common::Credential;
+//! use tencent_cloud_teo::{Client, DescribeZonesRequest};
+//!
+//! #[tokio::main]
+//! async fn main() -> Result<()> {
+//!     let credential = Credential::builder()
+//!         .secret_id("AKIDxxxxxxxxxxxxxxxx")
+//!         .secret_key("xxxxxxxxxxxxxxxx")
+//!         .build();
+//!
+//!     let client = Client::new(credential)?;
+//!     let resp = client
+//!         .describe_zones(DescribeZonesRequest::builder().limit(20).build())
+//!         .await?;
+//!     println!("RequestId: {}, total={:?}", resp.request_id, resp.total_count);
+//!     Ok(())
+//! }
+//! ```
+//!
+//! ## 进阶用法
+//!
+//! - **自定义构造**：通过 [`Client::builder`] 自定义 `endpoint`、注入自定义 `reqwest::Client`、配置重试/代理（`ClientProfile`）。
+//! - **响应元数据**：所有接口返回 `SdkResponse<T>`，可通过 `resp.request_id` 获取腾讯云 `RequestId`。
+//! - **TLS 切换**：默认启用 `rustls`；如需切换原生 TLS，请使用 `default-features = false, features = ["native-tls"]`。
+//!
+//! ## 接口分类（与官方概览一致）
+//!
+//! 源码按 [API 概览](https://cloud.tencent.com/document/product/1552/80731) 分组拆分到 `api/` 与 `models/`：
+//! 站点、加速域名、站点加速配置、边缘函数、别称域名、安全配置、四层代理、内容管理、
+//! 数据分析、日志、计费、证书、源站防护、负载均衡、DNS、版本管理、API 防护、KV 存储、边缘推理等。
+//! 对外类型与方法仍从 crate 根路径导出。
+//!
+//! ## 错误处理
+//!
+//! 所有 API 返回 [`tencent_cloud_common::SdkResult`]：
+//!
+//! | 错误变体 | 触发场景 |
+//! |---|---|
+//! | [`SdkError::ApiError`](tencent_cloud_common::SdkError::ApiError) | API 层错误（HTTP 200 + `Error` 字段），带 RequestId |
+//! | [`SdkError::HttpError`](tencent_cloud_common::SdkError::HttpError) | 网络 / 超时 / 反序列化错误 |
+//!
+//! 携带 `RequestId` 的错误可直接用于腾讯云工单。
+
+mod api;
+mod client;
+mod domain;
+mod models;
+
+pub use client::*;
+pub use models::*;
+use serde::Serialize;
+use tencent_cloud_common::SdkRequest;
+
+/// EdgeOne 接口版本，固定值 `"2022-09-01"`。
+pub(crate) const API_VERSION: &str = "2022-09-01";
+
+/// 腾讯云 TEO service 名称（用于 TC3 签名）。
+pub(crate) const SERVICE_NAME: &str = "teo";
+
+/// 构造一个 teo 服务的 [`SdkRequest`]，自动填充 service/version。
+pub(crate) fn new_sdk_request<T: Serialize>(action: &str, payload: T) -> SdkRequest<T> {
+    SdkRequest::builder()
+        .action(action)
+        .service(SERVICE_NAME)
+        .version(API_VERSION)
+        .payload(payload)
+        .build()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tencent_cloud_common::Region;
+
+    #[test]
+    fn new_sdk_request_fills_service_version_action() {
+        let req = new_sdk_request(
+            "DescribeZones",
+            DescribeZonesRequest::builder().limit(20).build(),
+        );
+        assert_eq!(req.action, "DescribeZones");
+        assert_eq!(req.service, "teo");
+        assert_eq!(req.version, "2022-09-01");
+        assert!(req.region.is_none());
+        assert!(req.payload.is_some());
+    }
+
+    #[test]
+    fn bind_request_region_sets_business_region() {
+        let mut req = new_sdk_request(
+            "CreateZone",
+            CreateZoneRequest::builder()
+                .zone_name("example.com")
+                .r#type("partial")
+                .build(),
+        );
+        assert!(req.region.is_none());
+        client::bind_request_region(&mut req, &Region::Guangzhou);
+        assert_eq!(
+            req.region.as_ref().map(Region::as_str),
+            Some("ap-guangzhou")
+        );
+    }
+
+    #[test]
+    fn create_zone_request_matches_official_sample_shape() {
+        let req = CreateZoneRequest::builder()
+            .r#type("partial")
+            .zone_name("example.com")
+            .area("overseas")
+            .plan_id("edgeone-xxxxx")
+            .build();
+        let envelope = new_sdk_request("CreateZone", req);
+        let body = serde_json::to_value(envelope.payload.as_ref().unwrap()).unwrap();
+        assert_eq!(body["Type"], "partial");
+        assert_eq!(body["ZoneName"], "example.com");
+        assert_eq!(body["Area"], "overseas");
+        assert_eq!(body["PlanId"], "edgeone-xxxxx");
+        assert!(body.get("AliasZoneName").is_none());
+    }
+}

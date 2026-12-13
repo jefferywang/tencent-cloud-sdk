@@ -10,3 +10,8 @@ Snapshoting = "Snapshoting"
 seeked = "seeked"
 # 腾讯云 CI API 字段名 SDRtoHDR（MediaSDRtoHDR），需与服务端协议保持一致
 Rto = "Rto"
+# 腾讯云 TEO 官方文档 / 指标枚举中的既有拼写，需与服务端协议保持一致
+referers = "referers"
+Orgin = "Orgin"
+Rewirte = "Rewirte"
+emty = "emty"

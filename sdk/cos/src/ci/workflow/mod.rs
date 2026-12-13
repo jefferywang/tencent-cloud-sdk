@@ -151,6 +151,27 @@ mod tests {
     }
 
     #[test]
+    fn test_describe_workflows_allows_missing_name() -> Result<()> {
+        // 列表接口偶发省略 Name / Topology，反序列化不应失败
+        let xml = concat!(
+            "<Response><RequestId>r</RequestId><TotalCount>1</TotalCount>",
+            "<PageNumber>1</PageNumber><PageSize>10</PageSize>",
+            "<MediaWorkflowList>",
+            "<WorkflowId>w1</WorkflowId><State>Active</State>",
+            "</MediaWorkflowList></Response>",
+        );
+        let resp: DescribeMediaWorkflowsResult = quick_xml::de::from_str(xml)?;
+        assert_eq!(resp.total_count, Some(1));
+        assert_eq!(resp.media_workflow_list.len(), 1);
+        assert_eq!(resp.media_workflow_list[0].name, "");
+        assert_eq!(
+            resp.media_workflow_list[0].workflow_id.as_deref(),
+            Some("w1")
+        );
+        Ok(())
+    }
+
+    #[test]
     fn test_trigger_and_execution_xml() -> Result<()> {
         let trigger: TriggerMediaWorkflowResult = quick_xml::de::from_str(
             "<Response><RequestId>r</RequestId><InstanceId>i123</InstanceId></Response>",

@@ -23,7 +23,7 @@ pub struct CreateMediaWorkflowRequest {
 pub struct MediaWorkflow {
     /// 工作流名称（≤128）
     #[builder(into)]
-    #[serde(rename = "Name")]
+    #[serde(rename = "Name", default)]
     pub name: String,
 
     /// 状态：`Active` / `Paused`
@@ -32,7 +32,7 @@ pub struct MediaWorkflow {
     pub state: Option<String>,
 
     /// 拓扑
-    #[serde(rename = "Topology")]
+    #[serde(rename = "Topology", default)]
     pub topology: MediaWorkflowTopology,
 
     /// 工作流 ID（响应返回）
@@ -83,7 +83,7 @@ pub struct MediaWorkflowTopology {
 pub struct MediaWorkflowNode {
     /// 节点类型（`Start` / `Transcode` / `Snapshot` / …）
     #[builder(into)]
-    #[serde(rename = "Type")]
+    #[serde(rename = "Type", default)]
     pub r#type: String,
 
     /// 输入（`Start` 节点必填；部分处理节点可选）

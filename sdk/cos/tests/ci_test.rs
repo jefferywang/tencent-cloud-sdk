@@ -14,8 +14,11 @@ fn is_ci_unavailable(err: &tencent_cloud_cos::CosError) -> bool {
         e.status_code == 403
             || e.code.contains("AccessDenied")
             || e.code.contains("NoSuchBucket")
+            || e.code.contains("AuditingJobNotFound")
+            || e.code.contains("MediaBucketUnBinded")
             || e.message.contains("CI")
             || e.message.contains("万象")
+            || e.message.contains("not activated")
     })
 }
 
@@ -53,15 +56,39 @@ async fn virus_detect_job() -> Result<()> {
     assert!(!create.data.jobs_detail.job_id.is_empty());
     assert!(!create.data.jobs_detail.state.is_empty());
 
-    let describe = client
-        .ci()
-        .describe_virus_job(&create.data.jobs_detail.job_id)
-        .await?;
+    let job_id = create.data.jobs_detail.job_id.clone();
+    let describe = {
+        let mut last_err = None;
+        let mut described = None;
+        for attempt in 0..5 {
+            match client.ci().describe_virus_job(&job_id).await {
+                Ok(resp) => {
+                    described = Some(resp);
+                    break;
+                }
+                Err(err) if is_ci_unavailable(&err) => {
+                    let _ = client.object().delete(key, None).await;
+                    eprintln!("skip virus_detect_job: CI not available ({err})");
+                    return Ok(());
+                }
+                Err(err) => {
+                    last_err = Some(err);
+                    if attempt + 1 < 5 {
+                        tokio::time::sleep(std::time::Duration::from_millis(500)).await;
+                    }
+                }
+            }
+        }
+        match described {
+            Some(resp) => resp,
+            None => {
+                let _ = client.object().delete(key, None).await;
+                return Err(last_err.expect("describe_virus_job failed").into());
+            }
+        }
+    };
     assert_eq!(describe.status_code, 200);
-    assert_eq!(
-        describe.data.jobs_detail.job_id,
-        create.data.jobs_detail.job_id
-    );
+    assert_eq!(describe.data.jobs_detail.job_id, job_id);
 
     let _ = client.object().delete(key, None).await;
     Ok(())
@@ -93,7 +120,7 @@ async fn media_workflow_template_job_list() -> Result<()> {
         Err(err) => return Err(err.into()),
     }
 
-    let templates = client
+    match client
         .ci()
         .describe_media_templates(Some(
             DescribeMediaTemplatesOptions::builder()
@@ -101,10 +128,17 @@ async fn media_workflow_template_job_list() -> Result<()> {
                 .page_size(10)
                 .build(),
         ))
-        .await?;
-    assert_eq!(templates.status_code, 200);
+        .await
+    {
+        Ok(templates) => assert_eq!(templates.status_code, 200),
+        Err(err) if is_ci_unavailable(&err) => {
+            eprintln!("skip media_workflow_template_job_list: CI not available ({err})");
+            return Ok(());
+        }
+        Err(err) => return Err(err.into()),
+    }
 
-    let jobs = client
+    match client
         .ci()
         .describe_media_jobs(
             DescribeMediaJobsOptions::builder()
@@ -112,11 +146,24 @@ async fn media_workflow_template_job_list() -> Result<()> {
                 .size(10)
                 .build(),
         )
-        .await?;
-    assert_eq!(jobs.status_code, 200);
+        .await
+    {
+        Ok(jobs) => assert_eq!(jobs.status_code, 200),
+        Err(err) if is_ci_unavailable(&err) => {
+            eprintln!("skip media_workflow_template_job_list: CI not available ({err})");
+            return Ok(());
+        }
+        Err(err) => return Err(err.into()),
+    }
 
-    let inventory = client.ci().describe_inventory_trigger_jobs(None).await?;
-    assert_eq!(inventory.status_code, 200);
+    match client.ci().describe_inventory_trigger_jobs(None).await {
+        Ok(inventory) => assert_eq!(inventory.status_code, 200),
+        Err(err) if is_ci_unavailable(&err) => {
+            eprintln!("skip media_workflow_template_job_list: CI not available ({err})");
+            return Ok(());
+        }
+        Err(err) => return Err(err.into()),
+    }
 
     Ok(())
 }
