@@ -60,7 +60,7 @@ url = "2.5"
 wiremock = "0.6"
 # path 供本地联调；version 须与上方 [workspace.package].version 保持一致
 # （[workspace.dependencies] 不支持 version.workspace；发布包会去掉 path）
-tencent-cloud-common = { version = "0.1.0", path = "./sdk/common" }
-tencent-cloud-cam = { version = "0.1.0", path = "./sdk/cam" }
-tencent-cloud-cos-derive = { version = "0.1.0", path = "./sdk/cos-derive" }
-tencent-cloud-kms = { version = "0.1.0", path = "./sdk/kms" }
+tencent-cloud-common = { version = "0.1.1", path = "./sdk/common" }
+tencent-cloud-cam = { version = "0.1.1", path = "./sdk/cam" }
+tencent-cloud-cos-derive = { version = "0.1.1", path = "./sdk/cos-derive" }
+tencent-cloud-kms = { version = "0.1.1", path = "./sdk/kms" }
