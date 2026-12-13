@@ -1,0 +1,126 @@
+//! # 腾讯云轻量应用服务器（Lighthouse）Rust SDK
+//!
+//! 本 crate 提供了腾讯云 [轻量应用服务器 Lighthouse](https://cloud.tencent.com/document/product/1207)
+//! 的 Rust 客户端封装。接口版本固定为 `2020-03-24`，走云 API 3.0（TC3）。
+//!
+//! 接口清单见：<https://cloud.tencent.com/document/product/1207/47579>
+//!
+//! ## Region 设计说明
+//!
+//! Lighthouse 资源按地域隔离，公共参数 `Region` 为必填：
+//!
+//! - 创建 [`Client`] 时传入业务 [`Region`](tencent_cloud_common::Region)，SDK 会注入每次请求
+//! - 默认接入就近域名 `lighthouse.tencentcloudapi.com`
+//! - 锁定地域节点时使用 [`Client::new_with_region`]
+//!
+//! ## 快速开始
+//!
+//! ```no_run
+//! use anyhow::Result;
+//! use tencent_cloud_common::{Credential, Region};
+//! use tencent_cloud_lighthouse::{Client, DescribeInstancesRequest};
+//!
+//! #[tokio::main]
+//! async fn main() -> Result<()> {
+//!     let credential = Credential::builder()
+//!         .secret_id("AKIDxxxxxxxxxxxxxxxx")
+//!         .secret_key("xxxxxxxxxxxxxxxx")
+//!         .build();
+//!
+//!     let client = Client::new(credential, Region::Guangzhou)?;
+//!     let resp = client
+//!         .describe_instances(DescribeInstancesRequest::builder().limit(20).build())
+//!         .await?;
+//!     println!("RequestId: {}, total={:?}", resp.request_id, resp.total_count);
+//!     Ok(())
+//! }
+//! ```
+//!
+//! ## 接口分类（与官方概览一致）
+//!
+//! 源码按 [API 概览](https://cloud.tencent.com/document/product/1207/47579) 分组拆分到 `api/` 与 `models/`：
+//! 镜像、备份点、防火墙、快照、密钥、实例、云联网、云硬盘、询价、使用场景、套餐、
+//! Docker、配额、地域、MCP 等。对外类型与方法仍从 crate 根路径导出。
+//!
+//! ## 错误处理
+//!
+//! 所有 API 返回 [`tencent_cloud_common::SdkResult`]：
+//!
+//! | 错误变体 | 触发场景 |
+//! |---|---|
+//! | [`SdkError::ApiError`](tencent_cloud_common::SdkError::ApiError) | API 层错误（HTTP 200 + `Error` 字段），带 RequestId |
+//! | [`SdkError::HttpError`](tencent_cloud_common::SdkError::HttpError) | 网络 / 超时 / 反序列化错误 |
+
+mod api;
+mod client;
+mod domain;
+mod models;
+
+pub use client::*;
+pub use models::*;
+use serde::Serialize;
+use tencent_cloud_common::SdkRequest;
+
+/// Lighthouse 接口版本，固定值 `"2020-03-24"`。
+pub(crate) const API_VERSION: &str = "2020-03-24";
+
+/// 腾讯云 Lighthouse service 名称（用于 TC3 签名）。
+pub(crate) const SERVICE_NAME: &str = "lighthouse";
+
+/// 构造一个 lighthouse 服务的 [`SdkRequest`]，自动填充 service/version。
+pub(crate) fn new_sdk_request<T: Serialize>(action: &str, payload: T) -> SdkRequest<T> {
+    SdkRequest::builder()
+        .action(action)
+        .service(SERVICE_NAME)
+        .version(API_VERSION)
+        .payload(payload)
+        .build()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tencent_cloud_common::Region;
+
+    #[test]
+    fn new_sdk_request_fills_service_version_action() {
+        let req = new_sdk_request(
+            "DescribeInstances",
+            DescribeInstancesRequest::builder().limit(20).build(),
+        );
+        assert_eq!(req.action, "DescribeInstances");
+        assert_eq!(req.service, "lighthouse");
+        assert_eq!(req.version, "2020-03-24");
+        assert!(req.region.is_none());
+        assert!(req.payload.is_some());
+    }
+
+    #[test]
+    fn bind_request_region_sets_business_region() {
+        let mut req = new_sdk_request(
+            "StartInstances",
+            StartInstancesRequest::builder()
+                .instance_ids(vec!["lhins-xxxxxxxx".into()])
+                .build(),
+        );
+        assert!(req.region.is_none());
+        client::bind_request_region(&mut req, &Region::Guangzhou);
+        assert_eq!(
+            req.region.as_ref().map(Region::as_str),
+            Some("ap-guangzhou")
+        );
+    }
+
+    #[test]
+    fn start_instances_request_required_fields_serialize() {
+        let req = StartInstancesRequest::builder()
+            .instance_ids(vec!["lhins-a".into(), "lhins-b".into()])
+            .build();
+        let envelope = new_sdk_request("StartInstances", req);
+        let body = serde_json::to_value(envelope.payload.as_ref().unwrap()).unwrap();
+        assert_eq!(
+            body["InstanceIds"],
+            serde_json::json!(["lhins-a", "lhins-b"])
+        );
+    }
+}

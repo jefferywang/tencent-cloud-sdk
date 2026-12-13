@@ -71,14 +71,6 @@ required-features = ["ci"]
 name = "ci_media_info_job"
 required-features = ["ci"]
 
-[[test]]
-name = "ci_test"
-required-features = ["ci"]
-
-[[test]]
-name = "batch_test"
-required-features = ["batch"]
-
 [dev-dependencies]
 http = { workspace = true }
 anyhow = { workspace = true }

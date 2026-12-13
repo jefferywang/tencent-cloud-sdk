@@ -1,0 +1,77 @@
+# tencent-cloud-lighthouse
+
+腾讯云 [轻量应用服务器 Lighthouse](https://cloud.tencent.com/document/product/1207) Rust SDK。
+
+接口版本：`2020-03-24`（云 API 3.0 / TC3）。接口概览：<https://cloud.tencent.com/document/product/1207/47579>
+
+## 安装
+
+```toml
+[dependencies]
+tencent-cloud-lighthouse = { path = "sdk/lighthouse" }
+tencent-cloud-common = { path = "sdk/common" }
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+```
+
+### Feature Flags
+
+| Feature | 默认 | 说明 |
+|---------|------|------|
+| `rustls` | 是 | 使用 `rustls` 作为 TLS 后端 |
+| `native-tls` | 否 | 使用系统原生 TLS 后端（需配合 `default-features = false`） |
+
+## Region 说明
+
+Lighthouse 公共参数 `Region` 为必填。本 SDK：
+
+- 创建客户端时必须传入业务 `Region`，并自动写入每次请求的 `X-TC-Region`
+- 默认 endpoint：`lighthouse.tencentcloudapi.com`（就近解析）
+- 锁定地域节点：使用 `Client::new_with_region`
+
+## 快速开始
+
+```rust,no_run
+use tencent_cloud_common::{Credential, Region};
+use tencent_cloud_lighthouse::{Client, DescribeInstancesRequest};
+
+# async fn example() -> tencent_cloud_common::SdkResult<()> {
+let credential = Credential::builder()
+    .secret_id("AKIDxxxxxxxx")
+    .secret_key("xxxxxxxx")
+    .build();
+
+let client = Client::new(credential, Region::Guangzhou)?;
+let resp = client
+    .describe_instances(DescribeInstancesRequest::builder().limit(20).build())
+    .await?;
+println!("RequestId: {}, total={:?}", resp.request_id, resp.total_count);
+# Ok(())
+# }
+```
+
+## 能力清单
+
+与 [官方 API 概览](https://cloud.tencent.com/document/product/1207/47579) 分组一致，源码按分组拆分：
+
+- `src/api/`：各分组 Client 方法
+- `src/models/`：各分组请求/响应及数据类型（跨组共享类型在 `models/common.rs`）
+
+对外仍通过 `tencent_cloud_lighthouse::*` 统一导出。
+
+常用示例：
+
+| 类别 | 方法 |
+|------|------|
+| 地域 | `describe_regions` / `describe_zones` |
+| 实例 | `create_instances` / `describe_instances` / `start_instances` / `stop_instances` |
+| 防火墙 | `create_firewall_rules` / `describe_firewall_rules` |
+| 镜像 | `describe_blueprints` / `create_blueprint` |
+
+## 错误处理
+
+返回 `tencent_cloud_common::SdkResult`：`ApiError`（带 `RequestId`）、`HttpError`（网络 / 超时 / 反序列化）。
+
+## 相关文档
+
+- [API 概览](https://cloud.tencent.com/document/product/1207/47579)
+- [产品简介](https://cloud.tencent.com/document/product/1207/47578)

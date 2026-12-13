@@ -8,6 +8,7 @@ members = [
     "sdk/cos-derive",
     "sdk/cvm",
     "sdk/kms",
+    "sdk/lighthouse",
     "sdk/sms",
     "sdk/sts",
     "sdk/teo",
