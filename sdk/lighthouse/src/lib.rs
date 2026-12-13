@@ -42,6 +42,11 @@
 //! 镜像、备份点、防火墙、快照、密钥、实例、云联网、云硬盘、询价、使用场景、套餐、
 //! Docker、配额、地域、MCP 等。对外类型与方法仍从 crate 根路径导出。
 //!
+//! ## Feature Flags
+//!
+//! - `rustls`（默认）/ `native-tls`：TLS 后端切换。
+//! - `tracing`：透传 `tencent-cloud-common`，在 Cloud API 请求发送链路输出脱敏后的 span 与事件。
+//!
 //! ## 错误处理
 //!
 //! 所有 API 返回 [`tencent_cloud_common::SdkResult`]：

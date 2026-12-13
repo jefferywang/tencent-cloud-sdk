@@ -88,6 +88,20 @@ impl SdkClient {
     }
 
     /// 执行请求（支持按 `ClientProfile` 配置进行网络/限流重试及 `backup_endpoint` 故障切换）
+    ///
+    /// 启用 feature `tracing` 时，会在本方法产生 span，并对请求头脱敏、对 JSON body 做预览记录。
+    #[cfg_attr(
+        feature = "tracing",
+        tracing::instrument(
+            name = "cloud_api.execute",
+            skip_all,
+            fields(
+                service = %request.service(),
+                action = %request.action(),
+                version = %request.version(),
+            ),
+        )
+    )]
     pub async fn execute_raw<T, R>(&self, request: SdkRequest<T>) -> SdkResult<BaseResponse<R>>
     where
         T: Serialize + Send,
@@ -113,12 +127,28 @@ impl SdkClient {
                 self.endpoint.as_str()
             };
 
+            let url = self.get_url_for(current_endpoint);
             let headers = self.get_auth_headers_for(&request, &body, current_endpoint)?;
+
+            #[cfg(feature = "tracing")]
+            {
+                let region = request.region().as_ref().or(self.region().as_ref());
+                tracing::trace!(
+                    url = %url,
+                    endpoint = %current_endpoint,
+                    using_backup,
+                    region = ?region,
+                    headers = ?crate::telemetry::redact_headers(&headers),
+                    body = %crate::telemetry::body_log(Some("application/json"), &body),
+                    "Cloud API 请求"
+                );
+            }
+
             let send_res = self
                 .http_client
                 .as_ref()
                 .expect("http_client initialized in SdkClientBuilder::build")
-                .post(self.get_url_for(current_endpoint))
+                .post(url)
                 .headers(headers)
                 .body(body.clone())
                 .timeout(*self.http_profile.req_timeout())
@@ -132,9 +162,18 @@ impl SdkClient {
                         max_network_retries,
                         &mut using_backup,
                     ) {
+                        #[cfg(feature = "tracing")]
+                        tracing::warn!(
+                            error = %err,
+                            network_retries,
+                            using_backup,
+                            "Cloud API 请求失败，准备重试"
+                        );
                         tokio::time::sleep(delay).await;
                         continue;
                     }
+                    #[cfg(feature = "tracing")]
+                    tracing::error!(error = %err, "Cloud API 请求最终失败");
                     return Err(err.into());
                 }
                 Ok(resp) => {
@@ -147,12 +186,28 @@ impl SdkClient {
                                 max_network_retries,
                                 &mut using_backup,
                             ) {
+                                #[cfg(feature = "tracing")]
+                                tracing::warn!(
+                                    error = %err,
+                                    network_retries,
+                                    using_backup,
+                                    "Cloud API 读取响应体失败，准备重试"
+                                );
                                 tokio::time::sleep(delay).await;
                                 continue;
                             }
+                            #[cfg(feature = "tracing")]
+                            tracing::error!(error = %err, "Cloud API 读取响应体最终失败");
                             return Err(err.into());
                         }
                     };
+
+                    #[cfg(feature = "tracing")]
+                    tracing::debug!(
+                        status = %status,
+                        body = %crate::telemetry::body_log(Some("application/json"), &bytes),
+                        "Cloud API 响应已返回"
+                    );
 
                     if status == reqwest::StatusCode::TOO_MANY_REQUESTS {
                         if rate_limit_retries < max_rate_limit_retries {
@@ -161,6 +216,12 @@ impl SdkClient {
                                 .rate_limit_exceeded_retry_duration()
                                 .delay(rate_limit_retries);
                             rate_limit_retries += 1;
+                            #[cfg(feature = "tracing")]
+                            tracing::warn!(
+                                status = %status,
+                                rate_limit_retries,
+                                "Cloud API 被限流，准备重试"
+                            );
                             tokio::time::sleep(delay).await;
                             continue;
                         }
@@ -178,6 +239,13 @@ impl SdkClient {
                                 &mut using_backup,
                             )
                         {
+                            #[cfg(feature = "tracing")]
+                            tracing::warn!(
+                                status = %status,
+                                network_retries,
+                                using_backup,
+                                "Cloud API 服务端错误，准备重试"
+                            );
                             tokio::time::sleep(delay).await;
                             continue;
                         }
@@ -185,6 +253,13 @@ impl SdkClient {
                             serde_json::from_slice::<BaseResponse<serde_json::Value>>(&bytes)
                             && let Some(api_err) = base.response.error
                         {
+                            #[cfg(feature = "tracing")]
+                            tracing::error!(
+                                code = %api_err.code,
+                                message = %api_err.message,
+                                request_id = %base.response.request_id,
+                                "Cloud API 返回业务错误"
+                            );
                             return Err(crate::SdkError::ApiError {
                                 code: api_err.code,
                                 message: api_err.message,
@@ -207,6 +282,12 @@ impl SdkClient {
                             .rate_limit_exceeded_retry_duration()
                             .delay(rate_limit_retries);
                         rate_limit_retries += 1;
+                        #[cfg(feature = "tracing")]
+                        tracing::warn!(
+                            code = %api_err.code,
+                            rate_limit_retries,
+                            "Cloud API 业务限流，准备重试"
+                        );
                         tokio::time::sleep(delay).await;
                         continue;
                     }

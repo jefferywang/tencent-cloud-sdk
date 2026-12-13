@@ -61,7 +61,7 @@ crypto-kms = ["crypto", "dep:tencent-cloud-kms"]
 full = ["ci", "vector", "batch", "crypto-kms"]
 # 启用后在请求发送链路产生 tracing 的 span 与事件；默认关闭，零开销。
 # 使用方需自行初始化 subscriber（如 tracing-subscriber）并设置 RUST_LOG 查看输出。
-tracing = ["dep:tracing"]
+tracing = ["dep:tracing", "tencent-cloud-common/tracing", "tencent-cloud-kms?/tracing"]
 
 [[example]]
 name = "ci_media_info"

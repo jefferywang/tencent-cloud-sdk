@@ -4,6 +4,12 @@ use tencent_cloud_lighthouse::{Client, DescribeInstancesRequest};
 
 #[tokio::main]
 async fn main() -> Result<()> {
+    // 例：RUST_LOG=tencent_cloud_common=debug cargo run --example describe_instances --features tracing
+    let _ = tracing_subscriber::fmt()
+        .with_env_filter(tracing_subscriber::EnvFilter::from_default_env())
+        .with_writer(std::io::stderr)
+        .try_init();
+
     let secret_id =
         std::env::var("TENCENTCLOUD_SECRET_ID").expect("TENCENTCLOUD_SECRET_ID is required");
     let secret_key =

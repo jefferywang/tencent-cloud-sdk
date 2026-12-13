@@ -13,6 +13,8 @@
 //!
 //! - `rustls`（默认）：使用 `rustls` 作为 TLS 后端。
 //! - `native-tls`：使用系统原生 TLS 后端（需配合 `default-features = false`）。
+//! - `tracing`：在 [`SdkClient::execute_raw`] 请求发送链路产生脱敏后的 `tracing` span 与事件；
+//!   默认关闭，零开销。使用方需自行初始化 subscriber（如 `tracing-subscriber`）。
 
 mod backoff;
 mod client;
@@ -28,6 +30,8 @@ mod region;
 mod schema;
 mod sign;
 mod sign_method;
+#[cfg(feature = "tracing")]
+mod telemetry;
 mod utils;
 
 pub use backoff::{BackoffFn, constant_backoff, exponential_backoff};

@@ -21,8 +21,15 @@ tencent-cloud-common = { workspace = true, default-features = false }
 default = ["rustls"]
 rustls = ["tencent-cloud-common/rustls"]
 native-tls = ["tencent-cloud-common/native-tls"]
+# 透传 common：在 Cloud API 请求链路输出脱敏后的 tracing span / 事件
+tracing = ["tencent-cloud-common/tracing"]
+
+[[example]]
+name = "describe_instances"
+required-features = ["tracing"]
 
 [dev-dependencies]
 anyhow = { workspace = true }
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
 serde_json = { workspace = true }
+tracing-subscriber = { workspace = true }

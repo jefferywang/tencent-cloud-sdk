@@ -48,6 +48,7 @@
 //! - **临时凭证转换**：接口返回的 [`Credentials`] 实现了 `Into<tencent_cloud_common::Credential>`，可直接用于构造 COS、KMS 等其他产品客户端。
 //! - **响应元数据**：所有接口返回 `SdkResponse<T>`，除通过 `Deref` 直接访问业务字段外，还可通过 `resp.request_id` 获取腾讯云 `RequestId`。
 //! - **TLS 切换**：默认启用 `rustls`；如需切换原生 TLS，请使用 `default-features = false, features = ["native-tls"]`。
+//! - **可选 tracing**：启用 feature `tracing` 后，在 Cloud API 请求发送链路输出脱敏后的 span 与事件。
 //!
 //! ## 接口分类
 //!

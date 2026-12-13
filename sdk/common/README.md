@@ -19,6 +19,7 @@ tencent-cloud-common = { path = "sdk/common" }
 |---------|------|------|
 | `rustls` | 是 | 使用 `rustls` 作为 TLS 后端 |
 | `native-tls` | 否 | 使用系统原生 TLS 后端（需配合 `default-features = false`） |
+| `tracing` | 否 | 在 Cloud API 请求发送链路输出脱敏后的 span / 事件；需自行初始化 subscriber |
 
 ## 主要类型
 
@@ -58,6 +59,7 @@ let _ = credential;
 - **TC3-HMAC-SHA256**：统一签名与请求发送链路。
 - **可配置退避**：支持常量 / 指数退避（见 `backoff`）。
 - **统一错误**：产品 crate 的 API 均返回 `SdkResult`，便于统一处理 `RequestId`。
+- **可选 tracing**：启用 feature `tracing` 后，在 `SdkClient::execute_raw` 输出脱敏请求头与 JSON body 预览（`Authorization` / `X-TC-Token` 会脱敏）。
 
 ## 相关文档
 
