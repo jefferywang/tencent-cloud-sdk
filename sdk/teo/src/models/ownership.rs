@@ -19,7 +19,9 @@ pub struct VerifyOwnershipRequest {
     pub domain: String,
 }
 
-/// Predefined struct for user
+/// `VerifyOwnershipResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/98879>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct VerifyOwnershipResponse {

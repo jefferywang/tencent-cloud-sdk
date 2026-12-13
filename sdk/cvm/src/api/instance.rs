@@ -40,7 +40,7 @@ impl Client {
     }
 
     /// DescribeInstanceTypeConfigs 本接口 (DescribeInstanceTypeConfigs) 用于查询实例机型配置。
-    /// 可以根据`zone`、`instance-family`、`instance-type`来查询实例机型配置。过滤条件详见过滤器[`Filter`](https://cloud.tencent.com/document/api/213/15753#Filter)。
+    /// 可以根据`zone`、&#96;instance-family&#96;、&#96;instance-type&#96;来查询实例机型配置。过滤条件详见过滤器[`Filter`](https://cloud.tencent.com/document/api/213/15753#Filter)。
     /// 如果参数为空，返回指定地域的所有实例机型配置。
     /// 官方文档：<https://cloud.tencent.com/document/product/213/15749>
     pub async fn describe_instance_type_configs(
@@ -53,10 +53,9 @@ impl Client {
 
     /// DescribeInstanceVncUrl 本接口 ( DescribeInstanceVncUrl ) 用于查询实例管理终端地址，获取的地址可用于实例的 VNC 登录。 处于
     /// `STOPPED` 状态的机器无法使用此功能。 管理终端地址的有效期为 15 秒，调用接口成功后如果 15 秒内不使用该链接进行访问，管理终端地址自动失效，您需要重新查询。
-    /// 管理终端地址一旦被访问，将自动失效，您需要重新查询。 如果连接断开，每分钟内重新连接的次数不能超过 30 次。 获取到 `InstanceVncUrl` 后，您需要在链接
-    /// `https://img.qcloud.com/qcloud/app/active_vnc/index.html?` 末尾加上参数 `InstanceVncUrl=xxxx`。 – 参数
-    /// `InstanceVncUrl` ：调用接口成功后会返回的 `InstanceVncUrl` 的值。 最后组成的 URL 格式如下：
-    /// https://img.qcloud.com/qcloud/app/active_vnc/index.html?InstanceVncUrl=wss%3A%2F%2Fbjvnc.qcloud.com%3A26789%2Fvnc%3Fs%3DaHpjWnRVMFNhYmxKdDM5MjRHNlVTSVQwajNUSW0wb2tBbmFtREFCTmFrcy8vUUNPMG0wSHZNOUUxRm5PMmUzWmFDcWlOdDJIbUJxSTZDL0RXcHZxYnZZMmRkWWZWcEZia2lyb09XMzdKNmM9
+    /// 管理终端地址一旦被访问，将自动失效，您需要重新查询。 如果连接断开，每分钟内重新连接的次数不能超过 30 次。 获取到 `InstanceVncUrl` 后，您需要在链接 &#96;<https://img.qcloud.com/qcloud/app/active_vnc/index.html?&#96;>
+    /// 末尾加上参数 &#96;InstanceVncUrl=xxxx&#96;。 – 参数 `InstanceVncUrl` ：调用接口成功后会返回的 `InstanceVncUrl` 的值。
+    /// 最后组成的 URL 格式如下： <https://img.qcloud.com/qcloud/app/active_vnc/index.html?InstanceVncUrl=wss%3A%2F%2Fbjvnc.qcloud.com%3A26789%2Fvnc%3Fs%3DaHpjWnRVMFNhYmxKdDM5MjRHNlVTSVQwajNUSW0wb2tBbmFtREFCTmFrcy8vUUNPMG0wSHZNOUUxRm5PMmUzWmFDcWlOdDJIbUJxSTZDL0RXcHZxYnZZMmRkWWZWcEZia2lyb09XMzdKNmM9>
     /// 官方文档：<https://cloud.tencent.com/document/product/213/18150>
     pub async fn describe_instance_vnc_url(
         &self,
@@ -219,7 +218,7 @@ impl Client {
     }
 
     /// InquiryPriceModifyInstancesChargeType 本接口 (InquiryPriceModifyInstancesChargeType) 用于切换实例的计费模式询价。
-    /// 关机不收费的实例、`批量计算型BC1`和`批量计算型BS1`机型族的实例、设置定时销毁的实例、竞价实例不支持该操作。
+    /// 关机不收费的实例、&#96;批量计算型BC1&#96;和&#96;批量计算型BS1&#96;机型族的实例、设置定时销毁的实例、竞价实例不支持该操作。
     /// 官方文档：<https://cloud.tencent.com/document/product/213/17965>
     pub async fn inquiry_price_modify_instances_charge_type(
         &self,
@@ -240,9 +239,8 @@ impl Client {
     }
 
     /// InquiryPriceResetInstance 本接口 (InquiryPriceResetInstance) 用于重装实例询价。
-    /// 如果指定了`ImageId`参数，则使用指定的镜像进行重装询价；否则按照当前实例使用的镜像进行重装询价。
-    /// 目前只支持[系统盘类型](https://cloud.tencent.com/document/api/213/15753#SystemDisk)是`CLOUD_BSSD
-    /// `、`CLOUD_PREMIUM`、`CLOUD_SSD`类型的实例使用该接口实现`Linux`和`Windows`操作系统切换的重装询价。
+    /// 如果指定了`ImageId`参数，则使用指定的镜像进行重装询价；否则按照当前实例使用的镜像进行重装询价。 目前只支持[系统盘类型](https://cloud.tencent.com/document/api/213/15753#SystemDisk)是&#96;CLOUD_BSSD
+    /// &#96;、`CLOUD_PREMIUM`、`CLOUD_SSD`类型的实例使用该接口实现`Linux`和`Windows`操作系统切换的重装询价。
     /// 目前不支持境外地域的实例使用该接口实现`Linux`和`Windows`操作系统切换的重装询价。
     /// 官方文档：<https://cloud.tencent.com/document/product/213/15747>
     pub async fn inquiry_price_reset_instance(
@@ -254,8 +252,7 @@ impl Client {
     }
 
     /// InquiryPriceResetInstancesType 本接口 (InquiryPriceResetInstancesType) 用于调整实例的机型询价。
-    /// 目前只支持[系统盘类型](https://cloud.tencent.com/document/product/213/15753#SystemDisk)是`CLOUD_BSSD`、`CLOUD_PREMIUM`、`CLOUD_SSD`类型的实例使用该接口进行调整机型询价。
-    /// 目前不支持[CDH](https://cloud.tencent.com/document/product/416)实例使用该接口调整机型询价。
+    /// 目前只支持[系统盘类型](https://cloud.tencent.com/document/product/213/15753#SystemDisk)是`CLOUD_BSSD`、`CLOUD_PREMIUM`、`CLOUD_SSD`类型的实例使用该接口进行调整机型询价。 目前不支持[CDH](https://cloud.tencent.com/document/product/416)实例使用该接口调整机型询价。
     /// 官方文档：<https://cloud.tencent.com/document/product/213/15733>
     pub async fn inquiry_price_reset_instances_type(
         &self,
@@ -266,9 +263,7 @@ impl Client {
     }
 
     /// InquiryPriceResizeInstanceDisks 本接口 (InquiryPriceResizeInstanceDisks) 用于扩容实例的数据盘询价。
-    /// 目前只支持扩容非弹性数据盘（[DescribeDisks
-    /// ](https://cloud.tencent.com/document/api/362/16315)接口返回值中的`Portable`为`false`表示非弹性）询价。
-    /// 目前不支持[CDH](https://cloud.tencent.com/document/product/416)实例使用该接口扩容数据盘询价。 目前只支持扩容一块数据盘询价。
+    /// 目前只支持扩容非弹性数据盘（[DescribeDisks ](https://cloud.tencent.com/document/api/362/16315)接口返回值中的`Portable`为`false`表示非弹性）询价。 目前不支持[CDH](https://cloud.tencent.com/document/product/416)实例使用该接口扩容数据盘询价。 目前只支持扩容一块数据盘询价。
     /// 官方文档：<https://cloud.tencent.com/document/product/213/15751>
     pub async fn inquiry_price_resize_instance_disks(
         &self,
@@ -278,8 +273,7 @@ impl Client {
         self.execute(req).await
     }
 
-    /// InquiryPriceRunInstances 本接口(InquiryPriceRunInstances)用于创建实例询价。本接口仅允许针对购买限制范围内的实例配置进行询价,
-    /// 详见：[创建实例](https://cloud.tencent.com/document/api/213/15730)。
+    /// InquiryPriceRunInstances 本接口(InquiryPriceRunInstances)用于创建实例询价。本接口仅允许针对购买限制范围内的实例配置进行询价, 详见：[创建实例](https://cloud.tencent.com/document/api/213/15730)。
     /// 官方文档：<https://cloud.tencent.com/document/product/213/15726>
     pub async fn inquiry_price_run_instances(
         &self,
@@ -303,8 +297,7 @@ impl Client {
 
     /// ModifyInstanceDiskType 本接口 (ModifyInstanceDiskType) 用于修改实例硬盘介质类型。 只支持实例的本地系统盘、本地数据盘转化成指定云硬盘介质。
     /// 只支持实例在关机状态下转换成指定云硬盘介质。 不支持竞价实例类型。 若实例同时存在本地系统盘和本地数据盘，需同时调整系统盘和数据盘的介质类型，不支持单独针对本地系统盘或本地数据盘修改介质类型。
-    /// 修改前请确保账户余额充足。可通过[ DescribeAccountBalance
-    /// ](https://cloud.tencent.com/document/product/555/20253)接口查询账户余额。
+    /// 修改前请确保账户余额充足。可通过[ DescribeAccountBalance ](https://cloud.tencent.com/document/product/555/20253)接口查询账户余额。
     /// 官方文档：<https://cloud.tencent.com/document/product/213/65850>
     ///
     /// 本接口无业务返回字段，成功时仅携带 `RequestId`。
@@ -318,8 +311,7 @@ impl Client {
 
     /// ModifyInstancesAttribute 本接口 (ModifyInstancesAttribute) 用于修改实例的属性。 每次请求必须指定实例的一种属性用于修改。
     /// “实例名称”仅为方便用户自己管理之用，腾讯云并不以此名称作为在线支持或是进行实例管理操作的依据。 支持批量操作。每次请求批量实例的上限为100。
-    /// 修改关联安全组时，子机原来关联的安全组会被解绑。 实例操作结果可以通过调用
-    /// [DescribeInstances](https://cloud.tencent.com/document/api/213/15728)
+    /// 修改关联安全组时，子机原来关联的安全组会被解绑。 实例操作结果可以通过调用 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728)
     /// 接口查询，如果实例的最新操作状态(LatestOperationState)为“SUCCESS”，则代表操作成功。 修改主机名后实例会立即重启，重启后新的主机名生效。
     /// 官方文档：<https://cloud.tencent.com/document/product/213/15739>
     ///
@@ -333,8 +325,7 @@ impl Client {
     }
 
     /// ModifyInstancesChargeType 本接口 (ModifyInstancesChargeType) 用于切换实例的计费模式。
-    /// 关机不收费的实例、`批量计算型BC1`和`批量计算型BS1`机型族的实例、设置定时销毁的实例不支持该操作。 实例操作结果可以通过调用
-    /// [DescribeInstances](https://cloud.tencent.com/document/api/213/15728)
+    /// 关机不收费的实例、&#96;批量计算型BC1&#96;和&#96;批量计算型BS1&#96;机型族的实例、设置定时销毁的实例不支持该操作。 实例操作结果可以通过调用 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728)
     /// 接口查询，如果实例的最新操作状态(LatestOperationState)为“SUCCESS”，则代表操作成功。
     /// 官方文档：<https://cloud.tencent.com/document/product/213/17964>
     ///
@@ -361,11 +352,8 @@ impl Client {
     }
 
     /// ModifyInstancesProject 本接口 (ModifyInstancesProject) 用于修改实例所属项目。
-    /// 项目为一个虚拟概念，用户可以在一个账户下面建立多个项目，每个项目中管理不同的资源；将多个不同实例分属到不同项目中，后续使用
-    /// [DescribeInstances](https://cloud.tencent.com/document/api/213/15728)接口查询实例，项目ID可用于过滤结果。
-    /// 绑定负载均衡的实例不支持修改实例所属项目，请先使用[DeregisterInstancesFromLoadBalancer](https://cloud.tencent.com/document/api/214/1258)接口解绑负载均衡。
-    /// 支持批量操作。每次请求批量实例的上限为100。 实例操作结果可以通过调用
-    /// [DescribeInstances](https://cloud.tencent.com/document/api/213/15728)
+    /// 项目为一个虚拟概念，用户可以在一个账户下面建立多个项目，每个项目中管理不同的资源；将多个不同实例分属到不同项目中，后续使用 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728)接口查询实例，项目ID可用于过滤结果。
+    /// 绑定负载均衡的实例不支持修改实例所属项目，请先使用[DeregisterInstancesFromLoadBalancer](https://cloud.tencent.com/document/api/214/1258)接口解绑负载均衡。 支持批量操作。每次请求批量实例的上限为100。 实例操作结果可以通过调用 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728)
     /// 接口查询，如果实例的最新操作状态(LatestOperationState)为“SUCCESS”，则代表操作成功。
     /// 官方文档：<https://cloud.tencent.com/document/product/213/15746>
     ///
@@ -379,8 +367,7 @@ impl Client {
     }
 
     /// ModifyInstancesRenewFlag 本接口 (ModifyInstancesRenewFlag) 用于修改包年包月实例续费标识。
-    /// 实例被标识为自动续费后，每次在实例到期时，会自动续费一个月。 支持批量操作。每次请求批量实例的上限为100。 实例操作结果可以通过调用
-    /// [DescribeInstances](https://cloud.tencent.com/document/api/213/15728)
+    /// 实例被标识为自动续费后，每次在实例到期时，会自动续费一个月。 支持批量操作。每次请求批量实例的上限为100。 实例操作结果可以通过调用 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728)
     /// 接口查询，如果实例的最新操作状态(LatestOperationState)为“SUCCESS”，则代表操作成功。
     /// 官方文档：<https://cloud.tencent.com/document/product/213/15752>
     ///
@@ -420,8 +407,7 @@ impl Client {
     /// RebootInstances 本接口 (RebootInstances) 用于重启实例。 只有状态为`RUNNING`的实例才可以进行此操作。
     /// 接口调用成功时，实例会进入`REBOOTING`状态；重启实例成功时，实例会进入`RUNNING`状态。
     /// 支持强制重启。强制重启的效果等同于关闭物理计算机的电源开关再重新启动。强制重启可能会导致数据丢失或文件系统损坏，请仅在服务器不能正常重启时使用。 支持批量操作，每次请求批量实例的上限为100。
-    /// 实例操作结果可以通过调用 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728)
-    /// 接口查询，如果实例的最新操作状态(LatestOperationState)为“SUCCESS”，则代表操作成功。
+    /// 实例操作结果可以通过调用 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728) 接口查询，如果实例的最新操作状态(LatestOperationState)为“SUCCESS”，则代表操作成功。
     /// 官方文档：<https://cloud.tencent.com/document/product/213/15742>
     ///
     /// 本接口无业务返回字段，成功时仅携带 `RequestId`。
@@ -433,10 +419,8 @@ impl Client {
         self.execute_no_data(req).await
     }
 
-    /// RenewInstances 本接口 (RenewInstances) 用于续费包年包月实例。 只支持操作包年包月实例。
-    /// 续费时请确保账户余额充足。可通过[DescribeAccountBalance](https://cloud.tencent.com/document/product/555/20253)接口查询账户余额。
-    /// 实例操作结果可以通过调用 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728)
-    /// 接口查询，如果实例的最新操作状态(LatestOperationState)为“SUCCESS”，则代表操作成功。
+    /// RenewInstances 本接口 (RenewInstances) 用于续费包年包月实例。 只支持操作包年包月实例。 续费时请确保账户余额充足。可通过[DescribeAccountBalance](https://cloud.tencent.com/document/product/555/20253)接口查询账户余额。
+    /// 实例操作结果可以通过调用 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728) 接口查询，如果实例的最新操作状态(LatestOperationState)为“SUCCESS”，则代表操作成功。
     /// 官方文档：<https://cloud.tencent.com/document/product/213/15740>
     ///
     /// 本接口无业务返回字段，成功时仅携带 `RequestId`。
@@ -450,9 +434,8 @@ impl Client {
 
     /// ResetInstance 本接口 (ResetInstance) 用于重装指定实例上的操作系统。 如果指定了`ImageId`参数，则使用指定的镜像重装；否则按照当前实例使用的镜像进行重装。
     /// 系统盘将会被格式化，并重置；请确保系统盘中无重要文件。 密码不指定将会通过站内信下发随机密码。
-    /// 目前只支持[系统盘类型](https://cloud.tencent.com/document/api/213/9452#SystemDisk)是`CLOUD_BASIC`、`CLOUD_PREMIUM`、`CLOUD_SSD`、`CLOUD_BSSD`类型的实例使用该接口实现操作系统切换。
-    /// 实例操作结果可以通过调用 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728)
-    /// 接口查询，如果实例的最新操作状态(LatestOperationState)为“SUCCESS”，则代表操作成功。
+    /// 目前只支持[系统盘类型](https://cloud.tencent.com/document/api/213/9452#SystemDisk)是`CLOUD_BASIC`、`CLOUD_PREMIUM`、`CLOUD_SSD`、`CLOUD_BSSD`类型的实例使用该接口实现操作系统切换。 实例操作结果可以通过调用
+    /// [DescribeInstances](https://cloud.tencent.com/document/api/213/15728) 接口查询，如果实例的最新操作状态(LatestOperationState)为“SUCCESS”，则代表操作成功。
     /// 官方文档：<https://cloud.tencent.com/document/product/213/15724>
     ///
     /// 本接口无业务返回字段，成功时仅携带 `RequestId`。
@@ -467,8 +450,7 @@ impl Client {
     /// ResetInstancesPassword 本接口 (ResetInstancesPassword) 用于将实例操作系统的密码重置为用户指定的密码。
     /// *如果是修改系统管理员密码：实例的操作系统不同，管理员账号也会不一样(`Windows`为`Administrator`，`Ubuntu`为`ubuntu`，其它系统为`root`)。
     /// 重置处于运行中状态的实例密码，需要设置关机参数`ForceStop`为`TRUE`。如果没有显式指定强制关机参数，则只有处于关机状态的实例才允许执行重置密码操作。
-    /// 支持批量操作。将多个实例操作系统的密码重置为相同的密码。每次请求批量实例的上限为100。 实例操作结果可以通过调用
-    /// [DescribeInstances](https://cloud.tencent.com/document/api/213/15728)
+    /// 支持批量操作。将多个实例操作系统的密码重置为相同的密码。每次请求批量实例的上限为100。 实例操作结果可以通过调用 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728)
     /// 接口查询，如果实例的最新操作状态(LatestOperationState)为“SUCCESS”，则代表操作成功。
     /// 官方文档：<https://cloud.tencent.com/document/product/213/15736>
     ///
@@ -484,8 +466,7 @@ impl Client {
     /// ResetInstancesType 本接口 (ResetInstancesType) 用于调整实例的机型。
     /// 目前只支持[系统盘类型](/document/api/213/9452#block_device)是CLOUD_BASIC、CLOUD_PREMIUM、CLOUD_SSD、CLOUD_BSSD类型的实例使用该接口进行机型调整。
     /// 目前不支持[CDH](https://cloud.tencent.com/document/product/416)实例使用该接口调整机型。对于包年包月实例，使用该接口会涉及扣费，请确保账户余额充足。可通过[DescribeAccountBalance](https://cloud.tencent.com/document/product/555/20253)接口查询账户余额。
-    /// 本接口为异步接口，调整实例配置请求发送成功后会返回一个RequestId，此时操作并未立即完成。实例操作结果可以通过调用
-    /// [DescribeInstances](https://cloud.tencent.com/document/api/213/15728)
+    /// 本接口为异步接口，调整实例配置请求发送成功后会返回一个RequestId，此时操作并未立即完成。实例操作结果可以通过调用 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728)
     /// 接口查询，如果实例的最新操作状态(LatestOperationState)为“SUCCESS”，则代表调整实例配置操作成功。完成实例配置调整后，实例将自动显示为运行中，无需手动进行开机。
     /// 官方文档：<https://cloud.tencent.com/document/product/213/15744>
     ///
@@ -498,11 +479,9 @@ impl Client {
         self.execute_no_data(req).await
     }
 
-    /// ResizeInstanceDisks 本接口 (ResizeInstanceDisks) 用于扩容实例的磁盘。 目前只支持扩容非弹性盘（[ DescribeDisks
-    /// ](https://cloud.tencent.com/document/api/362/16315)接口返回值中的`Portable`为`false`表示非弹性）。
-    /// 对于包年包月实例，使用该接口会涉及扣费，请确保账户余额充足。可通过[ DescribeAccountBalance
-    /// ](https://cloud.tencent.com/document/product/555/20253)接口查询账户余额。 目前只支持扩容一块数据盘。 默认扩容方式为关机后扩容。
-    /// 实例操作结果可以通过调用 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728)
+    /// ResizeInstanceDisks 本接口 (ResizeInstanceDisks) 用于扩容实例的磁盘。
+    /// 目前只支持扩容非弹性盘（[ DescribeDisks ](https://cloud.tencent.com/document/api/362/16315)接口返回值中的`Portable`为`false`表示非弹性）。 对于包年包月实例，使用该接口会涉及扣费，请确保账户余额充足。可通过[ DescribeAccountBalance ](https://cloud.tencent.com/document/product/555/20253)接口查询账户余额。
+    /// 目前只支持扩容一块数据盘。 默认扩容方式为关机后扩容。 实例操作结果可以通过调用 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728)
     /// 接口查询，如果实例的最新操作状态(LatestOperationState)为“SUCCESS”，则代表操作成功。 如果是系统盘，目前只支持扩容，不支持缩容。
     /// 如果是运行中的实例，必须指定ForceStop或ResizeOnline任意一个参数为true，否则操作失败。
     /// 官方文档：<https://cloud.tencent.com/document/product/213/15731>
@@ -516,14 +495,11 @@ impl Client {
         self.execute_no_data(req).await
     }
 
-    /// RunInstances 本接口 (RunInstances) 用于创建一个或多个指定配置的实例。
-    /// 实例创建成功后将自动开机启动，[实例状态](https://cloud.tencent.com/document/product/213/15753#InstanceStatus)变为“运行中”。
+    /// RunInstances 本接口 (RunInstances) 用于创建一个或多个指定配置的实例。 实例创建成功后将自动开机启动，[实例状态](https://cloud.tencent.com/document/product/213/15753#InstanceStatus)变为“运行中”。
     /// 预付费实例的购买会预先扣除本次实例购买所需金额，按小时后付费实例购买会预先冻结本次实例购买一小时内所需金额，在调用本接口前请确保账户余额充足。
-    /// 调用本接口创建实例，支持代金券自动抵扣（注意，代金券不可用于抵扣后付费冻结金额），详情请参考[代金券选用规则](https://cloud.tencent.com/document/product/555/7428)。
-    /// 本接口允许购买的实例数量遵循[CVM实例购买限制](https://cloud.tencent.com/document/product/213/2664)，所创建的实例和官网入口创建的实例共用配额。
+    /// 调用本接口创建实例，支持代金券自动抵扣（注意，代金券不可用于抵扣后付费冻结金额），详情请参考[代金券选用规则](https://cloud.tencent.com/document/product/555/7428)。 本接口允许购买的实例数量遵循[CVM实例购买限制](https://cloud.tencent.com/document/product/213/2664)，所创建的实例和官网入口创建的实例共用配额。
     /// 本接口为异步接口，当创建实例请求下发成功后会返回一个实例`ID`列表和一个`RequestId`，此时创建实例操作并未立即完成。在此期间实例的状态将会处于“PENDING”，实例创建结果可以通过调用
-    /// [DescribeInstancesStatus](https://cloud.tencent.com/document/product/213/15738)
-    /// 接口查询，如果实例状态(InstanceState)由“PENDING(创建中)”变为“RUNNING(运行中)”，则代表实例创建成功，“LAUNCH_FAILED”代表实例创建失败。
+    /// [DescribeInstancesStatus](https://cloud.tencent.com/document/product/213/15738) 接口查询，如果实例状态(InstanceState)由“PENDING(创建中)”变为“RUNNING(运行中)”，则代表实例创建成功，“LAUNCH_FAILED”代表实例创建失败。
     /// 官方文档：<https://cloud.tencent.com/document/product/213/15730>
     pub async fn run_instances(
         &self,
@@ -535,8 +511,7 @@ impl Client {
 
     /// StartInstances 本接口 (StartInstances) 用于启动一个或多个实例。 只有状态为`STOPPED`的实例才可以进行此操作。
     /// 接口调用成功时，实例会进入`STARTING`状态；启动实例成功时，实例会进入`RUNNING`状态。 支持批量操作。每次请求批量实例的上限为100。
-    /// 本接口为异步接口，启动实例请求发送成功后会返回一个RequestId，此时操作并未立即完成。实例操作结果可以通过调用
-    /// [DescribeInstances](https://cloud.tencent.com/document/api/213/15728)
+    /// 本接口为异步接口，启动实例请求发送成功后会返回一个RequestId，此时操作并未立即完成。实例操作结果可以通过调用 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728)
     /// 接口查询，如果实例的最新操作状态(LatestOperationState)为“SUCCESS”，则代表启动实例操作成功。
     /// 官方文档：<https://cloud.tencent.com/document/product/213/15735>
     ///
@@ -552,8 +527,7 @@ impl Client {
     /// StopInstances 本接口 (StopInstances) 用于关闭一个或多个实例。 只有状态为`RUNNING`的实例才可以进行此操作。
     /// 接口调用成功时，实例会进入`STOPPING`状态；关闭实例成功时，实例会进入`STOPPED`状态。
     /// 支持强制关闭。强制关机的效果等同于关闭物理计算机的电源开关。强制关机可能会导致数据丢失或文件系统损坏，请仅在服务器不能正常关机时使用。 支持批量操作。每次请求批量实例的上限为100。
-    /// 本接口为异步接口，关闭实例请求发送成功后会返回一个RequestId，此时操作并未立即完成。实例操作结果可以通过调用
-    /// [DescribeInstances](https://cloud.tencent.com/document/api/213/15728)
+    /// 本接口为异步接口，关闭实例请求发送成功后会返回一个RequestId，此时操作并未立即完成。实例操作结果可以通过调用 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728)
     /// 接口查询，如果实例的最新操作状态(LatestOperationState)为“SUCCESS”，则代表关闭实例操作成功。
     /// 官方文档：<https://cloud.tencent.com/document/product/213/15743>
     ///

@@ -20,15 +20,17 @@ pub struct ApplyFreeCertificateRequest {
     /// 申请免费证书的目标域名。
     #[builder(into)]
     pub domain: String,
-    /// 申请免费证书的验证方式，详细验证方式说明参考[免费证书申请方式说明文档](https://cloud.tencent.com/document/product/1552/90437)
-    /// ，相关取值有： http_challenge：HTTP 访问文件验证方式，通过 HTTP 访问域名指定 URL 获取文件信息以完成免费证书申请验证； dns_challenge：DNS
-    /// 委派验证方式，通过添加指定的主机记录解析指向 EdgeOne 以完成免费证书申请验证。
-    /// 注意：在触发本接口后，你需要根据返回的验证信息，完成验证内容配置。配置完成后，还需要通过检查免费证书申请结果接口进行验证，验证通过后，即可申请成功。在免费证书申请成功后，你可以调用配置域名证书接口为当前域名部署免费证书。
+    /// 申请免费证书的验证方式，详细验证方式说明参考[免费证书申请方式说明文档](https://cloud.tencent.com/document/product/1552/90437) ，相关取值有： http_challenge：HTTP 访问文件验证方式，通过 HTTP 访问域名指定 URL
+    /// 获取文件信息以完成免费证书申请验证； dns_challenge：DNS 委派验证方式，通过添加指定的主机记录解析指向 EdgeOne 以完成免费证书申请验证。
+    /// 注意：在触发本接口后，你需要根据返回的验证信息，完成验证内容配置。配置完成后，还需要通过 检查免费证书申请结果 接口进行验证，验证通过后，即可申请成功。在免费证书申请成功后，你可以调用
+    /// 配置域名证书 接口为当前域名部署免费证书。
     #[builder(into)]
     pub verification_method: String,
 }
 
-/// Predefined struct for user
+/// `ApplyFreeCertificateResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/124807>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ApplyFreeCertificateResponse {
@@ -52,7 +54,9 @@ pub struct CheckFreeCertificateVerificationRequest {
     pub domain: String,
 }
 
-/// Predefined struct for user
+/// `CheckFreeCertificateVerificationResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/124806>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CheckFreeCertificateVerificationResponse {
@@ -76,17 +80,15 @@ pub struct ModifyHostsCertificateRequest {
     /// 需要修改证书配置的加速域名。
     #[builder(into)]
     pub hosts: Vec<String>,
-    /// 配置服务端证书的模式，取值有： disable：不配置服务端证书；
-    /// eofreecert：通过自动验证申请免费证书并部署。验证方式详见：[申请免费证书支持的验证方式](https://cloud.tencent.com/document/product/1552/90437)
-    /// – 在 NS 或者 DNSPod 托管接入模式下，仅支持自动验证的方式申请免费证书。 – 当免费证书申请失败时会导致证书部署失败，您可以通过检查免费证书申请结果接口获取申请失败原因。
-    /// eofreecert_manual：部署 DNS
-    /// 委派验证或者文件验证申请的免费证书。在部署免费证书前，您需要触发申请免费证书接口申请免费证书。在免费证书申请成功后，你可以通过该枚举值对免费证书进行部署；
-    /// 注意：在对免费证书部署时，需要保证当前已存在申请成功的免费证书。您可以通过检查免费证书申请结果接口检查当前是否已存在申请成功的免费证书。 sslcert：配置 SSL 托管服务端证书。
+    /// 配置服务端证书的模式，取值有： disable：不配置服务端证书； eofreecert：通过自动验证申请免费证书并部署。验证方式详见：[申请免费证书支持的验证方式](https://cloud.tencent.com/document/product/1552/90437) – 在 NS 或者 DNSPod
+    /// 托管接入模式下，仅支持自动验证的方式申请免费证书。 – 当免费证书申请失败时会导致证书部署失败，您可以通过 检查免费证书申请结果 接口获取申请失败原因。
+    /// eofreecert_manual：部署 DNS 委派验证或者文件验证申请的免费证书。在部署免费证书前，您需要触发 申请免费证书
+    /// 接口申请免费证书。在免费证书申请成功后，你可以通过该枚举值对免费证书进行部署； 注意：在对免费证书部署时，需要保证当前已存在申请成功的免费证书。您可以通过 检查免费证书申请结果
+    /// 接口检查当前是否已存在申请成功的免费证书。 sslcert：配置 SSL 托管服务端证书。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub mode: Option<String>,
-    /// SSL 证书配置，本参数仅在 mode 为 sslcert 时生效，传入对应证书的 CertId 即可。您可以前往 [SSL
-    /// 证书列表](https://console.cloud.tencent.com/ssl) 查看 CertId。
+    /// SSL 证书配置，本参数仅在 mode 为 sslcert 时生效，传入对应证书的 CertId 即可。您可以前往 [SSL 证书列表](https://console.cloud.tencent.com/ssl) 查看 CertId。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub server_cert_info: Option<Vec<ServerCertInfo>>,

@@ -22,7 +22,9 @@ pub struct ApplyFirewallTemplateRequest {
     pub apply_instances: Vec<InstanceIdentifier>,
 }
 
-/// Predefined struct for user
+/// `ApplyFirewallTemplateResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/96883>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ApplyFirewallTemplateResponse {
@@ -36,8 +38,7 @@ pub struct ApplyFirewallTemplateResponse {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct CreateFirewallRulesRequest {
-    /// 实例ID。可通过 [DescribeInstances](https://cloud.tencent.com/document/api/1207/47573) 接口返回值中的
-    /// InstanceId 获取。
+    /// 实例ID。可通过 [DescribeInstances](https://cloud.tencent.com/document/api/1207/47573) 接口返回值中的 InstanceId 获取。
     #[builder(into)]
     pub instance_id: String,
     /// 防火墙规则列表。
@@ -64,7 +65,9 @@ pub struct CreateFirewallTemplateRequest {
     pub template_rules: Option<Vec<FirewallRule>>,
 }
 
-/// Predefined struct for user
+/// `CreateFirewallTemplateResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/96882>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CreateFirewallTemplateResponse {
@@ -86,7 +89,9 @@ pub struct CreateFirewallTemplateRulesRequest {
     pub template_rules: Vec<FirewallRule>,
 }
 
-/// Predefined struct for user
+/// `CreateFirewallTemplateRulesResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/96881>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CreateFirewallTemplateRulesResponse {
@@ -100,8 +105,7 @@ pub struct CreateFirewallTemplateRulesResponse {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct DeleteFirewallRulesRequest {
-    /// 实例ID。可通过 [DescribeInstances](https://cloud.tencent.com/document/api/1207/47573) 接口返回值中的
-    /// InstanceId 获取。
+    /// 实例ID。可通过 [DescribeInstances](https://cloud.tencent.com/document/api/1207/47573) 接口返回值中的 InstanceId 获取。
     #[builder(into)]
     pub instance_id: String,
     /// 防火墙规则列表。
@@ -144,23 +148,22 @@ pub struct DeleteFirewallTemplateRulesRequest {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeFirewallRulesRequest {
-    /// 实例ID。可通过 [DescribeInstances](https://cloud.tencent.com/document/api/1207/47573) 接口返回值中的
-    /// InstanceId 获取。
+    /// 实例ID。可通过 [DescribeInstances](https://cloud.tencent.com/document/api/1207/47573) 接口返回值中的 InstanceId 获取。
     #[builder(into)]
     pub instance_id: String,
-    /// 偏移量，默认为 0。关于`Offset`的更进一步介绍请参考 API
-    /// [简介](https://cloud.tencent.com/document/product/1207/47578)中的相关小节。
+    /// 偏移量，默认为 0。关于`Offset`的更进一步介绍请参考 API [简介](https://cloud.tencent.com/document/product/1207/47578)中的相关小节。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub offset: Option<i64>,
-    /// 返回数量，默认为 20，最大值为 100。关于`Limit`的更进一步介绍请参考 API
-    /// [简介](https://cloud.tencent.com/document/product/1207/47578)中的相关小节。
+    /// 返回数量，默认为 20，最大值为 100。关于`Limit`的更进一步介绍请参考 API [简介](https://cloud.tencent.com/document/product/1207/47578)中的相关小节。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub limit: Option<i64>,
 }
 
-/// Predefined struct for user
+/// `DescribeFirewallRulesResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/48252>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeFirewallRulesResponse {
@@ -179,7 +182,9 @@ pub struct DescribeFirewallRulesResponse {
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeFirewallRulesTemplateRequest {}
 
-/// Predefined struct for user
+/// `DescribeFirewallRulesTemplateResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/55530>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeFirewallRulesTemplateResponse {
@@ -204,7 +209,9 @@ pub struct DescribeFirewallTemplateApplyRecordsRequest {
     pub task_ids: Option<Vec<String>>,
 }
 
-/// Predefined struct for user
+/// `DescribeFirewallTemplateApplyRecordsResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/96878>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeFirewallTemplateApplyRecordsResponse {
@@ -219,7 +226,9 @@ pub struct DescribeFirewallTemplateApplyRecordsResponse {
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeFirewallTemplateQuotaRequest {}
 
-/// Predefined struct for user
+/// `DescribeFirewallTemplateQuotaResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/96877>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeFirewallTemplateQuotaResponse {
@@ -240,7 +249,9 @@ pub struct DescribeFirewallTemplateRuleQuotaRequest {
     pub template_id: String,
 }
 
-/// Predefined struct for user
+/// `DescribeFirewallTemplateRuleQuotaResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/96876>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeFirewallTemplateRuleQuotaResponse {
@@ -273,7 +284,9 @@ pub struct DescribeFirewallTemplateRulesRequest {
     pub limit: Option<i64>,
 }
 
-/// Predefined struct for user
+/// `DescribeFirewallTemplateRulesResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/96875>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeFirewallTemplateRulesResponse {
@@ -309,7 +322,9 @@ pub struct DescribeFirewallTemplatesRequest {
     pub limit: Option<i64>,
 }
 
-/// Predefined struct for user
+/// `DescribeFirewallTemplatesResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/96874>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeFirewallTemplatesResponse {
@@ -319,6 +334,7 @@ pub struct DescribeFirewallTemplatesResponse {
     pub template_set: Option<Vec<FirewallTemplate>>,
 }
 
+/// 描述防火墙规则信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct FirewallRule {
@@ -337,6 +353,7 @@ pub struct FirewallRule {
     pub firewall_rule_description: Option<String>,
 }
 
+/// 描述防火墙规则详细信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct FirewallRuleInfo {
@@ -357,6 +374,7 @@ pub struct FirewallRuleInfo {
     pub firewall_rule_description: Option<String>,
 }
 
+/// 防火墙模板信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct FirewallTemplate {
@@ -372,6 +390,7 @@ pub struct FirewallTemplate {
     pub created_time: Option<String>,
 }
 
+/// 防火墙模板应用记录。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct FirewallTemplateApplyRecord {
@@ -393,6 +412,7 @@ pub struct FirewallTemplateApplyRecord {
     pub apply_detail_set: Option<Vec<FirewallTemplateApplyRecordDetail>>,
 }
 
+/// 防火墙模板应用记录详情。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct FirewallTemplateApplyRecordDetail {
@@ -404,6 +424,7 @@ pub struct FirewallTemplateApplyRecordDetail {
     pub error_message: Option<String>,
 }
 
+/// 防火墙模板规则信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct FirewallTemplateRule {
@@ -413,6 +434,7 @@ pub struct FirewallTemplateRule {
     pub firewall_rule: Option<FirewallRule>,
 }
 
+/// 防火墙模板规则信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct FirewallTemplateRuleInfo {
@@ -422,6 +444,7 @@ pub struct FirewallTemplateRuleInfo {
     pub firewall_rule_info: Option<FirewallRuleInfo>,
 }
 
+/// 实例标识信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct InstanceIdentifier {
@@ -437,8 +460,7 @@ pub struct InstanceIdentifier {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct ModifyFirewallRuleDescriptionRequest {
-    /// 实例ID。可通过 [DescribeInstances](https://cloud.tencent.com/document/api/1207/47573) 接口返回值中的
-    /// InstanceId 获取。
+    /// 实例ID。可通过 [DescribeInstances](https://cloud.tencent.com/document/api/1207/47573) 接口返回值中的 InstanceId 获取。
     #[builder(into)]
     pub instance_id: String,
     /// 防火墙规则。
@@ -456,8 +478,7 @@ pub struct ModifyFirewallRuleDescriptionRequest {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct ModifyFirewallRulesRequest {
-    /// 实例
-    /// ID。实例的ID可通过[DescribeInstances](https://cloud.tencent.com/document/product/1207/47573)接口返回值中的InstanceId获取。
+    /// 实例 ID。实例的ID可通过[DescribeInstances](https://cloud.tencent.com/document/product/1207/47573)接口返回值中的InstanceId获取。
     #[builder(into)]
     pub instance_id: String,
     /// 防火墙规则列表。列表长度最大值是100。
@@ -490,13 +511,10 @@ pub struct ModifyFirewallTemplateRequest {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct ReplaceFirewallTemplateRuleRequest {
-    /// 防火墙模板ID。可通过 [DescribeFirewallTemplates](https://cloud.tencent.com/document/product/1207/96874)
-    /// 接口返回值中的 TemplateId 获取。
+    /// 防火墙模板ID。可通过 [DescribeFirewallTemplates](https://cloud.tencent.com/document/product/1207/96874) 接口返回值中的 TemplateId 获取。
     #[builder(into)]
     pub template_id: String,
-    /// 防火墙模板规则ID。可通过
-    /// [DescribeFirewallTemplateRules](https://cloud.tencent.com/document/product/1207/96875) 接口返回值中的
-    /// TemplateRuleId 获取。
+    /// 防火墙模板规则ID。可通过 [DescribeFirewallTemplateRules](https://cloud.tencent.com/document/product/1207/96875) 接口返回值中的 TemplateRuleId 获取。
     #[builder(into)]
     pub template_rule_id: String,
     /// 替换后的防火墙模板规则。
@@ -510,8 +528,7 @@ pub struct ReplaceFirewallTemplateRuleRequest {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct ResetFirewallTemplateRulesRequest {
-    /// 防火墙模板ID。可通过 [DescribeFirewallTemplates](https://cloud.tencent.com/document/product/1207/96874)
-    /// 接口返回值中的 TemplateId 获取。
+    /// 防火墙模板ID。可通过 [DescribeFirewallTemplates](https://cloud.tencent.com/document/product/1207/96874) 接口返回值中的 TemplateId 获取。
     #[builder(into)]
     pub template_id: String,
     /// 重置后的防火墙模板规则列表。每次请求批量防火墙规则的上限为 100。
@@ -519,7 +536,9 @@ pub struct ResetFirewallTemplateRulesRequest {
     pub template_rules: Vec<FirewallRule>,
 }
 
-/// Predefined struct for user
+/// `ResetFirewallTemplateRulesResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/96871>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ResetFirewallTemplateRulesResponse {

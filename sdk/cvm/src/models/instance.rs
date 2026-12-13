@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 #[allow(unused_imports)]
 use super::common::*;
 
+/// 配额详情
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct AccountQuota {
@@ -23,6 +24,7 @@ pub struct AccountQuota {
     pub disaster_recover_group_quota_set: Option<Vec<DisasterRecoverGroupQuota>>,
 }
 
+/// 配额详情概览
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct AccountQuotaOverview {
@@ -32,6 +34,7 @@ pub struct AccountQuotaOverview {
     pub account_quota: Option<AccountQuota>,
 }
 
+/// 属性信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct Attribute {
@@ -39,13 +42,13 @@ pub struct Attribute {
     pub user_data: Option<String>,
 }
 
+/// 描述了实例CPU拓扑结构的相关信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CpuTopology {
     /// 决定启用的CPU物理核心数。
     pub core_count: Option<i64>,
-    /// 每核心线程数。该参数决定是否开启或关闭超线程。 1 表示关闭超线程 2 表示开启超线程
-    /// 不设置时，实例使用默认的超线程策略。开关超线程请参考文档：[开启与关闭超线程](https://cloud.tencent.com/document/product/213/103798)。
+    /// 每核心线程数。该参数决定是否开启或关闭超线程。 1 表示关闭超线程 2 表示开启超线程 不设置时，实例使用默认的超线程策略。开关超线程请参考文档：[开启与关闭超线程](https://cloud.tencent.com/document/product/213/103798)。
     pub thread_per_core: Option<i64>,
 }
 
@@ -55,8 +58,7 @@ pub struct CpuTopology {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct DeleteInstancesActionTimerRequest {
-    /// 定时任务ID列表，可以通过[ DescribeInstancesActionTimer
-    /// ](https://cloud.tencent.com/document/product/213/103950)接口查询。只能删除未执行的定时任务。
+    /// 定时任务ID列表，可以通过[ DescribeInstancesActionTimer ](https://cloud.tencent.com/document/product/213/103950)接口查询。只能删除未执行的定时任务。
     #[builder(into)]
     pub action_timer_ids: Vec<String>,
 }
@@ -67,16 +69,17 @@ pub struct DeleteInstancesActionTimerRequest {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeAccountQuotaRequest {
-    /// zone 按照【可用区】进行过滤。可用区形如：ap-guangzhou-6。 类型：String 必选：否 可选项：可用区列表 quota-type
-    /// 按照【配额类型】进行过滤。配额类型形如：PostPaidQuotaSet。 类型：String 必选：否 可选项： PostPaidQuotaSet: 后付费配额
-    /// PrePaidQuotaSet: 预付费配额 SpotPaidQuotaSet: 竞价配额 ImageQuotaSet: 镜像配额 DisasterRecoverGroupQuotaSet:
-    /// 置放群组配额
+    /// zone 按照【 可用区 】进行过滤。可用区形如：ap-guangzhou-6。 类型：String 必选：否 可选项： 可用区列表 quota-type 按照【 配额类型
+    /// 】进行过滤。配额类型形如：PostPaidQuotaSet。 类型：String 必选：否 可选项： PostPaidQuotaSet: 后付费配额 PrePaidQuotaSet:
+    /// 预付费配额 SpotPaidQuotaSet: 竞价配额 ImageQuotaSet: 镜像配额 DisasterRecoverGroupQuotaSet: 置放群组配额
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub filters: Option<Vec<Filter>>,
 }
 
-/// Predefined struct for user
+/// `DescribeAccountQuotaResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/213/55628>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeAccountQuotaResponse {
@@ -93,7 +96,9 @@ pub struct DescribeAccountQuotaResponse {
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeInstanceFamilyConfigsRequest {}
 
-/// Predefined struct for user
+/// `DescribeInstanceFamilyConfigsResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/213/15748>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeInstanceFamilyConfigsResponse {
@@ -107,17 +112,18 @@ pub struct DescribeInstanceFamilyConfigsResponse {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeInstanceTypeConfigsRequest {
-    /// zone 按照【可用区】进行过滤。可用区形如：ap-guangzhou-6。 类型：String 必选：否 可选项：可用区列表 instance-family
-    /// 按照【实例机型系列】进行过滤。实例机型系列形如：S1、I1、M1等。具体取值参见[实例类型](https://cloud.tencent.com/document/product/213/11518)描述。
-    /// 类型：String 必选：否 instance-type
-    /// 按照【实例类型】进行过滤。实例类型形如：S5.12XLARGE128、S5.12XLARGE96等。具体取值参见[实例规格](https://cloud.tencent.com/document/product/213/11518)描述。
-    /// 类型：String 必选：否 每次请求的`Filters`的上限为10，`Filter.Values`的上限为1。
+    /// zone 按照【 可用区 】进行过滤。可用区形如：ap-guangzhou-6。 类型：String 必选：否 可选项： 可用区列表 instance-family 按照【 实例机型系列
+    /// 】进行过滤。实例机型系列形如：S1、I1、M1等。具体取值参见[实例类型](https://cloud.tencent.com/document/product/213/11518)描述。 类型：String 必选：否 instance-type 按照【 实例类型
+    /// 】进行过滤。实例类型形如：S5.12XLARGE128、S5.12XLARGE96等。具体取值参见[实例规格](https://cloud.tencent.com/document/product/213/11518)描述。 类型：String 必选：否
+    /// 每次请求的`Filters`的上限为10，`Filter.Values`的上限为1。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub filters: Option<Vec<Filter>>,
 }
 
-/// Predefined struct for user
+/// `DescribeInstanceTypeConfigsResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/213/15749>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeInstanceTypeConfigsResponse {
@@ -131,13 +137,14 @@ pub struct DescribeInstanceTypeConfigsResponse {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeInstanceVncUrlRequest {
-    /// 一个操作的实例ID。可通过[ DescribeInstances ](https://cloud.tencent.com/document/api/213/15728)
-    /// 接口返回值中的`InstanceId`获取。
+    /// 一个操作的实例ID。可通过[ DescribeInstances ](https://cloud.tencent.com/document/api/213/15728) 接口返回值中的`InstanceId`获取。
     #[builder(into)]
     pub instance_id: String,
 }
 
-/// Predefined struct for user
+/// `DescribeInstanceVncUrlResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/213/18150>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeInstanceVncUrlResponse {
@@ -155,8 +162,7 @@ pub struct DescribeInstancesActionTimerRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub action_timer_ids: Option<Vec<String>>,
-    /// 按照一个或者多个实例ID查询。可通过 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728)
-    /// 接口返回值中的`InstanceId`获取。
+    /// 按照一个或者多个实例ID查询。可通过 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728) 接口返回值中的`InstanceId`获取。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub instance_ids: Option<Vec<String>>,
@@ -178,7 +184,9 @@ pub struct DescribeInstancesActionTimerRequest {
     pub status_list: Option<Vec<String>>,
 }
 
-/// Predefined struct for user
+/// `DescribeInstancesActionTimerResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/213/103950>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeInstancesActionTimerResponse {
@@ -195,13 +203,14 @@ pub struct DescribeInstancesAttributesRequest {
     /// 需要获取的实例属性。可选值： UserData: 实例自定义数据
     #[builder(into)]
     pub attributes: Vec<String>,
-    /// 实例ID列表。可通过 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728)
-    /// 接口返回值中的`InstanceId`获取。
+    /// 实例ID列表。可通过 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728) 接口返回值中的`InstanceId`获取。
     #[builder(into)]
     pub instance_ids: Vec<String>,
 }
 
-/// Predefined struct for user
+/// `DescribeInstancesAttributesResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/213/116941>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeInstancesAttributesResponse {
@@ -215,18 +224,19 @@ pub struct DescribeInstancesAttributesResponse {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeInstancesModificationRequest {
-    /// 一个或多个待查询的实例ID。可通过 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728)
-    /// 接口返回值中的`InstanceId`获取。每次请求批量实例的上限为20。
+    /// 一个或多个待查询的实例ID。可通过 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728) 接口返回值中的`InstanceId`获取。每次请求批量实例的上限为20。
     #[builder(into)]
     pub instance_ids: Vec<String>,
-    /// status 按照【配置规格状态】进行过滤。配置规格状态形如：SELL(表示实例可售卖)、UNAVAILABLE(表示实例不可用)。 类型：String 必选：否
+    /// status 按照【 配置规格状态 】进行过滤。配置规格状态形如：SELL(表示实例可售卖)、UNAVAILABLE(表示实例不可用)。 类型：String 必选：否
     /// 每次请求的`Filters`的上限为10，`Filter.Values`的上限为2。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub filters: Option<Vec<Filter>>,
 }
 
-/// Predefined struct for user
+/// `DescribeInstancesModificationResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/213/60294>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeInstancesModificationResponse {
@@ -250,7 +260,9 @@ pub struct DescribeInstancesOperationLimitRequest {
     pub operation: String,
 }
 
-/// Predefined struct for user
+/// `DescribeInstancesOperationLimitResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/213/34316>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeInstancesOperationLimitResponse {
@@ -264,31 +276,26 @@ pub struct DescribeInstancesOperationLimitResponse {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeInstancesRequest {
-    /// 按照一个或者多个实例ID查询。实例ID例如：`ins-xxxxxxxx`。（此参数的具体格式可参考API[简介](https://cloud.tencent.com/document/api/213/15688)的`ids.N`一节）。每次请求的实例的上限为100。参数不支持同时指定`InstanceIds`和`Filters`。
+    /// 按照一个或者多个实例ID查询。实例ID例如：&#96;ins-xxxxxxxx&#96;。（此参数的具体格式可参考API[简介](https://cloud.tencent.com/document/api/213/15688)的`ids.N`一节）。每次请求的实例的上限为100。参数不支持同时指定`InstanceIds`和`Filters`。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub instance_ids: Option<Vec<String>>,
-    /// zone 按照【可用区】进行过滤。可用区例如：ap-guangzhou-6。 类型：String 必选：否 可选项：可用区列表 project-id
-    /// 按照【项目ID】进行过滤，可通过调用[DescribeProjects](https://cloud.tencent.com/document/api/651/78725)查询已创建的项目列表或登录[控制台](https://console.cloud.tencent.com/cvm/index)进行查看；也可以调用[AddProject](https://cloud.tencent.com/document/api/651/81952)创建新的项目。项目ID例如：1002189。
-    /// 类型：Integer 必选：否 host-id 按照【[CDH](https://cloud.tencent.com/document/product/416)
-    /// ID】进行过滤。[CDH](https://cloud.tencent.com/document/product/416) ID例如：host-xxxxxxxx。 类型：String 必选：否
-    /// dedicated-cluster-id 按照【[CDC](https://cloud.tencent.com/document/product/1346)
-    /// ID】进行过滤。[CDC](https://cloud.tencent.com/document/product/1346) ID例如：cluster-xxxxxxx。 类型：String
-    /// 必选：否 vpc-id 按照【VPC ID】进行过滤。VPC ID例如：vpc-xxxxxxxx。 类型：String 必选：否 subnet-id
-    /// 按照【子网ID】进行过滤。子网ID例如：subnet-xxxxxxxx。 类型：String 必选：否 instance-id
-    /// 按照【实例ID】进行过滤。实例ID例如：ins-xxxxxxxx。 类型：String 必选：否 uuid
-    /// 按照【实例UUID】进行过滤。实例UUID例如：xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx。 类型：String 必选：否 security-group-id
-    /// 按照【安全组ID】进行过滤。安全组ID例如: sg-8jlk3f3r。 类型：String 必选：否 instance-name 按照【实例名称】进行过滤。 类型：String 必选：否
-    /// instance-charge-type 按照【实例计费模式】进行过滤。(PREPAID：表示预付费，即包年包月 | POSTPAID_BY_HOUR：表示后付费，即按量计费 |
-    /// CDHPAID：表示[CDH](https://cloud.tencent.com/document/product/416)付费，即只对[CDH](https://cloud.tencent.com/document/product/416)计费，不对[CDH](https://cloud.tencent.com/document/product/416)上的实例计费。)
-    /// 类型：String 必选：否 instance-state
-    /// 按照【实例状态】进行过滤。状态类型详见[实例状态表](https://cloud.tencent.com/document/api/213/15753#InstanceStatus)
-    /// 类型：String 必选：否 private-ip-address 按照【实例主网卡的内网IP】进行过滤。 类型：String 必选：否 public-ip-address
-    /// 按照【实例主网卡的公网IP】进行过滤，包含实例创建时自动分配的IP和实例创建后手动绑定的弹性IP。 类型：String 必选：否 ipv6-address 按照【实例的IPv6地址】进行过滤。
-    /// 类型：String 必选：否 tag-key 按照【标签键】进行过滤。 类型：String 必选：否 tag-value 按照【标签值】进行过滤。 类型：String 必选：否
-    /// tag:tag-key 按照【标签键值对】进行过滤。tag-key使用具体的标签键进行替换。使用请参考示例2。 类型：String 必选：否 creation-start-time
-    /// 按照【创建实例请求的起始时间】进行过滤。例如：2023-06-01 00:00:00。 类型：String 必选：否 creation-end-time
-    /// 按照【创建实例请求的截止时间】进行过滤。例如：2023-06-01 00:00:00。 类型：String 必选：否
+    /// zone 按照【 可用区 】进行过滤。可用区例如：ap-guangzhou-6。 类型：String 必选：否 可选项： 可用区列表 project-id 按照【 项目ID
+    /// 】进行过滤，可通过调用[DescribeProjects](https://cloud.tencent.com/document/api/651/78725)查询已创建的项目列表或登录[控制台](https://console.cloud.tencent.com/cvm/index)进行查看；也可以调用[AddProject](https://cloud.tencent.com/document/api/651/81952)创建新的项目。项目ID例如：1002189。 类型：Integer 必选：否 host-id 按照【
+    /// [CDH](https://cloud.tencent.com/document/product/416) ID 】进行过滤。[CDH](https://cloud.tencent.com/document/product/416) ID例如：host-xxxxxxxx。 类型：String 必选：否 dedicated-cluster-id 按照【 [CDC](https://cloud.tencent.com/document/product/1346) ID 】进行过滤。[CDC](https://cloud.tencent.com/document/product/1346)
+    /// ID例如：cluster-xxxxxxx。 类型：String 必选：否 vpc-id 按照【 VPC ID 】进行过滤。VPC ID例如：vpc-xxxxxxxx。 类型：String
+    /// 必选：否 subnet-id 按照【 子网ID 】进行过滤。子网ID例如：subnet-xxxxxxxx。 类型：String 必选：否 instance-id 按照【 实例ID
+    /// 】进行过滤。实例ID例如：ins-xxxxxxxx。 类型：String 必选：否 uuid 按照【 实例UUID
+    /// 】进行过滤。实例UUID例如：xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx。 类型：String 必选：否 security-group-id 按照【 安全组ID
+    /// 】进行过滤。安全组ID例如: sg-8jlk3f3r。 类型：String 必选：否 instance-name 按照【 实例名称 】进行过滤。 类型：String 必选：否
+    /// instance-charge-type 按照【 实例计费模式 】进行过滤。(PREPAID：表示预付费，即包年包月 | POSTPAID_BY_HOUR：表示后付费，即按量计费 |
+    /// CDHPAID：表示[CDH](https://cloud.tencent.com/document/product/416)付费，即只对[CDH](https://cloud.tencent.com/document/product/416)计费，不对[CDH](https://cloud.tencent.com/document/product/416)上的实例计费。) 类型：String 必选：否 instance-state 按照【 实例状态 】进行过滤。状态类型详见[实例状态表](https://cloud.tencent.com/document/api/213/15753#InstanceStatus)
+    /// 类型：String 必选：否 private-ip-address 按照【 实例主网卡的内网IP 】进行过滤。 类型：String 必选：否 public-ip-address 按照【
+    /// 实例主网卡的公网IP 】进行过滤，包含实例创建时自动分配的IP和实例创建后手动绑定的弹性IP。 类型：String 必选：否 ipv6-address 按照【 实例的IPv6地址 】进行过滤。
+    /// 类型：String 必选：否 tag-key 按照【 标签键 】进行过滤。 类型：String 必选：否 tag-value 按照【 标签值 】进行过滤。 类型：String 必选：否
+    /// tag:tag-key 按照【 标签键值对 】进行过滤。tag-key使用具体的标签键进行替换。使用请参考示例2。 类型：String 必选：否 creation-start-time 按照【
+    /// 创建实例请求的起始时间 】进行过滤。例如：2023-06-01 00:00:00。 类型：String 必选：否 creation-end-time 按照【 创建实例请求的截止时间
+    /// 】进行过滤。例如：2023-06-01 00:00:00。 类型：String 必选：否
     /// 每次请求的`Filters`的上限为10，`Filter.Values`的上限为5。参数不支持同时指定`InstanceIds`和`Filters`。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
@@ -297,14 +304,15 @@ pub struct DescribeInstancesRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub offset: Option<i64>,
-    /// 返回数量，默认为20，最大值为100。关于`Limit`的更进一步介绍请参考 API
-    /// [简介](https://cloud.tencent.com/document/api/213/15688)中的相关小节。
+    /// 返回数量，默认为20，最大值为100。关于`Limit`的更进一步介绍请参考 API [简介](https://cloud.tencent.com/document/api/213/15688)中的相关小节。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub limit: Option<i64>,
 }
 
-/// Predefined struct for user
+/// `DescribeInstancesResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/213/15728>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeInstancesResponse {
@@ -320,7 +328,7 @@ pub struct DescribeInstancesResponse {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeInstancesStatusRequest {
-    /// 按照一个或者多个实例ID查询。实例ID形如：`ins-dyzp06q6`。此参数的具体格式可参考API[简介](https://cloud.tencent.com/document/api/213/15688)的`ids.N`一节）。每次请求的实例的上限为100。
+    /// 按照一个或者多个实例ID查询。实例ID形如：&#96;ins-dyzp06q6&#96;。此参数的具体格式可参考API[简介](https://cloud.tencent.com/document/api/213/15688)的`ids.N`一节）。每次请求的实例的上限为100。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub instance_ids: Option<Vec<String>>,
@@ -328,14 +336,15 @@ pub struct DescribeInstancesStatusRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub offset: Option<i64>,
-    /// 返回数量，默认为20，最大值为100。关于`Limit`的更进一步介绍请参考 API
-    /// [简介](https://cloud.tencent.com/document/api/213/15688)中的相关小节。
+    /// 返回数量，默认为20，最大值为100。关于`Limit`的更进一步介绍请参考 API [简介](https://cloud.tencent.com/document/api/213/15688)中的相关小节。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub limit: Option<i64>,
 }
 
-/// Predefined struct for user
+/// `DescribeInstancesStatusResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/213/15738>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeInstancesStatusResponse {
@@ -356,7 +365,9 @@ pub struct DescribeResourcePoolPackInstancesRequest {
     pub dedicated_resource_pack_ids: Vec<String>,
 }
 
-/// Predefined struct for user
+/// `DescribeResourcePoolPackInstancesResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/213/129954>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeResourcePoolPackInstancesResponse {
@@ -370,14 +381,16 @@ pub struct DescribeResourcePoolPackInstancesResponse {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeResourcePoolPackTypeConfigsRequest {
-    /// zone 按照【可用区】进行过滤。形如：ap-guangzhou-6。 类型：String 必选：是 可选项：可用区列表 instance-family 按照【实例族】进行过滤。形如：SA9。
-    /// 类型：String 必选：否 instance-type 按照【实例规格】进行过滤。形如：SA9.96XLARGE1152。 类型：String 必选：否
+    /// zone 按照【 可用区 】进行过滤。形如：ap-guangzhou-6。 类型：String 必选：是 可选项： 可用区列表 instance-family 按照【 实例族
+    /// 】进行过滤。形如：SA9。 类型：String 必选：否 instance-type 按照【 实例规格 】进行过滤。形如：SA9.96XLARGE1152。 类型：String 必选：否
     /// 每次请求的`Filters`的上限为10。
     #[builder(into)]
     pub filters: Vec<Filter>,
 }
 
-/// Predefined struct for user
+/// `DescribeResourcePoolPackTypeConfigsResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/213/129953>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeResourcePoolPackTypeConfigsResponse {
@@ -399,17 +412,19 @@ pub struct DescribeResourcePoolPacksRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub next_token: Option<String>,
-    /// dedicated-resource-pack-id 按照【实例资源池ID】进行过滤。形如：rpp-rn99mzt2。 类型：String 必选：否 zone
-    /// 按照【可用区】进行过滤。形如：ap-guangzhou-6。 类型：String 必选：否 可选项：可用区列表 instance-family 按照【实例类型】进行过滤。形如：SA9。
-    /// 类型：String 必选：否 instance-type 按照【实例规格】进行过滤。形如：SA9.96XLARGE1152。 类型：String 必选：否 status
-    /// 按照【实例资源池状态】进行过滤。 类型：String 必选：否 可选项：CREATING (创建中) | ACTIVE (运行中) | RETIRED (已过期)
+    /// dedicated-resource-pack-id 按照【 实例资源池ID 】进行过滤。形如：rpp-rn99mzt2。 类型：String 必选：否 zone 按照【 可用区
+    /// 】进行过滤。形如：ap-guangzhou-6。 类型：String 必选：否 可选项： 可用区列表 instance-family 按照【 实例类型 】进行过滤。形如：SA9。
+    /// 类型：String 必选：否 instance-type 按照【 实例规格 】进行过滤。形如：SA9.96XLARGE1152。 类型：String 必选：否 status 按照【
+    /// 实例资源池状态 】进行过滤。 类型：String 必选：否 可选项：CREATING (创建中) | ACTIVE (运行中) | RETIRED (已过期)
     /// 每次请求的`Filters`的上限为10。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub filters: Option<Vec<Filter>>,
 }
 
-/// Predefined struct for user
+/// `DescribeResourcePoolPacksResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/213/129952>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeResourcePoolPacksResponse {
@@ -425,21 +440,21 @@ pub struct DescribeResourcePoolPacksResponse {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeZoneInstanceConfigInfosRequest {
-    /// zone 按照【可用区】进行过滤。可用区形如：ap-guangzhou-6。 类型：String 必选：否 可选项：可用区列表 instance-family
-    /// 按照【实例机型系列】进行过滤。实例机型系列形如：S1、I1、M1等。具体取值参见[实例类型](https://cloud.tencent.com/document/product/213/11518)描述。
-    /// 类型：String 必选：否 instance-type 按照【实例机型】进行过滤。不同实例机型指定了不同的资源规格，具体取值可通过调用接口
-    /// [DescribeInstanceTypeConfigs](https://cloud.tencent.com/document/product/213/15749)
-    /// 来获得最新的规格表或参见[实例类型](https://cloud.tencent.com/document/product/213/11518)描述。若不指定该参数，则默认查询筛选条件下所有机型。
-    /// 类型：String 必选：否 instance-charge-type按照【实例计费模式】进行过滤。 – PREPAID：预付费，即包年包月 –
-    /// POSTPAID_BY_HOUR：后付费，即按量计费 – CDHPAID：独享子机 – SPOTPAID：竞价付费 – CDCPAID：专用集群付费 类型：String 必选：否
-    /// sort-keys 按关键字进行排序,格式为排序字段加排序方式，中间用冒号分隔。 例如： 按cpu数逆序排序 "cpu:desc", 按mem大小顺序排序 "mem:asc"
-    /// 类型：String 必选：否 每次请求的Filters的上限为10，Filter.Values的上限为100。
+    /// zone 按照【 可用区 】进行过滤。可用区形如：ap-guangzhou-6。 类型：String 必选：否 可选项： 可用区列表 instance-family 按照【 实例机型系列
+    /// 】进行过滤。实例机型系列形如：S1、I1、M1等。具体取值参见[实例类型](https://cloud.tencent.com/document/product/213/11518)描述。 类型：String 必选：否 instance-type 按照【 实例机型
+    /// 】进行过滤。不同实例机型指定了不同的资源规格，具体取值可通过调用接口 [DescribeInstanceTypeConfigs](https://cloud.tencent.com/document/product/213/15749) 来获得最新的规格表或参见[实例类型](https://cloud.tencent.com/document/product/213/11518)描述。若不指定该参数，则默认查询筛选条件下所有机型。 类型：String 必选：否
+    /// instance-charge-type 按照【 实例计费模式 】进行过滤。 – PREPAID：预付费，即包年包月 – POSTPAID_BY_HOUR：后付费，即按量计费 –
+    /// CDHPAID：独享子机 – SPOTPAID：竞价付费 – CDCPAID：专用集群付费 类型：String 必选：否 sort-keys
+    /// 按关键字进行排序,格式为排序字段加排序方式，中间用冒号分隔。 例如： 按cpu数逆序排序 "cpu:desc", 按mem大小顺序排序 "mem:asc" 类型：String 必选：否
+    /// 每次请求的 Filters 的上限为10， Filter.Values 的上限为100。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub filters: Option<Vec<Filter>>,
 }
 
-/// Predefined struct for user
+/// `DescribeZoneInstanceConfigInfosResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/213/17378>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeZoneInstanceConfigInfosResponse {
@@ -447,6 +462,7 @@ pub struct DescribeZoneInstanceConfigInfosResponse {
     pub instance_type_quota_set: Option<Vec<InstanceTypeQuotaItem>>,
 }
 
+/// 置放群组配置数据
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DisasterRecoverGroupQuota {
@@ -468,13 +484,13 @@ pub struct DisasterRecoverGroupQuota {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct EnterRescueModeRequest {
-    /// 需要进入救援模式的实例ID。可通过 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728)
-    /// 接口返回值中的`InstanceId`获取。
+    /// 需要进入救援模式的实例ID。可通过 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728) 接口返回值中的`InstanceId`获取。
     #[builder(into)]
     pub instance_id: String,
-    /// 救援模式下系统密码。不同操作系统类型密码复杂度限制不一样，具体如下： Linux实例密码必须8到30位，至少包括两项[a-z]，[A-Z]、[0-9] 和 [( ) \` ~ ! @ # $
-    /// % ^ & – = | { } [ ] : ; ' , . ? / ]中的特殊符号。 Windows实例密码必须12到30位，至少包括三项[a-z]，[A-Z]，[0-9] 和 [( ) \`
-    /// ~ ! @ # $ % ^ & – = | { } [ ] : ; ' , . ? /]中的特殊符号。
+    /// 救援模式下系统密码。不同操作系统类型密码复杂度限制不一样，具体如下： Linux实例密码必须8到30位，至少包括两项\[a-z\]，\[A-Z\]、\[0-9\] 和 \[( ) \&#96;
+    /// ~ ! @ # $ % ^ & – = | { } \[ \] : ; ' , . ? / \]中的特殊符号。
+    /// Windows实例密码必须12到30位，至少包括三项\[a-z\]，\[A-Z\]，\[0-9\] 和 \[( ) \&#96; ~ ! @ # $ % ^ & – = | { } \[ \]
+    /// : ; ' , . ? /\]中的特殊符号。
     #[builder(into)]
     pub password: String,
     /// 救援模式下系统用户名
@@ -493,12 +509,12 @@ pub struct EnterRescueModeRequest {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct ExitRescueModeRequest {
-    /// 退出救援模式的实例id。可通过 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728)
-    /// 接口返回值中的`InstanceId`获取。
+    /// 退出救援模式的实例id。可通过 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728) 接口返回值中的`InstanceId`获取。
     #[builder(into)]
     pub instance_id: String,
 }
 
+/// 实例GPU信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct GPUInfo {
@@ -510,6 +526,7 @@ pub struct GPUInfo {
     pub gpu_type: Option<String>,
 }
 
+/// 镜像配额
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ImageQuota {
@@ -525,8 +542,7 @@ pub struct ImageQuota {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct ImportInstancesActionTimerRequest {
-    /// 实例id列表，可通过 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728)
-    /// 接口返回值中的`InstanceId`获取。
+    /// 实例id列表，可通过 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728) 接口返回值中的`InstanceId`获取。
     #[builder(into)]
     pub instance_ids: Vec<String>,
     /// 定时器任务信息，目前仅支持定时销毁。
@@ -534,7 +550,9 @@ pub struct ImportInstancesActionTimerRequest {
     pub action_timer: ActionTimer,
 }
 
-/// Predefined struct for user
+/// `ImportInstancesActionTimerResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/213/103949>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ImportInstancesActionTimerResponse {
@@ -562,7 +580,9 @@ pub struct InquirePricePurchaseResourcePoolPacksRequest {
     pub period: i64,
 }
 
-/// Predefined struct for user
+/// `InquirePricePurchaseResourcePoolPacksResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/213/129951>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct InquirePricePurchaseResourcePoolPacksResponse {
@@ -576,15 +596,13 @@ pub struct InquirePricePurchaseResourcePoolPacksResponse {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct InquiryPriceModifyInstancesChargeTypeRequest {
-    /// 一个或多个待操作的实例ID。可通过 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728)
-    /// 接口返回值中的`InstanceId`获取。每次请求批量实例的上限为100。
+    /// 一个或多个待操作的实例ID。可通过 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728) 接口返回值中的`InstanceId`获取。每次请求批量实例的上限为100。
     #[builder(into)]
     pub instance_ids: Vec<String>,
-    /// 修改后的实例[计费类型](https://cloud.tencent.com/document/product/213/2180)。 PREPAID：预付费，即包年包月。
-    /// POSTPAID_BY_HOUR：后付费，即按量付费。
+    /// 修改后的实例[计费类型](https://cloud.tencent.com/document/product/213/2180)。 PREPAID：预付费，即包年包月。 POSTPAID_BY_HOUR：后付费，即按量付费。
     #[builder(into)]
     pub instance_charge_type: String,
-    /// 预付费模式，即包年包月相关参数设置。通过该参数可以指定包年包月实例的购买时长、是否设置自动续费等属性。若指定修改后实例的付费模式为预付费则该参数必传。
+    /// 预付费模式，即包年包月相关参数设置。通过该参数可以指定包年包月实例的购买时长、是否设置自动续费等属性。 若指定修改后实例的付费模式为预付费则该参数必传。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub instance_charge_prepaid: Option<InstanceChargePrepaid>,
@@ -594,7 +612,9 @@ pub struct InquiryPriceModifyInstancesChargeTypeRequest {
     pub modify_portable_data_disk: Option<bool>,
 }
 
-/// Predefined struct for user
+/// `InquiryPriceModifyInstancesChargeTypeResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/213/17965>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct InquiryPriceModifyInstancesChargeTypeResponse {
@@ -608,8 +628,7 @@ pub struct InquiryPriceModifyInstancesChargeTypeResponse {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct InquiryPriceRenewInstancesRequest {
-    /// 一个或多个待操作的实例ID。可通过 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728)
-    /// 接口返回值中的`InstanceId`获取。每次请求批量实例的上限为100。
+    /// 一个或多个待操作的实例ID。可通过 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728) 接口返回值中的`InstanceId`获取。每次请求批量实例的上限为100。
     #[builder(into)]
     pub instance_ids: Vec<String>,
     /// 预付费模式，即包年包月相关参数设置。通过该参数可以指定包年包月实例的续费时长、是否设置自动续费等属性。
@@ -625,7 +644,9 @@ pub struct InquiryPriceRenewInstancesRequest {
     pub renew_portable_data_disk: Option<bool>,
 }
 
-/// Predefined struct for user
+/// `InquiryPriceRenewInstancesResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/213/15725>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct InquiryPriceRenewInstancesResponse {
@@ -639,13 +660,11 @@ pub struct InquiryPriceRenewInstancesResponse {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct InquiryPriceResetInstanceRequest {
-    /// 实例ID。可通过 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728)
-    /// API返回值中的`InstanceId`获取。
+    /// 实例ID。可通过 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728) API返回值中的`InstanceId`获取。
     #[builder(into)]
     pub instance_id: String,
-    /// 指定有效的[镜像](/document/product/213/4940)ID，格式形如`img-xxx`。镜像类型分为四种： 公共镜像 自定义镜像 共享镜像 服务市场镜像
-    /// 可通过以下方式获取可用的镜像ID：
-    /// `公共镜像`、`自定义镜像`、`共享镜像`的镜像ID可通过登录[控制台](https://console.cloud.tencent.com/cvm/image?rid=1&imageType=PUBLIC_IMAGE)查询；`服务镜像市场`的镜像ID可通过[云市场](https://market.cloud.tencent.com/list)查询。
+    /// 指定有效的[镜像](/document/product/213/4940)ID，格式形如&#96;img-xxx&#96;。镜像类型分为四种： 公共镜像 自定义镜像 共享镜像 服务市场镜像 可通过以下方式获取可用的镜像ID：
+    /// &#96;公共镜像&#96;、&#96;自定义镜像&#96;、&#96;共享镜像&#96;的镜像ID可通过登录[控制台](https://console.cloud.tencent.com/cvm/image?rid=1&imageType=PUBLIC_IMAGE)查询；&#96;服务镜像市场&#96;的镜像ID可通过[云市场](https://market.cloud.tencent.com/list)查询。
     /// 通过调用接口 [DescribeImages](https://cloud.tencent.com/document/api/213/15715) ，取返回信息中的`ImageId`字段。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
@@ -662,14 +681,15 @@ pub struct InquiryPriceResetInstanceRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub enhanced_service: Option<EnhancedService>,
-    /// 提供给实例使用的用户数据，需要以 base64 方式编码，支持的最大数据大小为
-    /// 16KB。关于获取此参数的详细介绍，请参阅[Windows](https://cloud.tencent.com/document/product/213/17526)和[Linux](https://cloud.tencent.com/document/product/213/17525)启动时运行命令。
+    /// 提供给实例使用的用户数据，需要以 base64 方式编码，支持的最大数据大小为 16KB。关于获取此参数的详细介绍，请参阅[Windows](https://cloud.tencent.com/document/product/213/17526)和[Linux](https://cloud.tencent.com/document/product/213/17525)启动时运行命令。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub user_data: Option<String>,
 }
 
-/// Predefined struct for user
+/// `InquiryPriceResetInstanceResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/213/15747>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct InquiryPriceResetInstanceResponse {
@@ -683,8 +703,7 @@ pub struct InquiryPriceResetInstanceResponse {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct InquiryPriceResetInstancesTypeRequest {
-    /// 一个或多个待操作的实例ID。可通过 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728)
-    /// 接口返回值中的`InstanceId`获取。本接口每次请求批量实例的上限为1。
+    /// 一个或多个待操作的实例ID。可通过 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728) 接口返回值中的`InstanceId`获取。本接口每次请求批量实例的上限为1。
     #[builder(into)]
     pub instance_ids: Vec<String>,
     /// 实例机型。不同实例机型指定了不同的资源规格，具体取值可参见附表[实例资源规格](https://cloud.tencent.com/document/product/213/11518)对照表，也可以调用查询[实例资源规格列表](https://cloud.tencent.com/document/product/213/15749)接口获得最新的规格表。
@@ -692,7 +711,9 @@ pub struct InquiryPriceResetInstancesTypeRequest {
     pub instance_type: String,
 }
 
-/// Predefined struct for user
+/// `InquiryPriceResetInstancesTypeResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/213/15733>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct InquiryPriceResetInstancesTypeResponse {
@@ -706,12 +727,10 @@ pub struct InquiryPriceResetInstancesTypeResponse {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct InquiryPriceResizeInstanceDisksRequest {
-    /// 待操作的实例ID。可通过[ DescribeInstances
-    /// ](https://cloud.tencent.com/document/api/213/15728)接口返回值中的`InstanceId`获取。
+    /// 待操作的实例ID。可通过[ DescribeInstances ](https://cloud.tencent.com/document/api/213/15728)接口返回值中的`InstanceId`获取。
     #[builder(into)]
     pub instance_id: String,
-    /// 待扩容的数据盘配置信息。只支持扩容非弹性数据盘[ DescribeDisks
-    /// ](https://cloud.tencent.com/document/api/362/16315)接口返回值中的`Portable`为`false`表示非弹性）。数据盘容量单位：GB。最小扩容步长：10G。关于数据盘类型的选择请参考硬盘产品简介。可选数据盘类型受到实例类型`InstanceType`限制。另外允许扩容的最大容量也因数据盘类型的不同而有所差异。
+    /// 待扩容的数据盘配置信息。只支持扩容非弹性数据盘[ DescribeDisks ](https://cloud.tencent.com/document/api/362/16315)接口返回值中的`Portable`为`false`表示非弹性）。数据盘容量单位：GB。最小扩容步长：10G。关于数据盘类型的选择请参考硬盘产品简介。可选数据盘类型受到实例类型`InstanceType`限制。另外允许扩容的最大容量也因数据盘类型的不同而有所差异。
     /// 您必须指定参数DataDisks与SystemDisk的其中一个，但不能同时指定。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
@@ -731,7 +750,9 @@ pub struct InquiryPriceResizeInstanceDisksRequest {
     pub resize_online: Option<bool>,
 }
 
-/// Predefined struct for user
+/// `InquiryPriceResizeInstanceDisksResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/213/15751>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct InquiryPriceResizeInstanceDisksResponse {
@@ -749,12 +770,12 @@ pub struct InquiryPriceRunInstancesRequest {
     /// 注：如果您不指定LaunchTemplate参数，则Placement为必选参数。若同时传递Placement和LaunchTemplate，则默认覆盖LaunchTemplate中对应的Placement的值。
     #[builder(into)]
     pub placement: Placement,
-    /// 指定有效的镜像ID，格式形如img-xxx。镜像类型分为四种： 公共镜像 自定义镜像 共享镜像 服务市场镜像 可通过以下方式获取可用的镜像ID：
-    /// 公共镜像、自定义镜像、共享镜像的镜像ID可通过登录控制台查询；服务镜像市场的镜像ID可通过云市场查询。 通过调用接口 DescribeImages ，取返回信息中的ImageId字段。
+    /// 指定有效的 镜像 ID，格式形如 img-xxx 。镜像类型分为四种： 公共镜像 自定义镜像 共享镜像 服务市场镜像 可通过以下方式获取可用的镜像ID： 公共镜像 、 自定义镜像 、 共享镜像
+    /// 的镜像ID可通过登录 控制台 查询； 服务镜像市场 的镜像ID可通过 云市场 查询。 通过调用接口 DescribeImages ，取返回信息中的 ImageId 字段。
     /// 注：如果您不指定LaunchTemplate参数，则ImageId为必选参数。若同时传递ImageId和LaunchTemplate，则默认覆盖LaunchTemplate中对应的ImageId的值。
     #[builder(into)]
     pub image_id: String,
-    /// 实例计费类型。 PREPAID：预付费，即包年包月 POSTPAID_BY_HOUR：按小时后付费 SPOTPAID：竞价付费 默认值：POSTPAID_BY_HOUR。
+    /// 实例 计费类型 。 PREPAID：预付费，即包年包月 POSTPAID_BY_HOUR：按小时后付费 SPOTPAID：竞价付费 默认值：POSTPAID_BY_HOUR。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub instance_charge_type: Option<String>,
@@ -762,8 +783,8 @@ pub struct InquiryPriceRunInstancesRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub instance_charge_prepaid: Option<InstanceChargePrepaid>,
-    /// 实例机型。不同实例机型指定了不同的资源规格。
-    /// 对于付费模式为PREPAID或POSTPAID_BY_HOUR的实例创建，具体取值可通过调用接口DescribeInstanceTypeConfigs来获得最新的规格表或参见实例规格描述。若不指定该参数，则系统将根据当前地域的资源售卖情况动态指定默认机型。
+    /// 实例机型。不同实例机型指定了不同的资源规格。 对于付费模式为PREPAID或POSTPAID_BY_HOUR的实例创建，具体取值可通过调用接口
+    /// DescribeInstanceTypeConfigs 来获得最新的规格表或参见 实例规格 描述。若不指定该参数，则系统将根据当前地域的资源售卖情况动态指定默认机型。
     /// 对于付费模式为CDHPAID的实例创建，该参数以"CDH_"为前缀，根据CPU和内存配置生成，具体形式为：CDH_XCXG，例如对于创建CPU为1核，内存为1G大小的专用宿主机的实例，该参数应该为CDH_1C1G。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
@@ -784,14 +805,14 @@ pub struct InquiryPriceRunInstancesRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub internet_accessible: Option<InternetAccessible>,
-    /// 购买实例数量。取值范围：[1，100]。默认取值：1。指定购买实例的数量不能超过用户所能购买的剩余配额数量，具体配额相关限制详见CVM实例购买限制。
+    /// 购买实例数量。取值范围：\[1，100\]。默认取值：1。指定购买实例的数量不能超过用户所能购买的剩余配额数量，具体配额相关限制详见 CVM实例购买限制 。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub instance_count: Option<i64>,
-    /// 实例显示名称。 不指定实例显示名称则默认显示‘未命名’。 购买多台实例，如果指定模式串{R:x}，表示生成数字[x,
-    /// x+n-1]，其中n表示购买实例的数量，例如server_{R:3}，购买1台时，实例显示名称为server_3；购买2台时，实例显示名称分别为server_3，server_4。支持指定多个模式串{R:x}。
-    /// 购买多台实例，如果不指定模式串，则在实例显示名称添加后缀1、2...n，其中n表示购买实例的数量，例如server_，购买2台时，实例显示名称分别为server_1，server_2。
-    /// 最多支持128个字符（包含模式串）。
+    /// 实例显示名称。 不指定实例显示名称则默认显示‘未命名’。 购买多台实例，如果指定模式串 {R:x} ，表示生成数字 \[x, x+n-1\] ，其中 n 表示购买实例的数量，例如
+    /// server_{R:3} ，购买1台时，实例显示名称为 server_3 ；购买2台时，实例显示名称分别为 server_3 ， server_4 。支持指定多个模式串 {R:x} 。
+    /// 购买多台实例，如果不指定模式串，则在实例显示名称添加后缀 1、2...n ，其中 n 表示购买实例的数量，例如 server_ ，购买2台时，实例显示名称分别为 server_1 ，
+    /// server_2 。 最多支持128个字符（包含模式串）。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub instance_name: Option<String>,
@@ -812,9 +833,9 @@ pub struct InquiryPriceRunInstancesRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub client_token: Option<String>,
-    /// 云服务器的主机名。 点号（.）和短横线（-）不能作为 HostName 的首尾字符，不能连续使用。 Windows 实例：主机名字符长度为[2,
-    /// 15]，允许字母（不限制大小写）、数字和短横线（-）组成，不支持点号（.），不能全是数字。 其他类型（Linux 等）实例：主机名字符长度为[2,
-    /// 30]，允许支持多个点号，点之间为一段，每段允许字母（不限制大小写）、数字和短横线（-）组成。
+    /// 云服务器的主机名。 点号（.）和短横线（-）不能作为 HostName 的首尾字符，不能连续使用。 Windows 实例：主机名字符长度为\[2,
+    /// 15\]，允许字母（不限制大小写）、数字和短横线（-）组成，不支持点号（.），不能全是数字。 其他类型（Linux 等）实例：主机名字符长度为\[2,
+    /// 30\]，允许支持多个点号，点之间为一段，每段允许字母（不限制大小写）、数字和短横线（-）组成。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub host_name: Option<String>,
@@ -826,7 +847,7 @@ pub struct InquiryPriceRunInstancesRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub instance_market_options: Option<InstanceMarketOptionsRequest>,
-    /// 自定义metadata，支持创建 CVM 时添加自定义元数据键值对。 注：内测中。
+    /// 自定义metadata，支持创建 CVM 时添加自定义元数据键值对。 注：内测中 。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub metadata: Option<Metadata>,
@@ -842,13 +863,15 @@ pub struct InquiryPriceRunInstancesRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub launch_template: Option<LaunchTemplate>,
-    /// 多网卡参数信息。 此功能仅部分地区灰度开放，如需使用请提交工单咨询
+    /// 多网卡参数信息。 此功能仅部分地区灰度开放，如需使用 请提交工单咨询
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub network_interfaces: Option<Vec<NetworkInterfaces>>,
 }
 
-/// Predefined struct for user
+/// `InquiryPriceRunInstancesResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/213/15726>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct InquiryPriceRunInstancesResponse {
@@ -862,13 +885,14 @@ pub struct InquiryPriceRunInstancesResponse {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct InquiryPriceTerminateInstancesRequest {
-    /// 一个或多个待操作的实例ID。可通过 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728)
-    /// 接口返回值中的`InstanceId`获取。每次请求批量实例的上限为100。
+    /// 一个或多个待操作的实例ID。可通过 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728) 接口返回值中的`InstanceId`获取。每次请求批量实例的上限为100。
     #[builder(into)]
     pub instance_ids: Vec<String>,
 }
 
-/// Predefined struct for user
+/// `InquiryPriceTerminateInstancesResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/213/58193>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct InquiryPriceTerminateInstancesResponse {
@@ -876,46 +900,47 @@ pub struct InquiryPriceTerminateInstancesResponse {
     pub instance_refunds_set: Option<Vec<InstanceRefund>>,
 }
 
+/// 描述实例的信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct Instance {
     /// 实例所在的位置。
     pub placement: Option<Placement>,
-    /// 实例ID。
+    /// 实例 ID 。
     pub instance_id: Option<String>,
     /// 实例机型。
     pub instance_type: Option<String>,
     /// 实例的CPU核数，单位：核。
     pub cpu: Option<i64>,
-    /// 实例内存容量，单位：GiB。
+    /// 实例内存容量，单位： GiB 。
     pub memory: Option<i64>,
     /// 实例业务状态。取值范围： NORMAL：表示正常状态的实例 EXPIRED：表示过期的实例 PROTECTIVELY_ISOLATED：表示被安全隔离的实例。
     pub restrict_state: Option<String>,
     /// 实例名称。
     pub instance_name: Option<String>,
-    /// 实例计费类型。取值范围： PREPAID：预付费，即包年包月 POSTPAID_BY_HOUR：按小时后付费 CDHPAID：独享子机（基于专用宿主机创建，宿主机部分的资源不收费）
+    /// 实例 计费类型 。取值范围： PREPAID：预付费，即包年包月 POSTPAID_BY_HOUR：按小时后付费 CDHPAID：独享子机（基于专用宿主机创建，宿主机部分的资源不收费）
     /// SPOTPAID：竞价付费 CDCPAID：专用集群付费
     pub instance_charge_type: Option<String>,
     /// 实例系统盘信息。
     pub system_disk: Option<SystemDisk>,
     /// 实例数据盘信息。
     pub data_disks: Option<Vec<DataDisk>>,
-    /// 实例主网卡的内网IP列表。
+    /// 实例主网卡的内网 IP 列表。
     pub private_ip_addresses: Option<Vec<String>>,
-    /// 实例主网卡的公网IP列表。
+    /// 实例主网卡的公网 IP 列表。
     pub public_ip_addresses: Option<Vec<String>>,
     /// 实例带宽信息。
     pub internet_accessible: Option<InternetAccessible>,
     /// 实例所属虚拟私有网络信息。
     pub virtual_private_cloud: Option<VirtualPrivateCloud>,
-    /// 生产实例所使用的镜像ID。
+    /// 生产实例所使用的镜像 ID 。
     pub image_id: Option<String>,
-    /// 自动续费标识。取值范围： NOTIFY_AND_MANUAL_RENEW：表示通知即将过期，但不自动续费 NOTIFY_AND_AUTO_RENEW：表示通知即将过期，而且自动续费
-    /// DISABLE_NOTIFY_AND_MANUAL_RENEW：表示不通知即将过期，也不自动续费。 注意：后付费模式本项为null
+    /// 自动续费标识。取值范围： NOTIFY_AND_MANUAL_RENEW ：表示通知即将过期，但不自动续费 NOTIFY_AND_AUTO_RENEW ：表示通知即将过期，而且自动续费
+    /// DISABLE_NOTIFY_AND_MANUAL_RENEW ：表示不通知即将过期，也不自动续费。 注意：后付费模式本项为null
     pub renew_flag: Option<String>,
-    /// 创建时间。按照ISO8601标准表示，并且使用UTC时间。格式为：YYYY-MM-DDThh:mm:ssZ。
+    /// 创建时间。按照 ISO8601 标准表示，并且使用 UTC 时间。格式为： YYYY-MM-DDThh:mm:ssZ 。
     pub created_time: Option<String>,
-    /// 到期时间。按照ISO8601标准表示，并且使用UTC时间。格式为：YYYY-MM-DDThh:mm:ssZ。注意：后付费模式本项为null
+    /// 到期时间。按照 ISO8601 标准表示，并且使用 UTC 时间。格式为： YYYY-MM-DDThh:mm:ssZ 。注意：后付费模式本项为null
     pub expired_time: Option<String>,
     /// 操作系统名称。
     pub os_name: Option<String>,
@@ -923,7 +948,7 @@ pub struct Instance {
     pub security_group_ids: Option<Vec<String>>,
     /// 实例登录设置。目前只返回实例所关联的密钥。
     pub login_settings: Option<LoginSettings>,
-    /// 实例状态。状态类型详见实例状态表
+    /// 实例状态。状态类型详见 实例状态表
     pub instance_state: Option<String>,
     /// 实例关联的标签列表。
     pub tags: Option<Vec<Tag>>,
@@ -942,11 +967,11 @@ pub struct Instance {
     pub i_pv6_addresses: Option<Vec<String>>,
     /// CAM角色名。
     pub cam_role_name: Option<String>,
-    /// 高性能计算集群ID。
+    /// 高性能计算集群 ID 。
     pub hpc_cluster_id: Option<String>,
-    /// 高性能计算集群IP列表。
+    /// 高性能计算集群 IP 列表。
     pub rdma_ip_addresses: Option<Vec<String>>,
-    /// 实例所在的专用集群ID。
+    /// 实例所在的专用集群 ID 。
     pub dedicated_cluster_id: Option<String>,
     /// 实例隔离类型。取值范围： ARREAR：表示欠费隔离 EXPIRE：表示到期隔离 MANMADE：表示主动退还隔离 NOTISOLATED：表示未隔离
     pub isolated_source: Option<String>,
@@ -969,7 +994,7 @@ pub struct Instance {
     pub latest_operation_error_msg: Option<String>,
     /// 实例是否开启巨型帧
     pub enable_jumbo_frame: Option<bool>,
-    /// 自定义metadata，本参数对应创建 CVM时指定的Metadata 信息。注：内测中。
+    /// 自定义metadata，本参数对应创建 CVM时指定的Metadata 信息。 注：内测中 。
     pub metadata: Option<Metadata>,
     /// 实例绑定的公网IPv6地址。
     pub public_i_pv6_addresses: Option<Vec<String>>,
@@ -981,6 +1006,7 @@ pub struct Instance {
     pub super_node_id: Option<String>,
 }
 
+/// 实例属性
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct InstanceAttribute {
@@ -990,6 +1016,8 @@ pub struct InstanceAttribute {
     pub attributes: Option<Attribute>,
 }
 
+/// 描述实例的机型族配置信息 形如：{'InstanceFamilyName': '标准型S1', 'InstanceFamily': 'S1'}、{'InstanceFamilyName':
+/// '网络优化型N1', 'InstanceFamily': 'N1'}、{'InstanceFamilyName': '高IO型I1', 'InstanceFamily': 'I1'}等。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct InstanceFamilyConfig {
@@ -999,6 +1027,7 @@ pub struct InstanceFamilyConfig {
     pub instance_family: Option<String>,
 }
 
+/// 描述退款详情。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct InstanceRefund {
@@ -1010,6 +1039,7 @@ pub struct InstanceRefund {
     pub price_detail: Option<String>,
 }
 
+/// 描述实例的状态。状态类型详见实例状态表
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct InstanceStatus {
@@ -1022,6 +1052,7 @@ pub struct InstanceStatus {
     pub instance_state: Option<String>,
 }
 
+/// 描述实例机型配置信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct InstanceTypeConfig {
@@ -1035,7 +1066,7 @@ pub struct InstanceTypeConfig {
     pub gpu: Option<i64>,
     /// CPU核数，单位：核。
     pub cpu: Option<i64>,
-    /// 内存容量，单位：GiB。
+    /// 内存容量，单位： GiB 。
     pub memory: Option<i64>,
     /// FPGA核数，单位：核。
     pub fpga: Option<i64>,
@@ -1047,6 +1078,7 @@ pub struct InstanceTypeConfig {
     pub gpu_memory: Option<f64>,
 }
 
+/// 描述实例机型配置信息及状态信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct InstanceTypeConfigStatus {
@@ -1058,6 +1090,7 @@ pub struct InstanceTypeConfigStatus {
     pub instance_type_config: Option<InstanceTypeConfig>,
 }
 
+/// 描述实例机型配额信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct InstanceTypeQuotaItem {
@@ -1066,8 +1099,7 @@ pub struct InstanceTypeQuotaItem {
     /// 实例机型。
     pub instance_type: Option<String>,
     /// 实例计费模式。取值范围： PREPAID：表示预付费，即包年包月 POSTPAID_BY_HOUR：表示后付费，即按量计费
-    /// CDHPAID：表示[专用宿主机](https://cloud.tencent.com/document/product/416)付费，即只对`专用宿主机`计费，不对`专用宿主机`上的实例计费。
-    /// SPOTPAID：表示竞价实例付费。
+    /// CDHPAID：表示[专用宿主机](https://cloud.tencent.com/document/product/416)付费，即只对&#96;专用宿主机&#96;计费，不对&#96;专用宿主机&#96;上的实例计费。 SPOTPAID：表示竞价实例付费。
     pub instance_charge_type: Option<String>,
     /// 网卡类型，例如：25代表25G网卡
     pub network_card: Option<i64>,
@@ -1112,6 +1144,7 @@ pub struct InstanceTypeQuotaItem {
     pub status_category: Option<String>,
 }
 
+/// 实例启动模板，通过该参数可使用实例模板中的预设参数创建实例。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct LaunchTemplate {
@@ -1121,6 +1154,7 @@ pub struct LaunchTemplate {
     pub launch_template_version: Option<u64>,
 }
 
+/// 本地磁盘规格
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct LocalDiskType {
@@ -1142,8 +1176,7 @@ pub struct LocalDiskType {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct ModifyInstanceDiskTypeRequest {
-    /// 待操作的实例ID。可通过 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728)
-    /// 接口返回值中的`InstanceId`获取。
+    /// 待操作的实例ID。可通过 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728) 接口返回值中的`InstanceId`获取。
     #[builder(into)]
     pub instance_id: String,
     /// 实例数据盘配置信息，只需要指定要转换的目标云硬盘的介质类型，指定DiskType的值，当前只支持一个数据盘转化。只支持CDHPAID类型实例指定CdcId参数。
@@ -1162,7 +1195,7 @@ pub struct ModifyInstanceDiskTypeRequest {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct ModifyInstancesAttributeRequest {
-    /// 一个或多个待操作的实例ID。可通过DescribeInstances API返回值中的InstanceId获取。每次请求允许操作的实例数量上限是100。
+    /// 一个或多个待操作的实例ID。可通过 DescribeInstances API返回值中的 InstanceId 获取。每次请求允许操作的实例数量上限是100。
     #[builder(into)]
     pub instance_ids: Vec<String>,
     /// 修改后实例名称。可任意命名，但不得超过60个字符。
@@ -1181,9 +1214,9 @@ pub struct ModifyInstancesAttributeRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub cam_role_name: Option<String>,
-    /// 修改后实例的主机名。 点号（.）和短横线（-）不能作为 HostName 的首尾字符，不能连续使用。 Windows 实例：主机名字符长度为[2,
-    /// 15]，允许字母（不限制大小写）、数字和短横线（-）组成，不支持点号（.），不能全是数字。 其他类型（Linux 等）实例：主机名字符长度为[2,
-    /// 60]，允许支持多个点号，点之间为一段，每段允许字母（不限制大小写）、数字和短横线（-）组成。 注意点：修改主机名后实例会立即重启，重启后新的主机名生效。
+    /// 修改后实例的主机名。 点号（.）和短横线（-）不能作为 HostName 的首尾字符，不能连续使用。 Windows 实例：主机名字符长度为\[2,
+    /// 15\]，允许字母（不限制大小写）、数字和短横线（-）组成，不支持点号（.），不能全是数字。 其他类型（Linux 等）实例：主机名字符长度为\[2,
+    /// 60\]，允许支持多个点号，点之间为一段，每段允许字母（不限制大小写）、数字和短横线（-）组成。 注意点：修改主机名后实例会立即重启，重启后新的主机名生效。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub host_name: Option<String>,
@@ -1220,11 +1253,10 @@ pub struct ModifyInstancesChargeTypeRequest {
     /// 一个或多个待操作的实例ID。可通过[DescribeInstances](https://cloud.tencent.com/document/api/213/15728)接口返回值中的`InstanceId`获取。每次请求批量实例的上限为20。
     #[builder(into)]
     pub instance_ids: Vec<String>,
-    /// 修改后实例[计费类型](https://cloud.tencent.com/document/product/213/2180)。 PREPAID：预付费，即包年包月。
-    /// POSTPAID_BY_HOUR：后付费，即按量付费。
+    /// 修改后实例[计费类型](https://cloud.tencent.com/document/product/213/2180)。 PREPAID：预付费，即包年包月。 POSTPAID_BY_HOUR：后付费，即按量付费。
     #[builder(into)]
     pub instance_charge_type: String,
-    /// 修改后预付费模式，即包年包月相关参数设置。通过该参数可以指定包年包月实例的购买时长、是否设置自动续费等属性。若指定实例的付费模式为预付费则该参数必传。
+    /// 修改后预付费模式，即包年包月相关参数设置。通过该参数可以指定包年包月实例的购买时长、是否设置自动续费等属性。 若指定实例的付费模式为预付费则该参数必传。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub instance_charge_prepaid: Option<InstanceChargePrepaid>,
@@ -1240,7 +1272,7 @@ pub struct ModifyInstancesChargeTypeRequest {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct ModifyInstancesDisasterRecoverGroupRequest {
-    /// 一个或多个待操作的实例ID。可通过 DescribeInstances 接口返回值中的InstanceId获取。每次请求批量实例的上限为100
+    /// 一个或多个待操作的实例ID。可通过 DescribeInstances 接口返回值中的 InstanceId 获取。每次请求批量实例的上限为100
     #[builder(into)]
     pub instance_ids: Vec<String>,
     /// 是否强制更换实例宿主机。取值范围： true：表示允许实例更换宿主机，允许重启实例。本地盘子机不支持指定此参数。
@@ -1264,13 +1296,10 @@ pub struct ModifyInstancesDisasterRecoverGroupRequest {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct ModifyInstancesProjectRequest {
-    /// 一个或多个待操作的实例ID。可通过 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728)
-    /// API返回值中的`InstanceId`获取。每次请求允许操作的实例数量上限是100。
+    /// 一个或多个待操作的实例ID。可通过 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728) API返回值中的`InstanceId`获取。每次请求允许操作的实例数量上限是100。
     #[builder(into)]
     pub instance_ids: Vec<String>,
-    /// 项目ID。项目可以使用[ AddProject ](https://cloud.tencent.com/document/api/651/81952)接口创建。可通过[
-    /// DescribeProject ](https://cloud.tencent.com/document/api/651/78725)
-    /// 接口返回值中的`projectId`获取。后续使用[DescribeInstances](https://cloud.tencent.com/document/api/213/15728)接口查询实例时，项目ID可用于过滤结果。
+    /// 项目ID。项目可以使用[ AddProject ](https://cloud.tencent.com/document/api/651/81952)接口创建。可通过[ DescribeProject ](https://cloud.tencent.com/document/api/651/78725) 接口返回值中的`projectId`获取。后续使用[DescribeInstances](https://cloud.tencent.com/document/api/213/15728)接口查询实例时，项目ID可用于过滤结果。
     #[builder(into)]
     pub project_id: i64,
 }
@@ -1281,8 +1310,7 @@ pub struct ModifyInstancesProjectRequest {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct ModifyInstancesRenewFlagRequest {
-    /// 一个或多个待操作的实例ID。可通过[DescribeInstances](https://cloud.tencent.com/document/api/213/15728)
-    /// API返回值中的`InstanceId`获取。每次请求允许操作的实例数量上限是100。
+    /// 一个或多个待操作的实例ID。可通过[DescribeInstances](https://cloud.tencent.com/document/api/213/15728) API返回值中的`InstanceId`获取。每次请求允许操作的实例数量上限是100。
     #[builder(into)]
     pub instance_ids: Vec<String>,
     /// 自动续费标识。取值范围： NOTIFY_AND_AUTO_RENEW：通知过期且自动续费 NOTIFY_AND_MANUAL_RENEW：通知过期不自动续费
@@ -1292,6 +1320,7 @@ pub struct ModifyInstancesRenewFlagRequest {
     pub renew_flag: String,
 }
 
+/// 描述了单台实例操作次数限制
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct OperationCountLimit {
@@ -1305,6 +1334,7 @@ pub struct OperationCountLimit {
     pub limit_count: Option<i64>,
 }
 
+/// 后付费实例配额
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct PostPaidQuota {
@@ -1318,6 +1348,7 @@ pub struct PostPaidQuota {
     pub zone: Option<String>,
 }
 
+/// 预付费实例配额
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct PrePaidQuota {
@@ -1339,8 +1370,7 @@ pub struct PrePaidQuota {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct ProgramFpgaImageRequest {
-    /// 实例的ID信息。可通过 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728)
-    /// 接口返回值中的`InstanceId`获取。
+    /// 实例的ID信息。可通过 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728) 接口返回值中的`InstanceId`获取。
     #[builder(into)]
     pub instance_id: String,
     /// FPGA镜像文件的COS URL地址。
@@ -1400,7 +1430,9 @@ pub struct PurchaseResourcePoolPacksRequest {
     pub dry_run: Option<bool>,
 }
 
-/// Predefined struct for user
+/// `PurchaseResourcePoolPacksResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/213/129950>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct PurchaseResourcePoolPacksResponse {
@@ -1414,8 +1446,7 @@ pub struct PurchaseResourcePoolPacksResponse {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct RebootInstancesRequest {
-    /// 一个或多个待操作的实例ID。可通过 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728)
-    /// 接口返回值中的`InstanceId`获取。每次请求批量实例的上限为100。
+    /// 一个或多个待操作的实例ID。可通过 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728) 接口返回值中的`InstanceId`获取。每次请求批量实例的上限为100。
     #[builder(into)]
     pub instance_ids: Vec<String>,
     /// 关机类型。取值范围： SOFT：表示软关机 HARD：表示硬关机 SOFT_FIRST：表示优先软关机，失败再执行硬关机 默认取值：SOFT。
@@ -1430,8 +1461,7 @@ pub struct RebootInstancesRequest {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct RenewInstancesRequest {
-    /// 一个或多个待操作的实例ID。可通过 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728)
-    /// 接口返回值中的`InstanceId`获取。每次请求批量实例的上限为100。
+    /// 一个或多个待操作的实例ID。可通过 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728) 接口返回值中的`InstanceId`获取。每次请求批量实例的上限为100。
     #[builder(into)]
     pub instance_ids: Vec<String>,
     /// 预付费模式，即包年包月相关参数设置。通过该参数可以指定包年包月实例的续费时长、是否设置自动续费等属性。 包年包月实例该参数为必传参数。
@@ -1450,11 +1480,11 @@ pub struct RenewInstancesRequest {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct ResetInstanceRequest {
-    /// 实例ID。可通过 DescribeInstances API返回值中的InstanceId获取。
+    /// 实例ID。可通过 DescribeInstances API返回值中的 InstanceId 获取。
     #[builder(into)]
     pub instance_id: String,
-    /// 指定有效的镜像ID，格式形如img-xxx。镜像类型分为四种： 公共镜像 自定义镜像 共享镜像 服务市场镜像 可通过以下方式获取可用的镜像ID：
-    /// 公共镜像、自定义镜像、共享镜像的镜像ID可通过登录控制台查询；服务镜像市场的镜像ID可通过云市场查询。 通过调用接口 DescribeImages ，取返回信息中的ImageId字段。
+    /// 指定有效的 镜像 ID，格式形如 img-xxx 。镜像类型分为四种： 公共镜像 自定义镜像 共享镜像 服务市场镜像 可通过以下方式获取可用的镜像ID： 公共镜像 、 自定义镜像 、 共享镜像
+    /// 的镜像ID可通过登录 控制台 查询； 服务镜像市场 的镜像ID可通过 云市场 查询。 通过调用接口 DescribeImages ，取返回信息中的 ImageId 字段。
     /// 默认取值：默认使用当前镜像。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
@@ -1471,13 +1501,13 @@ pub struct ResetInstanceRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub enhanced_service: Option<EnhancedService>,
-    /// 重装系统时，可以指定修改实例的主机名。 点号（.）和短横线（-）不能作为 HostName 的首尾字符，不能连续使用。 Windows 实例：主机名字符长度为[2,
-    /// 15]，允许字母（不限制大小写）、数字和短横线（-）组成，不支持点号（.），不能全是数字。 其他类型（Linux 等）实例：主机名字符长度为[2,
-    /// 60]，允许支持多个点号，点之间为一段，每段允许字母（不限制大小写）、数字和短横线（-）组成。
+    /// 重装系统时，可以指定修改实例的主机名。 点号（.）和短横线（-）不能作为 HostName 的首尾字符，不能连续使用。 Windows 实例：主机名字符长度为\[2,
+    /// 15\]，允许字母（不限制大小写）、数字和短横线（-）组成，不支持点号（.），不能全是数字。 其他类型（Linux 等）实例：主机名字符长度为\[2,
+    /// 60\]，允许支持多个点号，点之间为一段，每段允许字母（不限制大小写）、数字和短横线（-）组成。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub host_name: Option<String>,
-    /// 提供给实例使用的用户数据，需要以 base64 方式编码，支持的最大数据大小为 16KB。关于获取此参数的详细介绍，请参阅Windows和Linux启动时运行命令。
+    /// 提供给实例使用的用户数据，需要以 base64 方式编码，支持的最大数据大小为 16KB。关于获取此参数的详细介绍，请参阅 Windows 和 Linux 启动时运行命令。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub user_data: Option<String>,
@@ -1489,15 +1519,14 @@ pub struct ResetInstanceRequest {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct ResetInstancesPasswordRequest {
-    /// 一个或多个待操作的实例ID。可通过[DescribeInstances](https://cloud.tencent.com/document/api/213/15728)
-    /// API返回值中的`InstanceId`获取。每次请求允许操作的实例数量上限是100。
+    /// 一个或多个待操作的实例ID。可通过[DescribeInstances](https://cloud.tencent.com/document/api/213/15728) API返回值中的`InstanceId`获取。每次请求允许操作的实例数量上限是100。
     #[builder(into)]
     pub instance_ids: Vec<String>,
     /// 重置后的实例登录密码。不同操作系统类型密码复杂度限制不一样，具体如下：Linux 实例密码必须8-30位，推荐使用12位以上密码，不能以“/”开头，至少包含以下字符中的三种不同字符，字符种类：
-    /// 小写字母：[a-z] 大写字母：[A-Z] 数字：0-9 特殊字符： ()\`\~!@#$%^&\*-+=\_|{}[]:;'<>,.?/Windows
-    /// 实例密码必须12\~30位，不能以“/”开头且不包括用户名，至少包含以下字符中的三种不同字符 小写字母：[a-z] 大写字母：[A-Z] 数字： 0-9
-    /// 特殊字符：()\`\~!@#$%^&\*-+=\_|{}[]:;' <>,.?/ 如果实例即包含 `Linux` 实例又包含 `Windows` 实例，则密码复杂度限制按照 `Windows`
-    /// 实例的限制。
+    /// 小写字母：\[a-z\] 大写字母：\[A-Z\] 数字：0-9 特殊字符： ()\&#96;\~!@#$%^&\*-+=\_|{}\[\]:;'<\>,.?/Windows
+    /// 实例密码必须12\~30位，不能以“/”开头且不包括用户名，至少包含以下字符中的三种不同字符 小写字母：\[a-z\] 大写字母：\[A-Z\] 数字： 0-9
+    /// 特殊字符：()\&#96;\~!@#$%^&\*-+=\_|{}\[\]:;' <\>,.?/ 如果实例即包含 `Linux` 实例又包含 `Windows` 实例，则密码复杂度限制按照
+    /// `Windows` 实例的限制。
     #[builder(into)]
     pub password: String,
     /// 待重置密码的实例操作系统的用户名。不得超过64个字符。
@@ -1517,10 +1546,10 @@ pub struct ResetInstancesPasswordRequest {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct ResetInstancesTypeRequest {
-    /// 一个或多个待操作的实例ID。可通过 DescribeInstances 接口返回值中的InstanceId获取。本接口目前仅支持每次操作1个实例。
+    /// 一个或多个待操作的实例ID。可通过 DescribeInstances 接口返回值中的 InstanceId 获取。本接口目前仅支持每次操作1个实例。
     #[builder(into)]
     pub instance_ids: Vec<String>,
-    /// 调整后的实例机型。不同实例机型指定了不同的资源规格，具体取值可通过调用接口 DescribeInstanceTypeConfigs 来获得最新的规格表或参见实例类型描述。
+    /// 调整后的实例机型。不同实例机型指定了不同的资源规格，具体取值可通过调用接口 DescribeInstanceTypeConfigs 来获得最新的规格表或参见 实例类型 描述。
     #[builder(into)]
     pub instance_type: String,
     /// 是否对运行中的实例选择强制关机。建议对运行中的实例先手动关机。取值范围： true：表示在正常关机失败后进行强制关机 false：表示在正常关机失败后不进行强制关机 默认取值：false。
@@ -1536,12 +1565,10 @@ pub struct ResetInstancesTypeRequest {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct ResizeInstanceDisksRequest {
-    /// 待操作的实例ID。可通过[ DescribeInstances
-    /// ](https://cloud.tencent.com/document/api/213/15728)接口返回值中的`InstanceId`获取。
+    /// 待操作的实例ID。可通过[ DescribeInstances ](https://cloud.tencent.com/document/api/213/15728)接口返回值中的`InstanceId`获取。
     #[builder(into)]
     pub instance_id: String,
-    /// 待扩容的数据盘配置信息，仅支持指定待扩容盘的目的容量。只支持扩容非弹性数据盘（[ DescribeDisks
-    /// ](https://cloud.tencent.com/document/api/362/16315)接口返回值中的`Portable`为`false`表示非弹性）。数据盘容量单位：GiB。最小扩容步长：10GiB。关于数据盘类型的选择请参考[硬盘产品简介](https://cloud.tencent.com/document/product/362/2353)。可选数据盘类型受到实例类型`InstanceType`限制。另外允许扩容的最大容量也因数据盘类型的不同而有所差异。
+    /// 待扩容的数据盘配置信息，仅支持指定待扩容盘的目的容量。只支持扩容非弹性数据盘（[ DescribeDisks ](https://cloud.tencent.com/document/api/362/16315)接口返回值中的`Portable`为`false`表示非弹性）。数据盘容量单位：GiB。最小扩容步长：10GiB。关于数据盘类型的选择请参考[硬盘产品简介](https://cloud.tencent.com/document/product/362/2353)。可选数据盘类型受到实例类型`InstanceType`限制。另外允许扩容的最大容量也因数据盘类型的不同而有所差异。
     /// 您必须指定参数DataDisks与SystemDisk的其中一个，但不能同时指定。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
@@ -1561,6 +1588,7 @@ pub struct ResizeInstanceDisksRequest {
     pub resize_online: Option<bool>,
 }
 
+/// 实例资源池容量
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ResourceCount {
@@ -1574,6 +1602,7 @@ pub struct ResourceCount {
     pub disk: Option<u64>,
 }
 
+/// 实例资源池
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ResourcePoolPack {
@@ -1581,7 +1610,7 @@ pub struct ResourcePoolPack {
     pub dedicated_resource_pack_id: Option<String>,
     /// 实例资源池的名称。
     pub dedicated_resource_pack_name: Option<String>,
-    /// 实例资源池预扣包所在可用区。形如：ap-guangzhou-6。 返回项：可用区列表
+    /// 实例资源池预扣包所在可用区。形如：ap-guangzhou-6。 返回项： 可用区列表
     pub zone: Option<String>,
     /// 实例资源池预扣包的规格，仅支持半整机/整机规格。形如：SA9.96XLARGE1152（SA9半整机）。
     pub instance_type: Option<String>,
@@ -1606,18 +1635,19 @@ pub struct ResourcePoolPack {
     /// 自动续费标识。 返回项：NOTIFY_AND_AUTO_RENEW (通知且自动续费) | NOTIFY_AND_MANUAL_RENEW (通知不自动续费) |
     /// DISABLE_NOTIFY_AND_MANUAL_RENEW (不通知不自动续费)。
     pub renew_flag: Option<String>,
-    /// 实例资源池预扣包创建时间。按照`ISO8601`标准表示，并且使用`UTC`时间。格式为：`YYYY-MM-DDThh:mm:ssZ`。
+    /// 实例资源池预扣包创建时间。按照`ISO8601`标准表示，并且使用`UTC`时间。格式为：&#96;YYYY-MM-DDThh:mm:ssZ&#96;。
     pub start_time: Option<String>,
-    /// 实例资源池到期时间。按照`ISO8601`标准表示，并且使用`UTC`时间。格式为：`YYYY-MM-DDThh:mm:ssZ`。
+    /// 实例资源池到期时间。按照`ISO8601`标准表示，并且使用`UTC`时间。格式为：&#96;YYYY-MM-DDThh:mm:ssZ&#96;。
     pub end_time: Option<String>,
 }
 
+/// 描述实例资源池内已创建实例的信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ResourcePoolPackInstance {
     /// 实例资源池ID。形如：rpp-fb7bzcyt。
     pub dedicated_resource_pack_id: Option<String>,
-    /// 实例资源池内的实例ID列表。形如：["ins-5u8lxsum"]。
+    /// 实例资源池内的实例ID列表。形如：\["ins-5u8lxsum"\]。
     pub instance_id_set: Option<Vec<String>>,
     /// 实例族。形如：SA9。
     pub instance_family: Option<String>,
@@ -1633,7 +1663,7 @@ pub struct ResourcePoolPackInstance {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
 pub struct RunInstancesRequest {
-    /// 实例计费类型。 PREPAID：预付费，即包年包月 POSTPAID_BY_HOUR：按小时后付费 CDHPAID：独享子机（基于专用宿主机创建，宿主机部分的资源不收费）
+    /// 实例 计费类型 。 PREPAID：预付费，即包年包月 POSTPAID_BY_HOUR：按小时后付费 CDHPAID：独享子机（基于专用宿主机创建，宿主机部分的资源不收费）
     /// SPOTPAID：竞价付费 CDCPAID：专用集群付费 默认值：POSTPAID_BY_HOUR。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
@@ -1647,15 +1677,15 @@ pub struct RunInstancesRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub placement: Option<Placement>,
-    /// 实例机型。不同实例机型指定了不同的资源规格。
-    /// 对于付费模式为PREPAID或POSTPAID_BY_HOUR的实例创建，具体取值可通过调用接口DescribeInstanceTypeConfigs来获得最新的规格表或参见实例规格描述。若不指定该参数，则系统将根据当前地域的资源售卖情况动态指定默认机型。
+    /// 实例机型。不同实例机型指定了不同的资源规格。 对于付费模式为PREPAID或POSTPAID_BY_HOUR的实例创建，具体取值可通过调用接口
+    /// DescribeInstanceTypeConfigs 来获得最新的规格表或参见 实例规格 描述。若不指定该参数，则系统将根据当前地域的资源售卖情况动态指定默认机型。
     /// 对于付费模式为CDHPAID的实例创建，该参数以"CDH_"为前缀，根据CPU和内存配置生成，具体形式为：CDH_XCXG，例如对于创建CPU为1核，内存为1G大小的专用宿主机的实例，该参数应该为CDH_1C1G。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub instance_type: Option<String>,
-    /// 指定有效的镜像ID，格式形如img-xxx。镜像类型分为四种： 公共镜像 自定义镜像 共享镜像 服务市场镜像 可通过以下方式获取可用的镜像ID：
-    /// 公共镜像、自定义镜像、共享镜像的镜像ID可通过登录控制台查询；服务镜像市场的镜像ID可通过云市场查询。 通过调用接口 DescribeImages
-    /// ，传入InstanceType获取当前机型支持的镜像列表，取返回信息中的ImageId字段。
+    /// 指定有效的 镜像 ID，格式形如 img-xxx 。镜像类型分为四种： 公共镜像 自定义镜像 共享镜像 服务市场镜像 可通过以下方式获取可用的镜像ID： 公共镜像 、 自定义镜像 、 共享镜像
+    /// 的镜像ID可通过登录 控制台 查询； 服务镜像市场 的镜像ID可通过 云市场 查询。 通过调用接口 DescribeImages
+    /// ，传入InstanceType获取当前机型支持的镜像列表，取返回信息中的 ImageId 字段。
     /// 注：如果您不指定LaunchTemplate参数，则ImageId为必选参数。若同时传递ImageId和LaunchTemplate，则默认覆盖LaunchTemplate中对应的ImageId的值。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
@@ -1676,7 +1706,8 @@ pub struct RunInstancesRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub internet_accessible: Option<InternetAccessible>,
-    /// 购买实例数量。包年包月实例取值范围：[1，500]，按量计费实例取值范围：[1，500]。默认取值：1。指定购买实例的数量不能超过用户所能购买的剩余配额数量，具体配额相关限制详见CVM实例购买限制。
+    /// 购买实例数量。包年包月实例取值范围：\[1，500\]，按量计费实例取值范围：\[1，500\]。默认取值：1。指定购买实例的数量不能超过用户所能购买的剩余配额数量，具体配额相关限制详见
+    /// CVM实例购买限制 。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub instance_count: Option<i64>,
@@ -1685,9 +1716,9 @@ pub struct RunInstancesRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub min_count: Option<i64>,
-    /// 实例显示名称。 不指定实例显示名称则默认显示‘未命名’。 最多支持128个字符（含模式串）。 购买多台实例时： 指定模式串 {R:x}：表示生成数字序列 [x, x+n-1]，其中
+    /// 实例显示名称。 不指定实例显示名称则默认显示‘未命名’。 最多支持128个字符（含模式串）。 购买多台实例时： 指定模式串 {R:x}：表示生成数字序列 \[x, x+n-1\]，其中
     /// n为购买实例的数量。例如：输入 server_{R:3}，购买1台时，实例显示名称为 server_3；购买2台时，实例显示名称分别为 server_3、server_4。 指定模式串
-    /// {R:x,F:y}：y表示固定位数（可选），取值范围为 [0,8]，默认值 0表示不固定位数（等效于
+    /// {R:x,F:y}：y表示固定位数（可选），取值范围为 \[0,8\]，默认值 0表示不固定位数（等效于
     /// {R:x}）。不足位时自动补零，例如：输入server_{R:3,F:3}，购买2台时，实例显示名称为 server_003、server_004。；若数字位数超过 y（如
     /// {R:99,F:2}），以实际位数为准，例如：app_{R:99,F:2}，购买2台时，实例显示名称为 app_99、app_100。 模式串需严格遵循 {R:x,F:y}或
     /// {R:x}格式，无效格式（如 {}）视为普通文本。支持多个模式串。 未指定模式串：实例显示名称添加后缀 1、2...n，其中n表示购买实例的数量，例如 server_购买2台时生成
@@ -1712,11 +1743,11 @@ pub struct RunInstancesRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub client_token: Option<String>,
-    /// 实例主机名。 点号（.）和短横线（-）不能作为 HostName 的首尾字符，不能连续使用。 Windows 实例：主机名名字符长度为[2,
-    /// 15]，允许字母（不限制大小写）、数字和短横线（-）组成，不支持点号（.），不能全是数字。 其他类型（Linux 等）实例：主机名字符长度为[2,
-    /// 60]，允许支持多个点号，点之间为一段，每段允许字母（不限制大小写）、数字和短横线（-）组成。 购买多台实例时： 指定模式串 {R:x}：表示生成数字序列 [x, x+n-1]，其中
+    /// 实例主机名。 点号（.）和短横线（-）不能作为 HostName 的首尾字符，不能连续使用。 Windows 实例：主机名名字符长度为\[2,
+    /// 15\]，允许字母（不限制大小写）、数字和短横线（-）组成，不支持点号（.），不能全是数字。 其他类型（Linux 等）实例：主机名字符长度为\[2,
+    /// 60\]，允许支持多个点号，点之间为一段，每段允许字母（不限制大小写）、数字和短横线（-）组成。 购买多台实例时： 指定模式串 {R:x}：表示生成数字序列 \[x, x+n-1\]，其中
     /// n为购买实例的数量。例如：输入 server_{R:3}，购买1台时，实例主机名为 server_3；购买2台时，实例主机名分别为 server_3、server_4。 指定模式串
-    /// {R:x,F:y}：y表示固定位数（可选），取值范围为 [0,8]，默认值 0表示不固定位数（等效于
+    /// {R:x,F:y}：y表示固定位数（可选），取值范围为 \[0,8\]，默认值 0表示不固定位数（等效于
     /// {R:x}）。不足位时自动补零，例如：输入server_{R:3,F:3}，购买2台时，实例主机名为 server_003、server_004。若数字位数超过 y（如
     /// {R:99,F:2}），以实际位数为准，例如：app_{R:99,F:2}，购买2台时，实例主机名为 app_99、app_100。 指定模式串
     /// {IP}：自动替换为实例的内网IP地址。例如：输入 node-{IP}，实例主机名为 node-10.0.12.8；支持与序号模式串混合使用，例如：输入
@@ -1742,11 +1773,11 @@ pub struct RunInstancesRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub instance_market_options: Option<InstanceMarketOptionsRequest>,
-    /// 提供给实例使用的用户数据，需要以 base64 方式编码，支持的最大数据大小为 16KB。关于获取此参数的详细介绍，请参阅Windows和Linux启动时运行命令。
+    /// 提供给实例使用的用户数据，需要以 base64 方式编码，支持的最大数据大小为 16KB。关于获取此参数的详细介绍，请参阅 Windows 和 Linux 启动时运行命令。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub user_data: Option<String>,
-    /// 自定义metadata，支持创建 CVM 时添加自定义元数据键值对。 注：内测中。
+    /// 自定义metadata，支持创建 CVM 时添加自定义元数据键值对。 注：内测中 。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub metadata: Option<Metadata>,
@@ -1759,7 +1790,7 @@ pub struct RunInstancesRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub cpu_topology: Option<CpuTopology>,
-    /// CAM角色名称。可通过 DescribeRoleList 接口返回值中的RoleName获取。
+    /// CAM角色名称。可通过 DescribeRoleList 接口返回值中的 RoleName 获取。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub cam_role_name: Option<String>,
@@ -1788,26 +1819,29 @@ pub struct RunInstancesRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub disable_api_termination: Option<bool>,
-    /// 实例是否开启巨型帧，取值范围： <li/> true：表示实例开启巨型帧，只有支持巨型帧的机型可设置为true。
-    /// <li/>false：表示实例关闭巨型帧，只有支持巨型帧的机型可设置为false。 支持巨型帧的实例规格： 实例规格
+    /// 实例是否开启巨型帧，取值范围： true：表示实例开启巨型帧，只有支持巨型帧的机型可设置为true。 false：表示实例关闭巨型帧，只有支持巨型帧的机型可设置为false。
+    /// 支持巨型帧的实例规格： 实例规格
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub enable_jumbo_frame: Option<bool>,
-    /// 多网卡参数信息。 此功能仅部分地区灰度开放，如需使用请提交工单咨询
+    /// 多网卡参数信息。 此功能仅部分地区灰度开放，如需使用 请提交工单咨询
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub network_interfaces: Option<Vec<NetworkInterfaces>>,
 }
 
-/// Predefined struct for user
+/// `RunInstancesResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/213/15730>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct RunInstancesResponse {
-    /// 当通过本接口来创建实例时会返回该参数，表示一个或多个实例ID。返回实例ID列表并不代表实例创建成功，可根据 DescribeInstances
-    /// 接口查询返回的InstancesSet中对应实例的ID的状态来判断创建是否完成；如果实例状态由“PENDING(创建中)”变为“RUNNING(运行中)”，则为创建成功。
+    /// 当通过本接口来创建实例时会返回该参数，表示一个或多个实例 ID 。返回实例 ID 列表并不代表实例创建成功，可根据 DescribeInstances
+    /// 接口查询返回的InstancesSet中对应实例的 ID 的状态来判断创建是否完成；如果实例状态由“PENDING(创建中)”变为“RUNNING(运行中)”，则为创建成功。
     pub instance_id_set: Option<Vec<String>>,
 }
 
+/// 竞价实例配额
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct SpotPaidQuota {
@@ -1838,8 +1872,7 @@ pub struct StartInstancesRequest {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct StopInstancesRequest {
-    /// 一个或多个待操作的实例ID。可通过 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728)
-    /// 接口返回值中的`InstanceId`获取。每次请求批量实例的上限为100。
+    /// 一个或多个待操作的实例ID。可通过 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728) 接口返回值中的`InstanceId`获取。每次请求批量实例的上限为100。
     #[builder(into)]
     pub instance_ids: Vec<String>,
     /// 实例的关闭模式。取值范围： SOFT_FIRST：表示在正常关闭失败后进行强制关闭 HARD：直接强制关闭 SOFT：仅软关机 默认取值：SOFT。
@@ -1859,7 +1892,7 @@ pub struct StopInstancesRequest {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct TerminateInstancesRequest {
-    /// 一个或多个待操作的实例ID。可通过 DescribeInstances 接口返回值中的InstanceId获取。每次请求批量实例的上限为100。
+    /// 一个或多个待操作的实例ID。可通过 DescribeInstances 接口返回值中的 InstanceId 获取。每次请求批量实例的上限为100。
     #[builder(into)]
     pub instance_ids: Vec<String>,
     /// 释放弹性IP。EIP2.0下，仅提供主网卡下首个EIP，EIP类型限定在HighQualityEIP、AntiDDoSEIP、EIPv6、HighQualityEIPv6这几种类型。默认行为不释放。

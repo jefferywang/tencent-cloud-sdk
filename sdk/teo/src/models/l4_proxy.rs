@@ -23,24 +23,23 @@ pub struct CreateL4ProxyRequest {
     /// 四层代理实例加速区域。 mainland：中国大陆可用区； overseas：全球可用区（不含中国大陆）； global：全球可用区。
     #[builder(into)]
     pub area: String,
-    /// 是否开启 IPv6 访问，不填写时默认为 off。该配置仅在部分加速区域和安全防护配置下支持开启，详情请参考
-    /// [新建四层代理实例](https://cloud.tencent.com/document/product/1552/90025) 。取值为： on：开启； off：关闭。
+    /// 是否开启 IPv6 访问，不填写时默认为 off。该配置仅在部分加速区域和安全防护配置下支持开启，详情请参考 [新建四层代理实例](https://cloud.tencent.com/document/product/1552/90025) 。取值为： on：开启； off：关闭。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub ipv6: Option<String>,
-    /// 是否开启固定 IP，不填写时默认为 off。该配置仅在部分加速区域和安全防护配置下支持开启，详情请参考
-    /// [新建四层代理实例](https://cloud.tencent.com/document/product/1552/90025) 。取值为： on：开启； off：关闭。
+    /// 是否开启固定 IP，不填写时默认为 off。该配置仅在部分加速区域和安全防护配置下支持开启，详情请参考 [新建四层代理实例](https://cloud.tencent.com/document/product/1552/90025) 。取值为： on：开启； off：关闭。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub static_ip: Option<String>,
-    /// 是否开启中国大陆网络优化，不填写时默认为 off。该配置仅在部分加速区域和安全防护配置下支持开启，详情请参考
-    /// [新建四层代理实例](https://cloud.tencent.com/document/product/1552/90025) 。取值为： on：开启； off：关闭。
+    /// 是否开启中国大陆网络优化，不填写时默认为 off。该配置仅在部分加速区域和安全防护配置下支持开启，详情请参考 [新建四层代理实例](https://cloud.tencent.com/document/product/1552/90025) 。取值为： on：开启； off：关闭。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub accelerate_mainland: Option<String>,
 }
 
-/// Predefined struct for user
+/// `CreateL4ProxyResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/103417>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CreateL4ProxyResponse {
@@ -68,7 +67,9 @@ pub struct CreateL4ProxyRulesRequest {
     pub l4_proxy_rules: Vec<L4ProxyRule>,
 }
 
-/// Predefined struct for user
+/// `CreateL4ProxyRulesResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/103416>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CreateL4ProxyRulesResponse {
@@ -131,7 +132,9 @@ pub struct DescribeL4ProxyRequest {
     pub filters: Option<Vec<Filter>>,
 }
 
-/// Predefined struct for user
+/// `DescribeL4ProxyResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/103413>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeL4ProxyResponse {
@@ -166,7 +169,9 @@ pub struct DescribeL4ProxyRulesRequest {
     pub filters: Option<Vec<Filter>>,
 }
 
-/// Predefined struct for user
+/// `DescribeL4ProxyRulesResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/103412>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeL4ProxyRulesResponse {
@@ -176,6 +181,7 @@ pub struct DescribeL4ProxyRulesResponse {
     pub l4_proxy_rules: Option<Vec<L4ProxyRule>>,
 }
 
+/// 四层代理实例。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct L4Proxy {
@@ -205,6 +211,7 @@ pub struct L4Proxy {
     pub update_time: Option<String>,
 }
 
+/// 四层远程鉴权信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct L4ProxyRemoteAuth {
@@ -216,6 +223,7 @@ pub struct L4ProxyRemoteAuth {
     pub server_faulty_behavior: Option<String>,
 }
 
+/// 四层代理转发规则详情。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct L4ProxyRule {
@@ -276,13 +284,11 @@ pub struct ModifyL4ProxyRequest {
     /// 应用 ID。
     #[builder(into)]
     pub proxy_id: String,
-    /// 是否开启 IPv6 访问。 不填该参数时，表示不修改该配置。该配置仅在部分加速区域和安全防护配置下支持开启，详情请参考
-    /// [新建四层代理实例](https://cloud.tencent.com/document/product/1552/90025) 。取值为： on：开启； off：关闭。
+    /// 是否开启 IPv6 访问。 不填该参数时，表示不修改该配置。该配置仅在部分加速区域和安全防护配置下支持开启，详情请参考 [新建四层代理实例](https://cloud.tencent.com/document/product/1552/90025) 。取值为： on：开启； off：关闭。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub ipv6: Option<String>,
-    /// 是否开启中国大陆网络优化。不填该参数时，表示不修改该配置。该配置仅在部分加速区域和安全防护配置下支持开启，详情请参考
-    /// [新建四层代理实例](https://cloud.tencent.com/document/product/1552/90025) 。取值为： on：开启； off：关闭。
+    /// 是否开启中国大陆网络优化。不填该参数时，表示不修改该配置。该配置仅在部分加速区域和安全防护配置下支持开启，详情请参考 [新建四层代理实例](https://cloud.tencent.com/document/product/1552/90025) 。取值为： on：开启； off：关闭。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub accelerate_mainland: Option<String>,

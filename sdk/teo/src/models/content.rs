@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 #[allow(unused_imports)]
 use super::common::*;
 
+/// 节点缓存清除类型取值为 purge_cache_tag 时附带的信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CacheTag {
@@ -24,8 +25,7 @@ pub struct CreatePrefetchTaskRequest {
     /// 站点 ID。 若您希望快速提交不同站点下的 Targets Url，可以将其填写为 *，但前提是调用该 API 的账号必须具备主账号下全部站点资源的权限。
     #[builder(into)]
     pub zone_id: String,
-    /// 要预热的资源列表，必填。每个元素格式类似如下: http://www.example.com/example.txt。 注意：提交任务数受计费套餐配额限制，请查看
-    /// [EO计费套餐](https://cloud.tencent.com/document/product/1552/77380)。
+    /// 要预热的资源列表，必填。每个元素格式类似如下: <http://www.example.com/example.txt>。 注意：提交任务数受计费套餐配额限制，请查看 [EO计费套餐](https://cloud.tencent.com/document/product/1552/77380)。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub targets: Option<Vec<String>>,
@@ -46,7 +46,9 @@ pub struct CreatePrefetchTaskRequest {
     pub prefetch_media_segments: Option<String>,
 }
 
-/// Predefined struct for user
+/// `CreatePrefetchTaskResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/80704>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CreatePrefetchTaskResponse {
@@ -66,8 +68,7 @@ pub struct CreatePurgeTaskRequest {
     #[builder(into)]
     pub zone_id: String,
     /// 节点缓存清除类型，取值有： purge_url：URL刷新； purge_prefix：目录刷新； purge_host：Hostname 刷新；
-    /// purge_all：站点下全部缓存刷新（取该值时不支持 ZoneId 入参为 *）； purge_cache_tag：cache-tag 刷新。
-    /// 缓存清除类型详情请查看[清除缓存](https://cloud.tencent.com/document/product/1552/70759)。
+    /// purge_all：站点下全部缓存刷新（取该值时不支持 ZoneId 入参为 *）； purge_cache_tag：cache-tag 刷新。 缓存清除类型详情请查看[清除缓存](https://cloud.tencent.com/document/product/1552/70759)。
     #[builder(into)]
     pub r#type: String,
     /// 节点缓存清除方法，针对目录刷新、Hostname 刷新以及刷新全部缓存类型有效，取值有： invalidate：仅刷新目录下产生了更新的资源；
@@ -75,8 +76,7 @@ pub struct CreatePurgeTaskRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub method: Option<String>,
-    /// 需清除缓存的资源列表，如 https://www.example.com/example.jpg，必须携带协议信息。更多元素格式依据清除缓存类型而定，可参考下方接口调用示例。
-    /// 单次提交的任务数受计费套餐配额限制，请查看 [EO 计费套餐](https://cloud.tencent.com/document/product/1552/77380)。
+    /// 需清除缓存的资源列表，如 <https://www.example.com/example.jpg，必须携带协议信息。更多元素格式依据清除缓存类型而定，可参考下方接口调用示例>。 单次提交的任务数受计费套餐配额限制，请查看 [EO 计费套餐](https://cloud.tencent.com/document/product/1552/77380)。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub targets: Option<Vec<String>>,
@@ -86,7 +86,9 @@ pub struct CreatePurgeTaskRequest {
     pub cache_tag: Option<CacheTag>,
 }
 
-/// Predefined struct for user
+/// `CreatePurgeTaskResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/80703>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CreatePurgeTaskResponse {
@@ -107,7 +109,9 @@ pub struct DescribeContentQuotaRequest {
     pub zone_id: String,
 }
 
-/// Predefined struct for user
+/// `DescribeContentQuotaResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/80701>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeContentQuotaResponse {
@@ -141,7 +145,9 @@ pub struct DescribePrefetchOriginLimitRequest {
     pub filters: Option<Vec<Filter>>,
 }
 
-/// Predefined struct for user
+/// `DescribePrefetchOriginLimitResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/126842>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribePrefetchOriginLimitResponse {
@@ -157,8 +163,7 @@ pub struct DescribePrefetchOriginLimitResponse {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
 pub struct DescribePrefetchTasksRequest {
-    /// 站点ID。此参数将于2024年05月30日后由可选改为必填，详见公告：[【腾讯云 EdgeOne】云 API
-    /// 变更通知](https://cloud.tencent.com/document/product/1552/104902)。
+    /// 站点ID。此参数将于2024年05月30日后由可选改为必填，详见公告：[【腾讯云 EdgeOne】云 API 变更通知](https://cloud.tencent.com/document/product/1552/104902)。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub zone_id: Option<String>,
@@ -179,16 +184,17 @@ pub struct DescribePrefetchTasksRequest {
     #[builder(into)]
     pub limit: Option<i64>,
     /// 过滤条件，Filters.Values 的上限为 20。详细的过滤条件如下： job-id：按照任务 ID 进行过滤。job-id
-    /// 形如：1379afjk91u32h，暂不支持多值，不支持模糊查询； target：按照目标资源信息进行过滤。target
-    /// 形如：http://www.qq.com/1.txt，暂不支持多值，不支持模糊查询； domains：按照域名行过滤。domains 形如：www.qq.com，不支持模糊查询；
-    /// statuses：按照任务状态进行过滤，不支持模糊查询。可选项： processing：处理中 success：成功 failed：失败 timeout：超时 canceled：已取消
-    /// invalid：无效。即源站响应非 2xx 状态码，请检查源站服务。
+    /// 形如：1379afjk91u32h，暂不支持多值，不支持模糊查询； target：按照目标资源信息进行过滤。target 形如：<http://www.qq.com/1.txt，暂不支持多值，不支持模糊查询>； domains：按照域名行过滤。domains
+    /// 形如：www.qq.com，不支持模糊查询； statuses：按照任务状态进行过滤，不支持模糊查询。可选项： processing：处理中 success：成功 failed：失败
+    /// timeout：超时 canceled：已取消 invalid：无效。即源站响应非 2xx 状态码，请检查源站服务。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub filters: Option<Vec<AdvancedFilter>>,
 }
 
-/// Predefined struct for user
+/// `DescribePrefetchTasksResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/80700>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribePrefetchTasksResponse {
@@ -204,8 +210,7 @@ pub struct DescribePrefetchTasksResponse {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
 pub struct DescribePurgeTasksRequest {
-    /// 站点 ID。此参数将于2024年05月30日后由可选改为必填，详见公告：[【腾讯云 EdgeOne】云 API
-    /// 变更通知](https://cloud.tencent.com/document/product/1552/104902)。
+    /// 站点 ID。此参数将于2024年05月30日后由可选改为必填，详见公告：[【腾讯云 EdgeOne】云 API 变更通知](https://cloud.tencent.com/document/product/1552/104902)。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub zone_id: Option<String>,
@@ -226,17 +231,18 @@ pub struct DescribePurgeTasksRequest {
     #[builder(into)]
     pub limit: Option<i64>,
     /// 过滤条件，Filters.Values的上限为20。详细的过滤条件如下： job-id：按照任务 ID 进行过滤。job-id
-    /// 形如：1379afjk91u32h，暂不支持多值，不支持模糊查询； target：按照目标资源信息进行过滤，target 形如：http://www.qq.com/1.txt 或者
-    /// tag1，暂不支持多值，支持模糊查询； domains：按照域名进行过滤，形如：www.qq.com，不支持模糊查询； statuses：按照任务状态进行过滤，不支持模糊查询。可选项：
-    /// processing：处理中 success：成功 failed：失败 timeout：超时 canceled：已取消
-    /// type：按照清除缓存类型进行过滤，暂不支持多值，不支持模糊查询。可选项： purge_url：URL purge_prefix：前缀 purge_all：全部缓存内容
-    /// purge_host：Hostname purge_cache_tag：CacheTag
+    /// 形如：1379afjk91u32h，暂不支持多值，不支持模糊查询； target：按照目标资源信息进行过滤，target 形如：<http://www.qq.com/1.txt> 或者 tag1，暂不支持多值，支持模糊查询；
+    /// domains：按照域名进行过滤，形如：www.qq.com，不支持模糊查询； statuses：按照任务状态进行过滤，不支持模糊查询。可选项： processing：处理中
+    /// success：成功 failed：失败 timeout：超时 canceled：已取消 type：按照清除缓存类型进行过滤，暂不支持多值，不支持模糊查询。可选项： purge_url：URL
+    /// purge_prefix：前缀 purge_all：全部缓存内容 purge_host：Hostname purge_cache_tag：CacheTag
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub filters: Option<Vec<AdvancedFilter>>,
 }
 
-/// Predefined struct for user
+/// `DescribePurgeTasksResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/80699>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribePurgeTasksResponse {
@@ -246,6 +252,7 @@ pub struct DescribePurgeTasksResponse {
     pub tasks: Option<Vec<Task>>,
 }
 
+/// 失败原因
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct FailReason {
@@ -278,6 +285,7 @@ pub struct ModifyPrefetchOriginLimitRequest {
     pub enabled: String,
 }
 
+/// 回源限速限制详情。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct PrefetchOriginLimit {
@@ -295,6 +303,7 @@ pub struct PrefetchOriginLimit {
     pub update_time: Option<String>,
 }
 
+/// 刷新/预热 可用量及配额
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct Quota {
@@ -309,6 +318,7 @@ pub struct Quota {
     pub r#type: Option<String>,
 }
 
+/// 内容管理任务结果
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct Task {

@@ -47,7 +47,7 @@ impl Client {
         self.execute(req).await
     }
 
-    /// ModifyDockerContainer 修改实例内的Docker容器，之后可以通过返回的ActivityId调用DescribeDockerActivities接口查询重建情况。
+    /// ModifyDockerContainer 修改实例内的Docker容器，之后可以通过返回的ActivityId调用 DescribeDockerActivities 接口查询重建情况。
     /// 请注意：本接口会重新创建并运行实例内的Docker容器。
     /// 官方文档：<https://cloud.tencent.com/document/product/1207/95472>
     pub async fn modify_docker_container(
@@ -58,8 +58,7 @@ impl Client {
         self.execute(req).await
     }
 
-    /// RemoveDockerContainers
-    /// 删除实例内的Docker容器，之后可以通过返回的ActivityId调用[DescribeDockerActivities](https://cloud.tencent.com/document/product/1207/95476)接口查询删除情况。
+    /// RemoveDockerContainers 删除实例内的Docker容器，之后可以通过返回的ActivityId调用[DescribeDockerActivities](https://cloud.tencent.com/document/product/1207/95476)接口查询删除情况。
     /// 官方文档：<https://cloud.tencent.com/document/product/1207/95471>
     pub async fn remove_docker_containers(
         &self,
@@ -69,8 +68,7 @@ impl Client {
         self.execute(req).await
     }
 
-    /// RenameDockerContainer
-    /// 重命名实例内的Docker容器，之后可以通过返回的ActivityId调用[DescribeDockerActivities](https://cloud.tencent.com/document/product/1207/95476)接口查询重命名情况。
+    /// RenameDockerContainer 重命名实例内的Docker容器，之后可以通过返回的ActivityId调用[DescribeDockerActivities](https://cloud.tencent.com/document/product/1207/95476)接口查询重命名情况。
     /// 官方文档：<https://cloud.tencent.com/document/product/1207/95470>
     pub async fn rename_docker_container(
         &self,
@@ -80,8 +78,7 @@ impl Client {
         self.execute(req).await
     }
 
-    /// RerunDockerContainer
-    /// 重新创建并运行实例内的Docker容器，之后可以通过返回的ActivityId调用[DescribeDockerActivities](https://cloud.tencent.com/document/product/1207/95476)接口查询重建情况。
+    /// RerunDockerContainer 重新创建并运行实例内的Docker容器，之后可以通过返回的ActivityId调用[DescribeDockerActivities](https://cloud.tencent.com/document/product/1207/95476)接口查询重建情况。
     /// 官方文档：<https://cloud.tencent.com/document/product/1207/95469>
     pub async fn rerun_docker_container(
         &self,
@@ -91,8 +88,7 @@ impl Client {
         self.execute(req).await
     }
 
-    /// RestartDockerContainers
-    /// 重启实例内的Docker容器，之后可以通过返回的ActivityId调用[DescribeDockerActivities](https://cloud.tencent.com/document/product/1207/95476)接口查询重启情况。
+    /// RestartDockerContainers 重启实例内的Docker容器，之后可以通过返回的ActivityId调用[DescribeDockerActivities](https://cloud.tencent.com/document/product/1207/95476)接口查询重启情况。
     /// 官方文档：<https://cloud.tencent.com/document/product/1207/95468>
     pub async fn restart_docker_containers(
         &self,
@@ -102,7 +98,7 @@ impl Client {
         self.execute(req).await
     }
 
-    /// RunDockerContainers 创建并运行多个Docker容器，之后可以通过返回的ActivityIds调用DescribeDockerActivities接口查询创建情况。
+    /// RunDockerContainers 创建并运行多个Docker容器，之后可以通过返回的ActivityIds调用 DescribeDockerActivities 接口查询创建情况。
     /// 官方文档：<https://cloud.tencent.com/document/product/1207/95467>
     pub async fn run_docker_containers(
         &self,
@@ -112,8 +108,7 @@ impl Client {
         self.execute(req).await
     }
 
-    /// StartDockerContainers
-    /// 启动实例内的Docker容器，之后可以通过返回的ActivityId调用[DescribeDockerActivities](https://cloud.tencent.com/document/product/1207/95476)接口查询启动情况。
+    /// StartDockerContainers 启动实例内的Docker容器，之后可以通过返回的ActivityId调用[DescribeDockerActivities](https://cloud.tencent.com/document/product/1207/95476)接口查询启动情况。
     /// 官方文档：<https://cloud.tencent.com/document/product/1207/95466>
     pub async fn start_docker_containers(
         &self,
@@ -123,8 +118,7 @@ impl Client {
         self.execute(req).await
     }
 
-    /// StopDockerContainers
-    /// 停止实例内的Docker容器，之后可以通过返回的ActivityId调用[DescribeDockerActivities](https://cloud.tencent.com/document/product/1207/95476)接口查询停止情况。
+    /// StopDockerContainers 停止实例内的Docker容器，之后可以通过返回的ActivityId调用[DescribeDockerActivities](https://cloud.tencent.com/document/product/1207/95476)接口查询停止情况。
     /// 官方文档：<https://cloud.tencent.com/document/product/1207/95465>
     pub async fn stop_docker_containers(
         &self,

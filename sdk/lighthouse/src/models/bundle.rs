@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 #[allow(unused_imports)]
 use super::common::*;
 
+/// 镜像套餐详细信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct BlueprintBundle {
@@ -72,7 +73,9 @@ pub struct DescribeBlueprintBundlesRequest {
     pub offset: Option<i64>,
 }
 
-/// Predefined struct for user
+/// `DescribeBlueprintBundlesResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/135327>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeBlueprintBundlesResponse {
@@ -88,13 +91,14 @@ pub struct DescribeBlueprintBundlesResponse {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeBundleDiscountRequest {
-    /// 套餐
-    /// ID。可通过[DescribeBundles](https://cloud.tencent.com/document/product/1207/47575)接口返回值中的BundleId获取。
+    /// 套餐 ID。可通过[DescribeBundles](https://cloud.tencent.com/document/product/1207/47575)接口返回值中的BundleId获取。
     #[builder(into)]
     pub bundle_id: String,
 }
 
-/// Predefined struct for user
+/// `DescribeBundleDiscountResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/55627>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeBundleDiscountResponse {
@@ -110,15 +114,15 @@ pub struct DescribeBundleDiscountResponse {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeBundlesRequest {
-    /// 套餐 ID 列表。每次请求批量套餐的上限为 100。可通过DescribeBundles接口返回值中的BundleId获取。
+    /// 套餐 ID 列表。每次请求批量套餐的上限为 100。可通过 DescribeBundles 接口返回值中的BundleId获取。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub bundle_ids: Option<Vec<String>>,
-    /// 偏移量，默认为 0。关于Offset的更进一步介绍请参考 API 简介中的相关小节。
+    /// 偏移量，默认为 0。关于 Offset 的更进一步介绍请参考 API 简介 中的相关小节。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub offset: Option<i64>,
-    /// 返回数量，默认为 20，最大值为 100。关于Limit的更进一步介绍请参考 API 简介中的相关小节。
+    /// 返回数量，默认为 20，最大值为 100。关于 Limit 的更进一步介绍请参考 API 简介 中的相关小节。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub limit: Option<i64>,
@@ -131,18 +135,19 @@ pub struct DescribeBundlesRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub filters: Option<Vec<Filter>>,
-    /// 可用区列表。默认为全部可用区。 可用区可通过接口 [DescribeZones](https://cloud.tencent.com/document/product/1207/57513)
-    /// 查询
+    /// 可用区列表。默认为全部可用区。 可用区可通过接口 [DescribeZones](https://cloud.tencent.com/document/product/1207/57513) 查询
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub zones: Option<Vec<String>>,
-    /// 镜像ID。可以通过DescribeBlueprints接口返回的BlueprintId获取。
+    /// 镜像ID。可以通过 DescribeBlueprints 接口返回的BlueprintId获取。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub blueprint_id: Option<String>,
 }
 
-/// Predefined struct for user
+/// `DescribeBundlesResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/47575>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeBundlesResponse {

@@ -58,7 +58,7 @@ impl Client {
         self.execute(req).await
     }
 
-    /// DescribeTimingL4Data 本接口（DescribeTimingL4Data）用于查询四层时序数据列表。
+    /// DescribeTimingL4Data 本接口（ DescribeTimingL4Data ）用于查询四层时序数据列表。
     /// 官方文档：<https://cloud.tencent.com/document/product/1552/80649>
     pub async fn describe_timing_l4_data(
         &self,
@@ -90,8 +90,7 @@ impl Client {
     }
 
     /// DescribeTimingL7OriginPullData 本接口用以查询七层域名业务的回源时序数据。 您可以选择通过指定查询维度 DimensionName
-    /// 进行分组查询，返回多组时序数据，详细指引与使用限制请参考 [如何使用 API
-    /// 实现单次调用中的分组查询](https://cloud.tencent.com/document/product/1552/127501)。
+    /// 进行分组查询，返回多组时序数据，详细指引与使用限制请参考 [如何使用 API 实现单次调用中的分组查询](https://cloud.tencent.com/document/product/1552/127501)。
     /// 官方文档：<https://cloud.tencent.com/document/product/1552/123320>
     pub async fn describe_timing_l7_origin_pull_data(
         &self,

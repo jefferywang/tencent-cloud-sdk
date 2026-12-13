@@ -39,7 +39,9 @@ pub struct DescribeDockerActivitiesRequest {
     pub created_time_end: Option<i64>,
 }
 
-/// Predefined struct for user
+/// `DescribeDockerActivitiesResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/95476>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeDockerActivitiesResponse {
@@ -63,7 +65,9 @@ pub struct DescribeDockerContainerConfigurationRequest {
     pub container_id: String,
 }
 
-/// Predefined struct for user
+/// `DescribeDockerContainerConfigurationResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/95475>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeDockerContainerConfigurationResponse {
@@ -85,7 +89,9 @@ pub struct DescribeDockerContainerDetailRequest {
     pub container_id: String,
 }
 
-/// Predefined struct for user
+/// `DescribeDockerContainerDetailResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/95474>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeDockerContainerDetailResponse {
@@ -102,8 +108,7 @@ pub struct DescribeDockerContainersRequest {
     /// 实例ID。可通过[DescribeInstances](https://cloud.tencent.com/document/product/1207/47573)接口返回值中的InstanceId获取。
     #[builder(into)]
     pub instance_id: String,
-    /// 容器ID列表。可通过[DescribeDockerContainers](https://cloud.tencent.com/document/product/1207/95473)接口返回值中的ContainerId获取。参数不支持同时指定
-    /// ContainerIds 和 Filters。
+    /// 容器ID列表。可通过[DescribeDockerContainers](https://cloud.tencent.com/document/product/1207/95473)接口返回值中的ContainerId获取。参数不支持同时指定 ContainerIds 和 Filters。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub container_ids: Option<Vec<String>>,
@@ -122,7 +127,9 @@ pub struct DescribeDockerContainersRequest {
     pub filters: Option<Vec<Filter>>,
 }
 
-/// Predefined struct for user
+/// `DescribeDockerContainersResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/95473>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeDockerContainersResponse {
@@ -132,6 +139,7 @@ pub struct DescribeDockerContainersResponse {
     pub docker_container_set: Option<Vec<DockerContainer>>,
 }
 
+/// Docker活动信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DockerActivity {
@@ -151,6 +159,7 @@ pub struct DockerActivity {
     pub end_time: Option<String>,
 }
 
+/// Docker容器信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DockerContainer {
@@ -202,7 +211,7 @@ pub struct ModifyDockerContainerRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub command: Option<String>,
-    /// 容器重启策略，对应docker "--restart"参数。 枚举值: no: 不自动重启。默认策略。 on-failure[:max-retries]:
+    /// 容器重启策略，对应docker "--restart"参数。 枚举值: no: 不自动重启。默认策略。 on-failure\[:max-retries\]:
     /// 当容器退出码非0时重启容器。使用max-retries限制重启次数，比如on-failure:10，限制最多重启10次。 always: 只要容器退出就重启。 unless-stopped:
     /// 始终重新启动容器，包括在守护进程启动时，除非容器在 Docker 守护进程停止之前进入停止状态。
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -210,7 +219,9 @@ pub struct ModifyDockerContainerRequest {
     pub restart_policy: Option<String>,
 }
 
-/// Predefined struct for user
+/// `ModifyDockerContainerResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/95472>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ModifyDockerContainerResponse {
@@ -232,7 +243,9 @@ pub struct RemoveDockerContainersRequest {
     pub container_ids: Vec<String>,
 }
 
-/// Predefined struct for user
+/// `RemoveDockerContainersResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/95471>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct RemoveDockerContainersResponse {
@@ -257,7 +270,9 @@ pub struct RenameDockerContainerRequest {
     pub container_name: String,
 }
 
-/// Predefined struct for user
+/// `RenameDockerContainerResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/95470>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct RenameDockerContainerResponse {
@@ -282,7 +297,9 @@ pub struct RerunDockerContainerRequest {
     pub container_id: String,
 }
 
-/// Predefined struct for user
+/// `RerunDockerContainerResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/95469>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct RerunDockerContainerResponse {
@@ -304,7 +321,9 @@ pub struct RestartDockerContainersRequest {
     pub container_ids: Vec<String>,
 }
 
-/// Predefined struct for user
+/// `RestartDockerContainersResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/95468>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct RestartDockerContainersResponse {
@@ -326,7 +345,9 @@ pub struct RunDockerContainersRequest {
     pub containers: Vec<DockerContainerConfiguration>,
 }
 
-/// Predefined struct for user
+/// `RunDockerContainersResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/95467>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct RunDockerContainersResponse {
@@ -348,7 +369,9 @@ pub struct StartDockerContainersRequest {
     pub container_ids: Vec<String>,
 }
 
-/// Predefined struct for user
+/// `StartDockerContainersResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/95466>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct StartDockerContainersResponse {
@@ -370,7 +393,9 @@ pub struct StopDockerContainersRequest {
     pub container_ids: Vec<String>,
 }
 
-/// Predefined struct for user
+/// `StopDockerContainersResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/95465>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct StopDockerContainersResponse {

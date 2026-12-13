@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 #[allow(unused_imports)]
 use super::common::*;
 
+/// 数据盘价格
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DataDiskPrice {
@@ -41,14 +42,15 @@ pub struct InquirePriceCreateInstancesRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub instance_count: Option<i64>,
-    /// 应用镜像
-    /// ID，使用收费应用镜像时必填。可通过[DescribeBlueprints](https://cloud.tencent.com/document/product/1207/47689)接口返回值中的BlueprintId获取。
+    /// 应用镜像 ID，使用收费应用镜像时必填。可通过[DescribeBlueprints](https://cloud.tencent.com/document/product/1207/47689)接口返回值中的BlueprintId获取。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub blueprint_id: Option<String>,
 }
 
-/// Predefined struct for user
+/// `InquirePriceCreateInstancesResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/55558>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct InquirePriceCreateInstancesResponse {
@@ -62,8 +64,7 @@ pub struct InquirePriceCreateInstancesResponse {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct InquirePriceRenewInstancesRequest {
-    /// 待续费的实例ID。可通过[DescribeInstances](https://cloud.tencent.com/document/api/1207/47573
-    /// )接口返回值中的InstanceId获取。每次请求批量实例的上限为50。
+    /// 待续费的实例ID。可通过[DescribeInstances](https://cloud.tencent.com/document/api/1207/47573 )接口返回值中的InstanceId获取。每次请求批量实例的上限为50。
     #[builder(into)]
     pub instance_ids: Vec<String>,
     /// 预付费模式，即包年包月相关参数设置。通过该参数可以指定包年包月实例的购买时长、是否设置自动续费等属性。
@@ -79,7 +80,9 @@ pub struct InquirePriceRenewInstancesRequest {
     pub align_instance_expired_time: Option<bool>,
 }
 
-/// Predefined struct for user
+/// `InquirePriceRenewInstancesResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/55557>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct InquirePriceRenewInstancesResponse {
@@ -93,6 +96,7 @@ pub struct InquirePriceRenewInstancesResponse {
     pub total_price: Option<TotalPrice>,
 }
 
+/// 实例价格详细信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct InstancePriceDetail {
@@ -104,6 +108,7 @@ pub struct InstancePriceDetail {
     pub discount_detail: Option<Vec<DiscountDetail>>,
 }
 
+/// 总计价格信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct TotalPrice {

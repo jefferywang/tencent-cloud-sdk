@@ -53,7 +53,9 @@ pub struct CreateFunctionRequest {
     pub remark: Option<String>,
 }
 
-/// Predefined struct for user
+/// `CreateFunctionResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/111389>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CreateFunctionResponse {
@@ -96,7 +98,9 @@ pub struct CreateFunctionRuleRequest {
     pub remark: Option<String>,
 }
 
-/// Predefined struct for user
+/// `CreateFunctionRuleResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/111388>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CreateFunctionRuleResponse {
@@ -175,7 +179,9 @@ pub struct DescribeFunctionComponentBindingsRequest {
     pub filters: Option<Vec<AdvancedFilter>>,
 }
 
-/// Predefined struct for user
+/// `DescribeFunctionComponentBindingsResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/130180>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeFunctionComponentBindingsResponse {
@@ -219,7 +225,9 @@ pub struct DescribeFunctionReplicasRequest {
     pub filters: Option<Vec<AdvancedFilter>>,
 }
 
-/// Predefined struct for user
+/// `DescribeFunctionReplicasResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/132391>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeFunctionReplicasResponse {
@@ -245,7 +253,9 @@ pub struct DescribeFunctionRulesRequest {
     pub filters: Option<Vec<Filter>>,
 }
 
-/// Predefined struct for user
+/// `DescribeFunctionRulesResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/111385>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeFunctionRulesResponse {
@@ -267,7 +277,9 @@ pub struct DescribeFunctionRuntimeEnvironmentRequest {
     pub function_id: String,
 }
 
-/// Predefined struct for user
+/// `DescribeFunctionRuntimeEnvironmentResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/111384>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeFunctionRuntimeEnvironmentResponse {
@@ -302,7 +314,9 @@ pub struct DescribeFunctionsRequest {
     pub limit: Option<i64>,
 }
 
-/// Predefined struct for user
+/// `DescribeFunctionsResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/111383>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeFunctionsResponse {
@@ -312,6 +326,7 @@ pub struct DescribeFunctionsResponse {
     pub functions: Option<Vec<Function>>,
 }
 
+/// 边缘函数详情
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct Function {
@@ -335,6 +350,7 @@ pub struct Function {
     pub update_time: Option<String>,
 }
 
+/// 边缘函数组件绑定配置，用于建立边缘函数与组件（如 KV 命名空间）的关联关系。通过绑定配置，边缘函数代码可在运行时通过指定的变量名访问绑定的资源。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct FunctionComponentBinding {
@@ -347,6 +363,7 @@ pub struct FunctionComponentBinding {
     pub kv_namespace_parameters: Option<KVNamespaceParameters>,
 }
 
+/// 边缘函数环境变量
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct FunctionEnvironmentVariable {
@@ -358,6 +375,7 @@ pub struct FunctionEnvironmentVariable {
     pub r#type: Option<String>,
 }
 
+/// 地区策略配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct FunctionRegionSelection {
@@ -367,6 +385,7 @@ pub struct FunctionRegionSelection {
     pub regions: Option<Vec<String>>,
 }
 
+/// 边缘函数副本。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct FunctionReplica {
@@ -384,6 +403,7 @@ pub struct FunctionReplica {
     pub modified_on: Option<String>,
 }
 
+/// 边缘函数触发规则。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct FunctionRule {
@@ -411,6 +431,7 @@ pub struct FunctionRule {
     pub update_time: Option<String>,
 }
 
+/// 边缘函数触发规则条件。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct FunctionRuleCondition {
@@ -418,6 +439,7 @@ pub struct FunctionRuleCondition {
     pub rule_conditions: Option<Vec<RuleCondition>>,
 }
 
+/// 权重策略配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct FunctionWeightedSelection {
@@ -452,6 +474,7 @@ pub struct HandleFunctionRuntimeEnvironmentRequest {
     pub environment_variables: Option<Vec<FunctionEnvironmentVariable>>,
 }
 
+/// 边缘函数绑定 KV 命名空间时所需的详细配置参数，用于指定绑定的命名空间来源。通过此配置，边缘函数可操作指定站点下的 KV 命名空间。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct KVNamespaceParameters {

@@ -20,8 +20,7 @@ impl Client {
     }
 
     /// CreateAccelerationDomain 在创建完站点之后，您可以通过本接口创建加速域名。 CNAME
-    /// 模式接入时，若您未完成站点归属权校验，本接口将为您返回域名归属权验证信息，您可以单独对域名进行归属权验证，详情参考
-    /// [站点/域名归属权验证](https://cloud.tencent.com/document/product/1552/70789)。
+    /// 模式接入时，若您未完成站点归属权校验，本接口将为您返回域名归属权验证信息，您可以单独对域名进行归属权验证，详情参考 [站点/域名归属权验证](https://cloud.tencent.com/document/product/1552/70789)。
     /// 官方文档：<https://cloud.tencent.com/document/product/1552/86338>
     pub async fn create_acceleration_domain(
         &self,

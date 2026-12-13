@@ -8,24 +8,26 @@ use serde::{Deserialize, Serialize};
 #[allow(unused_imports)]
 use super::common::*;
 
+/// AWS S3 目的地信息。通过 IAM 角色 External ID 授权 EdgeOne 将实时日志投递至客户的 AWS S3 桶，无需提供长期访问密钥，详情见 推送至 AWS S3。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct AWSS3 {
-    /// AWS S3 存储桶对应的服务端点域名，取值可参考 AWS 服务端点。例如：s3.us-west-2.amazonaws.com 。
+    /// AWS S3 存储桶对应的服务端点域名，取值可参考 AWS 服务端点 。例如：s3.us-west-2.amazonaws.com 。
     pub endpoint: Option<String>,
     /// AWS S3 存储桶名称。可在 AWS S3 控制台 Buckets（存储桶）列表中查看对应桶名。 长度须为 3–63
     /// 个字符，只能包含小写字母、数字、句点（.）和连字符（-），且必须以字母或数字开头和结尾。
     pub bucket_name: Option<String>,
     /// 日志文件在 AWS S3 桶中的存储目录路径，以 / 分隔可创建多级目录，且不能包含 ./.. 等相对路径段，路径总长度不超过 1024 个字节。
-    /// 当目录路径存在时直接使用该路径，当目录路径不存在时会自动创建。 目录名仅允许由字母、数字、 及 !-_.*'() 构成。 示例：eo-logs/l7-access-logs 。
+    /// 当目录路径存在时直接使用该路径，当目录路径不存在时会自动创建。 目录名仅允许由字母、数字、 及 !-_.*'() 构成。 示例： eo-logs/l7-access-logs 。
     pub path: Option<String>,
-    /// 授权 EdgeOne 访问 AWS S3 桶的 IAM 角色的 ARN。 需先在 AWS 账号中创建一个授予 EdgeOne 写入权限的 IAM 角色（创建方式详情见 推送至 AWS
-    /// S3），创建后可在 AWS IAM 控制台的角色详情页顶部查看并复制该角色的 ARN。 例如：arn:aws:iam::123456789012:role/eo-logs 。
+    /// 授权 EdgeOne 访问 AWS S3 桶的 IAM 角色的 ARN。 需先在 AWS 账号中创建一个授予 EdgeOne 写入权限的 IAM 角色（创建方式详情见 推送至 AWS S3
+    /// ），创建后可在 AWS IAM 控制台的角色详情页顶部查看并复制该角色的 ARN。 例如： arn:aws:iam::123456789012:role/eo-logs 。
     pub role_arn: Option<String>,
     /// 数据压缩类型，取值有: gzip：gzip压缩。 不填表示不启用压缩。
     pub compress_type: Option<String>,
 }
 
+/// 实时日志投递到腾讯云 CLS 的配置信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CLSTopic {
@@ -64,7 +66,7 @@ pub struct CreateLogAnalysisDownloadTaskRequest {
     /// overseas 的数据。
     #[builder(into)]
     pub area: String,
-    /// 开始时间，示例值：2020-04-29T00:00:00Z。套餐版本不同，支持的可查询开始时间至今的最大时间跨度不同，详情请见 套餐选型对比。
+    /// 开始时间，示例值：2020-04-29T00:00:00Z。套餐版本不同，支持的可查询开始时间至今的最大时间跨度不同，详情请见 套餐选型对比 。
     #[builder(into)]
     pub start_time: String,
     /// 结束时间，示例值：2020-04-30T00:00:00Z。单次查询的开始时间到结束时间跨度最大为 31 天。
@@ -74,7 +76,7 @@ pub struct CreateLogAnalysisDownloadTaskRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub log_type: Option<String>,
-    /// 日志匹配条件，最大长度 12KB。
+    /// 日志匹配条件 ，最大长度 12KB。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub condition: Option<String>,
@@ -88,7 +90,9 @@ pub struct CreateLogAnalysisDownloadTaskRequest {
     pub sort: Option<String>,
 }
 
-/// Predefined struct for user
+/// `CreateLogAnalysisDownloadTaskResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/134164>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CreateLogAnalysisDownloadTaskResponse {
@@ -119,28 +123,25 @@ pub struct CreateRealtimeLogDeliveryTaskRequest {
     /// 实时日志投递任务类型，取值有： cls: 推送到腾讯云 CLS； custom_endpoint：推送到自定义 HTTP(S) 地址； s3：推送到 S3 兼容（兼容 SigV4
     /// 鉴权算法）的对象存储的地址，当 LogType = web-attack 时不支持该任务类型； aws_s3：推送到 AWS S3 存储桶地址，使用 IAM 角色授权，免长期密钥，仅适用于
     /// AWS 原生 S3； edgeone_logstore：推送到 EdgeOne 日志库，作为 EdgeOne 日志分析 的数据来源。仅当 LogType = l7-access-logs 或
-    /// web-attack 时支持。 log_analysis：推送到 EdgeOne 日志分析。注意：此类型已废弃不再支持新增，如需继续推送日志到 EdgeOne 日志分析功能使用，请使用
+    /// web-attack 时支持。 log_analysis：推送到 EdgeOne 日志分析。 注意 ：此类型已废弃不再支持新增，如需继续推送日志到 EdgeOne 日志分析功能使用，请使用
     /// edgeone_logstore 作为替代。
     #[builder(into)]
     pub task_type: String,
     /// 实时日志投递任务对应的实体列表。取值示例如下： 七层域名：domain.example.com 四层代理实例：sid-2s69eb5wcms7
-    /// 边缘函数实例：test-zone-2mxigizoh9l9-1257626257 取值参考：DescribeL4Proxy
+    /// 边缘函数实例：test-zone-2mxigizoh9l9-1257626257 取值参考： DescribeL4Proxy
     #[builder(into)]
     pub entity_list: Vec<String>,
     /// 投递的预设字段列表。取值参考： 七层访问日志（站点加速日志） 四层代理日志 边缘函数运行日志 取值参考：DescribeLogFields
     #[builder(into)]
     pub fields: Vec<String>,
     /// 投递的自定义字段列表，支持在 HTTP 请求头、响应头、Cookie、请求正文中提取指定内容。 自定义字段名称不能重复，仅七层访问日志（LogType= l7-access-logs 或
-    /// domain）支持添加自定义字段。 允许配置的自定义字段个数有配额限制，如遇配额不足请
-    /// [联系我们](https://cloud.tencent.com/online-service?from=sales&source=PRESALE)。
+    /// domain）支持添加自定义字段。 允许配置的自定义字段个数有配额限制，如遇配额不足请 [联系我们](https://cloud.tencent.com/online-service?from=sales&source=PRESALE)。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub custom_fields: Option<Vec<CustomField>>,
-    /// 投递的自定义表达式字段列表，可以通过自定义日志推送字段名称和取值表达式，实现个性化的实时日志内容推送，使用详情见
-    /// [自定义日志字段表达式](https://cloud.tencent.com/document/product/1552/105794)。 仅七层访问日志（LogType=
-    /// l7-access-logs 或 domain）支持添加自定义字段。 允许配置的自定义字段个数有配额限制，如遇配额不足请
-    /// [联系我们](https://cloud.tencent.com/online-service?from=sales&source=PRESALE) 。 **注意**：若
-    /// CustomExpressionFields 中存在命名 与 Fields 和 CustomFields 中同名的字段，以 CustomExpressionFields 中的取值为准。
+    /// 投递的自定义表达式字段列表，可以通过自定义日志推送字段名称和取值表达式，实现个性化的实时日志内容推送，使用详情见 [自定义日志字段表达式](https://cloud.tencent.com/document/product/1552/105794)。 仅七层访问日志（LogType= l7-access-logs 或
+    /// domain）支持添加自定义字段。 允许配置的自定义字段个数有配额限制，如遇配额不足请 [联系我们](https://cloud.tencent.com/online-service?from=sales&source=PRESALE) 。 **注意**：若 CustomExpressionFields 中存在命名 与 Fields
+    /// 和 CustomFields 中同名的字段，以 CustomExpressionFields 中的取值为准。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub custom_expression_fields: Option<Vec<CustomExpressionField>>,
@@ -152,7 +153,7 @@ pub struct CreateRealtimeLogDeliveryTaskRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub sample: Option<u64>,
-    /// 日志投递的输出格式，使用详情见 自定义日志输出格式。不填表示为默认格式，默认格式逻辑如下： 当 TaskType 取值为 custom_endpoint 时，默认格式为多个 JSON
+    /// 日志投递的输出格式，使用详情见 自定义日志输出格式 。不填表示为默认格式，默认格式逻辑如下： 当 TaskType 取值为 custom_endpoint 时，默认格式为多个 JSON
     /// 对象组成的数组，每个 JSON 对象为一条日志； 当 TaskType 取值为 s3 或 aws_s3 时，默认格式为 JSON Lines； 特别地，当 TaskType 取值为 cls 或
     /// log_analysis 时，LogFormat.FormatType 的值只能为 json，且 LogFormat 中其他参数将被忽略，建议不传 LogFormat。
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -175,14 +176,16 @@ pub struct CreateRealtimeLogDeliveryTaskRequest {
     #[builder(into)]
     pub awss3: Option<AWSS3>,
     /// 推送到 EdgeOne 日志库的配置信息，作为 EdgeOne 日志分析 的数据来源。当 TaskType = edgeone_logstore 时，该参数必填。
-    /// 指定的日志库可以是当前账号下任意有权限站点的日志库，允许投递到跨站点的日志库。 可通过 DescribeLogStores 查询当前拥有的日志库，仅可选择 LogType + Area
+    /// 指定的日志库可以是当前账号下任意有权限站点的日志库，允许投递到跨站点的日志库。 可通过 DescribeLogStores 查询当前拥有的日志库，仅可选择 LogType Area
     /// 与当前推送任务相同的日志库作为投递目标。 若无可用的日志库，可先通过 CreateLogStore 接口创建对应日志库。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub log_store_delivery_info: Option<LogStoreDeliveryInfo>,
 }
 
-/// Predefined struct for user
+/// `CreateRealtimeLogDeliveryTaskResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/104112>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CreateRealtimeLogDeliveryTaskResponse {
@@ -190,6 +193,7 @@ pub struct CreateRealtimeLogDeliveryTaskResponse {
     pub task_id: Option<String>,
 }
 
+/// 实时日志投递到自定义 HTTP(S) 接口的配置信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CustomEndpoint {
@@ -208,17 +212,19 @@ pub struct CustomEndpoint {
     pub headers: Option<Vec<Header>>,
 }
 
+/// 实时日志投递任务中的自定义日志字段，字段支持自定义命名和配置取值表达式，使用详情见 自定义日志字段表达式。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CustomExpressionField {
     /// 自定义日志字段名称。可输入1-100个字符，允许的字符为字母、数字、_，仅能以字母开头，该名称不能重复。
     pub name: Option<String>,
-    /// 自定义日志字段的取值表达式，表达式长度上限 4KB，语法说明详见 自定义日志字段表达式。
+    /// 自定义日志字段的取值表达式，表达式长度上限 4KB，语法说明详见 自定义日志字段表达式 。
     pub expression: Option<String>,
     /// 是否投递该字段，不填表示不投递此字段。
     pub enabled: Option<bool>,
 }
 
+/// 实时日志投递任务中的自定义日志字段。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CustomField {
@@ -247,6 +253,7 @@ pub struct DeleteRealtimeLogDeliveryTaskRequest {
     pub task_id: String,
 }
 
+/// 实时日志投递条件，用于定义投递日志范围。DeliveryCondition 数组内多个项的关系为“或”，内层 Conditions 数组内多个项的关系为“且”。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DeliveryCondition {
@@ -276,7 +283,7 @@ pub struct DescribeLogAnalysisDetailRequest {
     /// overseas 的数据。
     #[builder(into)]
     pub area: String,
-    /// 开始时间，示例值：2020-04-29T00:00:00Z。套餐版本不同，支持的可查询开始时间至今的最大时间跨度不同，详情请见 套餐选型对比。
+    /// 开始时间，示例值：2020-04-29T00:00:00Z。套餐版本不同，支持的可查询开始时间至今的最大时间跨度不同，详情请见 套餐选型对比 。
     #[builder(into)]
     pub start_time: String,
     /// 结束时间，示例值：2020-04-30T00:00:00Z。单次查询的开始时间到结束时间跨度最大为 31 天。
@@ -286,7 +293,7 @@ pub struct DescribeLogAnalysisDetailRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub log_type: Option<String>,
-    /// 日志匹配条件，最大长度 12KB。
+    /// 日志匹配条件 ，最大长度 12KB。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub condition: Option<String>,
@@ -304,7 +311,9 @@ pub struct DescribeLogAnalysisDetailRequest {
     pub sort: Option<String>,
 }
 
-/// Predefined struct for user
+/// `DescribeLogAnalysisDetailResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/134163>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeLogAnalysisDetailResponse {
@@ -346,7 +355,9 @@ pub struct DescribeLogAnalysisDownloadTasksRequest {
     pub offset: Option<i64>,
 }
 
-/// Predefined struct for user
+/// `DescribeLogAnalysisDownloadTasksResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/134162>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeLogAnalysisDownloadTasksResponse {
@@ -372,30 +383,32 @@ pub struct DescribeLogAnalysisStatisticsRequest {
     /// 日志类型，可选值： l7-access-logs：七层访问日志； web-attack：托管规则日志。 默认为 l7-access-logs 。
     #[builder(into)]
     pub log_type: String,
-    /// 开始时间，示例值：2020-04-29T00:00:00Z。套餐版本不同，支持的可查询开始时间至今的最大时间跨度不同，详情请见 套餐选型对比。
+    /// 开始时间，示例值：2020-04-29T00:00:00Z。套餐版本不同，支持的可查询开始时间至今的最大时间跨度不同，详情请见 套餐选型对比 。
     #[builder(into)]
     pub start_time: String,
     /// 结束时间，示例值：2020-04-30T00:00:00Z。单次查询的开始时间到结束时间跨度最大为 31 天。
     #[builder(into)]
     pub end_time: String,
-    /// 统计查询语句，由 [检索条件] | [SQL语句] 构成，管道符 “|” 后的 SQL 段必填；检索条件段可为空（如 | SELECT ...），表示在全量数据上聚合。长度上限
-    /// 12KB，SQL 默认 Limit 100，最大 Limit 10000 。 示例： 带检索条件： ${EdgeCacheStatus} in ['miss','other'] |
-    /// select EdgeCacheStatus as status, count(\*) as cnt group by status limit 2 不带检索条件：| select
+    /// 统计查询语句，由 \[ 检索条件 \] | \[ SQL语句 \] 构成，管道符 “|” 后的 SQL 段必填；检索条件段可为空（如 | SELECT ...），表示在全量数据上聚合。长度上限
+    /// 12KB，SQL 默认 Limit 100，最大 Limit 10000 。 示例： 带检索条件： ${EdgeCacheStatus} in \['miss','other'\] |
+    /// select EdgeCacheStatus as status, count(\*) as cnt group by status limit 2 不带检索条件： | select
     /// EdgeCacheStatus as status, count(\*) as cnt group by status
     #[builder(into)]
     pub query: String,
 }
 
-/// Predefined struct for user
+/// `DescribeLogAnalysisStatisticsResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/139856>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeLogAnalysisStatisticsResponse {
     /// 日志分析统计结果的列名，对应入参 Query 中 SQL 部分 SELECT 的字段。 示例： 入参 Query = ${EdgeCacheStatus} in
-    /// ['miss','other'] | select EdgeCacheStatus as status, count(*) as cnt group by status limit 2 出参
-    /// Columns = ["status","cnt"]
+    /// \['miss','other'\] | select EdgeCacheStatus as status, count(*) as cnt group by status limit 2
+    /// 出参 Columns = \["status","cnt"\]
     pub columns: Option<Vec<String>>,
-    /// 日志分析统计结果的数据行，每行值下标与列下标一一对应。 示例： Columns = ["status","cnt"] Records =
-    /// [["miss","9695"],["other","278"]]
+    /// 日志分析统计结果的数据行，每行值下标与列下标一一对应。 示例： Columns = \["status","cnt"\] Records =
+    /// \[\["miss","9695"\],\["other","278"\]\]
     pub records: Option<Vec<StatisticsRecord>>,
 }
 
@@ -427,7 +440,9 @@ pub struct DescribeRealtimeLogDeliveryTasksRequest {
     pub filters: Option<Vec<AdvancedFilter>>,
 }
 
-/// Predefined struct for user
+/// `DescribeRealtimeLogDeliveryTasksResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/104110>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeRealtimeLogDeliveryTasksResponse {
@@ -449,8 +464,7 @@ pub struct DownloadL4LogsRequest {
     /// 结束时间。
     #[builder(into)]
     pub end_time: String,
-    /// 站点 ID 集合，此参数将于2024年05月30日后由可选改为必填，详见公告：[【腾讯云 EdgeOne】云 API
-    /// 变更通知](https://cloud.tencent.com/document/product/1552/104902)。
+    /// 站点 ID 集合，此参数将于2024年05月30日后由可选改为必填，详见公告：[【腾讯云 EdgeOne】云 API 变更通知](https://cloud.tencent.com/document/product/1552/104902)。
     #[builder(into)]
     pub zone_ids: Vec<String>,
     /// 四层实例 ID 集合。
@@ -467,7 +481,9 @@ pub struct DownloadL4LogsRequest {
     pub offset: Option<i64>,
 }
 
-/// Predefined struct for user
+/// `DownloadL4LogsResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/80636>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DownloadL4LogsResponse {
@@ -489,8 +505,7 @@ pub struct DownloadL7LogsRequest {
     /// 结束时间。
     #[builder(into)]
     pub end_time: String,
-    /// 站点ID集合，此参数将于2024年05月30日后由可选改为必填，详见公告：[【腾讯云 EdgeOne】云 API
-    /// 变更通知](https://cloud.tencent.com/document/product/1552/104902)。
+    /// 站点ID集合，此参数将于2024年05月30日后由可选改为必填，详见公告：[【腾讯云 EdgeOne】云 API 变更通知](https://cloud.tencent.com/document/product/1552/104902)。
     #[builder(into)]
     pub zone_ids: Vec<String>,
     /// 子域名集合，不填默认选择全部子域名。
@@ -507,7 +522,9 @@ pub struct DownloadL7LogsRequest {
     pub offset: Option<i64>,
 }
 
-/// Predefined struct for user
+/// `DownloadL7LogsResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/80635>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DownloadL7LogsResponse {
@@ -517,6 +534,7 @@ pub struct DownloadL7LogsResponse {
     pub data: Option<Vec<L7OfflineLog>>,
 }
 
+/// 离线日志详细信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct L4OfflineLog {
@@ -536,6 +554,7 @@ pub struct L4OfflineLog {
     pub size: Option<i64>,
 }
 
+/// 七层离线日志详细信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct L7OfflineLog {
@@ -555,6 +574,7 @@ pub struct L7OfflineLog {
     pub size: Option<i64>,
 }
 
+/// 日志分析日志下载任务。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct LogAnalysisDownloadTask {
@@ -570,7 +590,7 @@ pub struct LogAnalysisDownloadTask {
     pub end_time: Option<String>,
     /// 日志类型，取值有： l7-access-logs：七层访问日志； web-attack：托管规则日志。
     pub log_type: Option<String>,
-    /// 日志匹配条件，长度上限 12KB。
+    /// 日志匹配条件 ，长度上限 12KB。
     pub condition: Option<String>,
     /// 文件格式，取值有： csv 。
     pub format: Option<String>,
@@ -586,6 +606,8 @@ pub struct LogAnalysisDownloadTask {
     pub expire_time: Option<String>,
 }
 
+/// 实时日志投递的输出格式。您可以直接通过 FormatType 参数使用指定预设日志输出格式（JSON Lines /
+/// csv），也可以在预设日志输出格式基础上，通过其他参数来自定义变体输出格式，使用详情见 自定义日志输出格式。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct LogFormat {
@@ -608,6 +630,7 @@ pub struct LogFormat {
     pub field_delimiter: Option<String>,
 }
 
+/// 日志分析的日志信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct LogItem {
@@ -647,7 +670,7 @@ pub struct ModifyRealtimeLogDeliveryTaskRequest {
     #[builder(into)]
     pub delivery_status: Option<String>,
     /// 实时日志投递任务对应的实体（七层域名或者四层代理实例）列表。取值示例如下： 七层域名：domain.example.com； 四层代理实例：sid-2s69eb5wcms7。
-    /// 不填保持原有配置。 取值参考：DescribeApplicationProxies
+    /// 不填保持原有配置。 取值参考： DescribeApplicationProxies
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub entity_list: Option<Vec<String>>,
@@ -656,16 +679,13 @@ pub struct ModifyRealtimeLogDeliveryTaskRequest {
     #[builder(into)]
     pub fields: Option<Vec<String>>,
     /// 投递的自定义字段列表，支持在 HTTP 请求头、响应头、Cookie、请求正文中提取指定内容。 自定义字段名称不能重复，仅七层访问日志（LogType= l7-access-logs 或
-    /// domain）支持添加自定义字段。 允许配置的自定义字段个数有配额限制，如遇配额不足请
-    /// [联系我们](https://cloud.tencent.com/online-service?from=sales&source=PRESALE)。
+    /// domain）支持添加自定义字段。 允许配置的自定义字段个数有配额限制，如遇配额不足请 [联系我们](https://cloud.tencent.com/online-service?from=sales&source=PRESALE)。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub custom_fields: Option<Vec<CustomField>>,
-    /// 投递的自定义表达式字段列表，可以通过自定义日志推送字段名称和取值表达式，实现个性化的实时日志内容推送，使用详情见
-    /// [自定义日志字段表达式](https://cloud.tencent.com/document/product/1552/105794)。 仅七层访问日志（LogType=
-    /// l7-access-logs 或 domain）支持添加自定义字段。 允许配置的自定义字段个数有配额限制，如遇配额不足请
-    /// [联系我们](https://cloud.tencent.com/online-service?from=sales&source=PRESALE) 。 **注意**：若
-    /// CustomExpressionFields 中存在命名 与 Fields 和 CustomFields 中同名的字段，以 CustomExpressionFields 中的取值为准。
+    /// 投递的自定义表达式字段列表，可以通过自定义日志推送字段名称和取值表达式，实现个性化的实时日志内容推送，使用详情见 [自定义日志字段表达式](https://cloud.tencent.com/document/product/1552/105794)。 仅七层访问日志（LogType= l7-access-logs 或
+    /// domain）支持添加自定义字段。 允许配置的自定义字段个数有配额限制，如遇配额不足请 [联系我们](https://cloud.tencent.com/online-service?from=sales&source=PRESALE) 。 **注意**：若 CustomExpressionFields 中存在命名 与 Fields
+    /// 和 CustomFields 中同名的字段，以 CustomExpressionFields 中的取值为准。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub custom_expression_fields: Option<Vec<CustomExpressionField>>,
@@ -677,7 +697,7 @@ pub struct ModifyRealtimeLogDeliveryTaskRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub sample: Option<u64>,
-    /// 日志投递的输出格式，使用详情见 自定义日志输出格式。不填表示为默认格式，默认格式逻辑如下： 当 TaskType 取值为 custom_endpoint 时，默认格式为多个 JSON
+    /// 日志投递的输出格式，使用详情见 自定义日志输出格式 。不填表示为默认格式，默认格式逻辑如下： 当 TaskType 取值为 custom_endpoint 时，默认格式为多个 JSON
     /// 对象组成的数组，每个 JSON 对象为一条日志； 当 TaskType 取值为 s3 时，默认格式为 JSON Lines； 特别地，当 TaskType 取值为 cls 或
     /// log_analysis 时，LogFormat.FormatType 的值只能为 json，且 LogFormat 中其他参数将被忽略，建议不传 LogFormat。
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -697,6 +717,7 @@ pub struct ModifyRealtimeLogDeliveryTaskRequest {
     pub awss3: Option<AWSS3>,
 }
 
+/// 实时日志投递任务。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct RealtimeLogDeliveryTask {
@@ -746,15 +767,15 @@ pub struct RealtimeLogDeliveryTask {
     pub update_time: Option<String>,
 }
 
+/// 实时日志投递到 AWS S3 兼容存储桶的配置信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct S3 {
-    /// 不包含存储桶名称或路径的
-    /// URL，例如：`https://storage.googleapis.com`、`https://s3.ap-northeast-2.amazonaws.com`、`https://cos.ap-nanjing.myqcloud.com`。
+    /// 不包含存储桶名称或路径的 URL，例如：&#96;<https://storage.googleapis.com&#96;、&#96;https://s3.ap-northeast-2.amazonaws.com&#96;、&#96;https://cos.ap-nanjing.myqcloud.com&#96;>。
     pub endpoint: Option<String>,
-    /// 存储桶所在的地域，例如：`ap-northeast-2`。
+    /// 存储桶所在的地域，例如：&#96;ap-northeast-2&#96;。
     pub region: Option<String>,
-    /// 存储桶名称和日志存储目录，例如：`your_bucket_name/EO-logs/`。如果存储桶中无此目录则会自动创建。
+    /// 存储桶名称和日志存储目录，例如：&#96;your_bucket_name/EO-logs/&#96;。如果存储桶中无此目录则会自动创建。
     pub bucket: Option<String>,
     /// 访问存储桶使用的 Access Key ID。
     pub access_id: Option<String>,
@@ -764,6 +785,7 @@ pub struct S3 {
     pub compress_type: Option<String>,
 }
 
+/// 统计结果行。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct StatisticsRecord {

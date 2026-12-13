@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 #[allow(unused_imports)]
 use super::common::*;
 
+/// chc部署网络minos引导配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ChcDeployExtraConfig {
@@ -22,6 +23,7 @@ pub struct ChcDeployExtraConfig {
     pub next_server_address: Option<String>,
 }
 
+/// CHC物理服务器信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ChcHost {
@@ -108,6 +110,7 @@ pub struct ChcHost {
     pub network_mode: Option<String>,
 }
 
+/// CHC物理服务器实例禁止操作的返回结构体
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ChcHostDeniedActions {
@@ -203,7 +206,9 @@ pub struct DescribeChcDeniedActionsRequest {
     pub chc_ids: Vec<String>,
 }
 
-/// Predefined struct for user
+/// `DescribeChcDeniedActionsResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/213/78724>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeChcDeniedActionsResponse {
@@ -221,11 +226,10 @@ pub struct DescribeChcHostsRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub chc_ids: Option<Vec<String>>,
-    /// zone 按照【可用区】进行过滤。可用区形如：ap-guangzhou-6。 类型：String 必选：否 可选项：可用区列表 instance-name 按照【实例名称】进行过滤。
-    /// 类型：String 必选：否 instance-state
-    /// 按照【实例状态】进行过滤。状态类型详见[实例状态表](https://cloud.tencent.com/document/api/213/15753#InstanceStatus)
-    /// 类型：String 必选：否 device-type 按照【设备类型】进行过滤。 类型：String 必选：否 vpc-id 按照【私有网络唯一ID】进行过滤。 类型：String 必选：否
-    /// subnet-id 按照【私有子网唯一ID】进行过滤。 类型：String 必选：否 sn 按照【设备SN】进行过滤。 类型：String 必选：否
+    /// zone 按照【 可用区 】进行过滤。可用区形如：ap-guangzhou-6。 类型：String 必选：否 可选项： 可用区列表 instance-name 按照【 实例名称 】进行过滤。
+    /// 类型：String 必选：否 instance-state 按照【 实例状态 】进行过滤。状态类型详见[实例状态表](https://cloud.tencent.com/document/api/213/15753#InstanceStatus) 类型：String 必选：否 device-type 按照【 设备类型
+    /// 】进行过滤。 类型：String 必选：否 vpc-id 按照【 私有网络唯一ID 】进行过滤。 类型：String 必选：否 subnet-id 按照【 私有子网唯一ID 】进行过滤。
+    /// 类型：String 必选：否 sn 按照【 设备SN 】进行过滤。 类型：String 必选：否
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub filters: Option<Vec<Filter>>,
@@ -233,14 +237,15 @@ pub struct DescribeChcHostsRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub offset: Option<i64>,
-    /// 返回数量，默认为20，最大值为100。关于`Limit`的更进一步介绍请参考 API
-    /// [简介](https://cloud.tencent.com/document/api/213/15688)中的相关小节。
+    /// 返回数量，默认为20，最大值为100。关于`Limit`的更进一步介绍请参考 API [简介](https://cloud.tencent.com/document/api/213/15688)中的相关小节。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub limit: Option<i64>,
 }
 
-/// Predefined struct for user
+/// `DescribeChcHostsResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/213/76366>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeChcHostsResponse {
@@ -261,13 +266,15 @@ pub struct DescribeChcImportTaskRequest {
     pub task_id: String,
 }
 
-/// Predefined struct for user
+/// `DescribeChcImportTaskResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/213/141909>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeChcImportTaskResponse {
     /// 导入任务状态 枚举值： RUNNING： 导入任务运行中 SUCCESS： 全部导入成功 FAILED： 全部导入失败 PARTIALLY_FAILED： 部分导入失败
     pub task_status: Option<String>,
-    /// 导入任务详情，SN 维度的结果。如果任务为 RUNNING 状态，此字段值为空数组 []
+    /// 导入任务详情，SN 维度的结果。如果任务为 RUNNING 状态，此字段值为空数组 \[\]
     pub task_result_set: Option<Vec<ChcImportResult>>,
 }
 
@@ -308,7 +315,9 @@ pub struct ImportChcHostsRequest {
     pub chc_hosts: Vec<ImportChcHost>,
 }
 
-/// Predefined struct for user
+/// `ImportChcHostsResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/213/141908>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ImportChcHostsResponse {
@@ -337,7 +346,7 @@ pub struct ModifyChcAttributeRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub bmc_user: Option<String>,
-    /// 密码8-16位字符, 允许数字，字母， 和特殊字符()`~!@#$%^&*-+=_|{}[]:;'<>,.?/
+    /// 密码8-16位字符, 允许数字，字母， 和特殊字符()&#96;~!@#$%^&*-+=_|{}\[\]:;'<\>,.?/
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub password: Option<String>,
@@ -353,7 +362,7 @@ pub struct ModifyChcAttributeRequest {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct ModifyChcNetworkModeRequest {
-    /// CHC物理服务器id列表，如["chc-1a2b3c4d"]
+    /// CHC物理服务器id列表，如\["chc-1a2b3c4d"\]
     #[builder(into)]
     pub chc_ids: Vec<String>,
     /// 所要切换的网络模式 枚举值： DEPLOY： 部署网络模式 BUSINESS： 业务网络模式

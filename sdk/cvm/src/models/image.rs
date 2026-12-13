@@ -14,8 +14,7 @@ use super::common::*;
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct ConvertOperatingSystemsRequest {
-    /// 执行操作系统转换的实例 ID。 可通过 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728)
-    /// 接口返回值中的`InstanceId`获取。 仅支持操作系统为 CentOS 7、CentOS 8 的实例执行转换。
+    /// 执行操作系统转换的实例 ID。 可通过 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728) 接口返回值中的`InstanceId`获取。 仅支持操作系统为 CentOS 7、CentOS 8 的实例执行转换。
     #[builder(into)]
     pub instance_ids: Vec<String>,
     /// 是否最小规模转换。 默认值：false
@@ -32,7 +31,9 @@ pub struct ConvertOperatingSystemsRequest {
     pub target_os_type: Option<String>,
 }
 
-/// Predefined struct for user
+/// `ConvertOperatingSystemsResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/213/110841>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ConvertOperatingSystemsResponse {
@@ -51,8 +52,7 @@ pub struct CreateImageRequest {
     /// 镜像名称。 最多支持60个字符。
     #[builder(into)]
     pub image_name: String,
-    /// 需要制作镜像的实例ID。基于实例创建镜像时，为必填参数。 InstanceId 和 SnapshotIds 为二选一必填参数。 可通过
-    /// [DescribeInstances](https://cloud.tencent.com/document/api/213/15728) 接口返回值中的`InstanceId`获取。
+    /// 需要制作镜像的实例ID。基于实例创建镜像时，为必填参数。 InstanceId 和 SnapshotIds 为二选一必填参数。 可通过 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728) 接口返回值中的`InstanceId`获取。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub instance_id: Option<String>,
@@ -69,13 +69,13 @@ pub struct CreateImageRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub sysprep: Option<String>,
-    /// 基于实例创建整机镜像时，指定包含在镜像里的数据盘ID。 DataDiskIds 只能在指定 InstanceId 实例所包含的数据盘范围内指定。 可通过
-    /// [DescribeInstances](https://cloud.tencent.com/document/api/213/15728) 接口返回值中的 `DataDisks` 获取。
+    /// 基于实例创建整机镜像时，指定包含在镜像里的数据盘ID。 DataDiskIds 只能在指定 InstanceId 实例所包含的数据盘范围内指定。 可通过 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728) 接口返回值中的
+    /// `DataDisks` 获取。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub data_disk_ids: Option<Vec<String>>,
-    /// 基于快照创建镜像，指定快照ID，必须包含一个系统盘快照。不可与 InstanceId 同时传入。 InstanceId 和 SnapshotIds 为二选一必填参数。 可通过
-    /// [DescribeSnapshots](https://cloud.tencent.com/document/product/362/15647) 接口返回值中的`SnapshotId`获取。
+    /// 基于快照创建镜像，指定快照ID，必须包含一个系统盘快照。不可与 InstanceId 同时传入。 InstanceId 和 SnapshotIds 为二选一必填参数。 可通过 [DescribeSnapshots](https://cloud.tencent.com/document/product/362/15647)
+    /// 接口返回值中的`SnapshotId`获取。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub snapshot_ids: Option<Vec<String>>,
@@ -83,9 +83,7 @@ pub struct CreateImageRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub dry_run: Option<bool>,
-    /// 标签描述列表。通过指定该参数可以同时绑定标签到自定义镜像。 可通过
-    /// [DescribeTags](https://cloud.tencent.com/document/api/651/35316) 接口返回值中的 `TagKey` 和 `TagValue`
-    /// 获取。
+    /// 标签描述列表。通过指定该参数可以同时绑定标签到自定义镜像。 可通过 [DescribeTags](https://cloud.tencent.com/document/api/651/35316) 接口返回值中的 `TagKey` 和 `TagValue` 获取。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub tag_specification: Option<Vec<TagSpecification>>,
@@ -95,7 +93,9 @@ pub struct CreateImageRequest {
     pub image_family: Option<String>,
 }
 
-/// Predefined struct for user
+/// `CreateImageResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/213/16726>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CreateImageResponse {
@@ -109,8 +109,7 @@ pub struct CreateImageResponse {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct DeleteImagesRequest {
-    /// 删除的镜像 ID 列表。 可通过 [DescribeImages](https://cloud.tencent.com/document/api/213/15715)
-    /// 接口返回值中的`ImageId`获取。
+    /// 删除的镜像 ID 列表。 可通过 [DescribeImages](https://cloud.tencent.com/document/api/213/15715) 接口返回值中的`ImageId`获取。
     #[builder(into)]
     pub image_ids: Vec<String>,
     /// 是否删除镜像关联的快照。 默认值：false
@@ -135,7 +134,9 @@ pub struct DescribeImageFromFamilyRequest {
     pub image_family: Option<String>,
 }
 
-/// Predefined struct for user
+/// `DescribeImageFromFamilyResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/213/111405>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeImageFromFamilyResponse {
@@ -150,7 +151,9 @@ pub struct DescribeImageFromFamilyResponse {
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeImageQuotaRequest {}
 
-/// Predefined struct for user
+/// `DescribeImageQuotaResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/213/15719>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeImageQuotaResponse {
@@ -164,13 +167,14 @@ pub struct DescribeImageQuotaResponse {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeImageSharePermissionRequest {
-    /// 需要共享的镜像 ID，可通过 [DescribeImages](https://cloud.tencent.com/document/api/213/15715)
-    /// 接口返回的`ImageId`获取。
+    /// 需要共享的镜像 ID，可通过 [DescribeImages](https://cloud.tencent.com/document/api/213/15715) 接口返回的`ImageId`获取。
     #[builder(into)]
     pub image_id: String,
 }
 
-/// Predefined struct for user
+/// `DescribeImageSharePermissionResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/213/15712>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeImageSharePermissionResponse {
@@ -184,22 +188,20 @@ pub struct DescribeImageSharePermissionResponse {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeImagesRequest {
-    /// 镜像ID列表
-    /// 。镜像ID如：`img-gvbnzy6f`。array型参数的格式可以参考[API简介](https://cloud.tencent.com/document/api/213/15688)。镜像ID可以通过如下方式获取：
-    /// 通过[DescribeImages](https://cloud.tencent.com/document/api/213/15715)接口返回的`ImageId`获取。
+    /// 镜像ID列表 。镜像ID如：&#96;img-gvbnzy6f&#96;。array型参数的格式可以参考[API简介](https://cloud.tencent.com/document/api/213/15688)。镜像ID可以通过如下方式获取： 通过[DescribeImages](https://cloud.tencent.com/document/api/213/15715)接口返回的`ImageId`获取。
     /// 通过[镜像控制台](https://console.cloud.tencent.com/cvm/image)获取。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub image_ids: Option<Vec<String>>,
     /// 过滤条件，每次请求的`Filters`的上限为10，`Filters.Values`的上限为5。参数不可以同时指定`ImageIds`和`Filters`。详细的过滤条件如下：
-    /// image-id 按照【镜像ID】进行过滤。 类型：String 必选：否 image-type 按照【镜像类型】进行过滤。 类型：String 必选：否 可选项：
+    /// image-id 按照【 镜像ID 】进行过滤。 类型：String 必选：否 image-type 按照【 镜像类型 】进行过滤。 类型：String 必选：否 可选项：
     /// PRIVATE_IMAGE: 自定义镜像 (本账户创建的镜像) PUBLIC_IMAGE: 公共镜像 (腾讯云官方镜像) SHARED_IMAGE: 共享镜像(其他账户共享给本账户的镜像)
-    /// image-name 按照【镜像名称】进行过滤。支持模糊查询。 类型：String 必选：否 platform 按照【镜像平台】进行过滤，如 CentOS，支持模糊匹配。可通过
-    /// DescribeImages 接口返回的 Platform 获取。 类型：String 必选：否 tag-key 按照【标签键】进行过滤。可通过 GetTags 接口返回的 TagKey
-    /// 获取。 类型：String 必选：否 tag-value 按照【标签值】进行过滤。可通过 GetTags 接口返回的 TagValue 获取。 类型：String 必选：否
-    /// tag:tag-key 按照【标签键值对】进行过滤。tag-key使用具体的标签键进行替换。可通过 GetTags 接口返回的 TagKey 和 TagValue 获取。 类型：String
-    /// 必选：否 dedicated-cluster-id 按照【本地专用集群CDC ID】进行过滤。可通过 DescribeDedicatedClusters 接口返回的
-    /// DedicatedClusterSet 获取。 类型：String 必选：否 cdc-cache-status 按照【CDC镜像缓存状态】进行过滤。 类型：String 必选：否 可选项：
+    /// image-name 按照【 镜像名称 】进行过滤。支持模糊查询。 类型：String 必选：否 platform 按照【 镜像平台 】进行过滤，如 CentOS，支持模糊匹配。可通过
+    /// DescribeImages 接口返回的 Platform 获取。 类型：String 必选：否 tag-key 按照【 标签键 】进行过滤。可通过 GetTags 接口返回的 TagKey
+    /// 获取。 类型：String 必选：否 tag-value 按照【 标签值 】进行过滤。可通过 GetTags 接口返回的 TagValue 获取。 类型：String 必选：否
+    /// tag:tag-key 按照【 标签键值对 】进行过滤。tag-key使用具体的标签键进行替换。可通过 GetTags 接口返回的 TagKey 和 TagValue 获取。
+    /// 类型：String 必选：否 dedicated-cluster-id 按照【 本地专用集群CDC ID 】进行过滤。可通过 DescribeDedicatedClusters 接口返回的
+    /// DedicatedClusterSet 获取。 类型：String 必选：否 cdc-cache-status 按照【 CDC镜像缓存状态 】进行过滤。 类型：String 必选：否 可选项：
     /// CACHED_ALL: 全部缓存状态 CACHING: 缓存中 CACHED: 已缓存 CACHE_INVALID: 缓存失效 CACHE_FAILED: 缓存失败
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
@@ -212,15 +214,15 @@ pub struct DescribeImagesRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub limit: Option<u64>,
-    /// 实例类型，如 `SA5.MEDIUM2`。可通过
-    /// [DescribeInstanceTypeConfigs](https://cloud.tencent.com/document/product/213/15749) 接口返回的
-    /// `InstanceType` 获取。
+    /// 实例类型，如 `SA5.MEDIUM2`。可通过 [DescribeInstanceTypeConfigs](https://cloud.tencent.com/document/product/213/15749) 接口返回的 `InstanceType` 获取。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub instance_type: Option<String>,
 }
 
-/// Predefined struct for user
+/// `DescribeImagesResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/213/15715>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeImagesResponse {
@@ -237,7 +239,9 @@ pub struct DescribeImagesResponse {
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeImportImageOsRequest {}
 
-/// Predefined struct for user
+/// `DescribeImportImageOsResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/213/15718>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeImportImageOsResponse {
@@ -253,12 +257,11 @@ pub struct DescribeImportImageOsResponse {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct ExportImagesRequest {
-    /// COS存储桶名称。 可通过 [List Buckets](https://cloud.tencent.com/document/product/436/8291)
-    /// 接口查询请求者名下的所有存储桶列表或特定地域下的存储桶列表。
+    /// COS存储桶名称。 可通过 [List Buckets](https://cloud.tencent.com/document/product/436/8291) 接口查询请求者名下的所有存储桶列表或特定地域下的存储桶列表。
     #[builder(into)]
     pub bucket_name: String,
-    /// 镜像ID列表。调用 ExportImages 接口时，参数 ImageIds 和 SnapshotIds 为二选一必填参数，目前参数 SnapshotIds 暂未对外开放。 可通过
-    /// [DescribeImages](https://cloud.tencent.com/document/api/213/15715) 接口返回值中的`ImageId`获取。
+    /// 镜像ID列表。调用 ExportImages 接口时，参数 ImageIds 和 SnapshotIds 为二选一必填参数，目前参数 SnapshotIds 暂未对外开放。 可通过 [DescribeImages](https://cloud.tencent.com/document/api/213/15715)
+    /// 接口返回值中的`ImageId`获取。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub image_ids: Option<Vec<String>>,
@@ -284,7 +287,9 @@ pub struct ExportImagesRequest {
     pub role_name: Option<String>,
 }
 
-/// Predefined struct for user
+/// `ExportImagesResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/213/73474>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ExportImagesResponse {
@@ -294,6 +299,7 @@ pub struct ExportImagesResponse {
     pub cos_paths: Option<Vec<String>>,
 }
 
+/// 一个关于镜像详细信息的结构体，主要包括镜像的主要状态与属性。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct Image {
@@ -339,6 +345,7 @@ pub struct Image {
     pub cdc_cache_status: Option<String>,
 }
 
+/// 支持的操作系统类型，根据Windows和Linux分类。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ImageOsList {
@@ -348,6 +355,7 @@ pub struct ImageOsList {
     pub linux: Option<Vec<String>>,
 }
 
+/// 导入镜像的数据盘信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ImportImageDataDisk {
@@ -364,12 +372,10 @@ pub struct ImportImageRequest {
     /// 导入镜像的操作系统架构。 取值范围包括：`x86_64` 、`i386`、`arm_64`
     #[builder(into)]
     pub architecture: String,
-    /// 导入镜像的操作系统类型 。 可通过 [DescribeImportImageOs](https://cloud.tencent.com/document/api/213/15718)
-    /// 接口返回值中的`ImportImageOsListSupported`获取。
+    /// 导入镜像的操作系统类型 。 可通过 [DescribeImportImageOs](https://cloud.tencent.com/document/api/213/15718) 接口返回值中的`ImportImageOsListSupported`获取。
     #[builder(into)]
     pub os_type: String,
-    /// 导入镜像的操作系统版本。 可通过 [DescribeImportImageOs](https://cloud.tencent.com/document/api/213/15718)
-    /// 接口返回值中的`ImportImageOsVersionSet`获取。
+    /// 导入镜像的操作系统版本。 可通过 [DescribeImportImageOs](https://cloud.tencent.com/document/api/213/15718) 接口返回值中的`ImportImageOsVersionSet`获取。
     #[builder(into)]
     pub os_version: String,
     /// 导入镜像存放的cos地址
@@ -399,7 +405,7 @@ pub struct ImportImageRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub license_type: Option<String>,
-    /// 启动模式。 取值范围：`Legacy BIOS`、`UEFI` 默认值：Legacy BIOS
+    /// 启动模式。 取值范围：&#96;Legacy BIOS&#96;、`UEFI` 默认值：Legacy BIOS
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub boot_mode: Option<String>,
@@ -413,7 +419,9 @@ pub struct ImportImageRequest {
     pub import_image_data_disk_list: Option<Vec<ImportImageDataDisk>>,
 }
 
-/// Predefined struct for user
+/// `ImportImageResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/213/15717>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ImportImageResponse {
@@ -427,9 +435,7 @@ pub struct ImportImageResponse {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct ModifyImageAttributeRequest {
-    /// 镜像ID，形如`img-gvbnzy6f`。镜像ID可以通过如下方式获取：
-    /// 通过[DescribeImages](https://cloud.tencent.com/document/api/213/15715)接口返回的`ImageId`获取。
-    /// 通过[镜像控制台](https://console.cloud.tencent.com/cvm/image)获取。
+    /// 镜像ID，形如&#96;img-gvbnzy6f&#96;。镜像ID可以通过如下方式获取： 通过[DescribeImages](https://cloud.tencent.com/document/api/213/15715)接口返回的`ImageId`获取。 通过[镜像控制台](https://console.cloud.tencent.com/cvm/image)获取。
     #[builder(into)]
     pub image_id: String,
     /// 设置新的镜像名称；必须满足下列限制 不得超过60个字符。 镜像名称不能与已有镜像重复。
@@ -456,9 +462,7 @@ pub struct ModifyImageAttributeRequest {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct ModifyImageSharePermissionRequest {
-    /// 镜像ID，形如`img-gvbnzy6f`。镜像Id可以通过如下方式获取：
-    /// 通过[DescribeImages](https://cloud.tencent.com/document/api/213/15715)接口返回的`ImageId`获取。
-    /// 通过[镜像控制台](https://console.cloud.tencent.com/cvm/image)获取。
+    /// 镜像ID，形如&#96;img-gvbnzy6f&#96;。镜像Id可以通过如下方式获取： 通过[DescribeImages](https://cloud.tencent.com/document/api/213/15715)接口返回的`ImageId`获取。 通过[镜像控制台](https://console.cloud.tencent.com/cvm/image)获取。
     /// 镜像ID必须指定为状态为`NORMAL`的镜像。镜像状态请参考[镜像数据表](https://cloud.tencent.com/document/product/213/15753#Image)。
     #[builder(into)]
     pub image_id: String,
@@ -470,6 +474,7 @@ pub struct ModifyImageSharePermissionRequest {
     pub permission: String,
 }
 
+/// 操作系统支持的类型。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct OsVersion {
@@ -481,6 +486,7 @@ pub struct OsVersion {
     pub architecture: Option<Vec<String>>,
 }
 
+/// 镜像分享信息结构
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct SharePermission {
@@ -490,6 +496,7 @@ pub struct SharePermission {
     pub account_id: Option<String>,
 }
 
+/// 描述镜像关联的快照信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct Snapshot {
@@ -501,6 +508,7 @@ pub struct Snapshot {
     pub disk_size: Option<i64>,
 }
 
+/// 同步镜像信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct SyncImage {
@@ -516,16 +524,12 @@ pub struct SyncImage {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct SyncImagesRequest {
-    /// 镜像ID列表 ，镜像ID可以通过如下方式获取：
-    /// 通过[DescribeImages](https://cloud.tencent.com/document/api/213/15715)接口返回的`ImageId`获取，镜像ID对应的镜像状态必须为`NORMAL`。
-    /// 通过[镜像控制台](https://console.cloud.tencent.com/cvm/image)获取。
+    /// 镜像ID列表 ，镜像ID可以通过如下方式获取： 通过[DescribeImages](https://cloud.tencent.com/document/api/213/15715)接口返回的`ImageId`获取，镜像ID对应的镜像状态必须为`NORMAL`。 通过[镜像控制台](https://console.cloud.tencent.com/cvm/image)获取。
     #[builder(into)]
     pub image_ids: Vec<String>,
     /// 目的同步地域列表，必须满足如下限制： 必须是一个合法的Region。 如果是自定义镜像，则目标同步地域不能为源地域。
     /// 如果是共享镜像，则目的同步地域仅支持源地域，表示将共享镜像复制为源地域的自定义镜像。
-    /// 如果是自定义镜像复制为加密自定义镜像，则目的同步地域仅支持源地域，表示将自定义镜像复制为源地域的加密自定义镜像。
-    /// 暂不支持部分地域同步，请参考[复制镜像](https://cloud.tencent.com/document/product/213/4943#.E5.A4.8D.E5.88.B6.E8.AF.B4.E6.98.8E)。
-    /// 具体地域参数请参考[Region](https://cloud.tencent.com/document/product/213/6091)。
+    /// 如果是自定义镜像复制为加密自定义镜像，则目的同步地域仅支持源地域，表示将自定义镜像复制为源地域的加密自定义镜像。 暂不支持部分地域同步，请参考[复制镜像](https://cloud.tencent.com/document/product/213/4943#.E5.A4.8D.E5.88.B6.E8.AF.B4.E6.98.8E)。 具体地域参数请参考[Region](https://cloud.tencent.com/document/product/213/6091)。
     #[builder(into)]
     pub destination_regions: Vec<String>,
     /// 检测是否支持发起同步镜像。 默认值: false
@@ -551,7 +555,9 @@ pub struct SyncImagesRequest {
     pub kms_key_id: Option<String>,
 }
 
-/// Predefined struct for user
+/// `SyncImagesResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/213/15711>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct SyncImagesResponse {
@@ -559,6 +565,7 @@ pub struct SyncImagesResponse {
     pub image_set: Option<Vec<SyncImage>>,
 }
 
+/// 操作系统转换的目标操作系统信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct TargetOS {

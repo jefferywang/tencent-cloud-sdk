@@ -19,7 +19,9 @@ pub struct DescribeIPRegionRequest {
     pub i_ps: Vec<String>,
 }
 
-/// Predefined struct for user
+/// `DescribeIPRegionResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/102227>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeIPRegionResponse {
@@ -27,6 +29,7 @@ pub struct DescribeIPRegionResponse {
     pub ip_region_info: Option<Vec<IPRegionInfo>>,
 }
 
+/// IP 归属信息查询
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct IPRegionInfo {

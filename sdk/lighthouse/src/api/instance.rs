@@ -21,10 +21,8 @@ impl Client {
     /// DescribeInstanceVncUrl 本接口 ( DescribeInstanceVncUrl ) 用于查询实例管理终端地址，获取的地址可用于实例的 VNC 登录。 仅处于
     /// `RUNNING`，`RESCUE_MODE` 状态的机器，且当前机器无变更中操作，才可使用此功能。 管理终端地址的有效期为 15 秒，调用接口成功后如果 15
     /// 秒内不使用该链接进行访问，管理终端地址自动失效，您需要重新查询。 管理终端地址一旦被访问，将自动失效，您需要重新查询。 如果连接断开，每分钟内重新连接的次数不能超过 30 次。 参数
-    /// `InstanceVncUrl` ：调用接口成功后会返回的 `InstanceVncUrl` 的值。 获取到 `InstanceVncUrl` 后，您需要在链接
-    /// `https://img.qcloud.com/qcloud/app/active_vnc/index.html?` 末尾加上参数 `InstanceVncUrl=xxxx`。 最后组成的
-    /// URL 格式如下：
-    /// https://img.qcloud.com/qcloud/app/active_vnc/index.html?InstanceVncUrl=wss%3A%2F%2Fbjvnc.qcloud.com%3A26789%2Fvnc%3Fs%3DaHpjWnRVMFNhYmxKdDM5MjRHNlVTSVQwajNUSW0wb2tBbmFtREFCTmFrcy8vUUNPMG0wSHZNOUUxRm5PMmUzWmFDcWlOdDJIbUJxSTZDL0RXcHZxYnZZMmRkWWZWcEZia2lyb09XMzdKNmM9
+    /// `InstanceVncUrl` ：调用接口成功后会返回的 `InstanceVncUrl` 的值。 获取到 `InstanceVncUrl` 后，您需要在链接 &#96;<https://img.qcloud.com/qcloud/app/active_vnc/index.html?&#96;> 末尾加上参数
+    /// &#96;InstanceVncUrl=xxxx&#96;。 最后组成的 URL 格式如下： <https://img.qcloud.com/qcloud/app/active_vnc/index.html?InstanceVncUrl=wss%3A%2F%2Fbjvnc.qcloud.com%3A26789%2Fvnc%3Fs%3DaHpjWnRVMFNhYmxKdDM5MjRHNlVTSVQwajNUSW0wb2tBbmFtREFCTmFrcy8vUUNPMG0wSHZNOUUxRm5PMmUzWmFDcWlOdDJIbUJxSTZDL0RXcHZxYnZZMmRkWWZWcEZia2lyb09XMzdKNmM9>
     /// 官方文档：<https://cloud.tencent.com/document/product/1207/55553>
     pub async fn describe_instance_vnc_url(
         &self,
@@ -35,8 +33,7 @@ impl Client {
     }
 
     /// DescribeInstances 本接口（DescribeInstances）用于查询一个或多个实例的详细信息。 可以根据实例 ID、实例名称或者实例的内网 IP 查询实例的详细信息。
-    /// 过滤信息详细请见过滤器 [Filters](https://cloud.tencent.com/document/product/1207/47576#Filter) 。
-    /// 如果参数为空，返回当前用户一定数量（Limit 所指定的数量，默认为 20）的实例。
+    /// 过滤信息详细请见过滤器 [Filters](https://cloud.tencent.com/document/product/1207/47576#Filter) 。 如果参数为空，返回当前用户一定数量（Limit 所指定的数量，默认为 20）的实例。
     /// 支持查询实例的最新操作（LatestOperation）以及最新操作状态（LatestOperationState）。
     /// 官方文档：<https://cloud.tencent.com/document/product/1207/47573>
     pub async fn describe_instances(

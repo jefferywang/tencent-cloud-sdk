@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 #[allow(unused_imports)]
 use super::common::*;
 
+/// 各个健康检查区域下源站的健康状态。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CheckRegionHealthStatus {
@@ -41,7 +42,7 @@ pub struct CreateLoadBalancerRequest {
     /// 源站组列表及其对应的容灾调度优先级。详情请参考 快速创建负载均衡实例 中的示例场景。
     #[builder(into)]
     pub origin_groups: Vec<OriginGroupInLoadBalancer>,
-    /// 健康检查策略。详情请参考 健康检查策略介绍。不填写时，默认为不启用健康检查。
+    /// 健康检查策略。详情请参考 健康检查策略介绍 。不填写时，默认为不启用健康检查。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub health_checker: Option<HealthChecker>,
@@ -49,14 +50,16 @@ pub struct CreateLoadBalancerRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub steering_policy: Option<String>,
-    /// 实际访问某源站失败时的请求重试策略，详情请参考 请求重试策略介绍，取值有： OtherOriginGroup：单次请求失败后，请求优先重试下一优先级源站组；
+    /// 实际访问某源站失败时的请求重试策略，详情请参考 请求重试策略介绍 ，取值有： OtherOriginGroup：单次请求失败后，请求优先重试下一优先级源站组；
     /// OtherRecordInOriginGroup：单次请求失败后，请求优先重试同源站组内的其他源站。 默认值为 OtherRecordInOriginGroup。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub failover_policy: Option<String>,
 }
 
-/// Predefined struct for user
+/// `CreateLoadBalancerResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/111970>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CreateLoadBalancerResponse {
@@ -91,7 +94,9 @@ pub struct CreateOriginGroupRequest {
     pub host_header: Option<String>,
 }
 
-/// Predefined struct for user
+/// `CreateOriginGroupResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/80598>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CreateOriginGroupResponse {
@@ -99,6 +104,7 @@ pub struct CreateOriginGroupResponse {
     pub origin_group_id: Option<String>,
 }
 
+/// 负载均衡实例 HTTP/HTTPS 健康检查策略下可配置的自定义头部。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CustomizedHeader {
@@ -160,7 +166,9 @@ pub struct DescribeLoadBalancerListRequest {
     pub filters: Option<Vec<Filter>>,
 }
 
-/// Predefined struct for user
+/// `DescribeLoadBalancerListResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/111972>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeLoadBalancerListResponse {
@@ -188,7 +196,9 @@ pub struct DescribeOriginGroupHealthStatusRequest {
     pub origin_group_ids: Option<Vec<String>>,
 }
 
-/// Predefined struct for user
+/// `DescribeOriginGroupHealthStatusResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/111971>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeOriginGroupHealthStatusResponse {
@@ -222,7 +232,9 @@ pub struct DescribeOriginGroupRequest {
     pub filters: Option<Vec<AdvancedFilter>>,
 }
 
-/// Predefined struct for user
+/// `DescribeOriginGroupResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/80594>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeOriginGroupResponse {
@@ -232,6 +244,7 @@ pub struct DescribeOriginGroupResponse {
     pub origin_groups: Option<Vec<OriginGroup>>,
 }
 
+/// 负载均衡实例健康检查策略。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct HealthChecker {
@@ -253,7 +266,7 @@ pub struct HealthChecker {
     /// URL 指定的 Host，即 HealthChecker.Path 字段中的 Host 部分将作为探测的 Host 地址； FollowOriginGroup：遵循源站组配置的回源 Host
     /// Header，即探测时使用本次探测源站所在源站组的 OriginGroup.HostHeader 字段值作为探测 Host 地址，若该源站组未配置 HostHeader，则使用
     /// HealthChecker.Path 字段中的 Host 部分作为探测的 Host 地址； FollowOrigin：遵循源站地址，即探测时使用本次探测源站所在源站组中对应源站记录的
-    /// OriginGroup.Records[N].Record 字段值（即源站本身地址）作为探测的 Host 地址。 默认为 FollowCheckURL。
+    /// OriginGroup.Records\[N\].Record 字段值（即源站本身地址）作为探测的 Host 地址。 默认为 FollowCheckURL。
     pub host_header_policy: Option<String>,
     /// 该参数仅当 Type=HTTP 或 Type=HTTPS 时有效，表示请求方法，取值有： GET； HEAD。
     pub method: Option<String>,
@@ -267,7 +280,7 @@ pub struct HealthChecker {
     pub send_context: Option<String>,
     /// 该参数仅当 Type=UDP 时有效，表示健康检查期望源站返回结果。只允许 ASCII 可见字符，最大长度限制 500 个字符。
     pub recv_context: Option<String>,
-    /// 健康检查探测集群。指定本负载均衡实例发起健康探测的集群区域范围，探测集群地区分布详见健康检查策略介绍，仅 HTTP 专用型（V2）版本负载均衡实例支持设置。取值有：
+    /// 健康检查探测集群。指定本负载均衡实例发起健康探测的集群区域范围，探测集群地区分布详见 健康检查策略介绍 ，仅 HTTP 专用型（V2）版本负载均衡实例支持设置。取值有：
     /// global：由全球所有区域的探测集群发起探测，包括中国大陆区域以及非中国大陆区域，各个区域的集群独立维护各自的探测结果；
     /// mainland_china：仅由中国大陆区域的探测集群发起探测，当前中国大陆区域共用一个探测集群，探测结果由中国大陆区域的探测集群维护，其他区域跟随中国大陆区域的集群的探测结果；
     /// overseas：仅由非中国大陆区域的探测集群发起探测，当前非中国大陆区域包含多个地区的探测集群，探测结果由各个地区的探测集群独立维护，中国大陆区域的探测结果由所有其他地区的探测集群的探测结果汇总生成。
@@ -275,6 +288,7 @@ pub struct HealthChecker {
     pub probe_cluster: Option<String>,
 }
 
+/// 负载均衡实例信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct LoadBalancer {
@@ -287,11 +301,11 @@ pub struct LoadBalancer {
     /// 专用型（V1），支持添加 HTTP 专用型和通用型源站组，仅支持被站点加速相关服务引用（如域名服务和规则引擎）。该实例类型不支持选择发起探测的区域，探测请求量较大但对源站的健康感知灵敏度更高；
     /// GENERAL：通用型，仅支持添加通用型源站组，能被站点加速服务（如域名服务和规则引擎）和四层代理引用。该实例类型不支持选择发起探测的区域，探测请求量较大但对源站的健康感知灵敏度更高。
     pub r#type: Option<String>,
-    /// 健康检查策略。详情请参考 健康检查策略介绍。
+    /// 健康检查策略。详情请参考 健康检查策略介绍 。
     pub health_checker: Option<HealthChecker>,
     /// 源站组间的流量调度策略，取值有： Pritory：按优先级顺序进行故障转移 。
     pub steering_policy: Option<String>,
-    /// 实际访问某源站失败时的请求重试策略，详情请参考 请求重试策略介绍，取值有： OtherOriginGroup：单次请求失败后，请求优先重试下一优先级源站组；
+    /// 实际访问某源站失败时的请求重试策略，详情请参考 请求重试策略介绍 ，取值有： OtherOriginGroup：单次请求失败后，请求优先重试下一优先级源站组；
     /// OtherRecordInOriginGroup：单次请求失败后，请求优先重试同源站组内的其他源站。
     pub failover_policy: Option<String>,
     /// 源站组健康状态。
@@ -322,8 +336,7 @@ pub struct ModifyLoadBalancerRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub name: Option<String>,
-    /// 源站组列表及其对应的容灾调度优先级。详情请参考 [快速创建负载均衡实例](https://cloud.tencent.com/document/product/1552/104223)
-    /// 中的示例场景。不填写表示维持原有配置。
+    /// 源站组列表及其对应的容灾调度优先级。详情请参考 [快速创建负载均衡实例](https://cloud.tencent.com/document/product/1552/104223) 中的示例场景。不填写表示维持原有配置。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub origin_groups: Option<Vec<OriginGroupInLoadBalancer>>,
@@ -335,9 +348,8 @@ pub struct ModifyLoadBalancerRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub steering_policy: Option<String>,
-    /// 实际访问某源站失败时的请求重试策略，详情请参考 [请求重试策略介绍](https://cloud.tencent.com/document/product/1552/104227)，取值有：
-    /// OtherOriginGroup：单次请求失败后，请求优先重试下一优先级源站组； OtherRecordInOriginGroup：单次请求失败后，请求优先重试同源站组内的其他源站。
-    /// 不填写表示维持原有配置。
+    /// 实际访问某源站失败时的请求重试策略，详情请参考 [请求重试策略介绍](https://cloud.tencent.com/document/product/1552/104227)，取值有： OtherOriginGroup：单次请求失败后，请求优先重试下一优先级源站组；
+    /// OtherRecordInOriginGroup：单次请求失败后，请求优先重试同源站组内的其他源站。 不填写表示维持原有配置。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub failover_policy: Option<String>,
@@ -374,6 +386,7 @@ pub struct ModifyOriginGroupRequest {
     pub host_header: Option<String>,
 }
 
+/// 源站组信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct OriginGroup {
@@ -395,6 +408,7 @@ pub struct OriginGroup {
     pub host_header: Option<String>,
 }
 
+/// 源站组健康状态。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct OriginGroupHealthStatus {
@@ -410,6 +424,7 @@ pub struct OriginGroupHealthStatus {
     pub origin_health_status: Option<Vec<OriginHealthStatus>>,
 }
 
+/// 源站组健康状态详情。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct OriginGroupHealthStatusDetail {
@@ -421,16 +436,18 @@ pub struct OriginGroupHealthStatusDetail {
     pub check_region_health_status: Option<Vec<CheckRegionHealthStatus>>,
 }
 
+/// 负载均衡实例中需要绑定的源站组和优先级关系。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct OriginGroupInLoadBalancer {
-    /// 优先级，填写格式为 "priority_" + "数字"，最高优先级为 "priority_1"。参考取值有： priority_1：第一优先级； priority_2：第二优先级；
+    /// 优先级，填写格式为 "priority_" "数字"，最高优先级为 "priority_1"。参考取值有： priority_1：第一优先级； priority_2：第二优先级；
     /// priority_3：第三优先级。 其他优先级可以将数字递增，最多可以递增至 "priority_10"。
     pub priority: Option<String>,
     /// 源站组 ID。
     pub origin_group_id: Option<String>,
 }
 
+/// 源站组引用服务。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct OriginGroupReference {
@@ -449,6 +466,7 @@ pub struct OriginGroupReference {
     pub alias_zone_name: Option<String>,
 }
 
+/// 源站组里的源站健康状态。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct OriginHealthStatus {
@@ -458,6 +476,7 @@ pub struct OriginHealthStatus {
     pub healthy: Option<String>,
 }
 
+/// 源站组记录
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct OriginRecord {

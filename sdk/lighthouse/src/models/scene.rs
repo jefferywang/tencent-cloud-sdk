@@ -28,7 +28,9 @@ pub struct DescribeAllScenesRequest {
     pub limit: Option<i64>,
 }
 
-/// Predefined struct for user
+/// `DescribeAllScenesResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/83513>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeAllScenesResponse {
@@ -58,7 +60,9 @@ pub struct DescribeScenesRequest {
     pub limit: Option<i64>,
 }
 
-/// Predefined struct for user
+/// `DescribeScenesResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/83512>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeScenesResponse {
@@ -68,6 +72,7 @@ pub struct DescribeScenesResponse {
     pub total_count: Option<i64>,
 }
 
+/// 使用场景信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct Scene {
@@ -79,6 +84,7 @@ pub struct Scene {
     pub description: Option<String>,
 }
 
+/// 使用场景详细信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct SceneInfo {

@@ -50,7 +50,9 @@ pub struct CreateDnsRecordRequest {
     pub priority: Option<i64>,
 }
 
-/// Predefined struct for user
+/// `CreateDnsRecordResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/80720>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CreateDnsRecordResponse {
@@ -112,7 +114,9 @@ pub struct DescribeDnsRecordsRequest {
     pub r#match: Option<String>,
 }
 
-/// Predefined struct for user
+/// `DescribeDnsRecordsResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/80716>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeDnsRecordsResponse {
@@ -122,6 +126,7 @@ pub struct DescribeDnsRecordsResponse {
     pub dns_records: Option<Vec<DnsRecord>>,
 }
 
+/// DNS 记录
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DnsRecord {

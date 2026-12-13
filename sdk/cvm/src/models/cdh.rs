@@ -43,7 +43,9 @@ pub struct AllocateHostsRequest {
     pub tag_specification: Option<Vec<TagSpecification>>,
 }
 
-/// Predefined struct for user
+/// `AllocateHostsResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/213/16473>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct AllocateHostsResponse {
@@ -51,6 +53,7 @@ pub struct AllocateHostsResponse {
     pub host_id_set: Option<Vec<String>>,
 }
 
+/// 描述预付费模式，即包年包月相关参数。包括购买时长和自动续费逻辑等。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ChargePrepaid {
@@ -68,14 +71,12 @@ pub struct ChargePrepaid {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeHostsRequest {
-    /// zone 按照【可用区】进行过滤。可用区形如：ap-guangzhou-6。 类型：String 必选：否 可选项：可用区列表 project-id
-    /// 按照【项目ID】进行过滤，可通过调用[DescribeProject](https://cloud.tencent.com/document/api/651/78725)查询已创建的项目列表或登录[控制台](https://console.cloud.tencent.com/cvm/index)进行查看；也可以调用[AddProject](https://cloud.tencent.com/document/api/651/81952)创建新的项目。项目ID形如：1002189。
-    /// 类型：Integer 必选：否 host-id 按照【[CDH](https://cloud.tencent.com/document/product/416)
-    /// ID】进行过滤。[CDH](https://cloud.tencent.com/document/product/416) ID形如：host-xxxxxxxx。 类型：String 必选：否
-    /// host-name 按照【CDH实例名称】进行过滤。 类型：String 必选：否 host-state 按照【CDH实例状态】进行过滤。（PENDING：创建中 |
-    /// LAUNCH_FAILURE：创建失败 | RUNNING：运行中 | EXPIRED：已过期） 类型：String 必选：否 host-type 按照【CDH机型】进行过滤。
-    /// 类型：String 必选：否 tag-key 按照【标签键】进行过滤。 类型：String 必选：否 tag-value 按照【标签值】进行过滤。 类型：String 必选：否
-    /// tag:tag-key 按照【标签键值对】进行过滤。tag-key使用具体的标签键进行替换。使用请参考示例。
+    /// zone 按照【 可用区 】进行过滤。可用区形如：ap-guangzhou-6。 类型：String 必选：否 可选项： 可用区列表 project-id 按照【 项目ID
+    /// 】进行过滤，可通过调用[DescribeProject](https://cloud.tencent.com/document/api/651/78725)查询已创建的项目列表或登录[控制台](https://console.cloud.tencent.com/cvm/index)进行查看；也可以调用[AddProject](https://cloud.tencent.com/document/api/651/81952)创建新的项目。项目ID形如：1002189。 类型：Integer 必选：否 host-id 按照【
+    /// [CDH](https://cloud.tencent.com/document/product/416) ID 】进行过滤。[CDH](https://cloud.tencent.com/document/product/416) ID形如：host-xxxxxxxx。 类型：String 必选：否 host-name 按照【 CDH实例名称 】进行过滤。 类型：String 必选：否
+    /// host-state 按照【 CDH实例状态 】进行过滤。（PENDING：创建中 | LAUNCH_FAILURE：创建失败 | RUNNING：运行中 | EXPIRED：已过期）
+    /// 类型：String 必选：否 host-type 按照【 CDH机型 】进行过滤。 类型：String 必选：否 tag-key 按照【 标签键 】进行过滤。 类型：String 必选：否
+    /// tag-value 按照【 标签值 】进行过滤。 类型：String 必选：否 tag:tag-key 按照【 标签键值对 】进行过滤。tag-key使用具体的标签键进行替换。使用请参考示例。
     /// 每次请求的`Filters`的上限为10，`Filter.Values`的上限为5。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
@@ -90,7 +91,9 @@ pub struct DescribeHostsRequest {
     pub limit: Option<u64>,
 }
 
-/// Predefined struct for user
+/// `DescribeHostsResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/213/16474>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeHostsResponse {
@@ -100,6 +103,7 @@ pub struct DescribeHostsResponse {
     pub host_set: Option<Vec<HostItem>>,
 }
 
+/// 专用宿主机实例详细信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct HostItem {
@@ -133,6 +137,7 @@ pub struct HostItem {
     pub tags: Option<Vec<Tag>>,
 }
 
+/// cdh相关价格信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct HostPriceInfo {
@@ -140,6 +145,7 @@ pub struct HostPriceInfo {
     pub host_price: Option<ItemPrice>,
 }
 
+/// 专用宿主机实例的资源信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct HostResource {
@@ -183,7 +189,9 @@ pub struct InquiryPriceRenewHostsRequest {
     pub dry_run: Option<bool>,
 }
 
-/// Predefined struct for user
+/// `InquiryPriceRenewHostsResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/213/84595>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct InquiryPriceRenewHostsResponse {
@@ -210,9 +218,7 @@ pub struct ModifyHostsAttributeRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub renew_flag: Option<String>,
-    /// 项目ID。项目可以使用 [AddProject](https://cloud.tencent.com/document/api/651/81952) 接口创建。可通过
-    /// [DescribeProjects](https://cloud.tencent.com/document/api/651/78725) 接口返回值中的`projectId`获取。后续使用
-    /// [DescribeHosts](https://cloud.tencent.com/document/api/213/16474) 接口查询实例时，项目ID可用于过滤结果。
+    /// 项目ID。项目可以使用 [AddProject](https://cloud.tencent.com/document/api/651/81952) 接口创建。可通过 [DescribeProjects](https://cloud.tencent.com/document/api/651/78725) 接口返回值中的`projectId`获取。后续使用 [DescribeHosts](https://cloud.tencent.com/document/api/213/16474) 接口查询实例时，项目ID可用于过滤结果。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub project_id: Option<u64>,

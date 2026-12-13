@@ -19,6 +19,7 @@ pub struct AttachCcnRequest {
     pub ccn_id: String,
 }
 
+/// 云联网关联的实例列表。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CcnAttachedInstance {
@@ -42,7 +43,9 @@ pub struct CcnAttachedInstance {
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeCcnAttachedInstancesRequest {}
 
-/// Predefined struct for user
+/// `DescribeCcnAttachedInstancesResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/58797>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeCcnAttachedInstancesResponse {

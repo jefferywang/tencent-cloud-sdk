@@ -42,7 +42,9 @@ pub struct CreateDiskBackupRequest {
     pub tags: Option<Vec<Tag>>,
 }
 
-/// Predefined struct for user
+/// `CreateDiskBackupResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/84381>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CreateDiskBackupResponse {
@@ -56,8 +58,7 @@ pub struct CreateDiskBackupResponse {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct DeleteDiskBackupsRequest {
-    /// 云硬盘备份点ID列表，可通过
-    /// [DescribeDiskBackups](https://cloud.tencent.com/document/api/1207/84379)接口查询。列表长度最大值为100。
+    /// 云硬盘备份点ID列表，可通过 [DescribeDiskBackups](https://cloud.tencent.com/document/api/1207/84379)接口查询。列表长度最大值为100。
     #[builder(into)]
     pub disk_backup_ids: Vec<String>,
 }
@@ -68,12 +69,14 @@ pub struct DeleteDiskBackupsRequest {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeDiskBackupsDeniedActionsRequest {
-    /// 云硬盘备份点 ID 列表, 可通过DescribeDiskBackups接口查询。列表长度最大值为100。
+    /// 云硬盘备份点 ID 列表, 可通过 DescribeDiskBackups 接口查询。列表长度最大值为100。
     #[builder(into)]
     pub disk_backup_ids: Vec<String>,
 }
 
-/// Predefined struct for user
+/// `DescribeDiskBackupsDeniedActionsResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/84378>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeDiskBackupsDeniedActionsResponse {
@@ -87,34 +90,31 @@ pub struct DescribeDiskBackupsDeniedActionsResponse {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeDiskBackupsRequest {
-    /// 查询的云硬盘备份点ID列表。可通过[DescribeDiskBackups](https://cloud.tencent.com/document/product/1207/84379)接口返回值字段DiskBackupSet获取。列表长度最大值为100。参数不支持同时指定
-    /// DiskBackupIds 和 Filters。
+    /// 查询的云硬盘备份点ID列表。可通过[DescribeDiskBackups](https://cloud.tencent.com/document/product/1207/84379)接口返回值字段DiskBackupSet获取。列表长度最大值为100。参数不支持同时指定 DiskBackupIds 和 Filters。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub disk_backup_ids: Option<Vec<String>>,
     /// 过滤器列表。 disk-backup-id 按照【云硬盘备份点 ID】进行过滤。 类型：String 必选：否 disk-id 按照【云硬盘 ID】进行过滤。 类型：String 必选：否
-    /// disk-backup-state 按照【云硬盘备份点状态】进行过滤。 类型：String 必选：否 取值：参考数据结构
-    /// [DiskBackup](https://cloud.tencent.com/document/product/1207/47576#DiskBackup)
-    /// 下的DiskBackupState取值。 disk-usage 按照【云硬盘类型】进行过滤。 类型：String 必选：否 取值： – SYSTEM_DISK – 系统盘 –
-    /// DATA_DISK – 数据盘 tag-key 按照【标签键】进行过滤。 类型：String 必选：否 tag-value 按照【标签值】进行过滤。 类型：String 必选：否
-    /// tag:tag-key 按照【标签键值对】进行过滤。 tag-key使用具体的标签键进行替换。 每次请求的 Filters 的上限为 10，Filter.Values
-    /// 的上限为5。参数不支持同时指定DiskBackupIds 和 Filters。
+    /// disk-backup-state 按照【云硬盘备份点状态】进行过滤。 类型：String 必选：否 取值：参考数据结构 [DiskBackup](https://cloud.tencent.com/document/product/1207/47576#DiskBackup) 下的DiskBackupState取值。 disk-usage
+    /// 按照【云硬盘类型】进行过滤。 类型：String 必选：否 取值： – SYSTEM_DISK – 系统盘 – DATA_DISK – 数据盘 tag-key 按照【标签键】进行过滤。
+    /// 类型：String 必选：否 tag-value 按照【标签值】进行过滤。 类型：String 必选：否 tag:tag-key 按照【标签键值对】进行过滤。
+    /// tag-key使用具体的标签键进行替换。 每次请求的 Filters 的上限为 10，Filter.Values 的上限为5。参数不支持同时指定DiskBackupIds 和 Filters。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub filters: Option<Vec<Filter>>,
-    /// 偏移量，默认为 0。关于`Offset`的更进一步介绍请参考 API
-    /// [简介](https://cloud.tencent.com/document/product/1207/47578)中的相关小节。
+    /// 偏移量，默认为 0。关于`Offset`的更进一步介绍请参考 API [简介](https://cloud.tencent.com/document/product/1207/47578)中的相关小节。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub offset: Option<i64>,
-    /// 返回数量，默认为 20，最大值为 100。关于`Limit`的更进一步介绍请参考 API
-    /// [简介](https://cloud.tencent.com/document/product/1207/47578)中的相关小节。
+    /// 返回数量，默认为 20，最大值为 100。关于`Limit`的更进一步介绍请参考 API [简介](https://cloud.tencent.com/document/product/1207/47578)中的相关小节。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub limit: Option<i64>,
 }
 
-/// Predefined struct for user
+/// `DescribeDiskBackupsResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/84379>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeDiskBackupsResponse {
@@ -124,6 +124,7 @@ pub struct DescribeDiskBackupsResponse {
     pub disk_backup_set: Option<Vec<DiskBackup>>,
 }
 
+/// 描述了云硬盘备份点相关信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DiskBackup {
@@ -153,6 +154,7 @@ pub struct DiskBackup {
     pub tags: Option<Vec<Tag>>,
 }
 
+/// 云硬盘备份点操作限制列表。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DiskBackupDeniedActions {
@@ -168,8 +170,7 @@ pub struct DiskBackupDeniedActions {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct ModifyDiskBackupsAttributeRequest {
-    /// 云硬盘备份点ID，可通过 [DescribeDiskBackups](https://cloud.tencent.com/document/api/1207/84379) 接口返回值中的
-    /// DiskBackupId 获取。列表长度最大值为100。
+    /// 云硬盘备份点ID，可通过 [DescribeDiskBackups](https://cloud.tencent.com/document/api/1207/84379) 接口返回值中的 DiskBackupId 获取。列表长度最大值为100。
     #[builder(into)]
     pub disk_backup_ids: Vec<String>,
     /// 云硬盘备份点名称，最大长度 90 。

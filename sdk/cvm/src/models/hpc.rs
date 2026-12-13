@@ -17,10 +17,10 @@ pub struct CreateHpcClusterRequest {
     /// 可用区信息。可用区信息可通过 [查询可用区信息](https://cloud.tencent.com/document/api/213/15707) 接口获取。
     #[builder(into)]
     pub zone: String,
-    /// 高性能计算集群名称，长度限制[1-60]。
+    /// 高性能计算集群名称，长度限制\[1-60\]。
     #[builder(into)]
     pub name: String,
-    /// 高性能计算集群备注，长度[1-256]。
+    /// 高性能计算集群备注，长度\[1-256\]。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub remark: Option<String>,
@@ -32,14 +32,15 @@ pub struct CreateHpcClusterRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub hpc_cluster_business_id: Option<String>,
-    /// 标签描述列表。通过指定该参数可以同时绑定标签到相应的HPC高性能集群。集群信息可通过
-    /// [查询高性能集群信息](https://cloud.tencent.com/document/api/213/83220) 接口获取。
+    /// 标签描述列表。通过指定该参数可以同时绑定标签到相应的HPC高性能集群。集群信息可通过 [查询高性能集群信息](https://cloud.tencent.com/document/api/213/83220) 接口获取。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub tag_specification: Option<Vec<TagSpecification>>,
 }
 
-/// Predefined struct for user
+/// `CreateHpcClusterResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/213/83222>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CreateHpcClusterResponse {
@@ -64,12 +65,11 @@ pub struct DeleteHpcClustersRequest {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeHpcClustersRequest {
-    /// 一个或多个待操作的高性能计算集群ID。集群ID信息可通过 [查询高性能集群信息](https://cloud.tencent.com/document/api/213/83220)
-    /// 接口获取。每次请求高性能计算集群信息的批量上限为100，默认配合Limit传参数，不能超过Limit值，Limit默认20。
+    /// 一个或多个待操作的高性能计算集群ID。集群ID信息可通过 [查询高性能集群信息](https://cloud.tencent.com/document/api/213/83220) 接口获取。每次请求高性能计算集群信息的批量上限为100，默认配合Limit传参数，不能超过Limit值，Limit默认20。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub hpc_cluster_ids: Option<Vec<String>>,
-    /// 高性能计算集群名称，长度限制[1-60]。
+    /// 高性能计算集群名称，长度限制\[1-60\]。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub name: Option<String>,
@@ -81,7 +81,7 @@ pub struct DescribeHpcClustersRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub offset: Option<u64>,
-    /// 本次请求量, 默认值20，范围限制为[1-100]。
+    /// 本次请求量, 默认值20，范围限制为\[1-100\]。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub limit: Option<u64>,
@@ -97,14 +97,16 @@ pub struct DescribeHpcClustersRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub instance_type: Option<String>,
-    /// tag-key 按照【标签键】进行过滤。 类型：String 必选：否 tag-value 按照【标签值】进行过滤。 类型：String 必选：否 tag:tag-key
-    /// 按照【标签键值对】进行过滤。tag-key使用具体的标签键进行替换。 类型：String 必选：否 每次请求的`Filters`的上限为10，`Filter.Values`的上限为5。
+    /// tag-key 按照【 标签键 】进行过滤。 类型：String 必选：否 tag-value 按照【 标签值 】进行过滤。 类型：String 必选：否 tag:tag-key 按照【
+    /// 标签键值对 】进行过滤。tag-key使用具体的标签键进行替换。 类型：String 必选：否 每次请求的`Filters`的上限为10，`Filter.Values`的上限为5。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub filters: Option<Vec<Filter>>,
 }
 
-/// Predefined struct for user
+/// `DescribeHpcClustersResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/213/83220>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeHpcClustersResponse {
@@ -114,6 +116,7 @@ pub struct DescribeHpcClustersResponse {
     pub total_count: Option<u64>,
 }
 
+/// 高性能计算集群
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct HpcClusterInfo {
@@ -152,11 +155,11 @@ pub struct ModifyHpcClusterAttributeRequest {
     /// 高性能计算集群ID。集群ID可通过 [查询高性能集群信息](https://cloud.tencent.com/document/api/213/83220) 接口获取。
     #[builder(into)]
     pub hpc_cluster_id: String,
-    /// 高性能计算集群新名称，长度限制[1-60]。
+    /// 高性能计算集群新名称，长度限制\[1-60\]。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub name: Option<String>,
-    /// 高性能计算集群新备注，长度[1-256]。
+    /// 高性能计算集群新备注，长度\[1-256\]。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub remark: Option<String>,

@@ -42,7 +42,9 @@ pub struct CreateDisasterRecoverGroupRequest {
     pub tag_specification: Option<Vec<TagSpecification>>,
 }
 
-/// Predefined struct for user
+/// `CreateDisasterRecoverGroupResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/213/17813>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CreateDisasterRecoverGroupResponse {
@@ -96,7 +98,9 @@ pub struct DeleteInstancesDisasterRecoverGroupsRequest {
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeDisasterRecoverGroupQuotaRequest {}
 
-/// Predefined struct for user
+/// `DescribeDisasterRecoverGroupQuotaResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/213/17811>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeDisasterRecoverGroupQuotaResponse {
@@ -130,19 +134,20 @@ pub struct DescribeDisasterRecoverGroupsRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub offset: Option<i64>,
-    /// 返回数量，默认为20，最大值为100。关于`Limit`的更进一步介绍请参考 API
-    /// [简介](https://cloud.tencent.com/document/api/213/15688)中的相关小节。
+    /// 返回数量，默认为20，最大值为100。关于`Limit`的更进一步介绍请参考 API [简介](https://cloud.tencent.com/document/api/213/15688)中的相关小节。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub limit: Option<i64>,
-    /// tag-key 按照【标签键】进行过滤。 类型：String 必选：否 tag-value 按照【标签值】进行过滤。 类型：String 必选：否 tag:tag-key
-    /// 按照【标签键值对】进行过滤。tag-key使用具体的标签键进行替换。 类型：String 必选：否 每次请求的`Filters`的上限为10，`Filter.Values`的上限为5。
+    /// tag-key 按照【 标签键 】进行过滤。 类型：String 必选：否 tag-value 按照【 标签值 】进行过滤。 类型：String 必选：否 tag:tag-key 按照【
+    /// 标签键值对 】进行过滤。tag-key使用具体的标签键进行替换。 类型：String 必选：否 每次请求的`Filters`的上限为10，`Filter.Values`的上限为5。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub filters: Option<Vec<Filter>>,
 }
 
-/// Predefined struct for user
+/// `DescribeDisasterRecoverGroupsResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/213/17810>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeDisasterRecoverGroupsResponse {
@@ -152,6 +157,7 @@ pub struct DescribeDisasterRecoverGroupsResponse {
     pub total_count: Option<i64>,
 }
 
+/// 容灾组信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DisasterRecoverGroup {
@@ -167,7 +173,7 @@ pub struct DisasterRecoverGroup {
     pub current_num: Option<i64>,
     /// 分散置放群组内，云服务器id列表。
     pub instance_ids: Option<Vec<String>>,
-    /// 分散置放群组创建时间。按照ISO8601标准表示，并且使用UTC时间。格式为：YYYY-MM-DDThh:mm:ssZ。
+    /// 分散置放群组创建时间。按照 ISO8601 标准表示，并且使用 UTC 时间。格式为： YYYY-MM-DDThh:mm:ssZ 。
     pub create_time: Option<String>,
     /// 置放群组亲和度
     pub affinity: Option<i64>,
@@ -185,13 +191,13 @@ pub struct DisasterRecoverGroup {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct ModifyDisasterRecoverGroupAttributeRequest {
-    /// 分散置放群组ID，可使用DescribeDisasterRecoverGroups接口获取。
+    /// 分散置放群组ID，可使用 DescribeDisasterRecoverGroups 接口获取。
     #[builder(into)]
     pub disaster_recover_group_id: String,
     /// 分散置放群组名称，长度1-60个字符，支持中、英文。
     #[builder(into)]
     pub name: String,
-    /// 分散置放群组的亲和度，在置放群组的实例会按该亲和度分布，亲和度的取值范围是：1-10。 取值范围：[1, 10] 调整只能从小调到大，不能从大调到小
+    /// 分散置放群组的亲和度，在置放群组的实例会按该亲和度分布，亲和度的取值范围是：1-10。 取值范围：\[1, 10\] 调整只能从小调到大，不能从大调到小
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub affinity: Option<i64>,

@@ -34,7 +34,9 @@ pub struct CreateCustomizeErrorPageRequest {
     pub content: Option<String>,
 }
 
-/// Predefined struct for user
+/// `CreateCustomizeErrorPageResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/107118>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CreateCustomizeErrorPageResponse {
@@ -42,6 +44,7 @@ pub struct CreateCustomizeErrorPageResponse {
     pub page_id: Option<String>,
 }
 
+/// 自定义错误码页面结构体。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CustomErrorPage {
@@ -99,7 +102,9 @@ pub struct DescribeCustomErrorPagesRequest {
     pub limit: Option<u64>,
 }
 
-/// Predefined struct for user
+/// `DescribeCustomErrorPagesResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/107116>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeCustomErrorPagesResponse {
@@ -109,6 +114,7 @@ pub struct DescribeCustomErrorPagesResponse {
     pub error_pages: Option<Vec<CustomErrorPage>>,
 }
 
+/// 自定义错误页面被引用的来源
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ErrorPageReference {

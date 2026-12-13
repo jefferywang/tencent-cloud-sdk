@@ -7,9 +7,7 @@ use tencent_cloud_common::{SdkResponse, SdkResult};
 use crate::{Client, new_sdk_request};
 
 impl Client {
-    /// CreateLoadBalancer 创建负载均衡实例。详情请参考
-    /// [快速创建负载均衡实例](https://cloud.tencent.com/document/product/1552/104223)。负载均衡功能内测中，如您需要使用请
-    /// [联系我们](https://cloud.tencent.com/online-service)。
+    /// CreateLoadBalancer 创建负载均衡实例。详情请参考 [快速创建负载均衡实例](https://cloud.tencent.com/document/product/1552/104223)。负载均衡功能内测中，如您需要使用请 [联系我们](https://cloud.tencent.com/online-service)。
     /// 官方文档：<https://cloud.tencent.com/document/product/1552/111970>
     pub async fn create_load_balancer(
         &self,
@@ -29,8 +27,7 @@ impl Client {
         self.execute(req).await
     }
 
-    /// DeleteLoadBalancer 删除负载均衡实例，若负载均衡示例被其他服务（例如：四层代理等）引用的时候，示例无法被删除，需要先解除引用关系。负载均衡功能内测中，如您需要使用请
-    /// [联系我们](https://cloud.tencent.com/online-service)。
+    /// DeleteLoadBalancer 删除负载均衡实例，若负载均衡示例被其他服务（例如：四层代理等）引用的时候，示例无法被删除，需要先解除引用关系。负载均衡功能内测中，如您需要使用请 [联系我们](https://cloud.tencent.com/online-service)。
     /// 官方文档：<https://cloud.tencent.com/document/product/1552/111973>
     ///
     /// 本接口无业务返回字段，成功时仅携带 `RequestId`。
@@ -54,8 +51,7 @@ impl Client {
         self.execute_no_data(req).await
     }
 
-    /// DescribeLoadBalancerList 查询负载均衡实例列表。负载均衡功能内测中，如您需要使用请
-    /// [联系我们](https://cloud.tencent.com/online-service)。
+    /// DescribeLoadBalancerList 查询负载均衡实例列表。负载均衡功能内测中，如您需要使用请 [联系我们](https://cloud.tencent.com/online-service)。
     /// 官方文档：<https://cloud.tencent.com/document/product/1552/111972>
     pub async fn describe_load_balancer_list(
         &self,
@@ -75,8 +71,7 @@ impl Client {
         self.execute(req).await
     }
 
-    /// DescribeOriginGroupHealthStatus 查询负载均衡实例下源站组健康状态。负载均衡功能内测中，如您需要使用请
-    /// [联系我们](https://cloud.tencent.com/online-service)。
+    /// DescribeOriginGroupHealthStatus 查询负载均衡实例下源站组健康状态。负载均衡功能内测中，如您需要使用请 [联系我们](https://cloud.tencent.com/online-service)。
     /// 官方文档：<https://cloud.tencent.com/document/product/1552/111971>
     pub async fn describe_origin_group_health_status(
         &self,
@@ -86,8 +81,7 @@ impl Client {
         self.execute(req).await
     }
 
-    /// ModifyLoadBalancer 修改负载均衡实例配置。负载均衡功能内测中，如您需要使用请
-    /// [联系我们](https://cloud.tencent.com/online-service)。
+    /// ModifyLoadBalancer 修改负载均衡实例配置。负载均衡功能内测中，如您需要使用请 [联系我们](https://cloud.tencent.com/online-service)。
     /// 官方文档：<https://cloud.tencent.com/document/product/1552/111969>
     ///
     /// 本接口无业务返回字段，成功时仅携带 `RequestId`。

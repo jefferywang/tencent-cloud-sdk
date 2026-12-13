@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 #[allow(unused_imports)]
 use super::common::*;
 
+/// 站点归属信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct AscriptionInfo {
@@ -19,6 +20,7 @@ pub struct AscriptionInfo {
     pub record_value: Option<String>,
 }
 
+/// CNAME 接入类型站点参数详情。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CNAMEDetail {
@@ -42,7 +44,9 @@ pub struct CheckCnameStatusRequest {
     pub record_names: Vec<String>,
 }
 
-/// Predefined struct for user
+/// `CheckCnameStatusResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/94491>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CheckCnameStatusResponse {
@@ -50,6 +54,7 @@ pub struct CheckCnameStatusResponse {
     pub cname_status: Option<Vec<CnameStatus>>,
 }
 
+/// 接入域名 CNAME 配置状态
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CnameStatus {
@@ -83,40 +88,36 @@ pub struct CreateZoneRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub area: Option<String>,
-    /// 待绑定的目标套餐 ID。当您账号下已存在套餐时，可以填写此参数，直接将站点绑定至该套餐。若您当前没有可绑定的套餐时，可通过
-    /// [CreatePlan](https://cloud.tencent.com/document/product/1552/105771) 购买套餐。
-    /// 注意：如果不填写此参数，将创建一个处于“init”状态的站点，该站点为未激活状态，并不会显示在控制台上。您可以通过访问
-    /// [BindZoneToPlan](https://cloud.tencent.com/document/product/1552/83042)
-    /// 来绑定套餐并激活站点，激活后站点可以正常提供服务。
+    /// 待绑定的目标套餐 ID。当您账号下已存在套餐时，可以填写此参数，直接将站点绑定至该套餐。若您当前没有可绑定的套餐时，可通过 [CreatePlan](https://cloud.tencent.com/document/product/1552/105771) 购买套餐。
+    /// 注意：如果不填写此参数，将创建一个处于“init”状态的站点，该站点为未激活状态，并不会显示在控制台上。您可以通过访问 [BindZoneToPlan](https://cloud.tencent.com/document/product/1552/83042) 来绑定套餐并激活站点，激活后站点可以正常提供服务。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub plan_id: Option<String>,
-    /// 同名站点标识。限制输入数字、英文、"." 、"-" 和 "_"，长度 200 个字符以内。详情参考
-    /// [同名站点标识](https://cloud.tencent.com/document/product/1552/70202)，无此使用场景时，该字段保留为空即可。
+    /// 同名站点标识。限制输入数字、英文、"." 、"-" 和 "_"，长度 200 个字符以内。详情参考 [同名站点标识](https://cloud.tencent.com/document/product/1552/70202)，无此使用场景时，该字段保留为空即可。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub alias_zone_name: Option<String>,
-    /// 标签。该参数用于对站点进行分权限管控、分账。需要先前往 [标签控制台](https://console.cloud.tencent.com/tag/taglist)
-    /// 创建对应的标签才可以在此处传入对应的标签键和标签值。
+    /// 标签。该参数用于对站点进行分权限管控、分账。需要先前往 [标签控制台](https://console.cloud.tencent.com/tag/taglist) 创建对应的标签才可以在此处传入对应的标签键和标签值。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub tags: Option<Vec<Tag>>,
 }
 
-/// Predefined struct for user
+/// `CreateZoneResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/80719>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CreateZoneResponse {
     /// 站点 ID。
     pub zone_id: Option<String>,
-    /// 站点归属权验证信息。站点完成创建后，您还需要完成归属权校验，站点才能正常服务。 Type = partial 时，您需要参考
-    /// [站点/域名归属权验证](https://cloud.tencent.com/document/product/1552/70789) 前往您的域名解析服务商添加 TXT
-    /// 记录或者前往根域名服务器添加文件，再调用接口 [VerifyOwnership]() 完成验证； Type = full 时，您需要参考 [修改 DNS
-    /// 服务器](https://cloud.tencent.com/document/product/1552/90452) 切换 DNS 服务器即可，可通过接口
-    /// [VerifyOwnership]() 查询 DNS 是否切换成功； Type = noDomainAccess 时，该值为空，不需要进行任何操作。
+    /// 站点归属权验证信息。站点完成创建后，您还需要完成归属权校验，站点才能正常服务。 Type = partial 时，您需要参考 [站点/域名归属权验证](https://cloud.tencent.com/document/product/1552/70789) 前往您的域名解析服务商添加 TXT
+    /// 记录或者前往根域名服务器添加文件，再调用接口 \[VerifyOwnership\]() 完成验证； Type = full 时，您需要参考 [修改 DNS 服务器](https://cloud.tencent.com/document/product/1552/90452) 切换 DNS 服务器即可，可通过接口
+    /// \[VerifyOwnership\]() 查询 DNS 是否切换成功； Type = noDomainAccess 时，该值为空，不需要进行任何操作。
     pub ownership_verification: Option<OwnershipVerification>,
 }
 
+/// DNSPod 托管类型站点参数详情。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DNSPodDetail {
@@ -154,7 +155,9 @@ pub struct DescribeIdentificationsRequest {
     pub limit: Option<i64>,
 }
 
-/// Predefined struct for user
+/// `DescribeIdentificationsResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/80714>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeIdentificationsResponse {
@@ -178,7 +181,9 @@ pub struct DescribeZoneConfigImportResultRequest {
     pub task_id: String,
 }
 
-/// Predefined struct for user
+/// `DescribeZoneConfigImportResultResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/113231>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeZoneConfigImportResultResponse {
@@ -228,7 +233,9 @@ pub struct DescribeZonesRequest {
     pub direction: Option<String>,
 }
 
-/// Predefined struct for user
+/// `DescribeZonesResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/80713>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeZonesResponse {
@@ -257,7 +264,9 @@ pub struct ExportZoneConfigRequest {
     pub types: Option<Vec<String>>,
 }
 
-/// Predefined struct for user
+/// `ExportZoneConfigResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/113230>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ExportZoneConfigResponse {
@@ -265,6 +274,7 @@ pub struct ExportZoneConfigResponse {
     pub content: Option<String>,
 }
 
+/// 站点归属权校验——文件校验信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct FileAscriptionInfo {
@@ -274,6 +284,7 @@ pub struct FileAscriptionInfo {
     pub identify_content: Option<String>,
 }
 
+/// 站点验证信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct Identification {
@@ -306,7 +317,9 @@ pub struct IdentifyZoneRequest {
     pub domain: Option<String>,
 }
 
-/// Predefined struct for user
+/// `IdentifyZoneResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/80712>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct IdentifyZoneResponse {
@@ -333,7 +346,9 @@ pub struct ImportZoneConfigRequest {
     pub content: String,
 }
 
-/// Predefined struct for user
+/// `ImportZoneConfigResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/113229>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ImportZoneConfigResponse {
@@ -388,6 +403,7 @@ pub struct ModifyZoneStatusRequest {
     pub paused: bool,
 }
 
+/// NS 接入类型站点参数详情。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct NSDetail {
@@ -395,8 +411,7 @@ pub struct NSDetail {
     pub cname_speed_up: Option<String>,
     /// 是否存在同名站点，取值有： 0：不存在同名站点； 1：已存在同名站点。
     pub is_fake: Option<i64>,
-    /// 归属权验证信息。针对 NS 接入类型的站点，将当前的 NS 服务器切换至腾讯云 EdgeOne 指定的 NS 服务器，即视为通过归属权验证。详情请参考
-    /// [站点/域名归属权验证](https://cloud.tencent.com/document/product/1552/70789) 。
+    /// 归属权验证信息。针对 NS 接入类型的站点，将当前的 NS 服务器切换至腾讯云 EdgeOne 指定的 NS 服务器，即视为通过归属权验证。详情请参考 [站点/域名归属权验证](https://cloud.tencent.com/document/product/1552/70789) 。
     pub ownership_verification: Option<OwnershipVerification>,
     /// 由 EdgeOne 检测到的站点当前正在使用的 NS 服务器列表。
     pub original_name_servers: Option<Vec<String>>,
@@ -408,6 +423,7 @@ pub struct NSDetail {
     pub vanity_name_servers_ips: Option<Vec<VanityNameServersIps>>,
 }
 
+/// 计费资源
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct Resource {
@@ -439,6 +455,7 @@ pub struct Resource {
     pub r#type: Option<String>,
 }
 
+/// 询价参数
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct Sv {
@@ -463,6 +480,7 @@ pub struct Sv {
     pub protection_specs: Option<String>,
 }
 
+/// 自定义 nameservers
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct VanityNameServers {
@@ -472,6 +490,7 @@ pub struct VanityNameServers {
     pub servers: Option<Vec<String>>,
 }
 
+/// 自定义名字服务器 IP 信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct VanityNameServersIps {
@@ -481,6 +500,7 @@ pub struct VanityNameServersIps {
     pub i_pv4: Option<String>,
 }
 
+/// 站点详情。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct Zone {
@@ -533,7 +553,6 @@ pub struct Zone {
     pub vanity_name_servers: Option<VanityNameServers>,
     /// 用户自定义 NS IP 信息。（该字段为历史保留字段，已不再维护，请根据站点类型参考对应字段）
     pub vanity_name_servers_ips: Option<Vec<VanityNameServersIps>>,
-    /// 版本管理配置组工作模式。站点各配置模块可按照配置组维度开启「版本管理模式」或「即时生效模式」，详情请参考
-    /// [版本管理](https://cloud.tencent.com/document/product/1552/113690)。
+    /// 版本管理配置组工作模式。站点各配置模块可按照配置组维度开启「版本管理模式」或「即时生效模式」，详情请参考 [版本管理](https://cloud.tencent.com/document/product/1552/113690)。
     pub work_mode_infos: Option<Vec<ConfigGroupWorkModeInfo>>,
 }

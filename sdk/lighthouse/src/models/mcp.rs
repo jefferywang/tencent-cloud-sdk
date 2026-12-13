@@ -38,7 +38,9 @@ pub struct CreateMcpServerRequest {
     pub transport_type: Option<String>,
 }
 
-/// Predefined struct for user
+/// `CreateMcpServerResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/122838>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CreateMcpServerResponse {
@@ -57,19 +59,19 @@ pub struct DescribeMcpServerTemplatesRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub filters: Option<Vec<Filter>>,
-    /// 返回数量，默认为 20，最大值为 100。关于`Limit`的更进一步介绍请参考 API
-    /// [简介](https://cloud.tencent.com/document/product/1207/47578)中的相关小节。
+    /// 返回数量，默认为 20，最大值为 100。关于`Limit`的更进一步介绍请参考 API [简介](https://cloud.tencent.com/document/product/1207/47578)中的相关小节。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub limit: Option<i64>,
-    /// 偏移量，默认为 0。关于`Offset`的更进一步介绍请参考 API
-    /// [简介](https://cloud.tencent.com/document/product/1207/47578)中的相关小节。
+    /// 偏移量，默认为 0。关于`Offset`的更进一步介绍请参考 API [简介](https://cloud.tencent.com/document/product/1207/47578)中的相关小节。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub offset: Option<i64>,
 }
 
-/// Predefined struct for user
+/// `DescribeMcpServerTemplatesResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/123433>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeMcpServerTemplatesResponse {
@@ -92,19 +94,19 @@ pub struct DescribeMcpServersRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub mcp_server_ids: Option<Vec<String>>,
-    /// 返回数量，默认为 20，最大值为 100。关于`Limit`的更进一步介绍请参考 API
-    /// [简介](https://cloud.tencent.com/document/product/1207/47578)中的相关小节。
+    /// 返回数量，默认为 20，最大值为 100。关于`Limit`的更进一步介绍请参考 API [简介](https://cloud.tencent.com/document/product/1207/47578)中的相关小节。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub limit: Option<i64>,
-    /// 偏移量，默认为 0。关于`Offset`的更进一步介绍请参考 API
-    /// [简介](https://cloud.tencent.com/document/product/1207/47578)中的相关小节。
+    /// 偏移量，默认为 0。关于`Offset`的更进一步介绍请参考 API [简介](https://cloud.tencent.com/document/product/1207/47578)中的相关小节。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub offset: Option<i64>,
 }
 
-/// Predefined struct for user
+/// `DescribeMcpServersResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/122837>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeMcpServersResponse {
@@ -118,6 +120,7 @@ pub struct DescribeMcpServersResponse {
     pub instance_name: Option<String>,
 }
 
+/// MCP Server信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct McpServer {
@@ -150,6 +153,7 @@ pub struct McpServer {
     pub transport_type: Option<String>,
 }
 
+/// MCP Server环境变量
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct McpServerEnv {
@@ -196,8 +200,7 @@ pub struct ModifyMcpServerRequest {
     /// 实例ID。可以通过[DescribeInstances](https://cloud.tencent.com/document/api/1207/47573)接口返回值中的InstanceId获取。
     #[builder(into)]
     pub instance_id: String,
-    /// MCP Server
-    /// ID。可以通[DescribeMcpServers](https://cloud.tencent.com/document/product/1207/122837)接口返回值中的McpServerId获取。
+    /// MCP Server ID。可以通[DescribeMcpServers](https://cloud.tencent.com/document/product/1207/122837)接口返回值中的McpServerId获取。
     #[builder(into)]
     pub mcp_server_id: String,
     /// MCP Server名称。最大长度：64
@@ -242,8 +245,7 @@ pub struct RemoveMcpServersRequest {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct RestartMcpServersRequest {
-    /// 实例
-    /// ID。可通过[DescribeInstances](https://cloud.tencent.com/document/api/1207/47573)接口返回值中的InstanceId获取。
+    /// 实例 ID。可通过[DescribeInstances](https://cloud.tencent.com/document/api/1207/47573)接口返回值中的InstanceId获取。
     #[builder(into)]
     pub instance_id: String,
     /// MCP Server ID列表。可通过DescribeMcpServers接口返回值中的McpServerId获取。最大长度：10
@@ -257,8 +259,7 @@ pub struct RestartMcpServersRequest {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct StartMcpServersRequest {
-    /// 实例
-    /// ID。可通过[DescribeInstances](https://cloud.tencent.com/document/api/1207/47573)接口返回值中的InstanceId获取。
+    /// 实例 ID。可通过[DescribeInstances](https://cloud.tencent.com/document/api/1207/47573)接口返回值中的InstanceId获取。
     #[builder(into)]
     pub instance_id: String,
     /// MCP Server ID列表。可通过DescribeMcpServers接口返回值中的McpServerId获取。最大长度：10
@@ -272,8 +273,7 @@ pub struct StartMcpServersRequest {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct StopMcpServersRequest {
-    /// 实例
-    /// ID。可通过[DescribeInstances](https://cloud.tencent.com/document/api/1207/47573)接口返回值中的InstanceId获取。
+    /// 实例 ID。可通过[DescribeInstances](https://cloud.tencent.com/document/api/1207/47573)接口返回值中的InstanceId获取。
     #[builder(into)]
     pub instance_id: String,
     /// MCP Server ID列表。可通过DescribeMcpServers接口返回值中的McpServerId获取。最大长度：10

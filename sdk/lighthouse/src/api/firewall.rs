@@ -18,8 +18,8 @@ impl Client {
     }
 
     /// CreateFirewallRules 本接口（CreateFirewallRules）用于在实例上添加防火墙规则。 FirewallVersion
-    /// 为防火墙版本号，用户每次更新防火墙规则版本会自动加1，防止您更新的规则已过期，不填不考虑冲突。FirewallVersion可通过[DescribeFirewallRules](https://cloud.tencent.com/document/api/1207/48252)接口返回值中的FirewallVersion获取。
-    /// 在 FirewallRules 参数中： Protocol 字段支持输入 TCP，UDP，ICMP，ICMPv6，ALL。 Port 字段允许输入
+    /// 为防火墙版本号，用户每次更新防火墙规则版本会自动加1，防止您更新的规则已过期，不填不考虑冲突。FirewallVersion可通过[DescribeFirewallRules](https://cloud.tencent.com/document/api/1207/48252)接口返回值中的FirewallVersion获取。 在
+    /// FirewallRules 参数中： Protocol 字段支持输入 TCP，UDP，ICMP，ICMPv6，ALL。 Port 字段允许输入
     /// ALL，或者一个单独的端口号，或者用逗号分隔的离散端口号，或者用减号分隔的两个端口号代表的端口范围。当 Port 为范围时，减号分隔的第一个端口号小于第二个端口号。当 Protocol
     /// 字段不是 TCP 或 UDP 时，Port 字段只能为空或 ALL。Port 字段长度不得超过 64。 CidrBlock 字段允许输入符合 cidr
     /// 格式标准的任意字符串。租户之间网络隔离规则优先于防火墙中的内网规则。 Action 字段只允许输入 ACCEPT 或 DROP。 FirewallRuleDescription
@@ -57,12 +57,11 @@ impl Client {
 
     /// DeleteFirewallRules 本接口（DeleteFirewallRules）用于删除实例的防火墙规则。 FirewallVersion 用于指定要操作的防火墙的版本。传入
     /// FirewallVersion 版本号若不等于当前防火墙的最新版本，将返回失败；若不传 FirewallVersion
-    /// 则直接删除指定的规则。FirewallVersion可通过[DescribeFirewallRules](https://cloud.tencent.com/document/api/1207/48252)接口返回值中的FirewallVersion获取。
-    /// 在 FirewallRules 参数中： Protocol 字段支持输入 TCP，UDP，ICMP，ICMPv6，ALL。 Port 字段允许输入
-    /// ALL，或者一个单独的端口号，或者用逗号分隔的离散端口号，或者用减号分隔的两个端口号代表的端口范围。当 Port 为范围时，减号分隔的第一个端口号小于第二个端口号。当 Protocol
-    /// 字段不是 TCP 或 UDP 时，Port 字段只能为空或 ALL。Port 字段长度不得超过 64。 CidrBlock 字段允许输入符合 cidr
-    /// 格式标准的任意字符串。租户之间网络隔离规则优先于防火墙中的内网规则。 Action 字段只允许输入 ACCEPT 或 DROP。 FirewallRuleDescription
-    /// 字段长度不得超过 64。
+    /// 则直接删除指定的规则。FirewallVersion可通过[DescribeFirewallRules](https://cloud.tencent.com/document/api/1207/48252)接口返回值中的FirewallVersion获取。 在 FirewallRules 参数中： Protocol 字段支持输入
+    /// TCP，UDP，ICMP，ICMPv6，ALL。 Port 字段允许输入 ALL，或者一个单独的端口号，或者用逗号分隔的离散端口号，或者用减号分隔的两个端口号代表的端口范围。当 Port
+    /// 为范围时，减号分隔的第一个端口号小于第二个端口号。当 Protocol 字段不是 TCP 或 UDP 时，Port 字段只能为空或 ALL。Port 字段长度不得超过 64。
+    /// CidrBlock 字段允许输入符合 cidr 格式标准的任意字符串。租户之间网络隔离规则优先于防火墙中的内网规则。 Action 字段只允许输入 ACCEPT 或 DROP。
+    /// FirewallRuleDescription 字段长度不得超过 64。
     /// 官方文档：<https://cloud.tencent.com/document/product/1207/48253>
     ///
     /// 本接口无业务返回字段，成功时仅携带 `RequestId`。
@@ -190,12 +189,11 @@ impl Client {
 
     /// ModifyFirewallRules 本接口（ModifyFirewallRules）用于重置实例防火墙规则。 本接口先删除当前实例的所有防火墙规则，然后添加新的规则。
     /// FirewallVersion 用于指定要操作的防火墙的版本。传入 FirewallVersion 版本号若不等于当前防火墙的最新版本，将返回失败；若不传 FirewallVersion
-    /// 则直接重置防火墙规则。可通过[DescribeFirewallRules](https://cloud.tencent.com/document/api/1207/48252)接口返回值中的FirewallVersion获取。
-    /// 在 FirewallRules 参数中： Protocol 字段支持输入 TCP，UDP，ICMP，ICMPv6，ALL。 Port 字段允许输入
-    /// ALL，或者一个单独的端口号，或者用逗号分隔的离散端口号，或者用减号分隔的两个端口号代表的端口范围。当 Port 为范围时，减号分隔的第一个端口号小于第二个端口号。当 Protocol
-    /// 字段不是 TCP 或 UDP 时，Port 字段只能为空或 ALL。Port 字段长度不得超过 64。 CidrBlock 字段允许输入符合 cidr
-    /// 格式标准的任意字符串。租户之间网络隔离规则优先于防火墙中的内网规则。 Action 字段只允许输入 ACCEPT 或 DROP。 FirewallRuleDescription
-    /// 字段长度不得超过 64。
+    /// 则直接重置防火墙规则。可通过[DescribeFirewallRules](https://cloud.tencent.com/document/api/1207/48252)接口返回值中的FirewallVersion获取。 在 FirewallRules 参数中： Protocol 字段支持输入
+    /// TCP，UDP，ICMP，ICMPv6，ALL。 Port 字段允许输入 ALL，或者一个单独的端口号，或者用逗号分隔的离散端口号，或者用减号分隔的两个端口号代表的端口范围。当 Port
+    /// 为范围时，减号分隔的第一个端口号小于第二个端口号。当 Protocol 字段不是 TCP 或 UDP 时，Port 字段只能为空或 ALL。Port 字段长度不得超过 64。
+    /// CidrBlock 字段允许输入符合 cidr 格式标准的任意字符串。租户之间网络隔离规则优先于防火墙中的内网规则。 Action 字段只允许输入 ACCEPT 或 DROP。
+    /// FirewallRuleDescription 字段长度不得超过 64。
     /// 官方文档：<https://cloud.tencent.com/document/product/1207/55528>
     ///
     /// 本接口无业务返回字段，成功时仅携带 `RequestId`。

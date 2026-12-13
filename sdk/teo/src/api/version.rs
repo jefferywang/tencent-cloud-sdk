@@ -78,8 +78,7 @@ impl Client {
         self.execute(req).await
     }
 
-    /// ModifyZoneWorkMode 本接口用于修改站点下各配置模块的工作模式。站点各配置模块可按照配置组维度开启「版本管理模式」或「即时生效模式」，详情请参考
-    /// [版本管理](https://cloud.tencent.com/document/product/1552/113690)。
+    /// ModifyZoneWorkMode 本接口用于修改站点下各配置模块的工作模式。站点各配置模块可按照配置组维度开启「版本管理模式」或「即时生效模式」，详情请参考 [版本管理](https://cloud.tencent.com/document/product/1552/113690)。
     /// 官方文档：<https://cloud.tencent.com/document/product/1552/127806>
     ///
     /// 本接口无业务返回字段，成功时仅携带 `RequestId`。

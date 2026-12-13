@@ -8,10 +8,8 @@ use crate::{Client, new_sdk_request};
 
 impl Client {
     /// ApplyInstanceSnapshot 本接口（ApplyInstanceSnapshot）用于回滚指定实例的系统盘快照。 – 仅支持回滚到原系统盘。 – 用于回滚的快照必须处于
-    /// NORMAL 状态。快照状态可以通过 [DescribeSnapshots](https://cloud.tencent.com/document/product/1207/54388)
-    /// 接口查询，见输出参数中 SnapshotState 字段解释。 – 回滚快照时，实例的状态必须为 STOPPED 或 RUNNING，可通过
-    /// [DescribeInstances](https://cloud.tencent.com/document/product/1207/47573) 接口查询实例状态。处于 RUNNING
-    /// 状态的实例会强制关机，然后回滚快照。
+    /// NORMAL 状态。快照状态可以通过 [DescribeSnapshots](https://cloud.tencent.com/document/product/1207/54388) 接口查询，见输出参数中 SnapshotState 字段解释。 – 回滚快照时，实例的状态必须为 STOPPED 或 RUNNING，可通过
+    /// [DescribeInstances](https://cloud.tencent.com/document/product/1207/47573) 接口查询实例状态。处于 RUNNING 状态的实例会强制关机，然后回滚快照。
     /// 官方文档：<https://cloud.tencent.com/document/product/1207/54391>
     ///
     /// 本接口无业务返回字段，成功时仅携带 `RequestId`。

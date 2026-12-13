@@ -7,8 +7,7 @@ use tencent_cloud_common::{SdkResponse, SdkResult};
 use crate::{Client, new_sdk_request};
 
 impl Client {
-    /// CreateL7AccRules
-    /// 本接口用于在[规则引擎](https://cloud.tencent.com/document/product/1552/70901)中创建规则，支持批量创建。
+    /// CreateL7AccRules 本接口用于在[规则引擎](https://cloud.tencent.com/document/product/1552/70901)中创建规则，支持批量创建。
     /// 官方文档：<https://cloud.tencent.com/document/product/1552/115822>
     pub async fn create_l7_acc_rules(
         &self,
@@ -71,8 +70,7 @@ impl Client {
         self.execute(req).await
     }
 
-    /// ModifyL7AccRule
-    /// 本接口用于修改[规则引擎](https://cloud.tencent.com/document/product/1552/70901)中的规则，单次仅支持修改单条规则。
+    /// ModifyL7AccRule 本接口用于修改[规则引擎](https://cloud.tencent.com/document/product/1552/70901)中的规则，单次仅支持修改单条规则。
     /// 官方文档：<https://cloud.tencent.com/document/product/1552/115818>
     ///
     /// 本接口无业务返回字段，成功时仅携带 `RequestId`。
@@ -84,11 +82,8 @@ impl Client {
         self.execute_no_data(req).await
     }
 
-    /// ModifyL7AccRulePriority
-    /// 本接口用于修改[规则引擎](https://cloud.tencent.com/document/product/1552/70901)中规则列表的优先级，本接口需要传入站点 ID
-    /// 下完整的规则 ID 列表，规则 ID
-    /// 列表可以通过[查询七层加速规则](https://cloud.tencent.com/document/product/1552/115820)接口获取，最终优先级顺序将调整成规则 ID
-    /// 列表的顺序，从前往后执行。
+    /// ModifyL7AccRulePriority 本接口用于修改[规则引擎](https://cloud.tencent.com/document/product/1552/70901)中规则列表的优先级，本接口需要传入站点 ID 下完整的规则 ID 列表，规则 ID
+    /// 列表可以通过[查询七层加速规则](https://cloud.tencent.com/document/product/1552/115820)接口获取，最终优先级顺序将调整成规则 ID 列表的顺序，从前往后执行。
     /// 官方文档：<https://cloud.tencent.com/document/product/1552/117133>
     ///
     /// 本接口无业务返回字段，成功时仅携带 `RequestId`。

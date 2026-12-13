@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 #[allow(unused_imports)]
 use super::common::*;
 
+/// 内容标识符。该功能仅白名单开放。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ContentIdentifier {
@@ -40,18 +41,18 @@ pub struct CreateContentIdentifierRequest {
     /// 内容标识符的描述，长度限制不超过 20 个字符。
     #[builder(into)]
     pub description: String,
-    /// 待绑定的目标套餐 ID，仅限企业版可用。 当您账号下已存在套餐时，需要先前往 [套餐管理](https://console.cloud.tencent.com/edgeone/package)
-    /// 获取套餐 ID，直接将内容标识符绑定至该套餐； 若您当前没有可绑定的套餐时，请先购买企业版套餐。
+    /// 待绑定的目标套餐 ID，仅限企业版可用。 当您账号下已存在套餐时，需要先前往 [套餐管理](https://console.cloud.tencent.com/edgeone/package) 获取套餐 ID，直接将内容标识符绑定至该套餐； 若您当前没有可绑定的套餐时，请先购买企业版套餐。
     #[builder(into)]
     pub plan_id: String,
-    /// 标签。该参数用于对内容标识符进行分权限管控。您需要先前往 [标签控制台](https://console.cloud.tencent.com/tag/taglist)
-    /// 创建标签才可以在此处传入对应的标签键和标签值。
+    /// 标签。该参数用于对内容标识符进行分权限管控。您需要先前往 [标签控制台](https://console.cloud.tencent.com/tag/taglist) 创建标签才可以在此处传入对应的标签键和标签值。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub tags: Option<Vec<Tag>>,
 }
 
-/// Predefined struct for user
+/// `CreateContentIdentifierResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/114249>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CreateContentIdentifierResponse {
@@ -93,7 +94,9 @@ pub struct DescribeContentIdentifiersRequest {
     pub filters: Option<Vec<AdvancedFilter>>,
 }
 
-/// Predefined struct for user
+/// `DescribeContentIdentifiersResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/114247>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeContentIdentifiersResponse {

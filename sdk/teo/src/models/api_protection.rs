@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 #[allow(unused_imports)]
 use super::common::*;
 
+/// API 资源。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct APIResource {
@@ -25,6 +26,7 @@ pub struct APIResource {
     pub request_constraint: Option<String>,
 }
 
+/// API 服务配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct APIService {
@@ -51,7 +53,9 @@ pub struct CreateSecurityAPIResourceRequest {
     pub api_resources: Option<Vec<APIResource>>,
 }
 
-/// Predefined struct for user
+/// `CreateSecurityAPIResourceResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/122125>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CreateSecurityAPIResourceResponse {
@@ -74,7 +78,9 @@ pub struct CreateSecurityAPIServiceRequest {
     pub api_services: Option<Vec<APIService>>,
 }
 
-/// Predefined struct for user
+/// `CreateSecurityAPIServiceResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/122124>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CreateSecurityAPIServiceResponse {
@@ -131,7 +137,9 @@ pub struct DescribeSecurityAPIResourceRequest {
     pub offset: Option<i64>,
 }
 
-/// Predefined struct for user
+/// `DescribeSecurityAPIResourceResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/122121>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeSecurityAPIResourceResponse {
@@ -160,7 +168,9 @@ pub struct DescribeSecurityAPIServiceRequest {
     pub offset: Option<i64>,
 }
 
-/// Predefined struct for user
+/// `DescribeSecurityAPIServiceResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/122120>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeSecurityAPIServiceResponse {

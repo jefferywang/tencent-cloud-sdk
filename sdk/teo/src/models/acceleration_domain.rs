@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 #[allow(unused_imports)]
 use super::common::*;
 
+/// 加速域名
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct AccelerationDomain {
@@ -43,15 +44,15 @@ pub struct AccelerationDomain {
     pub compliance_restrictions: Option<Vec<ComplianceRestriction>>,
 }
 
+/// 加速域名所对应的证书信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct AccelerationDomainCertificate {
-    /// 配置服务端证书的模式，取值有： disable：不配置服务端证书；
-    /// eofreecert：通过自动验证申请免费证书并部署。验证方式详见：[申请免费证书支持的验证方式](https://cloud.tencent.com/document/product/1552/90437)
-    /// – 在 NS 或者 DNSPod 托管接入模式下，仅支持自动验证的方式申请免费证书。 – 当免费证书申请失败时会导致证书部署失败，您可以通过检查免费证书申请结果接口获取申请失败原因。
-    /// eofreecert_manual：部署 DNS
-    /// 委派验证或者文件验证申请的免费证书。在部署免费证书前，您需要触发申请免费证书接口申请免费证书。在免费证书申请成功后，你可以通过该枚举值对免费证书进行部署；
-    /// 注意：在对免费证书部署时，需要保证当前已存在申请成功的免费证书。您可以通过检查免费证书申请结果接口检查当前是否已存在申请成功的免费证书。 sslcert：配置 SSL 托管服务端证书。
+    /// 配置服务端证书的模式，取值有： disable：不配置服务端证书； eofreecert：通过自动验证申请免费证书并部署。验证方式详见：[申请免费证书支持的验证方式](https://cloud.tencent.com/document/product/1552/90437) – 在 NS 或者 DNSPod
+    /// 托管接入模式下，仅支持自动验证的方式申请免费证书。 – 当免费证书申请失败时会导致证书部署失败，您可以通过 检查免费证书申请结果 接口获取申请失败原因。
+    /// eofreecert_manual：部署 DNS 委派验证或者文件验证申请的免费证书。在部署免费证书前，您需要触发 申请免费证书
+    /// 接口申请免费证书。在免费证书申请成功后，你可以通过该枚举值对免费证书进行部署； 注意：在对免费证书部署时，需要保证当前已存在申请成功的免费证书。您可以通过 检查免费证书申请结果
+    /// 接口检查当前是否已存在申请成功的免费证书。 sslcert：配置 SSL 托管服务端证书。
     pub mode: Option<String>,
     /// 服务端证书列表，相关证书部署在 EO 的入口侧。
     pub list: Option<Vec<CertificateInfo>>,
@@ -62,6 +63,7 @@ pub struct AccelerationDomainCertificate {
     pub upstream_cert_info: Option<UpstreamCertInfo>,
 }
 
+/// 共享 CNAME 和接入域名的绑定关系
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct BindSharedCNAMEMap {
@@ -128,12 +130,13 @@ pub struct CreateAccelerationDomainRequest {
     pub shared_cname: Option<String>,
 }
 
-/// Predefined struct for user
+/// `CreateAccelerationDomainResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/86338>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CreateAccelerationDomainResponse {
-    /// 当您的站点未进行归属权验证时，您可通过该参数返回的信息单独对域名进行归属权校验。详情参考
-    /// [站点/域名归属权验证](https://cloud.tencent.com/document/product/1552/70789)。
+    /// 当您的站点未进行归属权验证时，您可通过该参数返回的信息单独对域名进行归属权校验。详情参考 [站点/域名归属权验证](https://cloud.tencent.com/document/product/1552/70789)。
     pub ownership_verification: Option<OwnershipVerification>,
 }
 
@@ -146,8 +149,8 @@ pub struct CreateSharedCNAMERequest {
     /// 共享 CNAME 所属站点的 ID。
     #[builder(into)]
     pub zone_id: String,
-    /// 共享 CNAME 前缀。请输入合法的域名前缀，例如"test-api"、"test-api.com"，限制输入 50 个字符。 共享 CNAME
-    /// 完整格式为：`++share.dnse[0-5].com`。 例如前缀传入 example.com，EO 会为您创建共享
+    /// 共享 CNAME 前缀。请输入合法的域名前缀，例如"test-api"、"test-api.com"，限制输入 50 个字符。 共享 CNAME 完整格式为：&#96;<自定义前缀\>+
+    /// +share.dnse\[0-5\].com&#96;。 例如前缀传入 example.com，EO 会为您创建共享
     /// CNAME：example.com.sai2ig51kaa5.share.dnse2.com。
     #[builder(into)]
     pub shared_cname_prefix: String,
@@ -157,11 +160,13 @@ pub struct CreateSharedCNAMERequest {
     pub description: Option<String>,
 }
 
-/// Predefined struct for user
+/// `CreateSharedCNAMEResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/97762>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CreateSharedCNAMEResponse {
-    /// 共享 CNAME。格式为：`++share.dnse[0-5].com`。
+    /// 共享 CNAME。格式为：&#96;<自定义前缀\>+ +share.dnse\[0-5\].com&#96;。
     pub shared_cname: Option<String>,
 }
 
@@ -235,7 +240,9 @@ pub struct DescribeAccelerationDomainsRequest {
     pub r#match: Option<String>,
 }
 
-/// Predefined struct for user
+/// `DescribeAccelerationDomainsResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/86336>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeAccelerationDomainsResponse {
@@ -254,8 +261,8 @@ pub struct DescribeSharedCNAMERequest {
     /// 共享CNAME所属站点ID。
     #[builder(into)]
     pub zone_id: String,
-    /// 过滤条件，Filters.Values的上限为20。详细的过滤条件如下： shared-cname 按照【共享CNAME】进行过滤。 类型：String 必选：否 type
-    /// 按照【共享canme类型】进行过滤。 类型：String 必选：否 description 按照【描述】进行过滤。 类型：String 必选：否
+    /// 过滤条件，Filters.Values的上限为20。详细的过滤条件如下： shared-cname 按照【 共享CNAME 】进行过滤。 类型：String 必选：否 type 按照【
+    /// 共享canme类型 】进行过滤。 类型：String 必选：否 description 按照【 描述 】进行过滤。 类型：String 必选：否
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub filters: Option<Vec<AdvancedFilter>>,
@@ -281,7 +288,9 @@ pub struct DescribeSharedCNAMERequest {
     pub limit: Option<i64>,
 }
 
-/// Predefined struct for user
+/// `DescribeSharedCNAMEResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/130048>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeSharedCNAMEResponse {
@@ -291,6 +300,7 @@ pub struct DescribeSharedCNAMEResponse {
     pub shared_cname_info: Option<Vec<SharedCNAMEInfo>>,
 }
 
+/// IP SSL相关信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct IPSSLConfig {
@@ -302,6 +312,7 @@ pub struct IPSSLConfig {
     pub status: Option<String>,
 }
 
+/// IP SSL 配置信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct IPSSLSetting {
@@ -389,6 +400,7 @@ pub struct ModifySharedCNAMERequest {
     pub ipssl_setting: Option<IPSSLSetting>,
 }
 
+/// 加速域名源站信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct OriginDetail {
@@ -422,6 +434,7 @@ pub struct OriginDetail {
     pub vod_bucket_id: Option<String>,
 }
 
+/// 加速域名源站信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct OriginInfo {
@@ -453,6 +466,7 @@ pub struct OriginInfo {
     pub vod_bucket_id: Option<String>,
 }
 
+/// 引用/被引用的实例信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ReferenceHolder {
@@ -464,6 +478,7 @@ pub struct ReferenceHolder {
     pub instance: Option<String>,
 }
 
+/// 共享CNAME明细
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct SharedCNAMEInfo {

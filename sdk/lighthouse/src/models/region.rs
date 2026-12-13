@@ -15,7 +15,9 @@ use super::common::*;
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeRegionsRequest {}
 
-/// Predefined struct for user
+/// `DescribeRegionsResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/55555>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeRegionsResponse {
@@ -32,8 +34,8 @@ pub struct DescribeRegionsResponse {
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeZonesRequest {
     /// 可用区列表排序的依据字段。取值范围： ZONE：依据可用区排序。
-    /// INSTANCE_DISPLAY_LABEL：依据可用区展示标签排序，可用区展示标签包括：HIDDEN（隐藏）、NORMAL（普通）、SELECTED（默认选中），默认采用的升序排列为：['HIDDEN',
-    /// 'NORMAL', 'SELECTED']。 默认按可用区排序。
+    /// INSTANCE_DISPLAY_LABEL：依据可用区展示标签排序，可用区展示标签包括：HIDDEN（隐藏）、NORMAL（普通）、SELECTED（默认选中），默认采用的升序排列为：\['HIDDEN',
+    /// 'NORMAL', 'SELECTED'\]。 默认按可用区排序。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub order_field: Option<String>,
@@ -43,7 +45,9 @@ pub struct DescribeZonesRequest {
     pub order: Option<String>,
 }
 
-/// Predefined struct for user
+/// `DescribeZonesResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/57513>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeZonesResponse {
@@ -53,6 +57,7 @@ pub struct DescribeZonesResponse {
     pub zone_info_set: Option<Vec<ZoneInfo>>,
 }
 
+/// 描述地域信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct RegionInfo {
@@ -66,6 +71,7 @@ pub struct RegionInfo {
     pub is_china_mainland: Option<bool>,
 }
 
+/// 可用区详细信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ZoneInfo {

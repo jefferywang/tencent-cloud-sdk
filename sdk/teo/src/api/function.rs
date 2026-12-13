@@ -18,7 +18,7 @@ impl Client {
     }
 
     /// CreateFunctionReplica 本接口用于创建指定边缘函数的副本。创建副本后，当客户端请求匹配已配置的触发规则或默认域名时，您可以通过在请求头中添加
-    /// EO-Function-Replica-Name:[副本名称] 来访问特定的函数副本。每个函数默认支持创建两个副本。
+    /// EO-Function-Replica-Name:\[副本名称\] 来访问特定的函数副本。每个函数默认支持创建两个副本。
     /// 官方文档：<https://cloud.tencent.com/document/product/1552/132393>
     ///
     /// 本接口无业务返回字段，成功时仅携带 `RequestId`。
@@ -128,8 +128,7 @@ impl Client {
         self.execute(req).await
     }
 
-    /// HandleFunctionRuntimeEnvironment 操作边缘函数运行环境，支持环境变量的相关设置。 设置环境变量后，可在函数代码和函数副本代码中使用，具体参考
-    /// [边缘函数引入环境变量](https://cloud.tencent.com/document/product/1552/109151#0151fd9a-8b0e-407b-ae37-54553a60ded6)。
+    /// HandleFunctionRuntimeEnvironment 操作边缘函数运行环境，支持环境变量的相关设置。 设置环境变量后，可在函数代码和函数副本代码中使用，具体参考 [边缘函数引入环境变量](https://cloud.tencent.com/document/product/1552/109151#0151fd9a-8b0e-407b-ae37-54553a60ded6)。
     /// 官方文档：<https://cloud.tencent.com/document/product/1552/111382>
     ///
     /// 本接口无业务返回字段，成功时仅携带 `RequestId`。

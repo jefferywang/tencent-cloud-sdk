@@ -14,12 +14,10 @@ use super::common::*;
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct ApplyInstanceSnapshotRequest {
-    /// 实例 ID。可通过 [DescribeInstances](https://cloud.tencent.com/document/product/1207/47573) 接口返回值中的
-    /// InstanceId 获取。
+    /// 实例 ID。可通过 [DescribeInstances](https://cloud.tencent.com/document/product/1207/47573) 接口返回值中的 InstanceId 获取。
     #[builder(into)]
     pub instance_id: String,
-    /// 快照 ID。可通过 [DescribeSnapshots](https://cloud.tencent.com/document/product/1207/54388) 接口返回值中的
-    /// SnapshotId 获取。
+    /// 快照 ID。可通过 [DescribeSnapshots](https://cloud.tencent.com/document/product/1207/54388) 接口返回值中的 SnapshotId 获取。
     #[builder(into)]
     pub snapshot_id: String,
 }
@@ -30,8 +28,7 @@ pub struct ApplyInstanceSnapshotRequest {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct CreateInstanceSnapshotRequest {
-    /// 需要创建快照的实例 ID。可通过 [DescribeInstances](https://cloud.tencent.com/document/product/1207/47573)
-    /// 接口返回值中的 InstanceId 获取。
+    /// 需要创建快照的实例 ID。可通过 [DescribeInstances](https://cloud.tencent.com/document/product/1207/47573) 接口返回值中的 InstanceId 获取。
     #[builder(into)]
     pub instance_id: String,
     /// 快照名称，最长为 60 个字符。
@@ -45,7 +42,9 @@ pub struct CreateInstanceSnapshotRequest {
     pub tags: Option<Vec<Tag>>,
 }
 
-/// Predefined struct for user
+/// `CreateInstanceSnapshotResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/54390>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CreateInstanceSnapshotResponse {
@@ -59,7 +58,7 @@ pub struct CreateInstanceSnapshotResponse {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct DeleteSnapshotsRequest {
-    /// 要删除的快照 ID 列表，每次请求批量快照的上限为10个，可通过 DescribeSnapshots查询。
+    /// 要删除的快照 ID 列表，每次请求批量快照的上限为10个，可通过 DescribeSnapshots 查询。
     #[builder(into)]
     pub snapshot_ids: Vec<String>,
 }
@@ -75,7 +74,9 @@ pub struct DescribeSnapshotsDeniedActionsRequest {
     pub snapshot_ids: Vec<String>,
 }
 
-/// Predefined struct for user
+/// `DescribeSnapshotsDeniedActionsResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/55535>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeSnapshotsDeniedActionsResponse {
@@ -89,9 +90,7 @@ pub struct DescribeSnapshotsDeniedActionsResponse {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeSnapshotsRequest {
-    /// 要查询快照的 ID 列表。每次请求批量快照的上限为 100。 可通过
-    /// [DescribeSnapshots](https://cloud.tencent.com/document/product/1207/54388) 接口返回值中的 SnapshotId
-    /// 获取。 参数不支持同时指定 SnapshotIds 和 Filters。
+    /// 要查询快照的 ID 列表。每次请求批量快照的上限为 100。 可通过 [DescribeSnapshots](https://cloud.tencent.com/document/product/1207/54388) 接口返回值中的 SnapshotId 获取。 参数不支持同时指定 SnapshotIds 和 Filters。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub snapshot_ids: Option<Vec<String>>,
@@ -114,7 +113,9 @@ pub struct DescribeSnapshotsRequest {
     pub limit: Option<i64>,
 }
 
-/// Predefined struct for user
+/// `DescribeSnapshotsResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/54388>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeSnapshotsResponse {
@@ -139,6 +140,7 @@ pub struct ModifySnapshotAttributeRequest {
     pub snapshot_name: Option<String>,
 }
 
+/// 描述了快照相关信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct Snapshot {
@@ -168,6 +170,7 @@ pub struct Snapshot {
     pub tags: Option<Vec<Tag>>,
 }
 
+/// 快照操作限制列表。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct SnapshotDeniedActions {

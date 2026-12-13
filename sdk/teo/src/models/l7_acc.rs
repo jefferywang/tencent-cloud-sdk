@@ -22,7 +22,9 @@ pub struct CreateL7AccRulesRequest {
     pub rules: Vec<RuleEngineItem>,
 }
 
-/// Predefined struct for user
+/// `CreateL7AccRulesResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/115822>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CreateL7AccRulesResponse {
@@ -54,11 +56,11 @@ pub struct DescribeAvailableCustomActionsForRuleEngineRequest {
     #[builder(into)]
     pub zone_id: String,
     /// 过滤条件，多个条件为且关系，Filters.Values 的上限为 20。该参数不填写时，返回当前站点下所有可用的规则引擎定制配置。详细的过滤条件如下：
-    /// action-id：按照定制配置唯一标识 ID 进行过滤； name：按照定制配置名称进行过滤。 模糊查询时仅支持过滤字段名为 name。
+    /// action-id：按照定制配置唯一标识 ID 进行过滤； name：按照定制配置名称进行过滤。 模糊查询时仅支持过滤字段名为 name 。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub filters: Option<Vec<AdvancedFilter>>,
-    /// 分页查询限制数目。 取值范围：[0, 1000] 默认值：20
+    /// 分页查询限制数目。 取值范围：\[0, 1000\] 默认值：20
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub limit: Option<i64>,
@@ -66,7 +68,7 @@ pub struct DescribeAvailableCustomActionsForRuleEngineRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub offset: Option<i64>,
-    /// 排序字段，取值有： action-id：按照定制配置唯一标识 ID 排序； create-time：按照定制配置创建时间排序。 默认值：action-id。
+    /// 排序字段，取值有： action-id：按照定制配置唯一标识 ID 排序； create-time：按照定制配置创建时间排序。 默认值： action-id 。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub sort_by: Option<String>,
@@ -76,7 +78,9 @@ pub struct DescribeAvailableCustomActionsForRuleEngineRequest {
     pub sort_order: Option<String>,
 }
 
-/// Predefined struct for user
+/// `DescribeAvailableCustomActionsForRuleEngineResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/137214>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeAvailableCustomActionsForRuleEngineResponse {
@@ -109,7 +113,9 @@ pub struct DescribeL7AccRulesRequest {
     pub offset: Option<i64>,
 }
 
-/// Predefined struct for user
+/// `DescribeL7AccRulesResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/115820>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeL7AccRulesResponse {
@@ -130,7 +136,9 @@ pub struct DescribeL7AccSettingRequest {
     pub zone_id: String,
 }
 
-/// Predefined struct for user
+/// `DescribeL7AccSettingResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/115819>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeL7AccSettingResponse {
@@ -149,7 +157,9 @@ pub struct DescribeZoneCustomVariablesRequest {
     pub zone_id: String,
 }
 
-/// Predefined struct for user
+/// `DescribeZoneCustomVariablesResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/138549>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeZoneCustomVariablesResponse {
@@ -168,9 +178,7 @@ pub struct ModifyL7AccRulePriorityRequest {
     /// 站点 ID。
     #[builder(into)]
     pub zone_id: String,
-    /// 站点 ID 下完整的规则 ID 列表，规则 ID 列表可以通过
-    /// [查询七层加速规则](https://cloud.tencent.com/document/product/1552/115820) 获取，最终优先级顺序将调整成规则 ID
-    /// 列表的顺序，从前往后依次执行。
+    /// 站点 ID 下完整的规则 ID 列表，规则 ID 列表可以通过 [查询七层加速规则](https://cloud.tencent.com/document/product/1552/115820) 获取，最终优先级顺序将调整成规则 ID 列表的顺序，从前往后依次执行。
     #[builder(into)]
     pub rule_ids: Vec<String>,
 }
@@ -223,6 +231,7 @@ pub struct ModifyZoneCustomVariablesRequest {
     pub custom_variable_operations: Option<Vec<CustomVariableOperation>>,
 }
 
+/// 规则引擎操作定制配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct RuleEngineCustomAction {
@@ -234,10 +243,11 @@ pub struct RuleEngineCustomAction {
     pub description: Option<String>,
     /// 定制配置参数定义列表。
     pub parameters: Option<Vec<RuleEngineCustomActionParameterSchema>>,
-    /// 定制配置支持的匹配条件。 支持匹配条件参考官方文档 通用参考-配置语法-变量。
+    /// 定制配置支持的匹配条件。 支持匹配条件参考官方文档 通用参考-配置语法-变量 。
     pub supported_conditions: Option<Vec<String>>,
 }
 
+/// 规则引擎操作定制配置参数结构定义。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct RuleEngineCustomActionParameterSchema {
@@ -276,6 +286,7 @@ pub struct RuleEngineCustomActionParameterSchema {
     pub multiple_of: Option<String>,
 }
 
+/// 规则引擎规则详情。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct RuleEngineItem {
@@ -300,6 +311,7 @@ pub struct RuleEngineItem {
     pub rule_priority: Option<i64>,
 }
 
+/// 站点配置相关信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ZoneConfigParameters {

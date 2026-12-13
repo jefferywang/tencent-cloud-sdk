@@ -26,7 +26,9 @@ pub struct DescribeGeneralResourceQuotasRequest {
     pub resource_names: Vec<String>,
 }
 
-/// Predefined struct for user
+/// `DescribeGeneralResourceQuotasResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/55534>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeGeneralResourceQuotasResponse {
@@ -34,6 +36,7 @@ pub struct DescribeGeneralResourceQuotasResponse {
     pub general_resource_quota_set: Option<Vec<GeneralResourceQuota>>,
 }
 
+/// 描述通用资源配额信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct GeneralResourceQuota {

@@ -7,8 +7,7 @@ use tencent_cloud_common::{SdkResponse, SdkResult};
 use crate::{Client, new_sdk_request};
 
 impl Client {
-    /// CreateApplicationProxy 本接口为旧版，如需调用请尽快迁移至新版
-    /// [创建四层代理实例](https://cloud.tencent.com/document/product/1552/103417) 。
+    /// CreateApplicationProxy 本接口为旧版，如需调用请尽快迁移至新版 [创建四层代理实例](https://cloud.tencent.com/document/product/1552/103417) 。
     /// 官方文档：<https://cloud.tencent.com/document/product/1552/80694>
     pub async fn create_application_proxy(
         &self,
@@ -18,8 +17,7 @@ impl Client {
         self.execute(req).await
     }
 
-    /// CreateApplicationProxyRule 本接口为旧版，如需调用请尽快迁移至新版，详情请参考 [创建四层代理转发规则
-    /// ](https://cloud.tencent.com/document/product/1552/103416) 。
+    /// CreateApplicationProxyRule 本接口为旧版，如需调用请尽快迁移至新版，详情请参考 [创建四层代理转发规则 ](https://cloud.tencent.com/document/product/1552/103416) 。
     /// 官方文档：<https://cloud.tencent.com/document/product/1552/80693>
     pub async fn create_application_proxy_rule(
         &self,
@@ -29,8 +27,8 @@ impl Client {
         self.execute(req).await
     }
 
-    /// CreateRule 本接口为旧版本创建规则引擎接口，EdgeOne 于 2025 年 1 月 21 日已对规则引擎相关接口全面升级，新版本创建七层加速规则接口详情请参考
-    /// [CreateL7AccRules](https://cloud.tencent.com/document/product/1552/115822)。 注意：自 2025 年 1 月 21
+    /// CreateRule 本接口为旧版本创建规则引擎接口，EdgeOne 于 2025 年 1 月 21 日已对规则引擎相关接口全面升级，新版本创建七层加速规则接口详情请参考 [CreateL7AccRules](https://cloud.tencent.com/document/product/1552/115822)。 注意：自
+    /// 2025 年 1 月 21
     /// 日起，旧版接口停止更新迭代，后续新增功能将仅在新版接口中提供，旧版接口支持的原有能力将不受影响。为避免在使用旧版接口时出现数据字段冲突，建议您尽早迁移到新版规则引擎接口。
     /// 官方文档：<https://cloud.tencent.com/document/product/1552/80622>
     pub async fn create_rule(
@@ -41,8 +39,7 @@ impl Client {
         self.execute(req).await
     }
 
-    /// DeleteApplicationProxy 本接口为旧版，如需调用请尽快迁移至新版，详情请参考 [删除四层代理实例
-    /// ](https://cloud.tencent.com/document/product/1552/103415) 。
+    /// DeleteApplicationProxy 本接口为旧版，如需调用请尽快迁移至新版，详情请参考 [删除四层代理实例 ](https://cloud.tencent.com/document/product/1552/103415) 。
     /// 官方文档：<https://cloud.tencent.com/document/product/1552/80692>
     ///
     /// 本接口无业务返回字段，成功时仅携带 `RequestId`。
@@ -54,8 +51,7 @@ impl Client {
         self.execute_no_data(req).await
     }
 
-    /// DeleteApplicationProxyRule 本接口为旧版，如需调用请尽快迁移至新版，详情请参考
-    /// [删除四层代理转发规则](https://cloud.tencent.com/document/product/1552/103414) 。
+    /// DeleteApplicationProxyRule 本接口为旧版，如需调用请尽快迁移至新版，详情请参考 [删除四层代理转发规则](https://cloud.tencent.com/document/product/1552/103414) 。
     /// 官方文档：<https://cloud.tencent.com/document/product/1552/80691>
     ///
     /// 本接口无业务返回字段，成功时仅携带 `RequestId`。
@@ -67,8 +63,8 @@ impl Client {
         self.execute_no_data(req).await
     }
 
-    /// DeleteRules 本接口为旧版本删除规则引擎接口，EdgeOne 于 2025 年 1 月 21 日已对规则引擎相关接口全面升级，新版本删除七层加速规则接口详情请参考
-    /// [DeleteL7AccRules](https://cloud.tencent.com/document/product/1552/115821)。 注意：自 2025 年 1 月 21
+    /// DeleteRules 本接口为旧版本删除规则引擎接口，EdgeOne 于 2025 年 1 月 21 日已对规则引擎相关接口全面升级，新版本删除七层加速规则接口详情请参考 [DeleteL7AccRules](https://cloud.tencent.com/document/product/1552/115821)。 注意：自
+    /// 2025 年 1 月 21
     /// 日起，旧版接口停止更新迭代，后续新增功能将仅在新版接口中提供，旧版接口支持的原有能力将不受影响。为避免在使用旧版接口时出现数据字段冲突，建议您尽早迁移到新版规则引擎接口。
     /// 官方文档：<https://cloud.tencent.com/document/product/1552/80621>
     ///
@@ -81,8 +77,7 @@ impl Client {
         self.execute_no_data(req).await
     }
 
-    /// DescribeApplicationProxies 本接口为旧版，如需调用请尽快迁移至新版，新版接口中将四层代理实例列表的查询和四层转发规则的查询拆分成两个接口，详情请参考
-    /// [查询四层代理实例列表](https://cloud.tencent.com/document/product/1552/103413) 和
+    /// DescribeApplicationProxies 本接口为旧版，如需调用请尽快迁移至新版，新版接口中将四层代理实例列表的查询和四层转发规则的查询拆分成两个接口，详情请参考 [查询四层代理实例列表](https://cloud.tencent.com/document/product/1552/103413) 和
     /// [查询四层代理转发规则列表](https://cloud.tencent.com/document/product/1552/103412)。
     /// 官方文档：<https://cloud.tencent.com/document/product/1552/80690>
     pub async fn describe_application_proxies(
@@ -104,9 +99,7 @@ impl Client {
         self.execute(req).await
     }
 
-    /// DescribeHostsSetting 本接口为旧版，EdgeOne 已对规则引擎相关接口全面升级，可通过
-    /// [DescribeL7AccSetting](https://cloud.tencent.com/document/product/1552/115819) 和
-    /// [DescribeL7AccRules](https://cloud.tencent.com/document/product/1552/115820) 来获取域名的详细配置。
+    /// DescribeHostsSetting 本接口为旧版，EdgeOne 已对规则引擎相关接口全面升级，可通过 [DescribeL7AccSetting](https://cloud.tencent.com/document/product/1552/115819) 和 [DescribeL7AccRules](https://cloud.tencent.com/document/product/1552/115820) 来获取域名的详细配置。
     /// 官方文档：<https://cloud.tencent.com/document/product/1552/80620>
     pub async fn describe_hosts_setting(
         &self,
@@ -117,8 +110,7 @@ impl Client {
     }
 
     /// DescribeOriginProtection 本接口为旧版本查询源站防护接口，EdgeOne 于 2025 年 6 月 27
-    /// 日已对源站防护相关接口全面升级，新版本查询源站防护接口详情请参考
-    /// [DescribeOriginACL](https://cloud.tencent.com/document/product/1552/120408)。 注意：自 2025 年 6 月 27
+    /// 日已对源站防护相关接口全面升级，新版本查询源站防护接口详情请参考 [DescribeOriginACL](https://cloud.tencent.com/document/product/1552/120408)。 注意：自 2025 年 6 月 27
     /// 日起，旧版接口停止更新迭代，后续新增功能将仅在新版接口中提供。为避免在使用旧版接口时出现数据字段冲突，建议您尽早迁移到新版源站防护接口。
     /// 官方文档：<https://cloud.tencent.com/document/product/1552/84664>
     pub async fn describe_origin_protection(
@@ -129,8 +121,8 @@ impl Client {
         self.execute(req).await
     }
 
-    /// DescribeRules 本接口为旧版本查询规则引擎规则接口，EdgeOne 于 2025 年 1 月 21 日已对规则引擎相关接口全面升级，新版本查询七层加速规则接口详情请参考
-    /// [DescribeL7AccRules](https://cloud.tencent.com/document/product/1552/115820)。 注意：自 2025 年 1 月 21
+    /// DescribeRules 本接口为旧版本查询规则引擎规则接口，EdgeOne 于 2025 年 1 月 21 日已对规则引擎相关接口全面升级，新版本查询七层加速规则接口详情请参考 [DescribeL7AccRules](https://cloud.tencent.com/document/product/1552/115820)。
+    /// 注意：自 2025 年 1 月 21
     /// 日起，旧版接口停止更新迭代，后续新增功能将仅在新版接口中提供，旧版接口支持的原有能力将不受影响。为避免在使用旧版接口时出现数据字段冲突，建议您尽早迁移到新版规则引擎接口。
     /// 官方文档：<https://cloud.tencent.com/document/product/1552/80619>
     pub async fn describe_rules(
@@ -141,8 +133,7 @@ impl Client {
         self.execute(req).await
     }
 
-    /// DescribeRulesSetting 本接口为旧版，EdgeOne 已对规则引擎相关接口全面升级，详情请参考
-    /// [RuleEngineAction](https://cloud.tencent.com/document/product/1552/80721#RuleEngineAction)。
+    /// DescribeRulesSetting 本接口为旧版，EdgeOne 已对规则引擎相关接口全面升级，详情请参考 [RuleEngineAction](https://cloud.tencent.com/document/product/1552/80721#RuleEngineAction)。
     /// 官方文档：<https://cloud.tencent.com/document/product/1552/80618>
     pub async fn describe_rules_setting(
         &self,
@@ -152,8 +143,7 @@ impl Client {
         self.execute(req).await
     }
 
-    /// DescribeZoneSetting 本接口为旧版，EdgeOne 已对规则引擎相关接口全面升级，详情请参考
-    /// [DescribeL7AccSetting](https://cloud.tencent.com/document/product/1552/115819)。
+    /// DescribeZoneSetting 本接口为旧版，EdgeOne 已对规则引擎相关接口全面升级，详情请参考 [DescribeL7AccSetting](https://cloud.tencent.com/document/product/1552/115819)。
     /// 官方文档：<https://cloud.tencent.com/document/product/1552/80617>
     pub async fn describe_zone_setting(
         &self,
@@ -163,8 +153,7 @@ impl Client {
         self.execute(req).await
     }
 
-    /// ModifyApplicationProxy 本接口为旧版，如需调用请尽快迁移至新版，详情请参考 [修改四层代理实例
-    /// ](https://cloud.tencent.com/document/product/1552/103411) 。
+    /// ModifyApplicationProxy 本接口为旧版，如需调用请尽快迁移至新版，详情请参考 [修改四层代理实例 ](https://cloud.tencent.com/document/product/1552/103411) 。
     /// 官方文档：<https://cloud.tencent.com/document/product/1552/80689>
     ///
     /// 本接口无业务返回字段，成功时仅携带 `RequestId`。
@@ -176,8 +165,7 @@ impl Client {
         self.execute_no_data(req).await
     }
 
-    /// ModifyApplicationProxyRule 本接口为旧版，如需调用请尽快迁移至新版，详情请参考 [修改四层代理转发规则
-    /// ](https://cloud.tencent.com/document/product/1552/103410) 。
+    /// ModifyApplicationProxyRule 本接口为旧版，如需调用请尽快迁移至新版，详情请参考 [修改四层代理转发规则 ](https://cloud.tencent.com/document/product/1552/103410) 。
     /// 官方文档：<https://cloud.tencent.com/document/product/1552/80688>
     ///
     /// 本接口无业务返回字段，成功时仅携带 `RequestId`。
@@ -189,8 +177,7 @@ impl Client {
         self.execute_no_data(req).await
     }
 
-    /// ModifyApplicationProxyRuleStatus 本接口为旧版，如需调用请尽快迁移至新版，详情请参考 [修改四层代理转发规则状态
-    /// ](https://cloud.tencent.com/document/product/1552/103409) 。
+    /// ModifyApplicationProxyRuleStatus 本接口为旧版，如需调用请尽快迁移至新版，详情请参考 [修改四层代理转发规则状态 ](https://cloud.tencent.com/document/product/1552/103409) 。
     /// 官方文档：<https://cloud.tencent.com/document/product/1552/80687>
     ///
     /// 本接口无业务返回字段，成功时仅携带 `RequestId`。
@@ -202,8 +189,7 @@ impl Client {
         self.execute_no_data(req).await
     }
 
-    /// ModifyApplicationProxyStatus 本接口为旧版，如需调用请尽快迁移至新版，详情请参考
-    /// [修改四层代理实例状态](https://cloud.tencent.com/document/product/1552/103408) 。
+    /// ModifyApplicationProxyStatus 本接口为旧版，如需调用请尽快迁移至新版，详情请参考 [修改四层代理实例状态](https://cloud.tencent.com/document/product/1552/103408) 。
     /// 官方文档：<https://cloud.tencent.com/document/product/1552/80686>
     ///
     /// 本接口无业务返回字段，成功时仅携带 `RequestId`。
@@ -215,8 +201,8 @@ impl Client {
         self.execute_no_data(req).await
     }
 
-    /// ModifyRule 本接口为旧版本修改规则引擎接口，EdgeOne 于 2025 年 1 月 21 日已对规则引擎相关接口全面升级，新版本修改七层加速规则接口详情请参考
-    /// [ModifyL7AccRule](https://cloud.tencent.com/document/product/1552/115818)。 注意：自 2025 年 1 月 21
+    /// ModifyRule 本接口为旧版本修改规则引擎接口，EdgeOne 于 2025 年 1 月 21 日已对规则引擎相关接口全面升级，新版本修改七层加速规则接口详情请参考 [ModifyL7AccRule](https://cloud.tencent.com/document/product/1552/115818)。 注意：自
+    /// 2025 年 1 月 21
     /// 日起，旧版接口停止更新迭代，后续新增功能将仅在新版接口中提供，旧版接口支持的原有能力将不受影响。为避免在使用旧版接口时出现数据字段冲突，建议您尽早迁移到新版规则引擎接口。
     /// 官方文档：<https://cloud.tencent.com/document/product/1552/80616>
     pub async fn modify_rule(
@@ -227,8 +213,7 @@ impl Client {
         self.execute(req).await
     }
 
-    /// ModifyZoneSetting 本接口为旧版，EdgeOne 已对规则引擎相关接口全面升级，详情请参考
-    /// [ModifyL7AccSetting](https://cloud.tencent.com/document/product/1552/115817)。
+    /// ModifyZoneSetting 本接口为旧版，EdgeOne 已对规则引擎相关接口全面升级，详情请参考 [ModifyL7AccSetting](https://cloud.tencent.com/document/product/1552/115817)。
     /// 官方文档：<https://cloud.tencent.com/document/product/1552/80614>
     ///
     /// 本接口无业务返回字段，成功时仅携带 `RequestId`。

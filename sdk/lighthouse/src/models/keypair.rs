@@ -14,12 +14,10 @@ use super::common::*;
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct AssociateInstancesKeyPairsRequest {
-    /// 密钥对 ID 列表，每次请求批量密钥对的上限为
-    /// 100。可通过[DescribeKeyPairs](https://cloud.tencent.com/document/api/1207/55540)接口返回值中的KeyId获取。
+    /// 密钥对 ID 列表，每次请求批量密钥对的上限为 100。可通过[DescribeKeyPairs](https://cloud.tencent.com/document/api/1207/55540)接口返回值中的KeyId获取。
     #[builder(into)]
     pub key_ids: Vec<String>,
-    /// 实例 ID 列表。每次请求批量实例的上限为
-    /// 100。可通过[DescribeInstances](https://cloud.tencent.com/document/api/1207/47573)接口返回值中的InstanceId获取。
+    /// 实例 ID 列表。每次请求批量实例的上限为 100。可通过[DescribeInstances](https://cloud.tencent.com/document/api/1207/47573)接口返回值中的InstanceId获取。
     #[builder(into)]
     pub instance_ids: Vec<String>,
     /// 绑定类型。可选值： ONLINE – 在线绑定，不需要关机。 OFFLINE – 离线绑定，会对实例进行关机。
@@ -32,6 +30,7 @@ pub struct AssociateInstancesKeyPairsRequest {
     pub username: Option<String>,
 }
 
+/// 密钥对关联的实例信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct AssociatedInstanceInfo {
@@ -57,7 +56,9 @@ pub struct CreateKeyPairRequest {
     pub tags: Option<Vec<Tag>>,
 }
 
-/// Predefined struct for user
+/// `CreateKeyPairResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/55543>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CreateKeyPairResponse {
@@ -71,8 +72,7 @@ pub struct CreateKeyPairResponse {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct DeleteKeyPairsRequest {
-    /// 密钥对 ID 列表，每次请求批量密钥对的上限为
-    /// 10。可通过[DescribeKeyPairs](https://cloud.tencent.com/document/api/1207/55540)接口返回值中的KeyId获取。
+    /// 密钥对 ID 列表，每次请求批量密钥对的上限为 10。可通过[DescribeKeyPairs](https://cloud.tencent.com/document/api/1207/55540)接口返回值中的KeyId获取。
     #[builder(into)]
     pub key_ids: Vec<String>,
 }
@@ -83,8 +83,7 @@ pub struct DeleteKeyPairsRequest {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeKeyPairsRequest {
-    /// 密钥对 ID
-    /// 列表。可通过[DescribeKeyPairs](https://cloud.tencent.com/document/product/1207/55540)接口返回值字段KeyPairSet获取。列表长度最大值为100。
+    /// 密钥对 ID 列表。可通过[DescribeKeyPairs](https://cloud.tencent.com/document/product/1207/55540)接口返回值字段KeyPairSet获取。列表长度最大值为100。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub key_ids: Option<Vec<String>>,
@@ -105,7 +104,9 @@ pub struct DescribeKeyPairsRequest {
     pub filters: Option<Vec<Filter>>,
 }
 
-/// Predefined struct for user
+/// `DescribeKeyPairsResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/55540>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeKeyPairsResponse {
@@ -121,12 +122,10 @@ pub struct DescribeKeyPairsResponse {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct DisassociateInstancesKeyPairsRequest {
-    /// 密钥对 ID 列表，每次请求批量密钥对的上限为
-    /// 100。可通过[DescribeKeyPairs](https://cloud.tencent.com/document/api/1207/55540)接口返回值中的KeyId获取。
+    /// 密钥对 ID 列表，每次请求批量密钥对的上限为 100。可通过[DescribeKeyPairs](https://cloud.tencent.com/document/api/1207/55540)接口返回值中的KeyId获取。
     #[builder(into)]
     pub key_ids: Vec<String>,
-    /// 实例 ID 列表。每次请求批量实例的上限为
-    /// 100。可通过[DescribeInstances](https://cloud.tencent.com/document/api/1207/47573)接口返回值中的InstanceId获取。
+    /// 实例 ID 列表。每次请求批量实例的上限为 100。可通过[DescribeInstances](https://cloud.tencent.com/document/api/1207/47573)接口返回值中的InstanceId获取。
     #[builder(into)]
     pub instance_ids: Vec<String>,
     /// 解绑定类型。可选值： ONLINE – 在线解绑定，不需要关机。 OFFLINE – 离线解绑定，需要关机。
@@ -158,7 +157,9 @@ pub struct ImportKeyPairRequest {
     pub tags: Option<Vec<Tag>>,
 }
 
-/// Predefined struct for user
+/// `ImportKeyPairResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/55538>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ImportKeyPairResponse {
@@ -166,6 +167,7 @@ pub struct ImportKeyPairResponse {
     pub key_id: Option<String>,
 }
 
+/// 描述密钥对信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct KeyPair {

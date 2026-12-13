@@ -17,3 +17,6 @@ Rewirte = "Rewirte"
 emty = "emty"
 # 腾讯云 CVM 官方字段名 UnsupportNetworks，需与服务端协议保持一致
 unsupport = "unsupport"
+# 腾讯云 TKE 官方文档中的既有拼写，需与服务端协议 / 文档保持一致
+Waitting = "Waitting"
+Serivce = "Serivce"

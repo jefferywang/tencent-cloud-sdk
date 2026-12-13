@@ -4,6 +4,7 @@
 
 use serde::{Deserialize, Serialize};
 
+/// 描述了镜像信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct Blueprint {
@@ -55,6 +56,7 @@ pub struct Blueprint {
     pub tags: Option<Vec<Tag>>,
 }
 
+/// 套餐信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct Bundle {
@@ -93,6 +95,7 @@ pub struct Bundle {
     pub traffic_unlimited: Option<bool>,
 }
 
+/// 容器环境变量
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ContainerEnv {
@@ -102,6 +105,7 @@ pub struct ContainerEnv {
     pub value: Option<String>,
 }
 
+/// 限制操作。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DeniedAction {
@@ -113,6 +117,7 @@ pub struct DeniedAction {
     pub message: Option<String>,
 }
 
+/// 计费项目明细。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DetailPrice {
@@ -129,6 +134,7 @@ pub struct DetailPrice {
     pub discount_price: Option<f64>,
 }
 
+/// 套餐折扣详情（仅用于控制台调用询价相关接口返回）。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DiscountDetail {
@@ -146,6 +152,7 @@ pub struct DiscountDetail {
     pub policy_detail: Option<PolicyDetail>,
 }
 
+/// Docker容器创建时的配置
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DockerContainerConfiguration {
@@ -166,6 +173,7 @@ pub struct DockerContainerConfiguration {
     pub restart_policy: Option<String>,
 }
 
+/// Docker容器映射的端口
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DockerContainerPublishPort {
@@ -179,6 +187,7 @@ pub struct DockerContainerPublishPort {
     pub protocol: Option<String>,
 }
 
+/// Docker容器挂载卷
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DockerContainerVolume {
@@ -188,6 +197,10 @@ pub struct DockerContainerVolume {
     pub host_path: Option<String>,
 }
 
+/// 描述键值对过滤器，用于条件过滤查询。例如过滤名称等 – 若存在多个`Filter`时，`Filter`间的关系为逻辑与（`AND`）关系。 –
+/// 若同一个`Filter`存在多个`Values`，同一`Filter`下`Values`间的关系为逻辑或（`OR`）关系。
+/// 以DescribeInstances接口的`Filter`为例。若我们需要查询实例名称（&#96;instance-name&#96;）为test 并且
+/// 实例内网IP（&#96;private-ip-address&#96;）为10.10.10.10的实例时，可如下实现：
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct Filter {
@@ -197,6 +210,7 @@ pub struct Filter {
     pub values: Option<Vec<String>>,
 }
 
+/// 描述了实例的计费模式
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct InstanceChargePrepaid {
@@ -209,6 +223,7 @@ pub struct InstanceChargePrepaid {
     pub renew_flag: Option<String>,
 }
 
+/// 关于Lighthouse Instance实例的价格信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct InstancePrice {
@@ -226,6 +241,7 @@ pub struct InstancePrice {
     pub detail_prices: Option<Vec<DetailPrice>>,
 }
 
+/// 折扣详情信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct PolicyDetail {
@@ -241,6 +257,7 @@ pub struct PolicyDetail {
     pub discount_type: Option<String>,
 }
 
+/// 价格信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct Price {
@@ -248,6 +265,7 @@ pub struct Price {
     pub instance_price: Option<InstancePrice>,
 }
 
+/// 标签
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct Tag {

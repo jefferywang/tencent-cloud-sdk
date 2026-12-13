@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 #[allow(unused_imports)]
 use super::common::*;
 
+/// 描述镜像实例信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct BlueprintInstance {
@@ -19,6 +20,7 @@ pub struct BlueprintInstance {
     pub instance_id: Option<String>,
 }
 
+/// BlueprintPrice 自定义镜像的价格参数。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct BlueprintPrice {
@@ -32,6 +34,7 @@ pub struct BlueprintPrice {
     pub discount_price: Option<f64>,
 }
 
+/// 镜像跨账号共享信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct BlueprintShareAcrossAccountInfo {
@@ -49,8 +52,7 @@ pub struct BlueprintShareAcrossAccountInfo {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct CancelShareBlueprintAcrossAccountsRequest {
-    /// 镜像ID,
-    /// 可以通过[DescribeBlueprints](https://cloud.tencent.com/document/product/1207/47689)接口返回的BlueprintId获取。
+    /// 镜像ID, 可以通过[DescribeBlueprints](https://cloud.tencent.com/document/product/1207/47689)接口返回的BlueprintId获取。
     #[builder(into)]
     pub blueprint_id: String,
     /// 接收共享镜像的[账号ID](https://cloud.tencent.com/document/product/213/4944#.E8.8E.B7.E5.8F.96.E4.B8.BB.E8.B4.A6.E5.8F.B7.E7.9A.84.E8.B4.A6.E5.8F.B7-id)列表。账号ID不同于QQ号，查询用户账号ID请查看账号信息中的账号ID栏。账号个数取值最大为10。
@@ -71,8 +73,7 @@ pub struct CreateBlueprintRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub description: Option<String>,
-    /// 需要制作镜像的实例ID。可通过 [DescribeInstances](https://cloud.tencent.com/document/api/1207/47573) 接口返回值中的
-    /// InstanceId 获取。
+    /// 需要制作镜像的实例ID。可通过 [DescribeInstances](https://cloud.tencent.com/document/api/1207/47573) 接口返回值中的 InstanceId 获取。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub instance_id: Option<String>,
@@ -87,7 +88,9 @@ pub struct CreateBlueprintRequest {
     pub tags: Option<Vec<Tag>>,
 }
 
-/// Predefined struct for user
+/// `CreateBlueprintResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/54385>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CreateBlueprintResponse {
@@ -112,14 +115,14 @@ pub struct DeleteBlueprintsRequest {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeBlueprintInstancesRequest {
-    /// 实例 ID
-    /// 列表。可通过[DescribeInstances](https://cloud.tencent.com/document/api/1207/47573)接口返回值中的InstanceId获取。
-    /// 当前最多支持1个。
+    /// 实例 ID 列表。可通过[DescribeInstances](https://cloud.tencent.com/document/api/1207/47573)接口返回值中的InstanceId获取。 当前最多支持1个。
     #[builder(into)]
     pub instance_ids: Vec<String>,
 }
 
-/// Predefined struct for user
+/// `DescribeBlueprintInstancesResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/55532>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeBlueprintInstancesResponse {
@@ -135,40 +138,35 @@ pub struct DescribeBlueprintInstancesResponse {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeBlueprintsRequest {
-    /// 镜像 ID
-    /// 列表。可通过[DescribeBlueprints](https://cloud.tencent.com/document/product/1207/47689)接口返回值字段BlueprintSet获取。列表长度最大值为100。
+    /// 镜像 ID 列表。可通过[DescribeBlueprints](https://cloud.tencent.com/document/product/1207/47689)接口返回值字段BlueprintSet获取。列表长度最大值为100。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub blueprint_ids: Option<Vec<String>>,
-    /// 偏移量，默认为 0。关于`Offset`的更进一步介绍请参考 API
-    /// [简介](https://cloud.tencent.com/document/product/1207/47578)中的相关小节。
+    /// 偏移量，默认为 0。关于`Offset`的更进一步介绍请参考 API [简介](https://cloud.tencent.com/document/product/1207/47578)中的相关小节。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub offset: Option<i64>,
-    /// 返回数量，默认为 20，最大值为 100。关于`Limit`的更进一步介绍请参考 API
-    /// [简介](https://cloud.tencent.com/document/product/1207/47578)中的相关小节。
+    /// 返回数量，默认为 20，最大值为 100。关于`Limit`的更进一步介绍请参考 API [简介](https://cloud.tencent.com/document/product/1207/47578)中的相关小节。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub limit: Option<i64>,
-    /// 过滤器列表。 blueprint-id 按照【镜像 ID】进行过滤。 类型：String 必选：否 镜像 ID
-    /// ，可通过[DescribeBlueprints](https://cloud.tencent.com/document/product/1207/47689)接口返回值字段BlueprintSet获取。
+    /// 过滤器列表。 blueprint-id 按照【镜像 ID】进行过滤。 类型：String 必选：否 镜像 ID ，可通过[DescribeBlueprints](https://cloud.tencent.com/document/product/1207/47689)接口返回值字段BlueprintSet获取。
     /// blueprint-type 按照【镜像类型】进行过滤。 取值：APP_OS（应用镜像
     /// ）；PURE_OS（系统镜像）；DOCKER（Docker容器镜像）；PRIVATE（自定义镜像）；SHARED（共享镜像）。 类型：String 必选：否 platform-type
     /// 按照【镜像平台类型】进行过滤。 取值： LINUX_UNIX（Linux/Unix系统）；WINDOWS（Windows 系统）。 类型：String 必选：否 blueprint-name
     /// 按照【镜像名称】进行过滤。 类型：String 必选：否 blueprint-state 按照【镜像状态】进行过滤。 类型：String 必选：否
-    /// 镜像状态，可通过[数据结构Blueprint](https://cloud.tencent.com/document/api/1207/47576#Blueprint)中的BlueprintState来获取。
-    /// scene-id 按照【使用场景Id】进行过滤。 类型：String 必选：否
-    /// 场景Id，可通过[查看使用场景列表](https://cloud.tencent.com/document/product/1207/83512)接口获取。 tag-key
+    /// 镜像状态，可通过[数据结构Blueprint](https://cloud.tencent.com/document/api/1207/47576#Blueprint)中的BlueprintState来获取。 scene-id 按照【使用场景Id】进行过滤。 类型：String 必选：否 场景Id，可通过[查看使用场景列表](https://cloud.tencent.com/document/product/1207/83512)接口获取。 tag-key
     /// 按照【标签键】进行过滤。 类型：String 必选：否 tag-value 按照【标签值】进行过滤。 类型：String 必选：否 tag:tag-key 按照【标签键值对】进行过滤。
     /// tag-key使用具体的标签键进行替换。 每次请求的 Filters 的上限为 10，Filter.Values 的上限为 100。参数不支持同时指定 BlueprintIds
-    /// (可通过[DescribeBlueprints](https://cloud.tencent.com/document/product/1207/47689)接口返回值字段BlueprintSet获取BlueprintId)和
-    /// Filters 。
+    /// (可通过[DescribeBlueprints](https://cloud.tencent.com/document/product/1207/47689)接口返回值字段BlueprintSet获取BlueprintId)和 Filters 。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub filters: Option<Vec<Filter>>,
 }
 
-/// Predefined struct for user
+/// `DescribeBlueprintsResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/47689>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeBlueprintsResponse {
@@ -184,8 +182,7 @@ pub struct DescribeBlueprintsResponse {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeBlueprintsShareAcrossAccountInfosRequest {
-    /// 镜像 ID
-    /// 列表。可以通过[DescribeBlueprints](https://cloud.tencent.com/document/product/1207/47689)接口返回的BlueprintId获取。
+    /// 镜像 ID 列表。可以通过[DescribeBlueprints](https://cloud.tencent.com/document/product/1207/47689)接口返回的BlueprintId获取。
     #[builder(into)]
     pub blueprint_ids: Vec<String>,
     /// 偏移量，默认为 0。
@@ -196,14 +193,15 @@ pub struct DescribeBlueprintsShareAcrossAccountInfosRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub limit: Option<i64>,
-    /// 过滤器列表。 account-id 按照【[账号 ID](https://console.cloud.tencent.com/developer)】进行过滤。 类型：String 必选：否
-    /// 每次请求的 Filters 的上限为 10，Filter.Values 的上限为 5。
+    /// 过滤器列表。 account-id 按照【[账号 ID](https://console.cloud.tencent.com/developer)】进行过滤。 类型：String 必选：否 每次请求的 Filters 的上限为 10，Filter.Values 的上限为 5。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub filters: Option<Vec<Filter>>,
 }
 
-/// Predefined struct for user
+/// `DescribeBlueprintsShareAcrossAccountInfosResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/132389>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeBlueprintsShareAcrossAccountInfosResponse {
@@ -219,18 +217,15 @@ pub struct DescribeBlueprintsShareAcrossAccountInfosResponse {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeImagesToShareRequest {
-    /// CVM镜像 ID
-    /// 列表。可通过[DescribeImages](https://cloud.tencent.com/document/api/213/15715)接口返回值中的ImageId获取。
+    /// CVM镜像 ID 列表。可通过[DescribeImages](https://cloud.tencent.com/document/api/213/15715)接口返回值中的ImageId获取。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub image_ids: Option<Vec<String>>,
-    /// 偏移量，默认为 0。关于`Offset`的更进一步介绍请参考 API
-    /// [简介](https://cloud.tencent.com/document/product/1207/47578)中的相关小节。
+    /// 偏移量，默认为 0。关于`Offset`的更进一步介绍请参考 API [简介](https://cloud.tencent.com/document/product/1207/47578)中的相关小节。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub offset: Option<i64>,
-    /// 返回数量，默认为 20，最大值为 100。关于`Limit`的更进一步介绍请参考 API
-    /// [简介](https://cloud.tencent.com/document/product/1207/47578)中的相关小节。
+    /// 返回数量，默认为 20，最大值为 100。关于`Limit`的更进一步介绍请参考 API [简介](https://cloud.tencent.com/document/product/1207/47578)中的相关小节。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub limit: Option<i64>,
@@ -243,7 +238,9 @@ pub struct DescribeImagesToShareRequest {
     pub filters: Option<Vec<Filter>>,
 }
 
-/// Predefined struct for user
+/// `DescribeImagesToShareResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/122472>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeImagesToShareResponse {
@@ -253,6 +250,7 @@ pub struct DescribeImagesToShareResponse {
     pub image_set: Option<Vec<Image>>,
 }
 
+/// 目标地域镜像信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DestinationRegionBlueprint {
@@ -262,6 +260,7 @@ pub struct DestinationRegionBlueprint {
     pub blueprint_id: Option<String>,
 }
 
+/// CVM镜像信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct Image {
@@ -308,7 +307,9 @@ pub struct InquirePriceCreateBlueprintRequest {
     pub blueprint_count: Option<i64>,
 }
 
-/// Predefined struct for user
+/// `InquirePriceCreateBlueprintResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/55531>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct InquirePriceCreateBlueprintResponse {
@@ -322,8 +323,7 @@ pub struct InquirePriceCreateBlueprintResponse {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct ModifyBlueprintAttributeRequest {
-    /// 镜像
-    /// ID。可通过[DescribeBlueprints](https://cloud.tencent.com/document/product/1207/47689)接口返回值中的BlueprintId获取。
+    /// 镜像 ID。可通过[DescribeBlueprints](https://cloud.tencent.com/document/product/1207/47689)接口返回值中的BlueprintId获取。
     #[builder(into)]
     pub blueprint_id: String,
     /// 设置新的镜像名称。最大长度60。
@@ -350,7 +350,9 @@ pub struct ModifyImageSharePermissionRequest {
     pub permission: String,
 }
 
-/// Predefined struct for user
+/// `ModifyImageSharePermissionResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/122471>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ModifyImageSharePermissionResponse {
@@ -364,8 +366,7 @@ pub struct ModifyImageSharePermissionResponse {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct ShareBlueprintAcrossAccountsRequest {
-    /// 镜像ID,
-    /// 可以通过[DescribeBlueprints](https://cloud.tencent.com/document/product/1207/47689)接口返回的BlueprintId获取。
+    /// 镜像ID, 可以通过[DescribeBlueprints](https://cloud.tencent.com/document/product/1207/47689)接口返回的BlueprintId获取。
     #[builder(into)]
     pub blueprint_id: String,
     /// 接收共享镜像的[账号ID](https://cloud.tencent.com/document/product/213/4944#.E8.8E.B7.E5.8F.96.E4.B8.BB.E8.B4.A6.E5.8F.B7.E7.9A.84.E8.B4.A6.E5.8F.B7-id)列表。账号ID不同于QQ号，查询用户账号ID请查看账号信息中的账号ID栏。账号个数取值最大为10。
@@ -373,6 +374,7 @@ pub struct ShareBlueprintAcrossAccountsRequest {
     pub account_ids: Vec<String>,
 }
 
+/// 描述镜像软件信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct Software {
@@ -388,6 +390,7 @@ pub struct Software {
     pub detail_set: Option<Vec<SoftwareDetail>>,
 }
 
+/// 描述镜像软件详细信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct SoftwareDetail {
@@ -413,7 +416,9 @@ pub struct SyncBlueprintRequest {
     pub destination_regions: Vec<String>,
 }
 
-/// Predefined struct for user
+/// `SyncBlueprintResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/119880>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct SyncBlueprintResponse {

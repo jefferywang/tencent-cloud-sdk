@@ -18,12 +18,9 @@ impl Client {
         self.execute(req).await
     }
 
-    /// CreateZone EdgeOne 为您提供 CNAME、NS 和无域名接入三种接入方式，您需要先通过此接口完成站点创建。CNAME 和 NS 接入站点的场景可参考 [从零开始快速接入
-    /// EdgeOne](https://cloud.tencent.com/document/product/1552/87601); 无域名接入的场景可参考
-    /// [快速启用四层代理服务](https://cloud.tencent.com/document/product/1552/96051)。 >
-    /// 建议您在账号下已存在套餐时调用本接口创建站点，请在入参时传入 PlanId ，直接将站点绑定至该套餐；不传入 PlanId 时，创建出来的站点会处于未激活状态，无法正常服务，您需要通过
-    /// [BindZoneToPlan](https://cloud.tencent.com/document/product/1552/83042) 完成套餐绑定之后，站点才可正常提供服务
-    /// 。若您当前没有可绑定的套餐时，请前往控制台购买套餐完成站点创建。
+    /// CreateZone EdgeOne 为您提供 CNAME、NS 和无域名接入三种接入方式，您需要先通过此接口完成站点创建。CNAME 和 NS 接入站点的场景可参考 [从零开始快速接入 EdgeOne](https://cloud.tencent.com/document/product/1552/87601);
+    /// 无域名接入的场景可参考 [快速启用四层代理服务](https://cloud.tencent.com/document/product/1552/96051)。 建议您在账号下已存在套餐时调用本接口创建站点，请在入参时传入 PlanId ，直接将站点绑定至该套餐；不传入 PlanId
+    /// 时，创建出来的站点会处于未激活状态，无法正常服务，您需要通过 [BindZoneToPlan](https://cloud.tencent.com/document/product/1552/83042) 完成套餐绑定之后，站点才可正常提供服务 。若您当前没有可绑定的套餐时，请前往控制台购买套餐完成站点创建。
     /// 官方文档：<https://cloud.tencent.com/document/product/1552/80719>
     pub async fn create_zone(
         &self,

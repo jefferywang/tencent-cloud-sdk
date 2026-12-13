@@ -7,8 +7,7 @@ use tencent_cloud_common::{SdkResponse, SdkResult};
 use crate::{Client, new_sdk_request};
 
 impl Client {
-    /// CreateDisasterRecoverGroup 本接口
-    /// (CreateDisasterRecoverGroup)用于创建[分散置放群组](https://cloud.tencent.com/document/product/213/15486)。创建好的置放群组，可在[创建实例](https://cloud.tencent.com/document/api/213/15730)时指定。
+    /// CreateDisasterRecoverGroup 本接口 (CreateDisasterRecoverGroup)用于创建[分散置放群组](https://cloud.tencent.com/document/product/213/15486)。创建好的置放群组，可在[创建实例](https://cloud.tencent.com/document/api/213/15730)时指定。
     /// 官方文档：<https://cloud.tencent.com/document/product/213/17813>
     pub async fn create_disaster_recover_group(
         &self,
@@ -44,8 +43,7 @@ impl Client {
         self.execute_no_data(req).await
     }
 
-    /// DescribeDisasterRecoverGroupQuota 本接口
-    /// (DescribeDisasterRecoverGroupQuota)用于查询[分散置放群组](https://cloud.tencent.com/document/product/213/15486)配额。
+    /// DescribeDisasterRecoverGroupQuota 本接口 (DescribeDisasterRecoverGroupQuota)用于查询[分散置放群组](https://cloud.tencent.com/document/product/213/15486)配额。
     /// 官方文档：<https://cloud.tencent.com/document/product/213/17811>
     pub async fn describe_disaster_recover_group_quota(
         &self,
@@ -55,8 +53,7 @@ impl Client {
         self.execute(req).await
     }
 
-    /// DescribeDisasterRecoverGroups 本接口
-    /// (DescribeDisasterRecoverGroups)用于查询[分散置放群组](https://cloud.tencent.com/document/product/213/15486)信息。
+    /// DescribeDisasterRecoverGroups 本接口 (DescribeDisasterRecoverGroups)用于查询[分散置放群组](https://cloud.tencent.com/document/product/213/15486)信息。
     /// 官方文档：<https://cloud.tencent.com/document/product/213/17810>
     pub async fn describe_disaster_recover_groups(
         &self,
@@ -66,8 +63,7 @@ impl Client {
         self.execute(req).await
     }
 
-    /// ModifyDisasterRecoverGroupAttribute 本接口
-    /// (ModifyDisasterRecoverGroupAttribute)用于修改[分散置放群组](https://cloud.tencent.com/document/product/213/15486)属性。
+    /// ModifyDisasterRecoverGroupAttribute 本接口 (ModifyDisasterRecoverGroupAttribute)用于修改[分散置放群组](https://cloud.tencent.com/document/product/213/15486)属性。
     /// 官方文档：<https://cloud.tencent.com/document/product/213/17809>
     ///
     /// 本接口无业务返回字段，成功时仅携带 `RequestId`。

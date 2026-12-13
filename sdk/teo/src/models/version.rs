@@ -8,15 +8,17 @@ use serde::{Deserialize, Serialize};
 #[allow(unused_imports)]
 use super::common::*;
 
+/// 地区策略配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ConfigGroupFunctionRegionSelection {
     /// 指定执行的函数，取值为函数在站点内的唯一标识。当 TriggerType 为 direct 时生效。
     pub function: Option<String>,
-    /// 国家/地区列表。示例值：CN：中国，CN.GD：中国广东。取值请参考：国家/地区及对应代码枚举。
+    /// 国家/地区列表。示例值：CN：中国，CN.GD：中国广东。取值请参考： 国家/地区及对应代码枚举 。
     pub regions: Option<Vec<String>>,
 }
 
+/// 边缘函数触发规则。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ConfigGroupFunctionTrigger {
@@ -34,6 +36,7 @@ pub struct ConfigGroupFunctionTrigger {
     pub remark: Option<String>,
 }
 
+/// 权重策略配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ConfigGroupFunctionWeightedSelection {
@@ -44,6 +47,7 @@ pub struct ConfigGroupFunctionWeightedSelection {
     pub weight: Option<u64>,
 }
 
+/// 七层加速规则，执行顺序由数组顺序决定。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ConfigGroupRuleEngineItem {
@@ -55,13 +59,14 @@ pub struct ConfigGroupRuleEngineItem {
     pub branches: Option<Vec<RuleBranch>>,
 }
 
+/// 配置组版本信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ConfigGroupVersionInfo {
     /// 配置组版本 ID，创建配置组版本时 EdgeOne 分配的唯一资源 ID。 参数格式：ver-2kplomhisdcb 取值参考： CreateConfigGroupVersion 返回值
     /// VersionId DescribeConfigGroupVersions 返回值 ConfigGroupVersionInfos
     pub version_id: Option<String>,
-    /// 配置组版本号。该参数仅作展示使用，配置组每创建一次新版本，该版本号自增加一，初始版本的版本号为 "0"。 取值参考：DescribeConfigGroupVersions 返回值
+    /// 配置组版本号。该参数仅作展示使用，配置组每创建一次新版本，该版本号自增加一，初始版本的版本号为 "0"。 取值参考： DescribeConfigGroupVersions 返回值
     /// ConfigGroupVersionInfos
     pub version_number: Option<String>,
     /// 配置组版本所基于的来源版本 ID，在创建配置组版本时进行指定来源版本 ID，新版本将在该来源版本的配置基础上派生创建。 参数格式：ver-2kplomhisdcb 取值参考：
@@ -88,11 +93,11 @@ pub struct CreateConfigGroupVersionRequest {
     /// 站点 ID。
     #[builder(into)]
     pub zone_id: String,
-    /// 待新建版本的配置组 ID。您可以通过查询环境信息接口（DescribeEnvironments）获取完整的环境信息，环境信息中包含了每个配置组类型的配置组 ID。
-    /// 取值参考：DescribeEnvironments 返回值 EnvInfos
+    /// 待新建版本的配置组 ID。您可以通过查询环境信息接口（DescribeEnvironments）获取完整的环境信息，环境信息中包含了每个配置组类型的配置组 ID。 取值参考：
+    /// DescribeEnvironments 返回值 EnvInfos
     #[builder(into)]
     pub group_id: String,
-    /// 待导入的配置内容。要求采用 JSON 格式，按照 UTF-8 方式进行编码。配置文件内容可参考下方示例和 配置组语法说明。
+    /// 待导入的配置内容。要求采用 JSON 格式，按照 UTF-8 方式进行编码。配置文件内容可参考下方示例和 配置组语法说明 。
     #[builder(into)]
     pub content: String,
     /// 版本描述，可输入最大长度为 50 个字符，可以通过本字段填写该版本的使用场景等。
@@ -106,7 +111,9 @@ pub struct CreateConfigGroupVersionRequest {
     pub source_version: Option<String>,
 }
 
-/// Predefined struct for user
+/// `CreateConfigGroupVersionResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/101867>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CreateConfigGroupVersionResponse {
@@ -134,7 +141,9 @@ pub struct DeployConfigGroupVersionRequest {
     pub description: String,
 }
 
-/// Predefined struct for user
+/// `DeployConfigGroupVersionResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/101866>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DeployConfigGroupVersionResponse {
@@ -142,6 +151,7 @@ pub struct DeployConfigGroupVersionResponse {
     pub record_id: Option<String>,
 }
 
+/// 配置组版本发布记录详情。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DeployRecord {
@@ -173,7 +183,9 @@ pub struct DescribeConfigGroupVersionDetailRequest {
     pub version_id: String,
 }
 
-/// Predefined struct for user
+/// `DescribeConfigGroupVersionDetailResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/101865>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeConfigGroupVersionDetailResponse {
@@ -209,7 +221,9 @@ pub struct DescribeConfigGroupVersionsRequest {
     pub limit: Option<i64>,
 }
 
-/// Predefined struct for user
+/// `DescribeConfigGroupVersionsResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/101864>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeConfigGroupVersionsResponse {
@@ -237,7 +251,9 @@ pub struct DescribeDeployHistoryRequest {
     pub filters: Option<Vec<AdvancedFilter>>,
 }
 
-/// Predefined struct for user
+/// `DescribeDeployHistoryResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/101863>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeDeployHistoryResponse {
@@ -258,7 +274,9 @@ pub struct DescribeEnvironmentsRequest {
     pub zone_id: String,
 }
 
-/// Predefined struct for user
+/// `DescribeEnvironmentsResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/101862>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeEnvironmentsResponse {
@@ -275,7 +293,9 @@ pub struct DescribeEnvironmentsResponse {
 #[serde(rename_all = "PascalCase")]
 pub struct DummyParseZoneFullConfigRequest {}
 
-/// Predefined struct for user
+/// `DummyParseZoneFullConfigResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/135905>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DummyParseZoneFullConfigResponse {
@@ -283,6 +303,7 @@ pub struct DummyParseZoneFullConfigResponse {
     pub zone_full_config: Option<ZoneFullConfig>,
 }
 
+/// 环境信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct EnvInfo {
@@ -292,7 +313,7 @@ pub struct EnvInfo {
     pub env_type: Option<String>,
     /// 环境状态，取值有： creating：创建中； running：稳定运行中，可进行版本变更； version_deploying：版本部署中，不能进行新的变更。
     pub status: Option<String>,
-    /// 当前环境的配置生效范围： 当 EnvType 取值为 production 时，该参数值为 ["ALL"]，代表全网生效； 当 EnvType 取值为 staging 时，会返回测试节点
+    /// 当前环境的配置生效范围： 当 EnvType 取值为 production 时，该参数值为 \["ALL"\]，代表全网生效； 当 EnvType 取值为 staging 时，会返回测试节点
     /// IP，可用于绑定 host 测试。
     pub scope: Option<Vec<String>>,
     /// 当前环境中各配置组实际生效的版本，根据 Status 的取值有以下两种情况： 当 Status 取值为 version_deploying
@@ -304,6 +325,7 @@ pub struct EnvInfo {
     pub update_time: Option<String>,
 }
 
+/// 域名级策略。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct HostPolicy {
@@ -327,13 +349,13 @@ pub struct ModifyZoneWorkModeRequest {
     /// 站点 ID。
     #[builder(into)]
     pub zone_id: String,
-    /// 版本管理配置组工作模式。站点各配置模块可按照配置组维度开启「版本管理模式」或「即时生效模式」，详情请参考
-    /// [版本管理](https://cloud.tencent.com/document/product/1552/113690)。
+    /// 版本管理配置组工作模式。站点各配置模块可按照配置组维度开启「版本管理模式」或「即时生效模式」，详情请参考 [版本管理](https://cloud.tencent.com/document/product/1552/113690)。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub work_mode_infos: Option<Vec<ConfigGroupWorkModeInfo>>,
 }
 
+/// 序列化的安全结构
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct WebSecurity {
@@ -345,6 +367,7 @@ pub struct WebSecurity {
     pub templates: Option<Vec<WebSecurityTemplates>>,
 }
 
+/// 模板的安全配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct WebSecurityTemplates {
@@ -356,6 +379,7 @@ pub struct WebSecurityTemplates {
     pub policy: Option<SecurityPolicy>,
 }
 
+/// 站点级自定义变量配置，包括变量定义和变量运算。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ZoneCustomVariables {
@@ -366,6 +390,7 @@ pub struct ZoneCustomVariables {
     pub custom_variable_operations: Option<Vec<CustomVariableOperation>>,
 }
 
+/// 站点完整配置结构。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ZoneFullConfig {

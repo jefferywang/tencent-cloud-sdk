@@ -14,8 +14,7 @@ use super::common::*;
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct AttachDisksRequest {
-    /// 云硬盘ID列表。每次批量请求云硬盘的上限为
-    /// 100。可通过[DescribeDisks](https://cloud.tencent.com/document/product/1207/66093)接口返回值中的DiskId获取。
+    /// 云硬盘ID列表。每次批量请求云硬盘的上限为 100。可通过[DescribeDisks](https://cloud.tencent.com/document/product/1207/66093)接口返回值中的DiskId获取。
     #[builder(into)]
     pub disk_ids: Vec<String>,
     /// 实例ID。可通过[DescribeInstances](https://cloud.tencent.com/document/product/1207/47573)接口返回值中的InstanceId获取。
@@ -29,6 +28,7 @@ pub struct AttachDisksRequest {
     pub renew_flag: Option<String>,
 }
 
+/// 自动挂载并初始化该数据盘。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct AutoMountConfiguration {
@@ -62,11 +62,11 @@ pub struct CreateDisksRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub disk_name: Option<String>,
-    /// 云硬盘个数。取值范围: [1, 30]。默认值: 1。
+    /// 云硬盘个数。取值范围: \[1, 30\]。默认值: 1。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub disk_count: Option<i64>,
-    /// 指定云硬盘备份点配额，取值范围: [0, 500]。不传时默认为不带备份点配额。
+    /// 指定云硬盘备份点配额，取值范围: \[0, 500\]。不传时默认为不带备份点配额。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub disk_backup_quota: Option<i64>,
@@ -85,12 +85,13 @@ pub struct CreateDisksRequest {
     pub tags: Option<Vec<Tag>>,
 }
 
-/// Predefined struct for user
+/// `CreateDisksResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/90853>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CreateDisksResponse {
-    /// 当通过本接口来创建云硬盘时会返回该参数，表示一个或多个云硬盘ID。返回云硬盘ID列表并不代表云硬盘创建成功。 可根据
-    /// [DescribeDisks](https://cloud.tencent.com/document/product/1207/66093)
+    /// 当通过本接口来创建云硬盘时会返回该参数，表示一个或多个云硬盘ID。返回云硬盘ID列表并不代表云硬盘创建成功。 可根据 [DescribeDisks](https://cloud.tencent.com/document/product/1207/66093)
     /// 接口查询返回的DiskSet中对应云硬盘的ID的状态来判断创建是否完成；如果云硬盘状态由“PENDING”变为“UNATTACHED”或“ATTACHED”，则为创建成功。
     pub disk_id_set: Option<Vec<String>>,
 }
@@ -107,7 +108,9 @@ pub struct DescribeDiskConfigsRequest {
     pub filters: Option<Vec<Filter>>,
 }
 
-/// Predefined struct for user
+/// `DescribeDiskConfigsResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/66095>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeDiskConfigsResponse {
@@ -127,13 +130,15 @@ pub struct DescribeDiskDiscountRequest {
     /// 云硬盘大小, 单位: GB。
     #[builder(into)]
     pub disk_size: i64,
-    /// 指定云硬盘备份点配额，不传时默认为不带备份点配额。目前只支持不带或设置[0 – 500]个云硬盘备份点配额。
+    /// 指定云硬盘备份点配额，不传时默认为不带备份点配额。目前只支持不带或设置\[0 – 500\]个云硬盘备份点配额。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub disk_backup_quota: Option<i64>,
 }
 
-/// Predefined struct for user
+/// `DescribeDiskDiscountResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/66094>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeDiskDiscountResponse {
@@ -149,13 +154,14 @@ pub struct DescribeDiskDiscountResponse {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeDisksDeniedActionsRequest {
-    /// 云硬盘ID列表。每次批量请求云硬盘的上限为
-    /// 100。可通过[DescribeDisks](https://cloud.tencent.com/document/product/1207/66093)接口返回值中的DiskId获取。
+    /// 云硬盘ID列表。每次批量请求云硬盘的上限为 100。可通过[DescribeDisks](https://cloud.tencent.com/document/product/1207/66093)接口返回值中的DiskId获取。
     #[builder(into)]
     pub disk_ids: Vec<String>,
 }
 
-/// Predefined struct for user
+/// `DescribeDisksDeniedActionsResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/66092>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeDisksDeniedActionsResponse {
@@ -176,9 +182,9 @@ pub struct DescribeDisksRequest {
     /// 过滤器列表。 disk-id 按照【云硬盘 ID】进行过滤。 类型：String 必选：否 instance-id 按照【实例ID】进行过滤。 类型：String 必选：否 disk-name
     /// 按照【云硬盘名称】进行过滤。 类型：String 必选：否 zone 按照【可用区】进行过滤。 类型：String 必选：否 disk-usage 按照【云硬盘类型】进行过滤。
     /// 类型：String 必选：否 取值：SYSTEM_DISK（系统盘）或 DATA_DISK（数据盘） disk-state 按照【云硬盘状态】进行过滤。 类型：String 必选：否
-    /// 取值：参考数据结构[Disk](https://cloud.tencent.com/document/api/1207/47576#Disk)中DiskState取值。 tag-key
-    /// 按照【标签键】进行过滤。 类型：String 必选：否 tag-value 按照【标签值】进行过滤。 类型：String 必选：否 tag:tag-key 按照【标签键值对】进行过滤。
-    /// tag-key使用具体的标签键进行替换。 每次请求的 Filters 的上限为 10，Filter.Values 的上限为 100。参数不支持同时指定 DiskIds 和 Filters。
+    /// 取值：参考数据结构[Disk](https://cloud.tencent.com/document/api/1207/47576#Disk)中DiskState取值。 tag-key 按照【标签键】进行过滤。 类型：String 必选：否 tag-value 按照【标签值】进行过滤。 类型：String
+    /// 必选：否 tag:tag-key 按照【标签键值对】进行过滤。 tag-key使用具体的标签键进行替换。 每次请求的 Filters 的上限为 10，Filter.Values 的上限为
+    /// 100。参数不支持同时指定 DiskIds 和 Filters。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub filters: Option<Vec<Filter>>,
@@ -201,7 +207,9 @@ pub struct DescribeDisksRequest {
     pub order: Option<String>,
 }
 
-/// Predefined struct for user
+/// `DescribeDisksResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/66093>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeDisksResponse {
@@ -217,8 +225,7 @@ pub struct DescribeDisksResponse {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeDisksReturnableRequest {
-    /// 云硬盘ID列表。每次批量请求云硬盘的上限为
-    /// 10。可通过[DescribeDisks](https://cloud.tencent.com/document/product/1207/66093)接口返回值中的DiskId获取。
+    /// 云硬盘ID列表。每次批量请求云硬盘的上限为 10。可通过[DescribeDisks](https://cloud.tencent.com/document/product/1207/66093)接口返回值中的DiskId获取。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub disk_ids: Option<Vec<String>>,
@@ -232,7 +239,9 @@ pub struct DescribeDisksReturnableRequest {
     pub offset: Option<i64>,
 }
 
-/// Predefined struct for user
+/// `DescribeDisksReturnableResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/66091>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeDisksReturnableResponse {
@@ -248,12 +257,12 @@ pub struct DescribeDisksReturnableResponse {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct DetachDisksRequest {
-    /// 云硬盘ID列表。每次批量请求云硬盘的上限为
-    /// 100。可通过[DescribeDisks](https://cloud.tencent.com/document/product/1207/66093)接口返回值中的DiskId获取。
+    /// 云硬盘ID列表。每次批量请求云硬盘的上限为 100。可通过[DescribeDisks](https://cloud.tencent.com/document/product/1207/66093)接口返回值中的DiskId获取。
     #[builder(into)]
     pub disk_ids: Vec<String>,
 }
 
+/// 云硬盘信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct Disk {
@@ -302,6 +311,7 @@ pub struct Disk {
     pub tags: Option<Vec<Tag>>,
 }
 
+/// 云硬盘包年包月相关参数设置
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DiskChargePrepaid {
@@ -315,6 +325,7 @@ pub struct DiskChargePrepaid {
     pub time_unit: Option<String>,
 }
 
+/// 云硬盘配置
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DiskConfig {
@@ -332,6 +343,7 @@ pub struct DiskConfig {
     pub disk_step_size: Option<i64>,
 }
 
+/// 磁盘操作限制列表详细信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DiskDeniedActions {
@@ -341,6 +353,7 @@ pub struct DiskDeniedActions {
     pub denied_actions: Option<Vec<DeniedAction>>,
 }
 
+/// 云硬盘价格
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DiskPrice {
@@ -356,6 +369,7 @@ pub struct DiskPrice {
     pub detail_prices: Option<Vec<DetailPrice>>,
 }
 
+/// 可退还云硬盘详细信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DiskReturnable {
@@ -394,7 +408,9 @@ pub struct InquirePriceCreateDisksRequest {
     pub disk_backup_quota: Option<i64>,
 }
 
-/// Predefined struct for user
+/// `InquirePriceCreateDisksResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/66089>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct InquirePriceCreateDisksResponse {
@@ -408,8 +424,7 @@ pub struct InquirePriceCreateDisksResponse {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct InquirePriceRenewDisksRequest {
-    /// 云硬盘ID列表。每次批量请求云硬盘的上限为
-    /// 1。可通过[DescribeDisks](https://cloud.tencent.com/document/product/1207/66093)接口返回值中的DiskId获取。
+    /// 云硬盘ID列表。每次批量请求云硬盘的上限为 1。可通过[DescribeDisks](https://cloud.tencent.com/document/product/1207/66093)接口返回值中的DiskId获取。
     #[builder(into)]
     pub disk_ids: Vec<String>,
     /// 续费云硬盘包年包月相关参数设置。
@@ -417,7 +432,9 @@ pub struct InquirePriceRenewDisksRequest {
     pub renew_disk_charge_prepaid: RenewDiskChargePrepaid,
 }
 
-/// Predefined struct for user
+/// `InquirePriceRenewDisksResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1207/66088>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct InquirePriceRenewDisksResponse {
@@ -442,8 +459,7 @@ pub struct IsolateDisksRequest {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct ModifyDisksAttributeRequest {
-    /// 云硬盘ID列表。每次批量请求云硬盘的上限为
-    /// 100。可通过[DescribeDisks](https://cloud.tencent.com/document/product/1207/66093)接口返回值中的DiskId获取。
+    /// 云硬盘ID列表。每次批量请求云硬盘的上限为 100。可通过[DescribeDisks](https://cloud.tencent.com/document/product/1207/66093)接口返回值中的DiskId获取。
     #[builder(into)]
     pub disk_ids: Vec<String>,
     /// 云硬盘名称。
@@ -460,7 +476,7 @@ pub struct ModifyDisksBackupQuotaRequest {
     /// 云硬盘ID列表，可通过[DescribeDisks](https://cloud.tencent.com/document/api/1207/66093)接口查询。列表最大长度为15。
     #[builder(into)]
     pub disk_ids: Vec<String>,
-    /// 云硬盘备份点配额。取值范围: [0, 500]。调整后的配额必须大于等于已存在的备份点数量。
+    /// 云硬盘备份点配额。取值范围: \[0, 500\]。调整后的配额必须大于等于已存在的备份点数量。
     #[builder(into)]
     pub disk_backup_quota: i64,
 }
@@ -471,8 +487,7 @@ pub struct ModifyDisksBackupQuotaRequest {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct ModifyDisksRenewFlagRequest {
-    /// 云硬盘ID列表。每次批量请求云硬盘的上限为
-    /// 100。可通过[DescribeDisks](https://cloud.tencent.com/document/product/1207/66093)接口返回值中的DiskId获取。
+    /// 云硬盘ID列表。每次批量请求云硬盘的上限为 100。可通过[DescribeDisks](https://cloud.tencent.com/document/product/1207/66093)接口返回值中的DiskId获取。
     #[builder(into)]
     pub disk_ids: Vec<String>,
     /// 自动续费标识。取值范围： – NOTIFY_AND_AUTO_RENEW：通知过期且自动续费 – NOTIFY_AND_MANUAL_RENEW：通知过期不自动续费 –
@@ -482,10 +497,11 @@ pub struct ModifyDisksRenewFlagRequest {
     pub renew_flag: String,
 }
 
+/// 续费云硬盘包年包月相关参数设置。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct RenewDiskChargePrepaid {
-    /// 续费周期。 单位：月。 取值范围: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 24, 36]
+    /// 续费周期。 单位：月。 取值范围: \[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 24, 36\]
     pub period: Option<i64>,
     /// 自动续费标识。 取值范围： NOTIFY_AND_AUTO_RENEW：通知过期且自动续费 NOTIFY_AND_MANUAL_RENEW：通知过期不自动续费，用户需要手动续费
     /// DISABLE_NOTIFY_AND_MANUAL_RENEW：不自动续费，且不通知
@@ -525,7 +541,7 @@ pub struct ResizeDisksRequest {
     /// 云硬盘ID列表，可通过[DescribeDisks](https://cloud.tencent.com/document/api/1207/66093)接口查询。列表最大长度为15。
     #[builder(into)]
     pub disk_ids: Vec<String>,
-    /// 扩容后的云硬盘大小。单位: GB。高性能云硬盘大小取值范围：[10, 4000] ,SSD云硬盘大小取值范围：[20, 4000]。扩容后的云硬盘大小必须大于当前云硬盘大小。
+    /// 扩容后的云硬盘大小。单位: GB。高性能云硬盘大小取值范围：\[10, 4000\] ,SSD云硬盘大小取值范围：\[20, 4000\]。扩容后的云硬盘大小必须大于当前云硬盘大小。
     #[builder(into)]
     pub disk_size: i64,
 }
@@ -536,8 +552,7 @@ pub struct ResizeDisksRequest {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct TerminateDisksRequest {
-    /// 云硬盘ID列表。可通过[DescribeDisks](https://cloud.tencent.com/document/product/1207/66093)接口返回值中的DiskId获取。
-    /// 每次批量请求云硬盘的上限数量为100。
+    /// 云硬盘ID列表。可通过[DescribeDisks](https://cloud.tencent.com/document/product/1207/66093)接口返回值中的DiskId获取。 每次批量请求云硬盘的上限数量为100。
     #[builder(into)]
     pub disk_ids: Vec<String>,
 }

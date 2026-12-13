@@ -27,10 +27,9 @@ impl Client {
         self.execute(req).await
     }
 
-    /// DeleteImages 本接口（DeleteImages）用于删除一个或多个镜像。
-    /// 当[镜像状态](https://cloud.tencent.com/document/product/213/15753#Image) 为`创建中`、`复制中`、`导入中`时,
-    /// 不允许删除。镜像状态可以通过[DescribeImages](https://cloud.tencent.com/document/api/213/9418)获取。
-    /// 被共享的镜像，需要先取消共享关系，才能删除。 每个地域最多只支持创建500个自定义镜像，删除镜像可以释放账户的配额。 当镜像正在被其它账户分享时，不允许删除。
+    /// DeleteImages 本接口（DeleteImages）用于删除一个或多个镜像。 当[镜像状态](https://cloud.tencent.com/document/product/213/15753#Image) 为&#96;创建中&#96;、&#96;复制中&#96;、&#96;导入中&#96;时,
+    /// 不允许删除。镜像状态可以通过[DescribeImages](https://cloud.tencent.com/document/api/213/9418)获取。 被共享的镜像，需要先取消共享关系，才能删除。 每个地域最多只支持创建500个自定义镜像，删除镜像可以释放账户的配额。
+    /// 当镜像正在被其它账户分享时，不允许删除。
     /// 官方文档：<https://cloud.tencent.com/document/product/213/15716>
     ///
     /// 本接口无业务返回字段，成功时仅携带 `RequestId`。

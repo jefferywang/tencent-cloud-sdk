@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 #[allow(unused_imports)]
 use super::common::*;
 
+/// 精准防护条件
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct AclCondition {
@@ -26,6 +27,7 @@ pub struct AclCondition {
     pub match_content: Option<String>,
 }
 
+/// ACL配置
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct AclConfig {
@@ -37,6 +39,7 @@ pub struct AclConfig {
     pub customizes: Option<Vec<AclUserRule>>,
 }
 
+/// 用户自定义规则
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct AclUserRule {
@@ -68,6 +71,7 @@ pub struct AclUserRule {
     pub redirect_url: Option<String>,
 }
 
+/// AI规则引擎防护
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct AiRule {
@@ -75,6 +79,7 @@ pub struct AiRule {
     pub mode: Option<String>,
 }
 
+/// Bot主动特征识别客户端行为校验。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct AlgDetectJS {
@@ -92,6 +97,7 @@ pub struct AlgDetectJS {
     pub alg_detect_results: Option<Vec<AlgDetectResult>>,
 }
 
+/// Bot主动特征识别校验结果。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct AlgDetectResult {
@@ -103,6 +109,7 @@ pub struct AlgDetectResult {
     pub action: Option<String>,
 }
 
+/// Bot主动特征识别规则。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct AlgDetectRule {
@@ -122,6 +129,7 @@ pub struct AlgDetectRule {
     pub update_time: Option<String>,
 }
 
+/// Cookie校验与会话跟踪。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct AlgDetectSession {
@@ -141,6 +149,7 @@ pub struct AlgDetectSession {
     pub session_behaviors: Option<Vec<AlgDetectResult>>,
 }
 
+/// 策略模板绑定的域名信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct BindDomainInfo {
@@ -179,6 +188,7 @@ pub struct BindSecurityTemplateToEntityRequest {
     pub over_write: Option<bool>,
 }
 
+/// 安全Bot配置
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct BotConfig {
@@ -198,6 +208,7 @@ pub struct BotConfig {
     pub customizes: Option<Vec<BotUserRule>>,
 }
 
+/// Bot扩展处置方式，多处置动作组合。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct BotExtendAction {
@@ -208,6 +219,7 @@ pub struct BotExtendAction {
     pub percent: Option<u64>,
 }
 
+/// Bot 规则，下列规则ID可参考接口 DescribeBotManagedRules返回的ID信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct BotManagedRule {
@@ -227,6 +239,7 @@ pub struct BotManagedRule {
     pub drop_managed_ids: Option<Vec<i64>>,
 }
 
+/// bot 用户画像规则
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct BotPortraitRule {
@@ -244,6 +257,7 @@ pub struct BotPortraitRule {
     pub drop_managed_ids: Option<Vec<i64>>,
 }
 
+/// Bot自定义规则
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct BotUserRule {
@@ -278,6 +292,7 @@ pub struct BotUserRule {
     pub redirect_url: Option<String>,
 }
 
+/// 认证选项配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ClientAttester {
@@ -293,7 +308,7 @@ pub struct ClientAttester {
     pub attester_duration: Option<String>,
     /// 是否开启认证结果使用限制。 枚举值： on： 开启 off： 关闭 默认值：off
     pub usage_limit: Option<String>,
-    /// 认证结果最大使用次数。当 UsageLimit 为 on 时，此字段必填。 取值范围：[1, 100000]
+    /// 认证结果最大使用次数。当 UsageLimit 为 on 时，此字段必填。 取值范围：\[1, 100000\]
     pub max_usage_count: Option<i64>,
     /// TC-RCE 认证的配置信息。 当 AttesterSource 参数值为 TC-RCE 时，此字段必填。
     pub tcrce_option: Option<TCRCEOption>,
@@ -324,7 +339,9 @@ pub struct CreateCustomGroupRequest {
     pub group_items: Vec<CustomGroupItem>,
 }
 
-/// Predefined struct for user
+/// `CreateCustomGroupResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/141285>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CreateCustomGroupResponse {
@@ -353,7 +370,9 @@ pub struct CreateSecurityClientAttesterRequest {
     pub client_attesters: Option<Vec<ClientAttester>>,
 }
 
-/// Predefined struct for user
+/// `CreateSecurityClientAttesterResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/122112>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CreateSecurityClientAttesterResponse {
@@ -375,7 +394,9 @@ pub struct CreateSecurityIPGroupRequest {
     pub ip_group: IPGroup,
 }
 
-/// Predefined struct for user
+/// `CreateSecurityIPGroupResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/90651>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CreateSecurityIPGroupResponse {
@@ -398,7 +419,9 @@ pub struct CreateSecurityJSInjectionRuleRequest {
     pub js_injection_rules: Option<Vec<JSInjectionRule>>,
 }
 
-/// Predefined struct for user
+/// `CreateSecurityJSInjectionRuleResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/122111>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CreateSecurityJSInjectionRuleResponse {
@@ -425,7 +448,9 @@ pub struct CreateWebSecurityTemplateRequest {
     pub security_policy: Option<SecurityPolicy>,
 }
 
-/// Predefined struct for user
+/// `CreateWebSecurityTemplateResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/121063>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CreateWebSecurityTemplateResponse {
@@ -433,6 +458,8 @@ pub struct CreateWebSecurityTemplateResponse {
     pub template_id: Option<String>,
 }
 
+/// 安全自定义组用于集中管理一组可复用的安全匹配条目，例如可以将多个 JA3/JA4 TLS 指纹保存为一个 TLS
+/// 指纹组，并在安全规则中直接引用该组，从而避免在多条规则中重复维护相同的指纹列表。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CustomGroup {
@@ -450,6 +477,7 @@ pub struct CustomGroup {
     pub ref_count: Option<i64>,
 }
 
+/// 自定义组条目。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CustomGroupItem {
@@ -461,6 +489,7 @@ pub struct CustomGroupItem {
     pub item_type: Option<String>,
 }
 
+/// 引用自定义组的安全模块
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CustomGroupReference {
@@ -497,6 +526,7 @@ pub struct CustomGroupReference {
     pub sub_entity_name: Option<String>,
 }
 
+/// 独立 DDoS 防护配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DDoSProtection {
@@ -600,13 +630,15 @@ pub struct DescribeCustomGroupReferencesRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub offset: Option<i64>,
-    /// 分页查询引用自定义组的配置条数。 取值范围：[1, 200] 默认值：20
+    /// 分页查询引用自定义组的配置条数。 取值范围：\[1, 200\] 默认值：20
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub limit: Option<i64>,
 }
 
-/// Predefined struct for user
+/// `DescribeCustomGroupReferencesResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/141282>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeCustomGroupReferencesResponse {
@@ -628,7 +660,7 @@ pub struct DescribeCustomGroupRequest {
     /// 自定义组唯一标识 ID。
     #[builder(into)]
     pub group_id: String,
-    /// GroupItems 分页查询限制数目。 取值范围：[1, 50000] 默认值：500
+    /// GroupItems 分页查询限制数目。 取值范围：\[1, 50000\] 默认值：500
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub limit: Option<i64>,
@@ -638,7 +670,9 @@ pub struct DescribeCustomGroupRequest {
     pub offset: Option<i64>,
 }
 
-/// Predefined struct for user
+/// `DescribeCustomGroupResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/141283>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeCustomGroupResponse {
@@ -669,7 +703,7 @@ pub struct DescribeCustomGroupsRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub group_types: Option<Vec<String>>,
-    /// 分页查询限制数目。 取值范围：[1, 100] 默认值：10
+    /// 分页查询限制数目。 取值范围：\[1, 100\] 默认值：10
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub limit: Option<i64>,
@@ -679,7 +713,9 @@ pub struct DescribeCustomGroupsRequest {
     pub offset: Option<i64>,
 }
 
-/// Predefined struct for user
+/// `DescribeCustomGroupsResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/141281>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeCustomGroupsResponse {
@@ -700,7 +736,9 @@ pub struct DescribeDDoSProtectionRequest {
     pub zone_id: String,
 }
 
-/// Predefined struct for user
+/// `DescribeDDoSProtectionResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/121631>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeDDoSProtectionResponse {
@@ -724,13 +762,15 @@ pub struct DescribeIPGroupReferencesRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub offset: Option<i64>,
-    /// 分页查询引用 IP 组的配置条数。 取值范围：[1, 200] 默认值：20
+    /// 分页查询引用 IP 组的配置条数。 取值范围：\[1, 200\] 默认值：20
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub limit: Option<i64>,
 }
 
-/// Predefined struct for user
+/// `DescribeIPGroupReferencesResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/135282>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeIPGroupReferencesResponse {
@@ -759,7 +799,9 @@ pub struct DescribeSecurityClientAttesterRequest {
     pub offset: Option<i64>,
 }
 
-/// Predefined struct for user
+/// `DescribeSecurityClientAttesterResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/122108>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeSecurityClientAttesterResponse {
@@ -791,7 +833,9 @@ pub struct DescribeSecurityIPGroupContentRequest {
     pub offset: Option<i64>,
 }
 
-/// Predefined struct for user
+/// `DescribeSecurityIPGroupContentResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/122107>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeSecurityIPGroupContentResponse {
@@ -820,7 +864,9 @@ pub struct DescribeSecurityIPGroupInfoRequest {
     pub offset: Option<u64>,
 }
 
-/// Predefined struct for user
+/// `DescribeSecurityIPGroupInfoResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/104305>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeSecurityIPGroupInfoResponse {
@@ -845,7 +891,9 @@ pub struct DescribeSecurityIPGroupRequest {
     pub group_ids: Option<Vec<i64>>,
 }
 
-/// Predefined struct for user
+/// `DescribeSecurityIPGroupResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/105866>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeSecurityIPGroupResponse {
@@ -872,7 +920,9 @@ pub struct DescribeSecurityJSInjectionRuleRequest {
     pub offset: Option<i64>,
 }
 
-/// Predefined struct for user
+/// `DescribeSecurityJSInjectionRuleResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/122106>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeSecurityJSInjectionRuleResponse {
@@ -906,7 +956,9 @@ pub struct DescribeSecurityPolicyRequest {
     pub host: Option<String>,
 }
 
-/// Predefined struct for user
+/// `DescribeSecurityPolicyResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/80677>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeSecurityPolicyResponse {
@@ -928,7 +980,9 @@ pub struct DescribeSecurityTemplateBindingsRequest {
     pub template_id: Vec<String>,
 }
 
-/// Predefined struct for user
+/// `DescribeSecurityTemplateBindingsResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/100811>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeSecurityTemplateBindingsResponse {
@@ -953,7 +1007,9 @@ pub struct DescribeWebSecurityTemplateRequest {
     pub template_id: String,
 }
 
-/// Predefined struct for user
+/// `DescribeWebSecurityTemplateResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/121062>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeWebSecurityTemplateResponse {
@@ -972,7 +1028,9 @@ pub struct DescribeWebSecurityTemplatesRequest {
     pub zone_ids: Vec<String>,
 }
 
-/// Predefined struct for user
+/// `DescribeWebSecurityTemplatesResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/121061>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeWebSecurityTemplatesResponse {
@@ -982,6 +1040,7 @@ pub struct DescribeWebSecurityTemplatesResponse {
     pub security_policy_templates: Option<Vec<SecurityPolicyTemplateInfo>>,
 }
 
+/// 检测长度限制配置条件。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DetectLengthLimitCondition {
@@ -991,6 +1050,7 @@ pub struct DetectLengthLimitCondition {
     pub values: Option<Vec<String>>,
 }
 
+/// 检测长度限制
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DetectLengthLimitConfig {
@@ -998,6 +1058,7 @@ pub struct DetectLengthLimitConfig {
     pub detect_length_limit_rules: Option<Vec<DetectLengthLimitRule>>,
 }
 
+/// 检测长度限制规则详情
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DetectLengthLimitRule {
@@ -1014,6 +1075,7 @@ pub struct DetectLengthLimitRule {
     pub action: Option<String>,
 }
 
+/// 域名的独立 DDoS 防护信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DomainDDoSProtection {
@@ -1023,6 +1085,7 @@ pub struct DomainDDoSProtection {
     pub switch: Option<String>,
 }
 
+/// 拦截页面的总体配置，用于配置各个模块的拦截后行为。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DropPageConfig {
@@ -1034,6 +1097,7 @@ pub struct DropPageConfig {
     pub acl_drop_page_detail: Option<DropPageDetail>,
 }
 
+/// 拦截页面的配置信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DropPageDetail {
@@ -1047,6 +1111,7 @@ pub struct DropPageDetail {
     pub custom_response_id: Option<String>,
 }
 
+/// 安全实例状态。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct EntityStatus {
@@ -1058,6 +1123,7 @@ pub struct EntityStatus {
     pub message: Option<String>,
 }
 
+/// 例外规则，用于配置需要跳过特定场景的规则
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ExceptConfig {
@@ -1067,6 +1133,7 @@ pub struct ExceptConfig {
     pub except_user_rules: Option<Vec<ExceptUserRule>>,
 }
 
+/// 例外规则的配置，包含生效的条件，生效的范围。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ExceptUserRule {
@@ -1088,6 +1155,7 @@ pub struct ExceptUserRule {
     pub rule_priority: Option<i64>,
 }
 
+/// 例外规则生效的具体条件。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ExceptUserRuleCondition {
@@ -1104,6 +1172,7 @@ pub struct ExceptUserRuleCondition {
     pub match_content: Option<String>,
 }
 
+/// 例外规则的生效范围。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ExceptUserRuleScope {
@@ -1118,6 +1187,7 @@ pub struct ExceptUserRuleScope {
     pub skip_conditions: Option<Vec<SkipCondition>>,
 }
 
+/// 慢速攻击的首段包配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct FirstPartConfig {
@@ -1127,6 +1197,7 @@ pub struct FirstPartConfig {
     pub stat_time: Option<u64>,
 }
 
+/// 存储定时过期时间和对应 IP。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct IPExpireInfo {
@@ -1136,6 +1207,7 @@ pub struct IPExpireInfo {
     pub ip_list: Option<Vec<String>>,
 }
 
+/// IP 网段组
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct IPGroup {
@@ -1154,6 +1226,7 @@ pub struct IPGroup {
     pub ref_count: Option<i64>,
 }
 
+/// 引用 IP 组的安全模块
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct IPGroupReference {
@@ -1188,6 +1261,7 @@ pub struct IPGroupReference {
     pub sub_entity_name: Option<String>,
 }
 
+/// 智能分析规则
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct IntelligenceRule {
@@ -1197,6 +1271,7 @@ pub struct IntelligenceRule {
     pub intelligence_rule_items: Option<Vec<IntelligenceRuleItem>>,
 }
 
+/// Bot智能分析规则详情
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct IntelligenceRuleItem {
@@ -1206,6 +1281,7 @@ pub struct IntelligenceRuleItem {
     pub action: Option<String>,
 }
 
+/// IP黑白名单及IP区域控制配置
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct IpTableConfig {
@@ -1215,6 +1291,7 @@ pub struct IpTableConfig {
     pub ip_table_rules: Option<Vec<IpTableRule>>,
 }
 
+/// 自定义规则-基础访问管控配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct IpTableRule {
@@ -1243,6 +1320,7 @@ pub struct IpTableRule {
     pub match_content: Option<String>,
 }
 
+/// JavaScript 注入规则。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct JSInjectionRule {
@@ -1411,6 +1489,7 @@ pub struct ModifyWebSecurityTemplateRequest {
     pub security_policy: Option<SecurityPolicy>,
 }
 
+/// 例外规则的详细模块配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct PartialModule {
@@ -1420,6 +1499,7 @@ pub struct PartialModule {
     pub include: Option<Vec<i64>>,
 }
 
+/// 速率限制规则
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct RateLimitConfig {
@@ -1435,6 +1515,7 @@ pub struct RateLimitConfig {
     pub rate_limit_customizes: Option<Vec<RateLimitUserRule>>,
 }
 
+/// 智能客户端过滤
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct RateLimitIntelligence {
@@ -1446,6 +1527,7 @@ pub struct RateLimitIntelligence {
     pub rule_id: Option<i64>,
 }
 
+/// 速率限制模板
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct RateLimitTemplate {
@@ -1457,6 +1539,7 @@ pub struct RateLimitTemplate {
     pub rate_limit_template_detail: Option<RateLimitTemplateDetail>,
 }
 
+/// 模板当前详细配置
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct RateLimitTemplateDetail {
@@ -1474,6 +1557,7 @@ pub struct RateLimitTemplateDetail {
     pub period: Option<i64>,
 }
 
+/// RateLimit规则
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct RateLimitUserRule {
@@ -1513,6 +1597,7 @@ pub struct RateLimitUserRule {
     pub redirect_url: Option<String>,
 }
 
+/// Web安全配置
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct SecurityConfig {
@@ -1540,6 +1625,7 @@ pub struct SecurityConfig {
     pub detect_length_limit_config: Option<DetectLengthLimitConfig>,
 }
 
+/// 策略模板信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct SecurityPolicyTemplateInfo {
@@ -1553,6 +1639,7 @@ pub struct SecurityPolicyTemplateInfo {
     pub bind_domains: Option<Vec<BindDomainInfo>>,
 }
 
+/// 安全策略模板的绑定关系。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct SecurityTemplateBinding {
@@ -1562,6 +1649,7 @@ pub struct SecurityTemplateBinding {
     pub template_scope: Option<Vec<TemplateScope>>,
 }
 
+/// 例外规则的跳过匹配条件，即在例外时根据本匹配条件，略过指定字段及内容。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct SkipCondition {
@@ -1572,16 +1660,17 @@ pub struct SkipCondition {
     /// full：uri 下选择完整路径：example.com/path/to/resource.jpg?name1=jack&age=12；
     /// upload_filename：分段文件名，即分段传输文件时； keys：所有的Key； values：匹配Key对应的值； key_value：匹配Key及匹配Value。
     pub selector: Option<String>,
-    /// 匹配Key所使用的匹配方式，取值为： equal：精准匹配，等于； wildcard：通配符匹配，支持 * 通配。
+    /// 匹配Key所使用的匹配方式，取值为： equal：精准匹配，等于； wildcard：通配符匹配，支持 通配。
     pub match_from_type: Option<String>,
     /// 匹配Key的值。
     pub match_from: Option<Vec<String>>,
-    /// 匹配Content所使用的匹配方式，取值为： equal：精准匹配，等于； wildcard：通配符匹配，支持 * 通配。
+    /// 匹配Content所使用的匹配方式，取值为： equal：精准匹配，等于； wildcard：通配符匹配，支持 通配。
     pub match_content_type: Option<String>,
     /// 匹配Value的值。
     pub match_content: Option<Vec<String>>,
 }
 
+/// 慢速攻击配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct SlowPostConfig {
@@ -1597,6 +1686,7 @@ pub struct SlowPostConfig {
     pub rule_id: Option<u64>,
 }
 
+/// 慢速攻击的基础配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct SlowRateConfig {
@@ -1608,6 +1698,7 @@ pub struct SlowRateConfig {
     pub threshold: Option<u64>,
 }
 
+/// 功能总开关
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct SwitchConfig {
@@ -1615,6 +1706,7 @@ pub struct SwitchConfig {
     pub web_switch: Option<String>,
 }
 
+/// 验证码认证实例信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct TCCaptchaOption {
@@ -1624,6 +1716,7 @@ pub struct TCCaptchaOption {
     pub app_secret_key: Option<String>,
 }
 
+/// EdgeOne 人机校验认证实例信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct TCEOCaptchaOption {
@@ -1633,6 +1726,7 @@ pub struct TCEOCaptchaOption {
     pub mobile_captcha_mode: Option<String>,
 }
 
+/// RCE 认证选项实例信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct TCRCEOption {
@@ -1643,6 +1737,7 @@ pub struct TCRCEOption {
     pub region: Option<String>,
 }
 
+/// 安全模板配置
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct TemplateConfig {
@@ -1652,6 +1747,7 @@ pub struct TemplateConfig {
     pub template_name: Option<String>,
 }
 
+/// 安全模板绑定域名状态
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct TemplateScope {
@@ -1661,6 +1757,7 @@ pub struct TemplateScope {
     pub entity_status: Option<Vec<EntityStatus>>,
 }
 
+/// Waf配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct WafConfig {
@@ -1676,6 +1773,7 @@ pub struct WafConfig {
     pub ai_rule: Option<AiRule>,
 }
 
+/// Waf规则
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct WafRule {

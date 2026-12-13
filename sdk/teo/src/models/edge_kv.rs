@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 #[allow(unused_imports)]
 use super::common::*;
 
+/// 组件被引用的实例信息，用于展示该组件与边缘函数等资源的绑定关系。当边缘函数需要访问组件（如 KV 命名空间）时，会建立引用关系，通过此结构体可查看引用的具体实例详情及所属站点信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ComponentReference {
@@ -90,7 +91,9 @@ pub struct DescribeEdgeKVNamespacesRequest {
     pub filters: Option<Vec<AdvancedFilter>>,
 }
 
-/// Predefined struct for user
+/// `DescribeEdgeKVNamespacesResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/130187>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeEdgeKVNamespacesResponse {
@@ -134,7 +137,9 @@ pub struct EdgeKVGetRequest {
     pub keys: Vec<String>,
 }
 
-/// Predefined struct for user
+/// `EdgeKVGetResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/130185>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct EdgeKVGetResponse {
@@ -168,7 +173,9 @@ pub struct EdgeKVListRequest {
     pub limit: Option<i64>,
 }
 
-/// Predefined struct for user
+/// `EdgeKVListResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/130184>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct EdgeKVListResponse {
@@ -196,8 +203,8 @@ pub struct EdgeKVPutRequest {
     /// 键值。不能为空，最大支持 1 MB。支持存储字符串数据。
     #[builder(into)]
     pub value: String,
-    /// 键值对的过期时间，绝对时间，单位为秒，表示从 1970 年 1 月 1 日 00:00:00（UTC）起经过的秒数（即 Unix 时间戳）。取值必须大于等于当前时间 +
-    /// 60，即过期时间距当前至少 60 秒。当 Expiration 与 ExpirationTTL 同时填写时，以 ExpirationTTL 为准；当两者均不填写时，键值对永不过期。
+    /// 键值对的过期时间，绝对时间，单位为秒，表示从 1970 年 1 月 1 日 00:00:00（UTC）起经过的秒数（即 Unix 时间戳）。取值必须大于等于当前时间 60，即过期时间距当前至少
+    /// 60 秒。当 Expiration 与 ExpirationTTL 同时填写时，以 ExpirationTTL 为准；当两者均不填写时，键值对永不过期。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub expiration: Option<i64>,
@@ -208,6 +215,7 @@ pub struct EdgeKVPutRequest {
     pub expiration_ttl: Option<i64>,
 }
 
+/// KV 命名空间信息，包含命名空间的基本属性、存储容量使用情况以及被引用关系。KV 命名空间是边缘函数存储键值对数据的容器，可在边缘函数中通过绑定方式进行读写操作。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct KVNamespace {
@@ -227,6 +235,7 @@ pub struct KVNamespace {
     pub modified_on: Option<String>,
 }
 
+/// KV 键值对数据，包含键名、键值和过期时间信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct KeyValuePair {

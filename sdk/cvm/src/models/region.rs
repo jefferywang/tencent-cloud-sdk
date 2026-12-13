@@ -15,7 +15,9 @@ use super::common::*;
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeRegionsRequest {}
 
-/// Predefined struct for user
+/// `DescribeRegionsResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/213/15708>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeRegionsResponse {
@@ -32,7 +34,9 @@ pub struct DescribeRegionsResponse {
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeZonesRequest {}
 
-/// Predefined struct for user
+/// `DescribeZonesResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/213/15707>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeZonesResponse {
@@ -42,6 +46,7 @@ pub struct DescribeZonesResponse {
     pub zone_set: Option<Vec<ZoneInfo>>,
 }
 
+/// 地域信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct RegionInfo {
@@ -53,6 +58,7 @@ pub struct RegionInfo {
     pub region_state: Option<String>,
 }
 
+/// 可用区信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ZoneInfo {

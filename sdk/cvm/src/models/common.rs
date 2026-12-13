@@ -5,6 +5,7 @@
 use bon::Builder;
 use serde::{Deserialize, Serialize};
 
+/// 定时任务
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ActionTimer {
@@ -22,16 +23,16 @@ pub struct ActionTimer {
     pub instance_id: Option<String>,
 }
 
+/// 描述了数据盘的信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DataDisk {
     /// 数据盘大小，单位：GiB。最小调整步长为10GiB，不同数据盘类型取值范围不同，具体限制详见：[存储概述](https://cloud.tencent.com/document/product/213/4952)。默认值为0，表示不购买数据盘。更多限制详见产品文档。
     pub disk_size: Option<i64>,
-    /// 数据盘类型。数据盘类型限制详见[存储概述](https://cloud.tencent.com/document/product/213/4952)。取值范围：
-    /// LOCAL_BASIC：本地硬盘 LOCAL_SSD：本地SSD硬盘 LOCAL_NVME：本地NVME硬盘，与InstanceType强相关，不支持指定
-    /// LOCAL_PRO：本地HDD硬盘，与InstanceType强相关，不支持指定 CLOUD_BASIC：普通云硬盘 CLOUD_PREMIUM：高性能云硬盘 CLOUD_SSD：SSD云硬盘
-    /// CLOUD_HSSD：增强型SSD云硬盘 CLOUD_TSSD：极速型SSD云硬盘 CLOUD_BSSD：通用型SSD云硬盘 默认取值：LOCAL_BASIC
-    /// 该参数对`ResizeInstanceDisk`接口无效。
+    /// 数据盘类型。数据盘类型限制详见[存储概述](https://cloud.tencent.com/document/product/213/4952)。取值范围： LOCAL_BASIC：本地硬盘 LOCAL_SSD：本地SSD硬盘
+    /// LOCAL_NVME：本地NVME硬盘，与InstanceType强相关，不支持指定 LOCAL_PRO：本地HDD硬盘，与InstanceType强相关，不支持指定
+    /// CLOUD_BASIC：普通云硬盘 CLOUD_PREMIUM：高性能云硬盘 CLOUD_SSD：SSD云硬盘 CLOUD_HSSD：增强型SSD云硬盘
+    /// CLOUD_TSSD：极速型SSD云硬盘 CLOUD_BSSD：通用型SSD云硬盘 默认取值：LOCAL_BASIC 该参数对`ResizeInstanceDisk`接口无效。
     pub disk_type: Option<String>,
     /// 数据盘ID。 该参数目前仅用于`DescribeInstances`等查询类接口的返回参数，不可用于`RunInstances`等写接口的入参。
     pub disk_id: Option<String>,
@@ -54,6 +55,7 @@ pub struct DataDisk {
     pub disk_name: Option<String>,
 }
 
+/// 描述了实例的增强服务启用情况与其设置，如云安全，云监控等实例 Agent
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct EnhancedService {
@@ -65,6 +67,7 @@ pub struct EnhancedService {
     pub automation_service: Option<RunAutomationServiceEnabled>,
 }
 
+/// 扩展数据
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct Externals {
@@ -76,6 +79,10 @@ pub struct Externals {
     pub storage_block_attr: Option<StorageBlock>,
 }
 
+/// 描述键值对过滤器，用于条件过滤查询。例如过滤ID、名称、状态等 – 若存在多个`Filter`时，`Filter`间的关系为逻辑与（`AND`）关系。 –
+/// 若同一个`Filter`存在多个`Values`，同一`Filter`下`Values`间的关系为逻辑或（`OR`）关系。 以
+/// DescribeInstances接口的`Filter`为例。若我们需要查询可用区（`zone`）为广州六区 并且
+/// 实例计费模式（&#96;instance-charge-type&#96;）为包年包月 或者 按量计费的实例时，可如下实现：
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct Filter {
@@ -85,6 +92,7 @@ pub struct Filter {
     pub values: Option<Vec<String>>,
 }
 
+/// 描述了实例的计费模式
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct InstanceChargePrepaid {
@@ -110,6 +118,7 @@ pub struct InstanceMarketOptionsRequest {
     pub market_type: Option<String>,
 }
 
+/// 描述了实例的主网卡公网可访问性，声明了实例的公网使用计费模式，最大带宽等
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct InternetAccessible {
@@ -122,26 +131,22 @@ pub struct InternetAccessible {
     /// 是否分配公网IP。取值范围： true：表示分配公网IP false：表示不分配公网IP
     /// 当公网带宽大于0Mbps时，可自由选择开通与否，默认开通公网IP；当公网带宽为0，则不允许分配公网IP。该参数仅在RunInstances接口中作为入参使用。
     pub public_ip_assigned: Option<bool>,
-    /// 带宽包ID。可通过[ DescribeBandwidthPackages
-    /// ](https://cloud.tencent.com/document/api/215/19209)接口返回值中的`BandwidthPackageId`获取。该参数仅在RunInstances接口中作为入参使用。
+    /// 带宽包ID。可通过[ DescribeBandwidthPackages ](https://cloud.tencent.com/document/api/215/19209)接口返回值中的`BandwidthPackageId`获取。该参数仅在RunInstances接口中作为入参使用。
     pub bandwidth_package_id: Option<String>,
-    /// 线路类型。各种线路类型及支持地区详情可参考：[EIP 的 IP
-    /// 地址类型](https://cloud.tencent.com/document/product/1199/41646)。默认值：BGP。 BGP：常规 BGP 线路
-    /// 已开通静态单线IP白名单的用户，可选值： CMCC：中国移动 CTCC：中国电信 CUCC：中国联通 注意：仅部分地域支持静态单线IP。
+    /// 线路类型。各种线路类型及支持地区详情可参考：[EIP 的 IP 地址类型](https://cloud.tencent.com/document/product/1199/41646)。默认值：BGP。 BGP：常规 BGP 线路 已开通静态单线IP白名单的用户，可选值： CMCC：中国移动 CTCC：中国电信
+    /// CUCC：中国联通 注意：仅部分地域支持静态单线IP。
     pub internet_service_provider: Option<String>,
     /// 公网 IP 类型。 WanIP：普通公网IP。 HighQualityEIP：精品 IP。仅新加坡和中国香港支持精品IP。 AntiDDoSEIP：高防
-    /// IP。仅部分地域支持高防IP，详情可见[弹性公网IP产品概述](https://cloud.tencent.com/document/product/1199/41646)。
-    /// 如需为资源分配公网IPv4地址，请指定公网IPv4地址类型。
-    /// 此功能仅部分地区灰度开放，如需使用[请提交工单咨询](https://console.cloud.tencent.com/workorder/category)
+    /// IP。仅部分地域支持高防IP，详情可见[弹性公网IP产品概述](https://cloud.tencent.com/document/product/1199/41646)。 如需为资源分配公网IPv4地址，请指定公网IPv4地址类型。 此功能仅部分地区灰度开放，如需使用[请提交工单咨询](https://console.cloud.tencent.com/workorder/category)
     pub i_pv4_address_type: Option<String>,
     /// 弹性公网 IPv6 类型。 EIPv6：弹性公网 IPv6。 HighQualityEIPv6：精品 IPv6。仅中国香港支持精品IPv6。
-    /// 如需为资源分配IPv6地址，请指定弹性公网IPv6类型。
-    /// 此功能仅部分地区灰度开放，如需使用[请提交工单咨询](https://console.cloud.tencent.com/workorder/category)
+    /// 如需为资源分配IPv6地址，请指定弹性公网IPv6类型。 此功能仅部分地区灰度开放，如需使用[请提交工单咨询](https://console.cloud.tencent.com/workorder/category)
     pub i_pv6_address_type: Option<String>,
     /// 高防包唯一ID，申请高防IP时，该字段必传。
     pub anti_d_do_s_package_id: Option<String>,
 }
 
+/// 描述了单项的价格信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ItemPrice {
@@ -189,12 +194,14 @@ pub struct ItemPrice {
     pub discount_one_year: Option<f64>,
 }
 
+/// 描述了实例登录相关配置与信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct LoginSettings {
-    /// 实例登录密码。不同操作系统类型密码复杂度限制不一样，具体如下： Linux实例密码必须8到30位，至少包括两项[a-z]，[A-Z]、[0-9] 和 [( ) \` ~ ! @ # $ % ^
-    /// & – = | { } [ ] : ; ' , . ? / ]中的特殊符号。 Windows实例密码必须12到30位，至少包括三项[a-z]，[A-Z]，[0-9] 和 [( ) \` ~ !
-    /// @ # $ % ^ & – = | { } [ ] : ; ' , . ? /]中的特殊符号。 若不指定该参数，则由系统随机生成密码，并通过站内信方式通知到用户。
+    /// 实例登录密码。不同操作系统类型密码复杂度限制不一样，具体如下： Linux实例密码必须8到30位，至少包括两项\[a-z\]，\[A-Z\]、\[0-9\] 和 \[( ) \&#96; ~
+    /// ! @ # $ % ^ & – = | { } \[ \] : ; ' , . ? / \]中的特殊符号。
+    /// Windows实例密码必须12到30位，至少包括三项\[a-z\]，\[A-Z\]，\[0-9\] 和 \[( ) \&#96; ~ ! @ # $ % ^ & – = | { } \[ \]
+    /// : ; ' , . ? /\]中的特殊符号。 若不指定该参数，则由系统随机生成密码，并通过站内信方式通知到用户。
     pub password: Option<String>,
     /// 密钥ID列表。关联密钥后，就可以通过对应的私钥来访问实例；KeyId可通过接口[DescribeKeyPairs](https://cloud.tencent.com/document/api/213/15699)获取，密钥与密码不能同时指定，同时Windows操作系统不支持指定密钥。
     pub key_ids: Option<Vec<String>>,
@@ -203,6 +210,7 @@ pub struct LoginSettings {
     pub keep_image_login: Option<String>,
 }
 
+/// 自定义metadata
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct Metadata {
@@ -210,6 +218,7 @@ pub struct Metadata {
     pub items: Option<Vec<MetadataItem>>,
 }
 
+/// 自定义metadata key和value
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct MetadataItem {
@@ -219,40 +228,41 @@ pub struct MetadataItem {
     pub value: Option<String>,
 }
 
+/// 创建实例时的网卡配置信息，包含主网卡和辅助网卡的VPC、子网、IP分配等网络参数。请注意此参数与VirtualPrivateCloud互斥，即使用NetworkInterfaces后请勿再填充VirtualPrivateCloud结构体。
+/// 此功能仅部分地区灰度开放，如需使用请提交工单咨询
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct NetworkInterfaces {
-    /// 表示是主网卡还是辅助网卡。注意：枚举值要全部大写；NetworkInterfaces数组中必须要有PRIMARY，且PRIMARY只能存在一个，SECONDARY可以存在多个。 枚举值：
+    /// 表示是主网卡还是辅助网卡。注意：枚举值要全部大写； NetworkInterfaces数组中必须要有PRIMARY ，且PRIMARY只能存在一个，SECONDARY可以存在多个。 枚举值：
     /// PRIMARY： 主网卡 SECONDARY： 辅助网卡
     pub interface_type: Option<String>,
-    /// 私有网络ID，形如vpc-xxx。有效的VpcId可通过登录控制台查询；也可以调用接口 DescribeVpcs
-    /// ，从接口返回中的VpcId字段获取。若在创建子机时VpcId与SubnetId同时传入DEFAULT，则强制使用默认vpc网络。
+    /// 私有网络ID，形如 vpc-xxx 。有效的VpcId可通过登录 控制台 查询；也可以调用接口 DescribeVpcs ，从接口返回中的 VpcId
+    /// 字段获取。若在创建子机时VpcId与SubnetId同时传入 DEFAULT ，则强制使用默认vpc网络。
     pub vpc_id: Option<String>,
-    /// 私有网络子网ID，形如subnet-xxx。有效的私有网络子网ID可通过登录控制台查询；也可以调用接口 DescribeSubnets
-    /// ，从接口返回中的SubnetId字段获取。若在创建子机时SubnetId与VpcId同时传入DEFAULT，则强制使用默认vpc网络。
+    /// 私有网络子网ID，形如 subnet-xxx 。有效的私有网络子网ID可通过登录 控制台 查询；也可以调用接口 DescribeSubnets ，从接口返回中的 SubnetId
+    /// 字段获取。若在创建子机时SubnetId与VpcId同时传入 DEFAULT ，则强制使用默认vpc网络。
     pub subnet_id: Option<String>,
-    /// 此字段是必填字段，表示每张网卡自动分配私有网卡IP个数。注意：不允许客户同时指定ip且动态分配ip。 取值范围：[1, 50]
+    /// 此字段是必填字段，表示每张网卡自动分配私有网卡IP个数。注意：不允许客户同时指定ip且动态分配ip。 取值范围：\[1, 50\]
     pub private_ipv4_address_count: Option<i64>,
     /// 指定存量的网卡ID用于绑定。只对辅助网卡生效，主网卡的生成采用既有流程。注：客户手动指定已有弹性网卡时，相关接口InstanceCount必须为1。主网卡不支持指定。
     pub network_interface_id: Option<String>,
     /// 实例所属安全组。该参数可以通过调用 DescribeSecurityGroups 的返回值中的 SecurityGroupId
     /// 字段来获取。若不指定该参数，则绑定指定项目下的默认安全组，如默认安全组不存在则将自动创建。 每个用户在每个地域每个项目下最多可设置50个安全组。
     pub security_group_ids: Option<Vec<String>>,
-    /// 是否随CVM删除绑定的弹性网卡，参数只对辅助网卡生效。默认保留辅助网卡兼容当前线上行为。该参数放置在主网卡上不生效，主网卡会随着CVM一同销毁。 默认值：false
+    /// 是否随CVM删除绑定的弹性网卡，参数只对辅助网卡生效。默认保留辅助网卡兼容当前线上行为。该参数放置在主网卡上不生效，主网卡会随着CVM一同销毁。 默认值： false
     pub delete_with_instance: Option<bool>,
 }
 
+/// 描述了实例的抽象位置，包括其所在的可用区，所属的项目，宿主机（仅专用宿主机产品可用），母机IP，专有预扣资源等
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct Placement {
-    /// 实例所属的可用区名称。该参数可以通过调用 [DescribeZones](https://cloud.tencent.com/document/product/213/15707)
-    /// 的返回值中的Zone字段来获取。
+    /// 实例所属的可用区名称。该参数可以通过调用 [DescribeZones](https://cloud.tencent.com/document/product/213/15707) 的返回值中的Zone字段来获取。
     pub zone: Option<String>,
-    /// 实例所属项目ID。该参数可以通过调用 [DescribeProject](https://cloud.tencent.com/document/api/651/78725) 的返回值中的
-    /// `ProjectId` 字段来获取。默认取值0，表示默认项目。
+    /// 实例所属项目ID。该参数可以通过调用 [DescribeProject](https://cloud.tencent.com/document/api/651/78725) 的返回值中的 `ProjectId` 字段来获取。默认取值0，表示默认项目。
     pub project_id: Option<i64>,
-    /// 实例所属的专用宿主机ID列表，仅用于入参。如果您有购买专用宿主机并且指定了该参数，则您购买的实例就会随机的部署在这些专用宿主机上。该参数可以通过调用
-    /// [DescribeHosts](https://cloud.tencent.com/document/api/213/16474) 的返回值中的 `HostId` 字段来获取。
+    /// 实例所属的专用宿主机ID列表，仅用于入参。如果您有购买专用宿主机并且指定了该参数，则您购买的实例就会随机的部署在这些专用宿主机上。该参数可以通过调用 [DescribeHosts](https://cloud.tencent.com/document/api/213/16474) 的返回值中的 `HostId`
+    /// 字段来获取。
     pub host_ids: Option<Vec<String>>,
     /// 实例所属的专用宿主机ID，仅用于出参。
     pub host_id: Option<String>,
@@ -264,6 +274,7 @@ pub struct Placement {
     pub rack_id: Option<String>,
 }
 
+/// 价格
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct Price {
@@ -273,6 +284,7 @@ pub struct Price {
     pub bandwidth_price: Option<ItemPrice>,
 }
 
+/// 描述了 “云自动化助手” 服务相关的信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct RunAutomationServiceEnabled {
@@ -280,6 +292,7 @@ pub struct RunAutomationServiceEnabled {
     pub enabled: Option<bool>,
 }
 
+/// 描述了 “云监控” 服务相关的信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct RunMonitorServiceEnabled {
@@ -287,6 +300,7 @@ pub struct RunMonitorServiceEnabled {
     pub enabled: Option<bool>,
 }
 
+/// 描述了 “云安全” 服务相关的信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct RunSecurityServiceEnabled {
@@ -294,6 +308,7 @@ pub struct RunSecurityServiceEnabled {
     pub enabled: Option<bool>,
 }
 
+/// 竞价相关选项
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct SpotMarketOptions {
@@ -303,6 +318,7 @@ pub struct SpotMarketOptions {
     pub spot_instance_type: Option<String>,
 }
 
+/// HDD的本地存储信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct StorageBlock {
@@ -314,12 +330,13 @@ pub struct StorageBlock {
     pub max_size: Option<i64>,
 }
 
+/// 描述了操作系统所在块设备即系统盘的信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct SystemDisk {
-    /// 系统盘类型。系统盘类型限制详见存储概述。取值范围： LOCAL_BASIC：本地硬盘 LOCAL_SSD：本地SSD硬盘 CLOUD_BASIC：普通云硬盘 CLOUD_SSD：SSD云硬盘
-    /// CLOUD_PREMIUM：高性能云硬盘 CLOUD_BSSD：通用型SSD云硬盘 CLOUD_HSSD：增强型SSD云硬盘 CLOUD_TSSD：极速型SSD云硬盘
-    /// 默认取值：当前有库存的硬盘类型。
+    /// 系统盘类型。系统盘类型限制详见 存储概述 。取值范围： LOCAL_BASIC：本地硬盘 LOCAL_SSD：本地SSD硬盘 CLOUD_BASIC：普通云硬盘
+    /// CLOUD_SSD：SSD云硬盘 CLOUD_PREMIUM：高性能云硬盘 CLOUD_BSSD：通用型SSD云硬盘 CLOUD_HSSD：增强型SSD云硬盘
+    /// CLOUD_TSSD：极速型SSD云硬盘 默认取值：当前有库存的硬盘类型。
     pub disk_type: Option<String>,
     /// 系统盘ID。 该参数目前仅用于 DescribeInstances 等查询类接口的返回参数，不可用于 RunInstances 等写接口的入参。
     pub disk_id: Option<String>,
@@ -344,6 +361,7 @@ pub struct Tag {
     pub value: Option<String>,
 }
 
+/// 创建资源实例时同时绑定的标签对说明
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct TagSpecification {
@@ -353,14 +371,15 @@ pub struct TagSpecification {
     pub tags: Option<Vec<Tag>>,
 }
 
+/// 描述了主网卡VPC相关信息，包括子网，IP信息等
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct VirtualPrivateCloud {
-    /// 私有网络ID，形如vpc-xxx。有效的VpcId可通过登录控制台查询；也可以调用接口 DescribeVpcs
-    /// ，从接口返回中的VpcId字段获取。若在创建子机时VpcId与SubnetId同时传入DEFAULT，则强制使用默认vpc网络。
+    /// 私有网络ID，形如 vpc-xxx 。有效的VpcId可通过登录 控制台 查询；也可以调用接口 DescribeVpcs ，从接口返回中的 VpcId
+    /// 字段获取。若在创建子机时VpcId与SubnetId同时传入 DEFAULT ，则强制使用默认vpc网络。
     pub vpc_id: Option<String>,
-    /// 私有网络子网ID，形如subnet-xxx。有效的私有网络子网ID可通过登录控制台查询；也可以调用接口 DescribeSubnets
-    /// ，从接口返回中的SubnetId字段获取。若在创建子机时SubnetId与VpcId同时传入DEFAULT，则强制使用默认vpc网络。
+    /// 私有网络子网ID，形如 subnet-xxx 。有效的私有网络子网ID可通过登录 控制台 查询；也可以调用接口 DescribeSubnets ，从接口返回中的 SubnetId
+    /// 字段获取。若在创建子机时SubnetId与VpcId同时传入 DEFAULT ，则强制使用默认vpc网络。
     pub subnet_id: Option<String>,
     /// 是否用作公网网关。公网网关只有在实例拥有公网IP以及处于私有网络下时才能正常使用。取值范围： true：表示用作公网网关 false：表示不作为公网网关 默认取值：false。
     pub as_vpc_gateway: Option<bool>,

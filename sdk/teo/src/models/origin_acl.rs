@@ -19,6 +19,7 @@ pub struct ConfirmOriginACLUpdateRequest {
     pub zone_id: String,
 }
 
+/// 当前生效的回源 IP 网段。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CurrentOriginACL {
@@ -62,7 +63,9 @@ pub struct DescribeAvailableOriginACLFamilyRequest {
     pub limit: Option<u64>,
 }
 
-/// Predefined struct for user
+/// `DescribeAvailableOriginACLFamilyResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/138519>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeAvailableOriginACLFamilyResponse {
@@ -83,7 +86,9 @@ pub struct DescribeOriginACLRequest {
     pub zone_id: String,
 }
 
-/// Predefined struct for user
+/// `DescribeOriginACLResponse` 返回参数
+///
+/// 官方文档：<https://cloud.tencent.com/document/product/1552/120408>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeOriginACLResponse {
@@ -111,8 +116,8 @@ pub struct EnableOriginACLRequest {
     /// 站点 ID。
     #[builder(into)]
     pub zone_id: String,
-    /// 七层加速域名源站防护模式，默认值: specific。 all：自动纳入防护模式，站点内所有七层加速域名将自动加入到源站防护列表中，包含后续新增的七层加速域名；
-    /// specific：指定加入防护模式，需要人工指定期望加入到源站防护的七层加速域名（通过 L7Hosts 参数指定），未指定的资源不会加入到源站防护列表中，后续的防护资源调整可通过
+    /// 七层加速域名源站防护模式，默认值: specific。 all： 自动纳入防护模式 ，站点内所有七层加速域名将自动加入到源站防护列表中，包含后续新增的七层加速域名； specific：
+    /// 指定加入防护模式 ，需要人工指定期望加入到源站防护的七层加速域名（通过 L7Hosts 参数指定），未指定的资源不会加入到源站防护列表中，后续的防护资源调整可通过
     /// ModifyOriginACL 接口进行。 注意：取值为 all 时，L7Hosts 请保留为空；当站点下七层加速域名数量超过 200 时，请先通过 specific 模式启用，剩余资源通过
     /// ModifyOriginACL 接口启用后，再通过 ModifyOriginACL 接口切换为 all。
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -123,8 +128,8 @@ pub struct EnableOriginACLRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub l7_hosts: Option<Vec<String>>,
-    /// 四层代理实例源站防护模式，默认值: specific。 all：自动纳入防护模式，站点内所有四层代理实例将自动加入到源站防护列表中，包含后续新增的四层代理实例资源；
-    /// specific：指定加入防护模式，需要人工指定期望加入到源站防护的四层代理实例（通过 L4ProxyIds 参数指定），未指定的资源不会加入到源站防护列表中，后续的防护资源调整可通过
+    /// 四层代理实例源站防护模式，默认值: specific。 all： 自动纳入防护模式 ，站点内所有四层代理实例将自动加入到源站防护列表中，包含后续新增的四层代理实例资源； specific：
+    /// 指定加入防护模式 ，需要人工指定期望加入到源站防护的四层代理实例（通过 L4ProxyIds 参数指定），未指定的资源不会加入到源站防护列表中，后续的防护资源调整可通过
     /// ModifyOriginACL 接口进行。 注意：取值为 all 时，L4ProxyIds 请保留为空；当站点下四层代理实例数量超过 100 时，请先通过 specific
     /// 模式启用，剩余资源通过 ModifyOriginACL 接口启用后，再通过 ModifyOriginACL 接口切换为 all。
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -152,15 +157,15 @@ pub struct ModifyOriginACLRequest {
     /// 站点 ID。
     #[builder(into)]
     pub zone_id: String,
-    /// 七层加速域名源站防护模式，默认值: specific。 all：自动纳入防护模式，站点内所有七层加速域名将自动加入到源站防护列表中，包含后续新增的七层加速域名；
-    /// specific：指定加入防护模式，需要人工指定期望加入到源站防护的七层加速域名（通过 L7Hosts 参数指定），未指定的资源不会加入到源站防护列表中，后续的防护资源调整可通过
+    /// 七层加速域名源站防护模式，默认值: specific。 all： 自动纳入防护模式 ，站点内所有七层加速域名将自动加入到源站防护列表中，包含后续新增的七层加速域名； specific：
+    /// 指定加入防护模式 ，需要人工指定期望加入到源站防护的七层加速域名（通过 L7Hosts 参数指定），未指定的资源不会加入到源站防护列表中，后续的防护资源调整可通过
     /// ModifyOriginACL 接口进行。 注意：取值为 all 时，L7Hosts 请保留为空；当站点下七层加速域名数量超过 200 时，请先通过 specific 模式启用，剩余资源通过
     /// ModifyOriginACL 接口启用后，再通过 ModifyOriginACL 接口切换为 all。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub l7_enable_mode: Option<String>,
-    /// 四层代理实例源站防护模式，默认值: specific。 all：自动纳入防护模式，站点内所有四层代理实例将自动加入到源站防护列表中，包含后续新增的四层代理实例资源；
-    /// specific：指定加入防护模式，需要人工指定期望加入到源站防护的四层代理实例（通过 L4ProxyIds 参数指定），未指定的资源不会加入到源站防护列表中，后续的防护资源调整可通过
+    /// 四层代理实例源站防护模式，默认值: specific。 all： 自动纳入防护模式 ，站点内所有四层代理实例将自动加入到源站防护列表中，包含后续新增的四层代理实例资源； specific：
+    /// 指定加入防护模式 ，需要人工指定期望加入到源站防护的四层代理实例（通过 L4ProxyIds 参数指定），未指定的资源不会加入到源站防护列表中，后续的防护资源调整可通过
     /// ModifyOriginACL 接口进行。 注意：取值为 all 时，L4ProxyIds 请保留为空；当站点下四层代理实例数量超过 100 时，请先通过 specific
     /// 模式启用，剩余资源通过 ModifyOriginACL 接口启用后，再通过 ModifyOriginACL 接口切换为 all。
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -179,6 +184,7 @@ pub struct ModifyOriginACLRequest {
     pub origin_acl_family: Option<String>,
 }
 
+/// 当回源 IP 网段发生更新时，该字段会返回下一个版本将要生效的回源 IP 网段，包含与当前生效的回源 IP 网段的对比。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct NextOriginACL {
@@ -196,6 +202,7 @@ pub struct NextOriginACL {
     pub no_change_addresses: Option<Addresses>,
 }
 
+/// 需要配置特定回源 IP 网段回源的实例。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct OriginACLEntity {
@@ -207,6 +214,7 @@ pub struct OriginACLEntity {
     pub operation_mode: Option<String>,
 }
 
+/// 回源 IP 网段版本信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct OriginACLFamilyInfo {
@@ -223,6 +231,7 @@ pub struct OriginACLFamilyInfo {
     pub origin_acl_family: Option<String>,
 }
 
+/// 七层加速域名/四层代理实例与回源 IP 网段的绑定关系，同时包含回源 IP 网段详情和选择可切换的回源 IP 网段列表。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct OriginACLInfo {

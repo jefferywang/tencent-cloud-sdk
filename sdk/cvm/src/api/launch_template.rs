@@ -9,10 +9,7 @@ use crate::{Client, new_sdk_request};
 impl Client {
     /// CreateLaunchTemplate 本接口（CreateLaunchTemplate）用于创建实例启动模板。
     /// 实例启动模板是一种配置数据并可用于创建实例，其内容包含创建实例所需的配置，比如实例类型，数据盘和系统盘的类型和大小，以及安全组等信息。
-    /// 初次创建实例模板后，其模板版本为默认版本1，新版本的创建可使用
-    /// [CreateLaunchTemplateVersion](https://cloud.tencent.com/document/product/213/66326)
-    /// 创建，版本号递增。默认情况下，在[RunInstances](https://cloud.tencent.com/document/product/213/15730)
-    /// 中指定实例启动模板，若不指定模板版本号，则使用默认版本。
+    /// 初次创建实例模板后，其模板版本为默认版本1，新版本的创建可使用 [CreateLaunchTemplateVersion](https://cloud.tencent.com/document/product/213/66326) 创建，版本号递增。默认情况下，在[RunInstances](https://cloud.tencent.com/document/product/213/15730) 中指定实例启动模板，若不指定模板版本号，则使用默认版本。
     /// 官方文档：<https://cloud.tencent.com/document/product/213/66327>
     pub async fn create_launch_template(
         &self,
