@@ -6,10 +6,69 @@ use secrecy::{ExposeSecret, SecretString};
 
 /// 可在多个客户端之间共享并热更新的凭证句柄。
 ///
-/// 通过任一持有者写入新 [`Credential`] 后，共享同一句柄的所有客户端都会立即生效。
+/// 客户端内部只保存这一份共享槽。之后无论通过哪个持有者调用 `set_credential`，
+/// 所有共享该句柄的客户端都会在**下一次签名**时使用新凭证。已经发出的请求继续使用签名当时的快照。
+///
+/// # 什么时候需要它
+///
+/// - 临时密钥到期前刷新：STS 返回的临时凭证可转成 [`Credential`] 后写回。
+/// - 多个产品客户端共用一套密钥：CVM、SMS、COS 等注入同一个 handle。
+/// - 后台任务定期轮换密钥，而不重建客户端。
+///
+/// 只创建一个客户端、且密钥长期不变时，直接 `Client::new(credential, ...)` 即可，不必手动操作 handle。
+///
+/// # 如何共享
+///
+/// 1. 用 [`Credential`] 创建第一个客户端。
+/// 2. 调用 `credential_handle()` 取出句柄。
+/// 3. 其他客户端通过 builder 的 `credential_handle(...)` 或 `credential(...)` 注入同一句柄。
+/// 4. 任意一方 `set_credential` 后，共享方一起生效。
+///
+/// [`Clone`] 客户端也会共享同一句柄。两次独立的 `Client::new(credential.clone(), ...)`
+/// 会各自创建新句柄，彼此不会同步。
+///
+/// # Examples
+///
+/// ```
+/// use tencent_cloud_common::{Credential, SdkClient};
+///
+/// # fn demo() -> tencent_cloud_common::SdkResult<()> {
+/// let cvm = SdkClient::builder()
+///     .credential(Credential::new("AKIDold", "old-key"))
+///     .endpoint("cvm.tencentcloudapi.com")
+///     .client_name("SDK_RUST_DOC")
+///     .build()?;
+///
+/// // 取出共享句柄，交给另一个客户端
+/// let handle = cvm.credential_handle().expect("signed client has a handle");
+/// let sms = SdkClient::builder()
+///     .credential_handle(handle)
+///     .endpoint("sms.tencentcloudapi.com")
+///     .client_name("SDK_RUST_DOC")
+///     .build()?;
+///
+/// // 刷新临时密钥：两个客户端的后续请求都会使用新凭证
+/// let refreshed = Credential::builder()
+///     .secret_id("AKIDtmp")
+///     .secret_key("tmp-key")
+///     .token("tmp-token")
+///     .build();
+/// cvm.set_credential(refreshed)?;
+/// // `sms` 共享同一 handle，后续请求也会使用新凭证
+/// # let _ = sms;
+/// # Ok(())
+/// # }
+/// ```
 pub type CredentialHandle = Arc<RwLock<Credential>>;
 
-/// 腾讯云 API 请求凭证
+/// 腾讯云 API 请求凭证。
+///
+/// 包含永久密钥，或带 `token` 的临时密钥。把它交给客户端后，内部会保存为
+/// [`CredentialHandle`]。之后若要轮换密钥，调用客户端的 `set_credential`；
+/// 需要多个客户端一起刷新时，先共享同一个 handle。
+///
+/// `secret_key` / `token` 使用 [`secrecy::SecretString`] 存放，读取明文请走
+/// [`Credential::secret_key`] / [`Credential::token`]。
 #[derive(Debug, Clone, Builder, Getters)]
 pub struct Credential {
     /// 腾讯云 Secret ID（公开标识，非敏感）
@@ -49,8 +108,49 @@ impl Credential {
     }
 
     /// 包装为可跨客户端共享热更新的 [`CredentialHandle`]。
+    ///
+    /// 适合先创建 handle，再分别注入多个客户端：
+    ///
+    /// ```
+    /// use tencent_cloud_common::Credential;
+    ///
+    /// let handle = Credential::new("AKIDxxx", "xxx").into_handle();
+    /// let shared = handle.clone();
+    /// # let _ = shared;
+    /// ```
     pub fn into_handle(self) -> CredentialHandle {
         Arc::new(RwLock::new(self))
+    }
+}
+
+/// 可转换为 [`CredentialHandle`] 的凭证输入。
+///
+/// 客户端 builder 的 `credential(...)` 接受本 trait 的实现：
+///
+/// - [`Credential`]：创建一份新的独立句柄
+/// - [`CredentialHandle`] 或其引用：共享已有槽位，后续热更新会同步
+///
+/// 共享场景也可以调用 builder 的 `credential_handle(...)`，语义相同。
+pub trait IntoCredentialHandle {
+    /// 转换为共享凭证句柄。
+    fn into_credential_handle(self) -> CredentialHandle;
+}
+
+impl IntoCredentialHandle for Credential {
+    fn into_credential_handle(self) -> CredentialHandle {
+        self.into_handle()
+    }
+}
+
+impl IntoCredentialHandle for CredentialHandle {
+    fn into_credential_handle(self) -> CredentialHandle {
+        self
+    }
+}
+
+impl IntoCredentialHandle for &CredentialHandle {
+    fn into_credential_handle(self) -> CredentialHandle {
+        Arc::clone(self)
     }
 }
 
@@ -99,5 +199,18 @@ mod tests {
         assert!(!debug_repr.contains("VERY_SENSITIVE_TOKEN"));
         // secret_id 是非敏感的，可以出现
         assert!(debug_repr.contains("PUBLIC_ID"));
+    }
+
+    #[test]
+    fn credential_converts_into_new_handle() {
+        let handle = Credential::new("id", "key").into_credential_handle();
+        assert_eq!(handle.read().unwrap().secret_id(), "id");
+    }
+
+    #[test]
+    fn handle_reference_shares_slot() {
+        let handle = Credential::new("id", "key").into_handle();
+        let shared = (&handle).into_credential_handle();
+        assert!(Arc::ptr_eq(&handle, &shared));
     }
 }

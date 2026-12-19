@@ -26,6 +26,7 @@ tencent-cloud-common = { path = "sdk/common" }
 | 类型 | 说明 |
 |------|------|
 | `Credential` | SecretId / SecretKey / 可选临时 Token |
+| `CredentialHandle` | 可跨客户端共享并热更新的凭证句柄 |
 | `SdkClient` | 带 TC3 签名的异步 HTTP 客户端 |
 | `ClientProfile` / `HttpProfile` | 超时、endpoint、协议等配置 |
 | `Region` | 常用地域枚举 |
@@ -54,10 +55,53 @@ let _ = credential;
 
 `Credential` 的 `secret_key` / `token` 使用 `secrecy::SecretString` 存放，读取明文请通过 `secret_key()` / `token()`，避免长期持有明文副本。
 
+## 凭证热更新
+
+只创建一个客户端、密钥长期不变时，直接把 `Credential` 交给客户端即可。需要刷新临时密钥，或让多个客户端共用一套密钥时：
+
+1. 用 `Credential` 创建第一个客户端。
+2. 调用 `credential_handle()` 取出 `CredentialHandle`。
+3. 其他客户端通过 builder 的 `credential_handle(...)` 或 `credential(...)` 注入同一句柄。
+4. 任意一方 `set_credential` 后，共享方的后续请求都会使用新凭证。
+
+`Clone` 客户端也会共享同一句柄。两次独立的 `Client::new(credential.clone(), ...)` 会各自创建新句柄，彼此不会同步。签名时只读取一次快照，因此热更新不会让进行中的请求混用新旧密钥。
+
+```rust
+use tencent_cloud_common::{Credential, SdkClient};
+
+fn share_and_refresh() -> tencent_cloud_common::SdkResult<()> {
+    let cvm = SdkClient::builder()
+        .credential(Credential::new("AKIDold", "old-key"))
+        .endpoint("cvm.tencentcloudapi.com")
+        .client_name("SDK_RUST_DOC")
+        .build()?;
+
+    let handle = cvm.credential_handle().expect("signed client has a handle");
+    let sms = SdkClient::builder()
+        .credential_handle(handle)
+        .endpoint("sms.tencentcloudapi.com")
+        .client_name("SDK_RUST_DOC")
+        .build()?;
+
+    cvm.set_credential(
+        Credential::builder()
+            .secret_id("AKIDtmp")
+            .secret_key("tmp-key")
+            .token("tmp-token")
+            .build(),
+    )?;
+    // `sms` 共享同一 handle，后续请求也会使用新凭证
+    let _ = sms;
+    Ok(())
+}
+```
+
 ## 设计要点
 
 - **TC3-HMAC-SHA256**：统一签名与请求发送链路。
 - **可配置退避**：支持常量 / 指数退避（见 `backoff`）。
+- **ClientProfile 请求开关**：`unsigned_payload`、`unsafe_retry_on_connection_failure`、`disable_region_breaker`（默认关闭熔断）会进入签名与发送路径；`apigw_endpoint` 在签名后改写实际连接地址。
+- **凭证热更新**：见上方「凭证热更新」。
 - **统一错误**：产品 crate 的 API 均返回 `SdkResult`，便于统一处理 `RequestId`。
 - **可选 tracing**：启用 feature `tracing` 后，在 `SdkClient::execute_raw` 输出脱敏请求头与 JSON body 预览（`Authorization` / `X-TC-Token` 会脱敏）。
 

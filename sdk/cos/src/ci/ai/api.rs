@@ -426,7 +426,7 @@ impl<'a> CiService<'a> {
 
     /// 宠物识别（`ci-process=detect-pet`）
     ///
-    /// 与 Go SDK 的 `DetectPet` 对应；`EffectPet` 为同一 REST、无 `detect-url` 的旧封装。
+    /// 可通过 `detect-url` 指定待识别图片地址。
     ///
     /// 官方文档：<https://cloud.tencent.com/document/product/460/95753>
     pub async fn detect_pet(

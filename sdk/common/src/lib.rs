@@ -2,10 +2,12 @@
 //!
 //! 本 crate 为各腾讯云产品 SDK 提供统一的底层能力：
 //!
-//! - **TC3-HMAC-SHA256 签名与请求执行**：[`SdkClient`] 支持网络/5xx 重试、限流（429 /
-//!   `RequestLimitExceeded*`）退避重试、`backup_endpoint` 故障切换、`HttpProfile::proxy`
-//!   代理以及默认 [`Region`] 回退。
-//! - **共享热更新凭证**：[`Credential`] 与 [`CredentialHandle`]，可在多个产品客户端间安全共享并动态轮换临时凭证。
+//! - **TC3-HMAC-SHA256 签名与请求执行**：[`SdkClient`] 支持 `ClientToken` 请求的网络重试、
+//!   连接失败重放、限流（429 / `RequestLimitExceeded*`）退避重试、`backup_endpoint` 故障切换、
+//!   可选地域熔断、`apigw_endpoint`、`unsigned_payload`、`HttpProfile::proxy` 以及默认 [`Region`] 回退。
+//! - **共享热更新凭证**：用 [`Credential`] 创建客户端后，通过 `credential_handle()` 取出
+//!   [`CredentialHandle`] 注入其他客户端；随后任意一方 `set_credential`，共享方的后续请求都会使用新凭证。
+//!   详见 [`CredentialHandle`]。
 //! - **统一响应与错误**：[`SdkResponse`] 保留 `request_id` 并实现 `Deref`/`DerefMut` 透传业务数据；[`SdkError`] 统一封装网络、HTTP 状态码、反序列化与云 API 业务错误。
 //! - **公共枚举**：[`Region`]、[`Language`]、[`ReqMethod`]、[`Schema`]、[`SignMethod`]。
 //!
@@ -17,6 +19,7 @@
 //!   默认关闭，零开销。使用方需自行初始化 subscriber（如 `tracing-subscriber`）。
 
 mod backoff;
+mod breaker;
 mod client;
 mod credential;
 mod error;
@@ -36,7 +39,7 @@ mod utils;
 
 pub use backoff::{BackoffFn, constant_backoff, exponential_backoff};
 pub use client::SdkClient;
-pub use credential::{Credential, CredentialHandle};
+pub use credential::{Credential, CredentialHandle, IntoCredentialHandle};
 pub use error::SdkError;
 pub use http::{ApiError, ApiResponse, BaseResponse, SdkRequest, SdkResponse};
 pub use language::Language;

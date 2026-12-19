@@ -16,6 +16,9 @@ pub struct ClientProfile {
     sign_method: SignMethod,
 
     /// 是否开启无负载签名(Unsigned Payload)
+    ///
+    /// 开启后规范请求串使用 `SHA256("UNSIGNED-PAYLOAD")`，并设置
+    /// `X-TC-Content-SHA256: UNSIGNED-PAYLOAD`。请求体仍按原样发送。
     #[builder(default)]
     unsigned_payload: bool,
 
@@ -23,8 +26,11 @@ pub struct ClientProfile {
     #[builder(default)]
     language: Language,
 
-    /// 是否禁用区域_breaker
-    #[builder(default)]
+    /// 是否禁用地域熔断。默认 `true`。
+    ///
+    /// 设为 `false` 后，连续地域故障会打开熔断，后续请求改写到备用地域。
+    /// 未配置 `backup_endpoint` 时，备用域名为 `{service}.ap-guangzhou.tencentcloudapi.com`。
+    #[builder(default = true)]
     disable_region_breaker: bool,
 
     /// 网络失败最大重试次数(Network Failure Max Retries)
@@ -43,9 +49,10 @@ pub struct ClientProfile {
     #[builder(default = default_exponential_backoff(), into)]
     rate_limit_exceeded_retry_duration: BackoffFn,
 
-    /// 配置此客户端：当遭遇连接问题时，是否进行重试。
-    /// 此设置与 network_failure_max_retries 不同之处在于，它会对**所有**请求无差别地进行重试。
-    /// 而 network_failure_max_retries 仅针对包含“ClientToken”字段的请求进行重试。
+    /// 连接失败时是否重试。
+    ///
+    /// 用于 keep-alive 连接被对端关闭后的 reset / EOF。开启后会对所有请求重试一次连接错误，
+    /// 请确认接口幂等。`network_failure_max_retries` 只作用于 payload 含 `ClientToken` 的请求。
     #[builder(default)]
     unsafe_retry_on_connection_failure: bool,
 }
@@ -93,7 +100,7 @@ mod tests {
         assert_eq!(profile.sign_method, SignMethod::Tc3HmacSha256);
         assert!(!profile.unsigned_payload);
         assert_eq!(profile.language, Language::ZhCN);
-        assert!(!profile.disable_region_breaker);
+        assert!(profile.disable_region_breaker);
         assert_eq!(profile.network_failure_max_retries, 0);
         assert_eq!(profile.rate_limit_exceeded_max_retries, 0);
         assert!(!profile.unsafe_retry_on_connection_failure);
@@ -105,7 +112,7 @@ mod tests {
         assert_eq!(profile.sign_method, SignMethod::Tc3HmacSha256);
         assert!(!profile.unsigned_payload);
         assert_eq!(profile.language, Language::ZhCN);
-        assert!(!profile.disable_region_breaker);
+        assert!(profile.disable_region_breaker);
         assert_eq!(profile.network_failure_max_retries, 0);
         assert_eq!(profile.rate_limit_exceeded_max_retries, 0);
         assert!(!profile.unsafe_retry_on_connection_failure);

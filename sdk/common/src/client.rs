@@ -1,4 +1,7 @@
-use std::sync::{Arc, RwLock};
+use std::{
+    error::Error as _,
+    sync::{Arc, Mutex},
+};
 
 use bon::Builder;
 use getset::Getters;
@@ -6,11 +9,45 @@ use serde::Serialize;
 use serde::de::DeserializeOwned;
 
 use crate::{
-    BaseResponse, ClientProfile, Credential, CredentialHandle, HttpProfile, Region, SdkRequest,
-    SdkResponse, SdkResult, utils::get_host,
+    BaseResponse, ClientProfile, Credential, CredentialHandle, HttpProfile, IntoCredentialHandle,
+    Region, SdkRequest, SdkResponse, SdkResult,
+    breaker::{RegionBreaker, breaker_backup_endpoint, is_breaker_success},
+    utils::get_host,
 };
 
-/// 客户端(Client)
+/// 带 TC3 签名的异步 HTTP 客户端。
+///
+/// # 凭证热更新
+///
+/// 构造时传入 [`Credential`] 或已有 [`CredentialHandle`]。客户端内部只保存 handle。
+///
+/// - [`Clone`] 后的客户端与原实例共享同一凭证槽
+/// - [`credential_handle`](Self::credential_handle) 可取出 handle，注入其他 [`SdkClient`] 或产品 Client
+/// - [`set_credential`](Self::set_credential) 写入新凭证后，所有共享该 handle 的客户端在后续请求中生效
+/// - 签名时只读取一次快照，因此热更新不会让进行中的请求混用新旧 SecretId / SecretKey / Token
+///
+/// 两次分别传入 `Credential` 会得到两份独立 handle。需要同步刷新时，必须共享同一个 handle。
+///
+/// ```
+/// use tencent_cloud_common::{Credential, SdkClient};
+///
+/// # fn demo() -> tencent_cloud_common::SdkResult<()> {
+/// let client = SdkClient::builder()
+///     .credential(Credential::new("AKIDold", "old-key"))
+///     .endpoint("cvm.tencentcloudapi.com")
+///     .client_name("SDK_RUST_DOC")
+///     .build()?;
+/// let cloned = client.clone();
+///
+/// client.set_credential(Credential::new("AKIDnew", "new-key"))?;
+/// // `cloned` 的后续请求也会使用新凭证
+/// # let _ = cloned;
+/// # Ok(())
+/// # }
+/// ```
+///
+/// 匿名客户端（未设置凭证）没有 handle，调用 [`set_credential`](Self::set_credential)
+/// 返回 [`SdkError::MissingCredential`](crate::SdkError::MissingCredential)。
 #[derive(Debug, Clone, Builder, Getters)]
 #[getset(get = "pub(crate)")]
 #[builder(finish_fn = build_internal)]
@@ -28,8 +65,8 @@ pub struct SdkClient {
     #[builder(default)]
     client_profile: ClientProfile,
 
-    /// 腾讯云 AK/SK（免签名接口可省略；支持通过 [`CredentialHandle`] 共享热更新）
-    #[builder(with = |credential: Credential| Arc::new(RwLock::new(credential)))]
+    /// 凭证槽。传入 [`Credential`] 时会自动包装为 [`CredentialHandle`]；免签名接口可省略。
+    #[builder(with = |credential: impl IntoCredentialHandle| credential.into_credential_handle())]
     credential: Option<CredentialHandle>,
 
     /// 请求地址(Request Endpoint)
@@ -44,6 +81,10 @@ pub struct SdkClient {
 
     #[builder(into)]
     client_name: String,
+
+    /// 地域熔断器。仅在 `disable_region_breaker = false` 时创建；克隆客户端共享同一状态。
+    #[builder(skip)]
+    region_breaker: Option<Arc<Mutex<RegionBreaker>>>,
 }
 
 /// 默认 reqwest HTTP 客户端
@@ -53,6 +94,29 @@ pub fn default_http_client() -> reqwest::Client {
 
 impl SdkClient {
     /// 获取共享凭证句柄的克隆（匿名客户端返回 `None`）。
+    ///
+    /// 把返回值交给另一个客户端的 builder 后，两边共用同一凭证槽。
+    /// 之后任意一方 [`set_credential`](Self::set_credential)，另一方的后续请求也会使用新凭证。
+    ///
+    /// ```
+    /// use tencent_cloud_common::{Credential, SdkClient};
+    ///
+    /// # fn demo() -> tencent_cloud_common::SdkResult<()> {
+    /// let client = SdkClient::builder()
+    ///     .credential(Credential::new("AKIDxxx", "xxx"))
+    ///     .endpoint("cvm.tencentcloudapi.com")
+    ///     .client_name("SDK_RUST_DOC")
+    ///     .build()?;
+    /// let handle = client.credential_handle().expect("handle");
+    /// let other = SdkClient::builder()
+    ///     .credential(handle)
+    ///     .endpoint("sms.tencentcloudapi.com")
+    ///     .client_name("SDK_RUST_DOC")
+    ///     .build()?;
+    /// # let _ = other;
+    /// # Ok(())
+    /// # }
+    /// ```
     pub fn credential_handle(&self) -> Option<CredentialHandle> {
         self.credential.as_ref().map(Arc::clone)
     }
@@ -67,13 +131,41 @@ impl SdkClient {
     }
 
     /// 热更新客户端凭证；共享同一 [`CredentialHandle`] 的客户端会同步生效。
-    pub fn set_credential(&self, credential: Credential) {
-        if let Some(slot) = &self.credential {
-            let mut guard = slot
-                .write()
-                .unwrap_or_else(|poisoned| poisoned.into_inner());
-            *guard = credential;
-        }
+    ///
+    /// 不需要 `&mut self`。[`Clone`] 得到的客户端、以及注入了同一 handle 的其他客户端，
+    /// 都会在下一次签名时使用新凭证。适合刷新 STS 临时密钥。
+    ///
+    /// 匿名客户端没有凭证槽，返回 [`SdkError::MissingCredential`](crate::SdkError::MissingCredential)。
+    ///
+    /// ```
+    /// use tencent_cloud_common::{Credential, SdkClient};
+    ///
+    /// # fn demo() -> tencent_cloud_common::SdkResult<()> {
+    /// let client = SdkClient::builder()
+    ///     .credential(Credential::new("AKIDold", "old-key"))
+    ///     .endpoint("cvm.tencentcloudapi.com")
+    ///     .client_name("SDK_RUST_DOC")
+    ///     .build()?;
+    /// client.set_credential(
+    ///     Credential::builder()
+    ///         .secret_id("AKIDtmp")
+    ///         .secret_key("tmp-key")
+    ///         .token("tmp-token")
+    ///         .build(),
+    /// )?;
+    /// # Ok(())
+    /// # }
+    /// ```
+    pub fn set_credential(&self, credential: Credential) -> SdkResult<()> {
+        let slot = self
+            .credential
+            .as_ref()
+            .ok_or(crate::SdkError::MissingCredential)?;
+        let mut guard = slot
+            .write()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        *guard = credential;
+        Ok(())
     }
 
     /// 执行请求
@@ -114,21 +206,28 @@ impl SdkClient {
 
         let max_network_retries = *self.client_profile.network_failure_max_retries();
         let max_rate_limit_retries = *self.client_profile.rate_limit_exceeded_max_retries();
-        let mut network_retries = 0u32;
+        let retryable = payload_has_client_token(&body);
+        let unsafe_retry = *self.client_profile.unsafe_retry_on_connection_failure();
+        let mut retry = RetryState::default();
         let mut rate_limit_retries = 0u32;
-        let mut using_backup = false;
 
         loop {
-            let current_endpoint = if using_backup {
-                self.backup_endpoint
-                    .as_deref()
-                    .unwrap_or(self.endpoint.as_str())
-            } else {
-                self.endpoint.as_str()
-            };
+            let breaker_state = self.breaker_before_request();
+            let current_endpoint =
+                self.resolve_api_endpoint(request.service(), retry.using_backup, breaker_state);
+            let send_endpoint = self
+                .apigw_endpoint
+                .as_deref()
+                .unwrap_or(current_endpoint.as_str());
 
-            let url = self.get_url_for(current_endpoint);
-            let headers = self.get_auth_headers_for(&request, &body, current_endpoint)?;
+            let url = self.get_url_for(send_endpoint);
+            let mut headers = self.get_auth_headers_for(&request, &body, &current_endpoint)?;
+            if self.apigw_endpoint.is_some() {
+                headers.insert(reqwest::header::HOST, send_endpoint.try_into()?);
+            }
+            if unsafe_retry {
+                headers.insert("X-Idempotency-Key", "x".try_into()?);
+            }
 
             #[cfg(feature = "tracing")]
             {
@@ -136,7 +235,8 @@ impl SdkClient {
                 tracing::trace!(
                     url = %url,
                     endpoint = %current_endpoint,
-                    using_backup,
+                    send_endpoint = %send_endpoint,
+                    using_backup = retry.using_backup,
                     region = ?region,
                     headers = ?crate::telemetry::redact_headers(&headers),
                     body = %crate::telemetry::body_log(Some("application/json"), &body),
@@ -157,16 +257,22 @@ impl SdkClient {
 
             match send_res {
                 Err(err) => {
-                    if let Some(delay) = self.next_network_retry_delay(
-                        &mut network_retries,
+                    self.breaker_after_request(
+                        breaker_state.map(|(generation, _)| generation),
+                        false,
+                    );
+                    if let Some(delay) = self.next_transport_retry_delay(
+                        &err,
+                        retryable,
+                        unsafe_retry,
                         max_network_retries,
-                        &mut using_backup,
+                        &mut retry,
                     ) {
                         #[cfg(feature = "tracing")]
                         tracing::warn!(
                             error = %err,
-                            network_retries,
-                            using_backup,
+                            network_retries = retry.network_retries,
+                            using_backup = retry.using_backup,
                             "Cloud API 请求失败，准备重试"
                         );
                         tokio::time::sleep(delay).await;
@@ -181,16 +287,22 @@ impl SdkClient {
                     let bytes = match resp.bytes().await {
                         Ok(b) => b,
                         Err(err) => {
-                            if let Some(delay) = self.next_network_retry_delay(
-                                &mut network_retries,
+                            self.breaker_after_request(
+                                breaker_state.map(|(generation, _)| generation),
+                                false,
+                            );
+                            if let Some(delay) = self.next_transport_retry_delay(
+                                &err,
+                                retryable,
+                                unsafe_retry,
                                 max_network_retries,
-                                &mut using_backup,
+                                &mut retry,
                             ) {
                                 #[cfg(feature = "tracing")]
                                 tracing::warn!(
                                     error = %err,
-                                    network_retries,
-                                    using_backup,
+                                    network_retries = retry.network_retries,
+                                    using_backup = retry.using_backup,
                                     "Cloud API 读取响应体失败，准备重试"
                                 );
                                 tokio::time::sleep(delay).await;
@@ -210,6 +322,10 @@ impl SdkClient {
                     );
 
                     if status == reqwest::StatusCode::TOO_MANY_REQUESTS {
+                        self.breaker_after_request(
+                            breaker_state.map(|(generation, _)| generation),
+                            true,
+                        );
                         if rate_limit_retries < max_rate_limit_retries {
                             let delay = self
                                 .client_profile
@@ -232,38 +348,42 @@ impl SdkClient {
                     }
 
                     if !status.is_success() {
+                        let api_error = parse_api_error(&bytes);
+                        self.breaker_after_request(
+                            breaker_state.map(|(generation, _)| generation),
+                            api_error
+                                .as_ref()
+                                .map(|(code, _, request_id)| {
+                                    is_breaker_success(Some((code.as_str(), request_id.as_str())))
+                                })
+                                .unwrap_or(false),
+                        );
                         if status.is_server_error()
-                            && let Some(delay) = self.next_network_retry_delay(
-                                &mut network_retries,
-                                max_network_retries,
-                                &mut using_backup,
-                            )
+                            && let Some(delay) =
+                                self.next_server_error_retry_delay(max_network_retries, &mut retry)
                         {
                             #[cfg(feature = "tracing")]
                             tracing::warn!(
                                 status = %status,
-                                network_retries,
-                                using_backup,
+                                network_retries = retry.network_retries,
+                                using_backup = retry.using_backup,
                                 "Cloud API 服务端错误，准备重试"
                             );
                             tokio::time::sleep(delay).await;
                             continue;
                         }
-                        if let Ok(base) =
-                            serde_json::from_slice::<BaseResponse<serde_json::Value>>(&bytes)
-                            && let Some(api_err) = base.response.error
-                        {
+                        if let Some((code, message, request_id)) = api_error {
                             #[cfg(feature = "tracing")]
                             tracing::error!(
-                                code = %api_err.code,
-                                message = %api_err.message,
-                                request_id = %base.response.request_id,
+                                code = %code,
+                                message = %message,
+                                request_id = %request_id,
                                 "Cloud API 返回业务错误"
                             );
                             return Err(crate::SdkError::ApiError {
-                                code: api_err.code,
-                                message: api_err.message,
-                                request_id: base.response.request_id,
+                                code,
+                                message,
+                                request_id,
                             });
                         }
                         return Err(crate::SdkError::HttpStatus {
@@ -277,6 +397,10 @@ impl SdkClient {
                         && is_rate_limit_code(&api_err.code)
                         && rate_limit_retries < max_rate_limit_retries
                     {
+                        self.breaker_after_request(
+                            breaker_state.map(|(generation, _)| generation),
+                            true,
+                        );
                         let delay = self
                             .client_profile
                             .rate_limit_exceeded_retry_duration()
@@ -291,29 +415,109 @@ impl SdkClient {
                         tokio::time::sleep(delay).await;
                         continue;
                     }
+                    let breaker_ok = parsed.response.error.as_ref().is_none_or(|err| {
+                        is_breaker_success(Some((
+                            err.code.as_str(),
+                            parsed.response.request_id.as_str(),
+                        )))
+                    });
+                    self.breaker_after_request(
+                        breaker_state.map(|(generation, _)| generation),
+                        breaker_ok,
+                    );
                     return Ok(parsed);
                 }
             }
         }
     }
 
-    /// 计算下一次网络/5xx 重试延迟；若配置了 `backup_endpoint` 且尚未切换，则在故障时自动切换。
-    fn next_network_retry_delay(
+    fn breaker_before_request(&self) -> Option<(u64, bool)> {
+        self.region_breaker.as_ref().map(|breaker| {
+            breaker
+                .lock()
+                .unwrap_or_else(|poisoned| poisoned.into_inner())
+                .before_request()
+        })
+    }
+
+    fn breaker_after_request(&self, ticket: Option<u64>, success: bool) {
+        if let (Some(breaker), Some(generation)) = (&self.region_breaker, ticket) {
+            breaker
+                .lock()
+                .unwrap_or_else(|poisoned| poisoned.into_inner())
+                .after_request(generation, success);
+        }
+    }
+
+    fn resolve_api_endpoint(
         &self,
-        network_retries: &mut u32,
+        service: &str,
+        using_backup: bool,
+        breaker_state: Option<(u64, bool)>,
+    ) -> String {
+        if breaker_state.is_some_and(|(_, open)| open) {
+            return breaker_backup_endpoint(service, self.backup_endpoint.as_deref());
+        }
+        if using_backup {
+            self.backup_endpoint
+                .clone()
+                .unwrap_or_else(|| self.endpoint.clone())
+        } else {
+            self.endpoint.clone()
+        }
+    }
+
+    /// 传输层失败后的重试：`ClientToken` 请求走 `network_failure_max_retries`；
+    /// 连接错误在开启 `unsafe_retry_on_connection_failure` 时可额外重试一次。
+    /// 熔断关闭时，仍保留 `backup_endpoint` 的一次立即切换。
+    fn next_transport_retry_delay(
+        &self,
+        err: &reqwest::Error,
+        retryable: bool,
+        unsafe_retry: bool,
         max_network_retries: u32,
-        using_backup: &mut bool,
+        retry: &mut RetryState,
     ) -> Option<std::time::Duration> {
-        let can_failover = !*using_backup && self.backup_endpoint.is_some();
-        if *network_retries < max_network_retries || can_failover {
+        let can_failover =
+            self.region_breaker.is_none() && !retry.using_backup && self.backup_endpoint.is_some();
+        let can_network_retry = retryable && retry.network_retries < max_network_retries;
+        let can_unsafe_retry =
+            unsafe_retry && is_connection_failure(err) && retry.unsafe_retries < 1;
+        if can_network_retry || can_unsafe_retry || can_failover {
             if can_failover {
-                *using_backup = true;
+                retry.using_backup = true;
+            }
+            if can_unsafe_retry && !can_network_retry {
+                retry.unsafe_retries += 1;
             }
             let delay = self
                 .client_profile
                 .network_failure_retry_duration()
-                .delay(*network_retries);
-            *network_retries += 1;
+                .delay(retry.network_retries);
+            retry.network_retries += 1;
+            Some(delay)
+        } else {
+            None
+        }
+    }
+
+    /// 5xx 重试保持原行为；熔断开启时不再做立即 backup 切换。
+    fn next_server_error_retry_delay(
+        &self,
+        max_network_retries: u32,
+        retry: &mut RetryState,
+    ) -> Option<std::time::Duration> {
+        let can_failover =
+            self.region_breaker.is_none() && !retry.using_backup && self.backup_endpoint.is_some();
+        if retry.network_retries < max_network_retries || can_failover {
+            if can_failover {
+                retry.using_backup = true;
+            }
+            let delay = self
+                .client_profile
+                .network_failure_retry_duration()
+                .delay(retry.network_retries);
+            retry.network_retries += 1;
             Some(delay)
         } else {
             None
@@ -321,8 +525,80 @@ impl SdkClient {
     }
 }
 
+#[derive(Default)]
+struct RetryState {
+    network_retries: u32,
+    unsafe_retries: u32,
+    using_backup: bool,
+}
+
 fn is_rate_limit_code(code: &str) -> bool {
     code == "RequestLimitExceeded" || code.starts_with("RequestLimitExceeded.")
+}
+
+fn payload_has_client_token(body: &[u8]) -> bool {
+    serde_json::from_slice::<serde_json::Value>(body)
+        .ok()
+        .and_then(|value| value.as_object().map(|obj| obj.contains_key("ClientToken")))
+        .unwrap_or(false)
+}
+
+fn parse_api_error(bytes: &[u8]) -> Option<(String, String, String)> {
+    let base = serde_json::from_slice::<BaseResponse<serde_json::Value>>(bytes).ok()?;
+    let err = base.response.error?;
+    Some((err.code, err.message, base.response.request_id))
+}
+
+fn is_connection_failure(err: &reqwest::Error) -> bool {
+    if err.is_connect() {
+        return true;
+    }
+    let mut source = err.source();
+    while let Some(cause) = source {
+        if looks_like_connection_failure(&cause.to_string()) {
+            return true;
+        }
+        source = cause.source();
+    }
+    looks_like_connection_failure(&err.to_string())
+}
+
+fn looks_like_connection_failure(message: &str) -> bool {
+    let message = message.to_ascii_lowercase();
+    message.contains("connection reset")
+        || message.contains("broken pipe")
+        || message.contains("unexpected eof")
+        || message.contains("connection closed")
+        || message.contains("connection aborted")
+        || message.contains("connection refused")
+}
+
+impl<S: sdk_client_builder::State> SdkClientBuilder<S> {
+    /// 注入已有 [`CredentialHandle`]，便于多个客户端共享热更新。
+    ///
+    /// 与 [`credential`](Self::credential) 写入同一个槽。传入 handle 后，
+    /// 对该客户端或其他共享方调用 `set_credential`，所有共享方都会看到新凭证。
+    /// 若只是传入一份新的 [`Credential`]，则会创建独立句柄。
+    pub fn credential_handle(
+        self,
+        handle: CredentialHandle,
+    ) -> SdkClientBuilder<sdk_client_builder::SetCredential<S>>
+    where
+        S::Credential: sdk_client_builder::IsUnset,
+    {
+        self.credential(handle)
+    }
+
+    /// 可选注入已有 [`CredentialHandle`]。
+    pub fn maybe_credential_handle(
+        self,
+        handle: Option<CredentialHandle>,
+    ) -> SdkClientBuilder<sdk_client_builder::SetCredential<S>>
+    where
+        S::Credential: sdk_client_builder::IsUnset,
+    {
+        self.maybe_credential(handle)
+    }
 }
 
 // 自定义 build：在 bon 的 build_internal 之后做后处理
@@ -340,6 +616,10 @@ impl<S: sdk_client_builder::IsComplete> SdkClientBuilder<S> {
         }
 
         // 若未显式注入 http_client，则按 http_profile.proxy 构建默认客户端
+        if !*client.client_profile.disable_region_breaker() {
+            client.region_breaker = Some(Arc::new(Mutex::new(RegionBreaker::default())));
+        }
+
         if client.http_client.is_none() {
             let built = if let Some(proxy_url) = client.http_profile.proxy() {
                 reqwest::Client::builder()
@@ -672,5 +952,338 @@ mod tests {
         let resp: SdkResponse<DemoResponse> = client.execute(build_request()).await.expect("ok");
         assert_eq!(resp.total_count, 9);
         assert_eq!(resp.request_id(), "backup-ok");
+    }
+
+    #[tokio::test]
+    async fn test_execute_unsigned_payload_header() {
+        use crate::ClientProfile;
+
+        let server = MockServer::start().await;
+        Mock::given(method("POST"))
+            .and(header("X-TC-Content-SHA256", "UNSIGNED-PAYLOAD"))
+            .respond_with(ResponseTemplate::new(200).set_body_json(serde_json::json!({
+                "Response": {
+                    "RequestId": "unsigned-ok",
+                    "TotalCount": 3
+                }
+            })))
+            .mount(&server)
+            .await;
+
+        let client = SdkClient::builder()
+            .credential(
+                Credential::builder()
+                    .secret_id("AKIDtest")
+                    .secret_key("test")
+                    .build(),
+            )
+            .http_profile(HttpProfile::builder().schema(Schema::Http).build())
+            .client_profile(ClientProfile::builder().unsigned_payload(true).build())
+            .endpoint(server.uri())
+            .client_name(get_sdk_client_name!())
+            .build()
+            .expect("build");
+
+        let resp: SdkResponse<DemoResponse> = client.execute(build_request()).await.expect("ok");
+        assert_eq!(resp.total_count, 3);
+    }
+
+    #[tokio::test]
+    async fn test_execute_apigw_endpoint() {
+        let api = MockServer::start().await;
+        let gateway = MockServer::start().await;
+
+        Mock::given(method("POST"))
+            .respond_with(ResponseTemplate::new(500).set_body_string("should not hit api host"))
+            .mount(&api)
+            .await;
+        Mock::given(method("POST"))
+            .respond_with(ResponseTemplate::new(200).set_body_json(serde_json::json!({
+                "Response": {
+                    "RequestId": "apigw-ok",
+                    "TotalCount": 4
+                }
+            })))
+            .mount(&gateway)
+            .await;
+
+        let client = SdkClient::builder()
+            .credential(
+                Credential::builder()
+                    .secret_id("AKIDtest")
+                    .secret_key("test")
+                    .build(),
+            )
+            .http_profile(HttpProfile::builder().schema(Schema::Http).build())
+            .endpoint(api.uri())
+            .apigw_endpoint(gateway.uri())
+            .client_name(get_sdk_client_name!())
+            .build()
+            .expect("build");
+
+        let resp: SdkResponse<DemoResponse> = client.execute(build_request()).await.expect("ok");
+        assert_eq!(resp.total_count, 4);
+        assert_eq!(resp.request_id(), "apigw-ok");
+    }
+
+    #[tokio::test]
+    async fn test_network_retry_requires_client_token() {
+        use crate::{ClientProfile, constant_backoff};
+
+        let server = MockServer::start().await;
+        Mock::given(method("POST"))
+            .respond_with(
+                ResponseTemplate::new(200)
+                    .set_delay(Duration::from_secs(2))
+                    .set_body_json(serde_json::json!({"Response": {"RequestId": "x"}})),
+            )
+            .mount(&server)
+            .await;
+
+        let client = SdkClient::builder()
+            .credential(
+                Credential::builder()
+                    .secret_id("AKIDtest")
+                    .secret_key("test")
+                    .build(),
+            )
+            .http_profile(
+                HttpProfile::builder()
+                    .schema(Schema::Http)
+                    .req_timeout(Duration::from_millis(80))
+                    .build(),
+            )
+            .client_profile(
+                ClientProfile::builder()
+                    .network_failure_max_retries(2)
+                    .network_failure_retry_duration(constant_backoff(Duration::from_millis(1)))
+                    .build(),
+            )
+            .endpoint(server.uri())
+            .client_name(get_sdk_client_name!())
+            .build()
+            .expect("build");
+
+        let result: SdkResult<SdkResponse<DemoResponse>> = client.execute(build_request()).await;
+        assert!(
+            matches!(result, Err(SdkError::HttpError(ref e)) if e.is_timeout()),
+            "expected timeout without retry, got: {result:?}"
+        );
+        assert_eq!(server.received_requests().await.unwrap().len(), 1);
+    }
+
+    #[tokio::test]
+    async fn test_network_retry_with_client_token() {
+        use crate::{ClientProfile, constant_backoff};
+
+        #[derive(Debug, Serialize)]
+        #[serde(rename_all = "PascalCase")]
+        struct TokenPayload {
+            client_token: String,
+        }
+
+        let server = MockServer::start().await;
+        Mock::given(method("POST"))
+            .respond_with(
+                ResponseTemplate::new(200)
+                    .set_delay(Duration::from_millis(200))
+                    .set_body_json(serde_json::json!({"Response": {"RequestId": "slow"}})),
+            )
+            .up_to_n_times(1)
+            .mount(&server)
+            .await;
+        Mock::given(method("POST"))
+            .respond_with(ResponseTemplate::new(200).set_body_json(serde_json::json!({
+                "Response": {
+                    "RequestId": "token-ok",
+                    "TotalCount": 6
+                }
+            })))
+            .mount(&server)
+            .await;
+
+        let client = SdkClient::builder()
+            .credential(
+                Credential::builder()
+                    .secret_id("AKIDtest")
+                    .secret_key("test")
+                    .build(),
+            )
+            .http_profile(
+                HttpProfile::builder()
+                    .schema(Schema::Http)
+                    .req_timeout(Duration::from_millis(80))
+                    .build(),
+            )
+            .client_profile(
+                ClientProfile::builder()
+                    .network_failure_max_retries(1)
+                    .network_failure_retry_duration(constant_backoff(Duration::from_millis(1)))
+                    .build(),
+            )
+            .endpoint(server.uri())
+            .client_name(get_sdk_client_name!())
+            .build()
+            .expect("build");
+
+        let req = SdkRequest::builder()
+            .service("cvm")
+            .action("RunInstances")
+            .version("2017-03-12")
+            .payload(TokenPayload {
+                client_token: "tok".into(),
+            })
+            .build();
+        let resp: SdkResponse<DemoResponse> = client.execute(req).await.expect("ok");
+        assert_eq!(resp.total_count, 6);
+    }
+
+    #[tokio::test]
+    async fn test_region_breaker_switches_to_backup_after_failures() {
+        use crate::ClientProfile;
+
+        let primary = MockServer::start().await;
+        let backup = MockServer::start().await;
+        Mock::given(method("POST"))
+            .respond_with(ResponseTemplate::new(503).set_body_string("primary down"))
+            .mount(&primary)
+            .await;
+        Mock::given(method("POST"))
+            .respond_with(ResponseTemplate::new(200).set_body_json(serde_json::json!({
+                "Response": {
+                    "RequestId": "breaker-ok",
+                    "TotalCount": 8
+                }
+            })))
+            .mount(&backup)
+            .await;
+
+        let client = SdkClient::builder()
+            .credential(
+                Credential::builder()
+                    .secret_id("AKIDtest")
+                    .secret_key("test")
+                    .build(),
+            )
+            .http_profile(HttpProfile::builder().schema(Schema::Http).build())
+            .client_profile(
+                ClientProfile::builder()
+                    .disable_region_breaker(false)
+                    .build(),
+            )
+            .endpoint(primary.uri())
+            .backup_endpoint(backup.uri())
+            .client_name(get_sdk_client_name!())
+            .build()
+            .expect("build");
+
+        for _ in 0..5 {
+            let result: SdkResult<SdkResponse<DemoResponse>> =
+                client.execute(build_request()).await;
+            assert!(result.is_err());
+        }
+        let resp: SdkResponse<DemoResponse> = client.execute(build_request()).await.expect("ok");
+        assert_eq!(resp.total_count, 8);
+        assert_eq!(resp.request_id(), "breaker-ok");
+    }
+
+    #[tokio::test]
+    async fn test_unsafe_retry_on_connection_failure() {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+        use tokio::net::TcpListener;
+
+        use crate::ClientProfile;
+
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        tokio::spawn(async move {
+            let (first, _) = listener.accept().await.unwrap();
+            drop(first);
+            let (mut stream, _) = listener.accept().await.unwrap();
+            let mut buf = vec![0u8; 1024];
+            let _ = stream.read(&mut buf).await;
+            let body = r#"{"Response":{"RequestId":"unsafe-ok","TotalCount":2}}"#;
+            let resp = format!(
+                "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                body.len()
+            );
+            let _ = stream.write_all(resp.as_bytes()).await;
+        });
+
+        let client = SdkClient::builder()
+            .credential(
+                Credential::builder()
+                    .secret_id("AKIDtest")
+                    .secret_key("test")
+                    .build(),
+            )
+            .http_profile(HttpProfile::builder().schema(Schema::Http).build())
+            .client_profile(
+                ClientProfile::builder()
+                    .unsafe_retry_on_connection_failure(true)
+                    .build(),
+            )
+            .endpoint(format!("http://{addr}"))
+            .client_name(get_sdk_client_name!())
+            .build()
+            .expect("build");
+
+        let resp: SdkResponse<DemoResponse> = client.execute(build_request()).await.expect("ok");
+        assert_eq!(resp.total_count, 2);
+        assert_eq!(resp.request_id(), "unsafe-ok");
+    }
+
+    #[test]
+    fn builder_accepts_shared_credential_handle() {
+        let handle = Credential::new("id-1", "key-1").into_handle();
+        let a = SdkClient::builder()
+            .credential_handle(std::sync::Arc::clone(&handle))
+            .endpoint("cvm.tencentcloudapi.com")
+            .client_name("SDK_RUST_TEST")
+            .build()
+            .expect("build a");
+        let b = SdkClient::builder()
+            .credential_handle(handle)
+            .endpoint("sms.tencentcloudapi.com")
+            .client_name("SDK_RUST_TEST")
+            .build()
+            .expect("build b");
+
+        a.set_credential(Credential::new("id-2", "key-2"))
+            .expect("rotate");
+        assert_eq!(
+            b.current_credential().unwrap().secret_id(),
+            "id-2",
+            "共享句柄的客户端应看到热更新后的凭证"
+        );
+        assert!(std::sync::Arc::ptr_eq(
+            &a.credential_handle().unwrap(),
+            &b.credential_handle().unwrap()
+        ));
+    }
+
+    #[test]
+    fn builder_credential_accepts_owned_credential() {
+        let client = SdkClient::builder()
+            .credential(Credential::new("id-1", "key-1"))
+            .endpoint("cvm.tencentcloudapi.com")
+            .client_name("SDK_RUST_TEST")
+            .build()
+            .expect("build");
+        assert_eq!(client.current_credential().unwrap().secret_id(), "id-1");
+    }
+
+    #[test]
+    fn anonymous_client_set_credential_returns_error() {
+        let client = SdkClient::builder()
+            .endpoint("sts.tencentcloudapi.com")
+            .client_name("SDK_RUST_TEST")
+            .build()
+            .expect("anonymous");
+        assert!(client.credential_handle().is_none());
+        let err = client
+            .set_credential(Credential::new("id", "key"))
+            .unwrap_err();
+        assert!(matches!(err, SdkError::MissingCredential));
     }
 }

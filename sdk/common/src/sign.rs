@@ -67,12 +67,20 @@ impl SdkClient {
         let timestamp = time.as_second().to_string();
         let date = format_sign_date(time);
 
-        let mut headers = self.get_default_headers_for(request, &timestamp, endpoint)?;
+        // 整次签名只读取一次凭证快照，避免热更新窗口内 SecretId / SecretKey / Token 错配。
+        let credential = self.current_credential();
+        let mut headers =
+            self.get_default_headers_for(request, &timestamp, endpoint, credential.as_ref())?;
+        if *self.client_profile().unsigned_payload() {
+            headers.insert("X-TC-Content-SHA256", "UNSIGNED-PAYLOAD".try_into()?);
+        }
 
         if request.skip_sign {
             headers.insert(AUTHORIZATION, "SKIP".try_into()?);
             return Ok(headers);
         }
+
+        let credential = credential.ok_or(SdkError::MissingCredential)?;
 
         // 拼接规范请求串
         let (canonical_request, signed_headers) =
@@ -88,12 +96,8 @@ impl SdkClient {
             &canonical_request,
         )?;
 
-        let credential = self
-            .current_credential()
-            .ok_or(SdkError::MissingCredential)?;
-
         // 计算签名
-        let signature = self.get_signature(service, time, &string_to_sign)?;
+        let signature = Self::get_signature(&credential, service, time, &string_to_sign)?;
 
         // 拼接 Authorization 头
         let authorization = self.get_authorization(
@@ -126,16 +130,13 @@ impl SdkClient {
         format!("{}/{}/tc3_request", date, service)
     }
 
-    /// 计算签名
+    /// 使用给定凭证快照计算签名。
     pub(crate) fn get_signature(
-        &self,
+        credential: &crate::Credential,
         service: &str,
         time: Timestamp,
         string_to_sign: &str,
     ) -> SdkResult<String> {
-        let credential = self
-            .current_credential()
-            .ok_or(SdkError::MissingCredential)?;
         let secret_date = hmac_sha256(
             format!("TC3{}", credential.secret_key()).as_bytes(),
             format_sign_date(time).as_bytes(),
@@ -192,7 +193,11 @@ impl SdkClient {
         );
         let signed_headers = "content-type;host;x-tc-action";
 
-        let hashed_payload = sha256_hex(body);
+        let hashed_payload = if *self.client_profile().unsigned_payload() {
+            sha256_hex(b"UNSIGNED-PAYLOAD")
+        } else {
+            sha256_hex(body)
+        };
 
         let result = format!(
             "{http_method}\n\
@@ -211,7 +216,8 @@ impl SdkClient {
         request: &SdkRequest<T>,
         timestamp: &str,
     ) -> SdkResult<HeaderMap> {
-        self.get_default_headers_for(request, timestamp, self.endpoint())
+        let credential = self.current_credential();
+        self.get_default_headers_for(request, timestamp, self.endpoint(), credential.as_ref())
     }
 
     pub(crate) fn get_default_headers_for<T: Serialize>(
@@ -219,6 +225,7 @@ impl SdkClient {
         request: &SdkRequest<T>,
         timestamp: &str,
         endpoint: &str,
+        credential: Option<&crate::Credential>,
     ) -> SdkResult<HeaderMap> {
         let mut headers = HeaderMap::new();
         headers.insert(HOST, endpoint.try_into()?);
@@ -229,11 +236,7 @@ impl SdkClient {
         }
         headers.insert("X-TC-Timestamp", timestamp.try_into()?);
         headers.insert("X-TC-Version", request.version().try_into()?);
-        if let Some(token) = self
-            .current_credential()
-            .as_ref()
-            .and_then(|c| c.token().map(str::to_owned))
-        {
+        if let Some(token) = credential.and_then(|c| c.token().map(str::to_owned)) {
             headers.insert("X-TC-Token", token.try_into()?);
         }
         headers.insert(
@@ -350,7 +353,12 @@ content-type;host;x-tc-action
 e1005524ea095c3336443cb1480843cab56ee836081866460a1e7d34b92dc5e6"#;
         assert_eq!(string_to_sign, expected);
 
-        let signature = client.get_signature(service, TIMESTAMP, &string_to_sign)?;
+        let signature = SdkClient::get_signature(
+            &client.current_credential().unwrap(),
+            service,
+            TIMESTAMP,
+            &string_to_sign,
+        )?;
         assert_eq!(
             signature,
             "633d4422d618f2369dd0f1d9ee3b66425ab96fb47aaef5732937a0d28c1b1932"
@@ -518,6 +526,76 @@ e1005524ea095c3336443cb1480843cab56ee836081866460a1e7d34b92dc5e6"#;
         let headers = client
             .get_default_headers(&req_with_region, TIMESTAMP.as_second().to_string().as_str())?;
         assert_eq!(headers.get("X-TC-Region").unwrap(), "ap-beijing");
+        Ok(())
+    }
+
+    #[test]
+    fn test_unsigned_payload_canonical_request_and_header() -> Result<()> {
+        let client = SdkClient::builder()
+            .maybe_region(None)
+            .credential(
+                Credential::builder()
+                    .secret_id("AKID********************************")
+                    .secret_key("********************************")
+                    .build(),
+            )
+            .client_profile(
+                crate::ClientProfile::builder()
+                    .unsigned_payload(true)
+                    .build(),
+            )
+            .client_name(get_sdk_client_name!())
+            .endpoint("cvm.tencentcloudapi.com")
+            .build()?;
+        let request = get_request();
+        let body = serde_json::to_vec(request.payload())?;
+        let (canonical_request, _) =
+            client.get_canonical_request_string(request.action().as_str(), &body)?;
+        assert!(
+            canonical_request.ends_with(&sha256_hex(b"UNSIGNED-PAYLOAD")),
+            "{canonical_request}"
+        );
+
+        let headers = client.get_auth_headers_at(&request, TIMESTAMP, &body)?;
+        assert_eq!(
+            headers.get("X-TC-Content-SHA256").unwrap(),
+            "UNSIGNED-PAYLOAD"
+        );
+        Ok(())
+    }
+
+    /// 签名头中的 SecretId 与 Token 必须来自同一次凭证快照。
+    #[test]
+    fn test_auth_headers_use_single_credential_snapshot() -> Result<()> {
+        let client = SdkClient::builder()
+            .credential(
+                Credential::builder()
+                    .secret_id("AKID-SNAPSHOT")
+                    .secret_key("snapshot-secret")
+                    .token("snapshot-token")
+                    .build(),
+            )
+            .client_name(get_sdk_client_name!())
+            .endpoint("cvm.tencentcloudapi.com")
+            .build()?;
+        let request = get_request();
+        let body = serde_json::to_vec(request.payload())?;
+        let headers = client.get_auth_headers_at(&request, TIMESTAMP, &body)?;
+        let authorization = headers.get("Authorization").unwrap().to_str()?;
+        assert!(authorization.contains("Credential=AKID-SNAPSHOT/"));
+        assert_eq!(headers.get("X-TC-Token").unwrap(), "snapshot-token");
+
+        client.set_credential(
+            Credential::builder()
+                .secret_id("AKID-ROTATED")
+                .secret_key("rotated-secret")
+                .token("rotated-token")
+                .build(),
+        )?;
+        let headers = client.get_auth_headers_at(&request, TIMESTAMP, &body)?;
+        let authorization = headers.get("Authorization").unwrap().to_str()?;
+        assert!(authorization.contains("Credential=AKID-ROTATED/"));
+        assert_eq!(headers.get("X-TC-Token").unwrap(), "rotated-token");
         Ok(())
     }
 }

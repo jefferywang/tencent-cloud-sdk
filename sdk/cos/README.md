@@ -236,7 +236,8 @@ println!("state={:?}", resp.data.jobs_detail[0].state);
 - **统一错误**：公开 API 返回 `CosResult` / `CosError`（`#[non_exhaustive]`）。
 - **CRC64 与流式传输**：默认开启对象上传 / 下载校验（可在 `CosClientBuilder::enable_crc` 关闭）；支持 `put_file` 边读边算 CRC64 与 `ObjectGetResponse::into_bytes_stream` 流式校验。
 - **重试与断点续传**：内置 429/`Retry-After`、幂等性区分与 jitter 重试；断点续传采用临时文件 + `rename` 原子写并在服务端分片失效时自动降级重传。
-- **凭证热更新与脱敏观测**：通过 `CredentialHandle` 支持无锁/并发安全的临时凭证刷新；启用 `tracing` feature 后对敏感请求头自动脱敏。
+- **凭证热更新**：`Clone` 后共享同一凭证槽。跨客户端共享时，用 `CosClient::credential_handle` 取出 handle，再交给 `CosClientBuilder::credential_handle`。随后任意一方 `set_credential`，共享方的后续请求都会使用新凭证。两次分别传入 `Credential` 会得到两份独立 handle。
+- **脱敏观测**：启用 `tracing` feature 后对敏感请求头自动脱敏。
 
 ## 相关文档
 

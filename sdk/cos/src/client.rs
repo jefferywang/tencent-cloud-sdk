@@ -25,8 +25,31 @@ pub use tencent_cloud_common::CredentialHandle;
 ///
 /// 通过 `CosClient::builder()` 构建，提供 Service、Bucket、Object、Batch 等服务 API。
 ///
-/// [`Clone`] 仅增加内部 `Arc` 引用计数；克隆后的客户端与原实例共享同一凭证槽，
-/// 调用 [`set_credential`](Self::set_credential) 会同步生效。
+/// # 凭证热更新
+///
+/// 构造时传入 [`Credential`]（内部包装为独立 [`CredentialHandle`]），或传入已有 handle 以便共享。
+/// [`Clone`] 仅增加内部 `Arc` 引用计数；克隆后的客户端与原实例共享同一凭证槽。
+///
+/// ```
+/// use tencent_cloud_common::Credential;
+/// use tencent_cloud_cos::CosClient;
+///
+/// # fn demo() -> tencent_cloud_cos::CosResult<()> {
+/// let client = CosClient::builder()
+///     .credential(Credential::new("AKIDxxx", "xxx"))
+///     .build()?;
+/// let handle = client.credential_handle();
+/// let shared = CosClient::builder().credential_handle(handle).build()?;
+///
+/// client.set_credential(Credential::new("AKIDnew", "new"))?;
+/// // `shared` 与 `client.clone()` 的后续请求也会使用新凭证
+/// # let _ = shared;
+/// # Ok(())
+/// # }
+/// ```
+///
+/// 两次分别传入 `Credential` 会得到两份独立 handle。需要同步刷新时，必须共享同一个 handle。
+/// 完整说明见 [`CredentialHandle`]。
 #[derive(Debug, Clone)]
 pub struct CosClient {
     pub(crate) http_client: reqwest::Client,
@@ -47,13 +70,18 @@ pub struct CosClientBuilder {
 }
 
 impl CosClientBuilder {
-    /// 设置认证凭证（内部包装为共享句柄）
+    /// 设置认证凭证（内部包装为独立的 [`CredentialHandle`]）。
+    ///
+    /// 若要与其他客户端共享热更新，请改用 [`credential_handle`](Self::credential_handle)。
     pub fn credential(mut self, credential: Credential) -> Self {
         self.credential = Some(Arc::new(RwLock::new(credential)));
         self
     }
 
-    /// 设置已有的凭证句柄，便于多个客户端共享同一套可刷新凭证
+    /// 注入已有 [`CredentialHandle`]，便于多个客户端共享热更新。
+    ///
+    /// 与 [`credential`](Self::credential) 写入同一个槽。传入 handle 后，
+    /// 对该客户端或其他共享方调用 [`CosClient::set_credential`]，所有共享方都会看到新凭证。
     pub fn credential_handle(mut self, handle: CredentialHandle) -> Self {
         self.credential = Some(handle);
         self
@@ -263,7 +291,8 @@ impl CosClient {
     /// 不需要 `&mut self`。通过 [`Clone`] 得到的客户端、以及通过
     /// [`credential_handle`](Self::credential_handle) /
     /// [`CosClientBuilder::credential_handle`](crate::CosClientBuilder::credential_handle)
-    /// 共享同一句柄的客户端，都会立即使用新凭证。
+    /// 共享同一句柄的客户端，都会在后续请求中使用新凭证。
+    /// 已经发出的请求继续使用签名当时的快照。
     pub fn set_credential(&self, credential: Credential) -> CosResult<()> {
         let mut guard = self
             .credential
@@ -281,7 +310,7 @@ impl CosClient {
     /// 获取可共享的凭证句柄
     ///
     /// 可交给另一个 [`CosClientBuilder::credential_handle`](crate::CosClientBuilder::credential_handle)，
-    /// 或在外部自行刷新后写回。
+    /// 之后任意一方 [`set_credential`](Self::set_credential)，共享方的后续请求都会使用新凭证。
     pub fn credential_handle(&self) -> CredentialHandle {
         Arc::clone(&self.credential)
     }

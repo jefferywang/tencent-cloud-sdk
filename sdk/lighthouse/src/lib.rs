@@ -36,6 +36,14 @@
 //! }
 //! ```
 //!
+//! ## 进阶用法
+//!
+//! - **自定义构造**：通过 [`Client::builder`] 自定义 `endpoint`、注入自定义 `reqwest::Client`、配置重试/代理（`ClientProfile`）。
+//! - **凭证热更新**：[`Clone`] 后共享同一凭证槽。跨客户端共享时，用 [`Client::credential_handle`] 取出
+//!   [`CredentialHandle`](tencent_cloud_common::CredentialHandle)，再交给 [`Client::builder`] 的
+//!   `credential_handle(...)`。随后任意一方 [`Client::set_credential`]，共享方的后续请求都会使用新凭证。
+//!   详见 [`Client`] 的凭证热更新说明。
+//!
 //! ## 接口分类（与官方概览一致）
 //!
 //! 源码按 [API 概览](https://cloud.tencent.com/document/product/1207/47579) 分组拆分到 `api/` 与 `models/`：

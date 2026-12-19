@@ -1,8 +1,8 @@
 use bon::bon;
 use serde::{Serialize, de::DeserializeOwned};
 use tencent_cloud_common::{
-    BaseResponse, ClientProfile, Credential, HttpProfile, Region, SdkClient, SdkRequest,
-    SdkResponse, SdkResult, get_sdk_client_name, reqwest,
+    BaseResponse, ClientProfile, Credential, CredentialHandle, HttpProfile, IntoCredentialHandle,
+    Region, SdkClient, SdkRequest, SdkResponse, SdkResult, get_sdk_client_name, reqwest,
 };
 
 use crate::domain::get_domain;
@@ -55,6 +55,30 @@ use crate::domain::get_domain;
 /// # Ok(())
 /// # }
 /// ```
+///
+/// # 凭证热更新
+///
+/// [`Clone`] 后的客户端共享同一凭证槽。跨客户端共享时，先取出 handle 再注入：
+///
+/// ```
+/// use tencent_cloud_common::{Credential, Region};
+/// use tencent_cloud_sms::Client;
+///
+/// # fn demo() -> tencent_cloud_common::SdkResult<()> {
+/// let client = Client::new(Credential::new("AKIDxxx", "xxx"), Region::Guangzhou)?;
+/// let handle = client.credential_handle().expect("handle");
+/// let shared = Client::builder()
+///     .credential_handle(handle)
+///     .region(Region::Shanghai)
+///     .build()?;
+/// client.set_credential(Credential::new("AKIDnew", "new"))?;
+/// // `shared` 的后续请求也会使用新凭证
+/// # let _ = shared;
+/// # Ok(())
+/// # }
+/// ```
+///
+/// 完整说明见 [`CredentialHandle`](tencent_cloud_common::CredentialHandle)。
 #[derive(Debug, Clone)]
 pub struct Client {
     pub(crate) inner: SdkClient,
@@ -66,9 +90,13 @@ impl Client {
     /// 使用 Builder 模式构造 SMS 客户端。
     ///
     /// 支持自定义 `endpoint`（如内网域名或测试地址）与注入自定义 [`reqwest::Client`]。
+    ///
+    /// `credential` 接受 [`Credential`]（创建独立句柄）或已有 [`CredentialHandle`]（共享热更新）。
+    /// 共享场景也可调用 [`ClientBuilder::credential_handle`]。
     #[builder]
     pub fn builder(
-        credential: Credential,
+        #[builder(with = |credential: impl IntoCredentialHandle| credential.into_credential_handle())]
+        credential: CredentialHandle,
         region: Region,
         endpoint_region: Option<Region>,
         #[builder(into)] endpoint: Option<String>,
@@ -144,6 +172,20 @@ impl Client {
         &self.region
     }
 
+    /// 热更新客户端凭证；共享同一 [`CredentialHandle`] 的客户端会同步生效。
+    ///
+    /// 不需要 `&mut self`。适合刷新 STS 临时密钥。详见 [`Client`] 的凭证热更新说明。
+    pub fn set_credential(&self, credential: Credential) -> SdkResult<()> {
+        self.inner.set_credential(credential)
+    }
+
+    /// 获取共享凭证句柄的克隆。
+    ///
+    /// 把返回值交给另一个客户端的 `credential_handle(...)` 后，两边共用同一凭证槽。
+    pub fn credential_handle(&self) -> Option<CredentialHandle> {
+        self.inner.credential_handle()
+    }
+
     /// 执行短信请求并解包业务数据。
     ///
     /// 短信接口的 Response 直接包含业务字段（如 `AddTemplateStatus`），
@@ -156,5 +198,21 @@ impl Client {
         req.region = Some(self.region.clone());
         let base: BaseResponse<R> = self.inner.execute_raw(req).await?;
         base.into()
+    }
+}
+
+impl<S: client_builder::State> ClientBuilder<S> {
+    /// 注入已有 [`CredentialHandle`]，便于多个客户端共享热更新。
+    ///
+    /// 与 [`credential`](Self::credential) 写入同一个槽。传入 handle 后，
+    /// 对该客户端或其他共享方调用 [`Client::set_credential`]，所有共享方都会看到新凭证。
+    pub fn credential_handle(
+        self,
+        handle: CredentialHandle,
+    ) -> ClientBuilder<client_builder::SetCredential<S>>
+    where
+        S::Credential: client_builder::IsUnset,
+    {
+        self.credential(handle)
     }
 }

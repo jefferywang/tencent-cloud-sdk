@@ -66,7 +66,11 @@
 //! - **流式与传输可靠性**：下载支持带 CRC64 校验的 [`object::ObjectGetResponse::into_bytes_stream`]；断点续传采用临时文件 + `rename` 原子写并在分片失效时自动降级重传；重试支持 429/`Retry-After`、幂等性区分与 jitter。
 //! - **可扩展客户端加密**：启用 `crypto`/`crypto-kms` 后，可通过 `MasterCipher` trait 接入自定义 KMS/HSM，支持流式加解密与 `If-Match` 防 TOCTOU。
 //! - **可选 tracing**：启用 feature `tracing` 后，在请求发送链路输出脱敏后的 span 与事件。
-//! - **凭证**：[`Credential`](tencent_cloud_common::Credential) 来自 `tencent-cloud-common`，与其它产品 crate 共用，本 crate 不再导出。
+//! - **凭证热更新**：[`Clone`] 后的 [`CosClient`] 共享同一凭证槽。跨客户端共享时，用
+//!   [`CosClient::credential_handle`] 取出 [`CredentialHandle`]，再交给
+//!   [`CosClientBuilder::credential_handle`]。随后任意一方 [`CosClient::set_credential`]，
+//!   共享方的后续请求都会使用新凭证。两次分别传入 [`Credential`](tencent_cloud_common::Credential)
+//!   会得到两份独立 handle。详见 [`CosClient`]。
 //!
 //! # 相关文档
 //!

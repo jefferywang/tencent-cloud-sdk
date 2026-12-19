@@ -546,7 +546,7 @@ pub struct DetectPetInfo {
 
 /// 宠物识别响应（`ci-process=detect-pet`）
 ///
-/// Go SDK 中 `EffectPet` 与 `DetectPet` 均调用本接口；后者额外支持 `detect-url`。
+/// 可通过 `detect-url` 指定待识别图片地址。
 #[derive(Debug, Clone, Default, serde::Deserialize, FromHttpResponse)]
 #[cos(from_http = "xml")]
 #[serde(rename = "Response")]

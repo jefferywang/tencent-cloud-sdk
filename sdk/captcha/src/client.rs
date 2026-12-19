@@ -1,8 +1,8 @@
 use bon::bon;
 use serde::{Serialize, de::DeserializeOwned};
 use tencent_cloud_common::{
-    ClientProfile, Credential, HttpProfile, Region, SdkClient, SdkError, SdkRequest, SdkResponse,
-    SdkResult, get_sdk_client_name, reqwest,
+    ClientProfile, Credential, CredentialHandle, HttpProfile, IntoCredentialHandle, Region,
+    SdkClient, SdkError, SdkRequest, SdkResponse, SdkResult, get_sdk_client_name, reqwest,
 };
 
 use crate::{CaptchaResponse, domain::get_domain};
@@ -24,6 +24,27 @@ use crate::{CaptchaResponse, domain::get_domain};
 ///     .build();
 /// let client = Client::new(credential).expect("build client");
 /// ```
+///
+/// # 凭证热更新
+///
+/// [`Clone`] 后的客户端共享同一凭证槽。跨客户端共享时，先取出 handle 再注入：
+///
+/// ```
+/// use tencent_cloud_captcha::Client;
+/// use tencent_cloud_common::Credential;
+///
+/// # fn demo() -> tencent_cloud_common::SdkResult<()> {
+/// let client = Client::new(Credential::new("AKIDxxx", "xxx"))?;
+/// let handle = client.credential_handle().expect("handle");
+/// let shared = Client::builder().credential_handle(handle).build()?;
+/// client.set_credential(Credential::new("AKIDnew", "new"))?;
+/// // `shared` 的后续请求也会使用新凭证
+/// # let _ = shared;
+/// # Ok(())
+/// # }
+/// ```
+///
+/// 完整说明见 [`CredentialHandle`](tencent_cloud_common::CredentialHandle)。
 #[derive(Debug, Clone)]
 pub struct Client {
     pub(crate) inner: SdkClient,
@@ -34,9 +55,13 @@ impl Client {
     /// 使用 Builder 模式构造 Captcha 客户端。
     ///
     /// 支持自定义 `endpoint`（如内网域名或测试地址）与注入自定义 [`reqwest::Client`]。
+    ///
+    /// `credential` 接受 [`Credential`]（创建独立句柄）或已有 [`CredentialHandle`]（共享热更新）。
+    /// 共享场景也可调用 [`ClientBuilder::credential_handle`]。
     #[builder]
     pub fn builder(
-        credential: Credential,
+        #[builder(with = |credential: impl IntoCredentialHandle| credential.into_credential_handle())]
+        credential: CredentialHandle,
         region: Option<Region>,
         #[builder(into)] endpoint: Option<String>,
         http_client: Option<reqwest::Client>,
@@ -94,6 +119,20 @@ impl Client {
             .build()
     }
 
+    /// 热更新客户端凭证；共享同一 [`CredentialHandle`] 的客户端会同步生效。
+    ///
+    /// 不需要 `&mut self`。适合刷新 STS 临时密钥。详见 [`Client`] 的凭证热更新说明。
+    pub fn set_credential(&self, credential: Credential) -> SdkResult<()> {
+        self.inner.set_credential(credential)
+    }
+
+    /// 获取共享凭证句柄的克隆。
+    ///
+    /// 把返回值交给另一个客户端的 `credential_handle(...)` 后，两边共用同一凭证槽。
+    pub fn credential_handle(&self) -> Option<CredentialHandle> {
+        self.inner.credential_handle()
+    }
+
     /// 执行**带数据**的 Captcha 请求（如查询类）。
     ///
     /// 响应必须包含业务数据，否则返回 [`SdkError::Unknown`]。
@@ -145,5 +184,21 @@ impl Client {
             });
         }
         Ok(SdkResponse::new((), request_id))
+    }
+}
+
+impl<S: client_builder::State> ClientBuilder<S> {
+    /// 注入已有 [`CredentialHandle`]，便于多个客户端共享热更新。
+    ///
+    /// 与 [`credential`](Self::credential) 写入同一个槽。传入 handle 后，
+    /// 对该客户端或其他共享方调用 [`Client::set_credential`]，所有共享方都会看到新凭证。
+    pub fn credential_handle(
+        self,
+        handle: CredentialHandle,
+    ) -> ClientBuilder<client_builder::SetCredential<S>>
+    where
+        S::Credential: client_builder::IsUnset,
+    {
+        self.credential(handle)
     }
 }
