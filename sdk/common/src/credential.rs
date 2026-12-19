@@ -93,6 +93,23 @@ impl Credential {
             .build()
     }
 
+    /// 从环境变量读取凭证。
+    ///
+    /// 读取 `TENCENTCLOUD_SECRET_ID`、`TENCENTCLOUD_SECRET_KEY`，以及可选的
+    /// `TENCENTCLOUD_TOKEN`（未设置时再尝试 `TENCENTCLOUD_SESSION_TOKEN`）。
+    ///
+    /// 需要配置文件、CVM 角色或 TKE OIDC 时，使用 [`crate::load_default_credentials`]。
+    ///
+    /// ```no_run
+    /// use tencent_cloud_common::Credential;
+    ///
+    /// let credential = Credential::from_env()?;
+    /// # Ok::<(), tencent_cloud_common::SdkError>(())
+    /// ```
+    pub fn from_env() -> crate::SdkResult<Self> {
+        crate::provider::credential_from_env()
+    }
+
     /// 暴露 SecretKey 明文。
     ///
     /// **注意**：调用后不要将返回值长期保存或克隆到非 zeroize 容器中。

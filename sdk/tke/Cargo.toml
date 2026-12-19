@@ -14,6 +14,7 @@ categories = ["api-bindings"]
 
 [dependencies]
 bon = { workspace = true }
+secrecy = { workspace = true }
 serde = { workspace = true }
 tencent-cloud-common = { workspace = true, default-features = false }
 

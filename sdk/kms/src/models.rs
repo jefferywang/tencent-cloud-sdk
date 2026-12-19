@@ -1,10 +1,18 @@
 use bon::Builder;
-use serde::{Deserialize, Serialize};
+use secrecy::{ExposeSecret, SecretString};
+use serde::{Deserialize, Serialize, Serializer};
 
 pub use crate::types::*;
 
 fn skip_empty_str(v: &Option<String>) -> bool {
     v.as_ref().is_none_or(|s| s.is_empty())
+}
+
+fn serialize_secret<S: Serializer>(
+    secret: &SecretString,
+    serializer: S,
+) -> Result<S::Ok, S::Error> {
+    serializer.serialize_str(secret.expose_secret())
 }
 
 // ============================================================================
@@ -28,7 +36,8 @@ pub struct GenerateRandomRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct GenerateRandomResponse {
     /// 随机数明文（Base64）。可用 [`GenerateRandomResponse::plaintext_bytes`] 解码。
-    pub plaintext: String,
+    #[serde(serialize_with = "serialize_secret")]
+    pub plaintext: SecretString,
 }
 
 // ============================================================================
@@ -335,7 +344,8 @@ pub struct GetDataKeyPlaintextRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct GetDataKeyPlaintextResponse {
     /// Base64 明文，或用公钥加密后的 Base64 密文
-    pub plaintext: String,
+    #[serde(serialize_with = "serialize_secret")]
+    pub plaintext: SecretString,
 }
 
 /// 下载数据密钥密文请求
@@ -358,7 +368,8 @@ pub struct GetDataKeyCiphertextBlobRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct GetDataKeyCiphertextBlobResponse {
     /// 数据密钥密文
-    pub ciphertext_blob: String,
+    #[serde(serialize_with = "serialize_secret")]
+    pub ciphertext_blob: SecretString,
 }
 
 /// 批量启用数据密钥请求
@@ -480,10 +491,12 @@ pub struct DescribeDataKeyResponse {
 pub struct ImportKeyMaterialRequest {
     /// `GetParametersForImport` 返回的公钥加密后的密钥材料（Base64）
     #[builder(into)]
-    pub encrypted_key_material: String,
+    #[serde(serialize_with = "serialize_secret")]
+    pub encrypted_key_material: SecretString,
     /// 导入令牌
     #[builder(into)]
-    pub import_token: String,
+    #[serde(serialize_with = "serialize_secret")]
+    pub import_token: SecretString,
     /// 目标 EXTERNAL CMK ID
     #[builder(into)]
     pub key_id: String,
@@ -521,7 +534,8 @@ pub struct GetParametersForImportResponse {
     /// CMK ID
     pub key_id: String,
     /// 导入令牌
-    pub import_token: String,
+    #[serde(serialize_with = "serialize_secret")]
+    pub import_token: SecretString,
     /// 用于加密材料的 RSA 公钥（Base64）
     pub public_key: String,
     /// Token / 公钥有效期（Unix 时间戳）
@@ -615,7 +629,8 @@ pub type UpdateAliasResponse = EmptyResponse;
 pub struct ReEncryptRequest {
     /// 需要重新加密的密文
     #[builder(into)]
-    pub ciphertext_blob: String,
+    #[serde(serialize_with = "serialize_secret")]
+    pub ciphertext_blob: SecretString,
     /// 目标 CMK；空则使用原 CMK
     #[serde(skip_serializing_if = "skip_empty_str")]
     #[builder(into)]
@@ -637,7 +652,8 @@ pub struct ReEncryptRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct ReEncryptResponse {
     /// 重新加密后的密文
-    pub ciphertext_blob: String,
+    #[serde(serialize_with = "serialize_secret")]
+    pub ciphertext_blob: SecretString,
     /// 使用的目标 CMK
     pub key_id: String,
     /// 原密文使用的 CMK
@@ -912,9 +928,11 @@ pub struct GenerateDataKeyResponse {
     /// CMK ID
     pub key_id: String,
     /// Base64 明文，或公钥加密后的密文
-    pub plaintext: String,
+    #[serde(serialize_with = "serialize_secret")]
+    pub plaintext: SecretString,
     /// 加密后的 DataKey 密文
-    pub ciphertext_blob: String,
+    #[serde(serialize_with = "serialize_secret")]
+    pub ciphertext_blob: SecretString,
     /// KMS 托管时返回的 DataKey ID
     pub data_key_id: String,
     /// 标签操作返回码
@@ -934,7 +952,8 @@ pub struct EncryptRequest {
     pub key_id: String,
     /// Base64 明文
     #[builder(into)]
-    pub plaintext: String,
+    #[serde(serialize_with = "serialize_secret")]
+    pub plaintext: SecretString,
     #[serde(skip_serializing_if = "skip_empty_str")]
     #[builder(into)]
     pub encryption_context: Option<String>,
@@ -947,7 +966,8 @@ pub struct EncryptRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct EncryptResponse {
     /// 打包了密钥信息的密文（Base64）
-    pub ciphertext_blob: String,
+    #[serde(serialize_with = "serialize_secret")]
+    pub ciphertext_blob: SecretString,
     /// 使用的 CMK ID
     pub key_id: String,
 }
@@ -963,7 +983,8 @@ pub struct PostQuantumCryptoEncryptRequest {
     pub key_id: String,
     /// Base64 明文（官方字段名为 `PlainText`）
     #[builder(into)]
-    pub plain_text: String,
+    #[serde(serialize_with = "serialize_secret")]
+    pub plain_text: SecretString,
 }
 
 /// 后量子密码算法加密返回
@@ -973,7 +994,8 @@ pub struct PostQuantumCryptoEncryptRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct PostQuantumCryptoEncryptResponse {
     /// 密文（Base64）
-    pub ciphertext_blob: String,
+    #[serde(serialize_with = "serialize_secret")]
+    pub ciphertext_blob: SecretString,
     /// 使用的 CMK ID
     pub key_id: String,
 }
@@ -986,7 +1008,8 @@ pub struct PostQuantumCryptoEncryptResponse {
 pub struct PostQuantumCryptoDecryptRequest {
     /// 待解密密文
     #[builder(into)]
-    pub ciphertext_blob: String,
+    #[serde(serialize_with = "serialize_secret")]
+    pub ciphertext_blob: SecretString,
     #[serde(skip_serializing_if = "skip_empty_str")]
     #[builder(into)]
     pub encryption_public_key: Option<String>,
@@ -1004,7 +1027,8 @@ pub struct PostQuantumCryptoDecryptResponse {
     /// CMK ID
     pub key_id: String,
     /// Base64 明文（官方字段名为 `PlainText`）
-    pub plain_text: String,
+    #[serde(serialize_with = "serialize_secret")]
+    pub plain_text: SecretString,
 }
 
 /// 解密请求
@@ -1015,7 +1039,8 @@ pub struct PostQuantumCryptoDecryptResponse {
 pub struct DecryptRequest {
     /// 待解密密文
     #[builder(into)]
-    pub ciphertext_blob: String,
+    #[serde(serialize_with = "serialize_secret")]
+    pub ciphertext_blob: SecretString,
     #[serde(skip_serializing_if = "skip_empty_str")]
     #[builder(into)]
     pub encryption_context: Option<String>,
@@ -1036,7 +1061,8 @@ pub struct DecryptResponse {
     /// CMK ID
     pub key_id: String,
     /// Base64 明文，或公钥加密后的密文
-    pub plaintext: String,
+    #[serde(serialize_with = "serialize_secret")]
+    pub plaintext: SecretString,
 }
 
 // ============================================================================
@@ -1486,7 +1512,8 @@ pub struct AsymmetricSm2DecryptRequest {
     pub key_id: String,
     /// C1C3C2_ASN1 密文（Base64），原始长度不超过 256 字节
     #[builder(into)]
-    pub ciphertext: String,
+    #[serde(serialize_with = "serialize_secret")]
+    pub ciphertext: SecretString,
 }
 
 /// SM2 非对称解密返回
@@ -1498,7 +1525,8 @@ pub struct AsymmetricSm2DecryptResponse {
     /// CMK ID
     pub key_id: String,
     /// Base64 明文
-    pub plaintext: String,
+    #[serde(serialize_with = "serialize_secret")]
+    pub plaintext: SecretString,
 }
 
 /// RSA 非对称解密请求
@@ -1512,7 +1540,8 @@ pub struct AsymmetricRsaDecryptRequest {
     pub key_id: String,
     /// 公钥加密后的密文（Base64）
     #[builder(into)]
-    pub ciphertext: String,
+    #[serde(serialize_with = "serialize_secret")]
+    pub ciphertext: SecretString,
     /// `RSAES_PKCS1_V1_5` / `RSAES_OAEP_SHA_1` / `RSAES_OAEP_SHA_256`
     #[builder(into)]
     pub algorithm: String,
@@ -1527,7 +1556,8 @@ pub struct AsymmetricRsaDecryptResponse {
     /// CMK ID
     pub key_id: String,
     /// Base64 明文
-    pub plaintext: String,
+    #[serde(serialize_with = "serialize_secret")]
+    pub plaintext: SecretString,
 }
 
 // ============================================================================
@@ -1545,7 +1575,8 @@ pub struct EncryptByWhiteBoxRequest {
     pub key_id: String,
     /// Base64 明文，原始长度不超过 4KB（官方字段 `PlainText`）
     #[builder(into)]
-    pub plain_text: String,
+    #[serde(serialize_with = "serialize_secret")]
+    pub plain_text: SecretString,
     /// 16 字节 IV（Base64）；不传则由服务端生成
     #[serde(skip_serializing_if = "skip_empty_str")]
     #[builder(into)]
@@ -1561,7 +1592,8 @@ pub struct EncryptByWhiteBoxResponse {
     /// 初始化向量（Base64）
     pub initialization_vector: String,
     /// 密文（Base64，官方字段 `CipherText`）
-    pub cipher_text: String,
+    #[serde(serialize_with = "serialize_secret")]
+    pub cipher_text: SecretString,
 }
 
 /// 批量启用白盒密钥请求
@@ -1854,7 +1886,7 @@ mod tests {
     fn test_generate_random_response_json() -> Result<()> {
         let json = r#"{"Plaintext":"17mvQgMl0sbM7OAJ7fpLsA=="}"#;
         let resp: GenerateRandomResponse = serde_json::from_str(json)?;
-        assert_eq!(resp.plaintext, "17mvQgMl0sbM7OAJ7fpLsA==");
+        assert_eq!(resp.plaintext.expose_secret(), "17mvQgMl0sbM7OAJ7fpLsA==");
         Ok(())
     }
 
@@ -1926,7 +1958,7 @@ mod tests {
         assert!(json.contains("\"PlainText\":\"dGVzdAo=\""));
         let resp: PostQuantumCryptoDecryptResponse =
             serde_json::from_str(r#"{"KeyId":"k1","PlainText":"dGVzdAo="}"#)?;
-        assert_eq!(resp.plain_text, "dGVzdAo=");
+        assert_eq!(resp.plain_text.expose_secret(), "dGVzdAo=");
         Ok(())
     }
 
@@ -1971,7 +2003,7 @@ mod tests {
         assert!(json.contains("\"PlainText\""));
         let resp: EncryptByWhiteBoxResponse =
             serde_json::from_str(r#"{"CipherText":"c==","InitializationVector":"iv=="}"#)?;
-        assert_eq!(resp.cipher_text, "c==");
+        assert_eq!(resp.cipher_text.expose_secret(), "c==");
         Ok(())
     }
 

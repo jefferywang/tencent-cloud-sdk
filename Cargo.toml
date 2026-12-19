@@ -27,7 +27,7 @@ repository = "https://github.com/jefferywang/tencent-cloud-sdk"
 aes = "0.9"
 anyhow = "1.0"
 base64 = "0.23"
-bon = "3.10"
+bon = "3.11"
 bytes = "1.12"
 cipher = "0.5"
 crc = "3"
@@ -58,6 +58,7 @@ tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 url = "2.5"
 wiremock = "0.6"
+zeroize = "1"
 # path 供本地联调；version 须与上方 [workspace.package].version 保持一致
 # （[workspace.dependencies] 不支持 version.workspace；发布包会去掉 path）
 tencent-cloud-common = { version = "0.1.1", path = "./sdk/common" }

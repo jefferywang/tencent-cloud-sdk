@@ -3,6 +3,7 @@
 #![allow(clippy::derivable_impls)]
 
 use bon::Builder;
+use secrecy::SecretString;
 use serde::{Deserialize, Serialize};
 
 #[allow(unused_imports)]
@@ -2171,9 +2172,12 @@ pub struct RotateClusterTokenRequest {
     #[builder(into)]
     pub operation: Option<String>,
     /// 集群token，只有Operation为RevokeOldToken和RecoverOldToken时需要传入。
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        serialize_with = "super::common::serialize_option_secret"
+    )]
     #[builder(into)]
-    pub cluster_token: Option<String>,
+    pub cluster_token: Option<SecretString>,
     /// 默认false，只有Operation为CreateNewToken时需要，设置为true时，才可以超过两个token。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]

@@ -11,7 +11,9 @@ use serde::de::DeserializeOwned;
 use crate::{
     BaseResponse, ClientProfile, Credential, CredentialHandle, HttpProfile, IntoCredentialHandle,
     Region, SdkRequest, SdkResponse, SdkResult,
+    backoff::{parse_retry_after, retry_delay},
     breaker::{RegionBreaker, breaker_backup_endpoint, is_breaker_success},
+    error::{is_rate_limit_code, request_id_from_headers, request_id_from_response},
     utils::get_host,
 };
 
@@ -181,6 +183,9 @@ impl SdkClient {
 
     /// 执行请求（支持按 `ClientProfile` 配置进行网络/限流重试及 `backup_endpoint` 故障切换）
     ///
+    /// 网络失败与 HTTP 5xx 仅在 payload 含非空 `ClientToken` 时按 `network_failure_max_retries` 重试。
+    /// HTTP 429 与业务码 `RequestLimitExceeded*` 按限流配置重试；若响应带 `Retry-After`，优先按其等待。
+    ///
     /// 启用 feature `tracing` 时，会在本方法产生 span，并对请求头脱敏、对 JSON body 做预览记录。
     #[cfg_attr(
         feature = "tracing",
@@ -284,6 +289,8 @@ impl SdkClient {
                 }
                 Ok(resp) => {
                     let status = resp.status();
+                    let headers = resp.headers().clone();
+                    let retry_after = parse_retry_after(&headers);
                     let bytes = match resp.bytes().await {
                         Ok(b) => b,
                         Err(err) => {
@@ -310,7 +317,10 @@ impl SdkClient {
                             }
                             #[cfg(feature = "tracing")]
                             tracing::error!(error = %err, "Cloud API 读取响应体最终失败");
-                            return Err(err.into());
+                            return Err(crate::SdkError::http(
+                                err,
+                                request_id_from_headers(&headers),
+                            ));
                         }
                     };
 
@@ -327,24 +337,28 @@ impl SdkClient {
                             true,
                         );
                         if rate_limit_retries < max_rate_limit_retries {
-                            let delay = self
-                                .client_profile
-                                .rate_limit_exceeded_retry_duration()
-                                .delay(rate_limit_retries);
+                            let delay = retry_delay(
+                                self.client_profile
+                                    .rate_limit_exceeded_retry_duration()
+                                    .delay(rate_limit_retries),
+                                retry_after,
+                            );
                             rate_limit_retries += 1;
                             #[cfg(feature = "tracing")]
                             tracing::warn!(
                                 status = %status,
                                 rate_limit_retries,
+                                retry_after_secs = retry_after.map(|d| d.as_secs()),
                                 "Cloud API 被限流，准备重试"
                             );
                             tokio::time::sleep(delay).await;
                             continue;
                         }
-                        return Err(crate::SdkError::HttpStatus {
-                            status: status.as_u16(),
-                            body: String::from_utf8_lossy(&bytes).into_owned(),
-                        });
+                        return Err(crate::SdkError::http_status(
+                            status.as_u16(),
+                            String::from_utf8_lossy(&bytes).into_owned(),
+                            request_id_from_response(&headers, &bytes),
+                        ));
                     }
 
                     if !status.is_success() {
@@ -359,14 +373,19 @@ impl SdkClient {
                                 .unwrap_or(false),
                         );
                         if status.is_server_error()
-                            && let Some(delay) =
-                                self.next_server_error_retry_delay(max_network_retries, &mut retry)
+                            && let Some(delay) = self.next_server_error_retry_delay(
+                                retryable,
+                                max_network_retries,
+                                retry_after,
+                                &mut retry,
+                            )
                         {
                             #[cfg(feature = "tracing")]
                             tracing::warn!(
                                 status = %status,
                                 network_retries = retry.network_retries,
                                 using_backup = retry.using_backup,
+                                retry_after_secs = retry_after.map(|d| d.as_secs()),
                                 "Cloud API 服务端错误，准备重试"
                             );
                             tokio::time::sleep(delay).await;
@@ -386,13 +405,17 @@ impl SdkClient {
                                 request_id,
                             });
                         }
-                        return Err(crate::SdkError::HttpStatus {
-                            status: status.as_u16(),
-                            body: String::from_utf8_lossy(&bytes).into_owned(),
-                        });
+                        return Err(crate::SdkError::http_status(
+                            status.as_u16(),
+                            String::from_utf8_lossy(&bytes).into_owned(),
+                            request_id_from_response(&headers, &bytes),
+                        ));
                     }
 
-                    let parsed: BaseResponse<R> = serde_json::from_slice(&bytes)?;
+                    let parsed: BaseResponse<R> =
+                        serde_json::from_slice(&bytes).map_err(|err| {
+                            crate::SdkError::json(err, request_id_from_response(&headers, &bytes))
+                        })?;
                     if let Some(api_err) = parsed.response.error.as_ref()
                         && is_rate_limit_code(&api_err.code)
                         && rate_limit_retries < max_rate_limit_retries
@@ -401,10 +424,12 @@ impl SdkClient {
                             breaker_state.map(|(generation, _)| generation),
                             true,
                         );
-                        let delay = self
-                            .client_profile
-                            .rate_limit_exceeded_retry_duration()
-                            .delay(rate_limit_retries);
+                        let delay = retry_delay(
+                            self.client_profile
+                                .rate_limit_exceeded_retry_duration()
+                                .delay(rate_limit_retries),
+                            retry_after,
+                        );
                         rate_limit_retries += 1;
                         #[cfg(feature = "tracing")]
                         tracing::warn!(
@@ -501,22 +526,28 @@ impl SdkClient {
         }
     }
 
-    /// 5xx 重试保持原行为；熔断开启时不再做立即 backup 切换。
+    /// 5xx 仅在 `ClientToken` 请求上按 `network_failure_max_retries` 重试；
+    /// 熔断关闭时，仍保留 `backup_endpoint` 的一次立即切换。
     fn next_server_error_retry_delay(
         &self,
+        retryable: bool,
         max_network_retries: u32,
+        retry_after: Option<std::time::Duration>,
         retry: &mut RetryState,
     ) -> Option<std::time::Duration> {
         let can_failover =
             self.region_breaker.is_none() && !retry.using_backup && self.backup_endpoint.is_some();
-        if retry.network_retries < max_network_retries || can_failover {
+        let can_network_retry = retryable && retry.network_retries < max_network_retries;
+        if can_network_retry || can_failover {
             if can_failover {
                 retry.using_backup = true;
             }
-            let delay = self
-                .client_profile
-                .network_failure_retry_duration()
-                .delay(retry.network_retries);
+            let delay = retry_delay(
+                self.client_profile
+                    .network_failure_retry_duration()
+                    .delay(retry.network_retries),
+                retry_after,
+            );
             retry.network_retries += 1;
             Some(delay)
         } else {
@@ -532,14 +563,17 @@ struct RetryState {
     using_backup: bool,
 }
 
-fn is_rate_limit_code(code: &str) -> bool {
-    code == "RequestLimitExceeded" || code.starts_with("RequestLimitExceeded.")
-}
-
 fn payload_has_client_token(body: &[u8]) -> bool {
     serde_json::from_slice::<serde_json::Value>(body)
         .ok()
-        .and_then(|value| value.as_object().map(|obj| obj.contains_key("ClientToken")))
+        .and_then(|value| {
+            value
+                .as_object()
+                .and_then(|obj| obj.get("ClientToken"))
+                .and_then(serde_json::Value::as_str)
+                .map(str::trim)
+                .map(|token| !token.is_empty())
+        })
         .unwrap_or(false)
 }
 
@@ -759,10 +793,11 @@ mod tests {
         assert!(
             matches!(
                 &result,
-                Err(SdkError::HttpStatus { status: 500, body }) if body == "internal error"
+                Err(SdkError::HttpStatus { status: 500, body, request_id: None }) if body == "internal error"
             ),
             "expected HttpStatus 500, got: {result:?}"
         );
+        assert!(result.as_ref().unwrap_err().is_retryable());
     }
 
     /// 场景 4：请求超时
@@ -799,9 +834,13 @@ mod tests {
 
         let result: SdkResult<SdkResponse<DemoResponse>> = client.execute(build_request()).await;
         assert!(
-            matches!(result, Err(SdkError::HttpError(ref e)) if e.is_timeout()),
+            matches!(
+                result,
+                Err(SdkError::HttpError { ref source, .. }) if source.is_timeout()
+            ),
             "expected timeout error, got: {result:?}"
         );
+        assert!(result.as_ref().unwrap_err().is_retryable());
     }
 
     /// 场景 5：响应缺失业务必填字段，保留真实 serde_json::Error（不再吞错）
@@ -820,10 +859,18 @@ mod tests {
 
         let client = build_client(&server.uri());
         let result: SdkResult<SdkResponse<DemoResponse>> = client.execute(build_request()).await;
-        assert!(
-            matches!(result, Err(SdkError::JsonError(ref e)) if e.to_string().contains("TotalCount")),
-            "expected JsonError mentioning TotalCount, got: {result:?}"
+        match &result {
+            Err(SdkError::JsonError { source, request_id }) => {
+                assert!(source.to_string().contains("TotalCount"));
+                assert_eq!(request_id.as_deref(), Some("empty-request-id"));
+            }
+            other => panic!("expected JsonError mentioning TotalCount, got: {other:?}"),
+        }
+        assert_eq!(
+            result.as_ref().unwrap_err().request_id(),
+            Some("empty-request-id")
         );
+        assert!(!result.as_ref().unwrap_err().is_retryable());
     }
 
     /// 场景 6：payload 为 None 时发送 `{}` 而非 `null`
@@ -1066,7 +1113,10 @@ mod tests {
 
         let result: SdkResult<SdkResponse<DemoResponse>> = client.execute(build_request()).await;
         assert!(
-            matches!(result, Err(SdkError::HttpError(ref e)) if e.is_timeout()),
+            matches!(
+                result,
+                Err(SdkError::HttpError { ref source, .. }) if source.is_timeout()
+            ),
             "expected timeout without retry, got: {result:?}"
         );
         assert_eq!(server.received_requests().await.unwrap().len(), 1);
@@ -1285,5 +1335,207 @@ mod tests {
             .set_credential(Credential::new("id", "key"))
             .unwrap_err();
         assert!(matches!(err, SdkError::MissingCredential));
+    }
+
+    #[tokio::test]
+    async fn test_http_500_includes_request_id_from_body() {
+        let server = MockServer::start().await;
+        Mock::given(method("POST"))
+            .respond_with(ResponseTemplate::new(500).set_body_json(serde_json::json!({
+                "Response": {
+                    "RequestId": "rid-500",
+                    "Error": {
+                        "Code": "InternalError",
+                        "Message": "boom"
+                    }
+                }
+            })))
+            .mount(&server)
+            .await;
+
+        let client = build_client(&server.uri());
+        let result: SdkResult<SdkResponse<DemoResponse>> = client.execute(build_request()).await;
+        match result {
+            Err(SdkError::ApiError {
+                code, request_id, ..
+            }) => {
+                assert_eq!(code, "InternalError");
+                assert_eq!(request_id, "rid-500");
+            }
+            other => panic!("expected ApiError, got: {other:?}"),
+        }
+    }
+
+    #[tokio::test]
+    async fn test_http_502_plain_body_keeps_header_request_id() {
+        let server = MockServer::start().await;
+        Mock::given(method("POST"))
+            .respond_with(
+                ResponseTemplate::new(502)
+                    .insert_header("X-TC-RequestId", "rid-header")
+                    .set_body_string("bad gateway"),
+            )
+            .mount(&server)
+            .await;
+
+        let client = build_client(&server.uri());
+        let result: SdkResult<SdkResponse<DemoResponse>> = client.execute(build_request()).await;
+        match result {
+            Err(err @ SdkError::HttpStatus { status: 502, .. }) => {
+                assert_eq!(err.request_id(), Some("rid-header"));
+                assert!(err.is_retryable());
+            }
+            other => panic!("expected HttpStatus 502, got: {other:?}"),
+        }
+    }
+
+    #[tokio::test]
+    async fn test_5xx_retry_requires_client_token() {
+        use crate::{ClientProfile, constant_backoff};
+
+        let server = MockServer::start().await;
+        Mock::given(method("POST"))
+            .respond_with(ResponseTemplate::new(503).set_body_string("unavailable"))
+            .mount(&server)
+            .await;
+
+        let client = SdkClient::builder()
+            .credential(
+                Credential::builder()
+                    .secret_id("AKIDtest")
+                    .secret_key("test")
+                    .build(),
+            )
+            .http_profile(HttpProfile::builder().schema(Schema::Http).build())
+            .client_profile(
+                ClientProfile::builder()
+                    .network_failure_max_retries(2)
+                    .network_failure_retry_duration(constant_backoff(Duration::from_millis(1)))
+                    .build(),
+            )
+            .endpoint(server.uri())
+            .client_name(get_sdk_client_name!())
+            .build()
+            .expect("build");
+
+        let result: SdkResult<SdkResponse<DemoResponse>> = client.execute(build_request()).await;
+        assert!(
+            matches!(result, Err(SdkError::HttpStatus { status: 503, .. })),
+            "expected HttpStatus 503, got: {result:?}"
+        );
+        assert_eq!(server.received_requests().await.unwrap().len(), 1);
+    }
+
+    #[tokio::test]
+    async fn test_5xx_retry_with_client_token() {
+        use crate::{ClientProfile, constant_backoff};
+
+        #[derive(Debug, Serialize)]
+        #[serde(rename_all = "PascalCase")]
+        struct TokenPayload {
+            client_token: String,
+        }
+
+        let server = MockServer::start().await;
+        Mock::given(method("POST"))
+            .respond_with(ResponseTemplate::new(503).set_body_string("unavailable"))
+            .up_to_n_times(1)
+            .mount(&server)
+            .await;
+        Mock::given(method("POST"))
+            .respond_with(ResponseTemplate::new(200).set_body_json(serde_json::json!({
+                "Response": {
+                    "RequestId": "retry-ok",
+                    "TotalCount": 11
+                }
+            })))
+            .mount(&server)
+            .await;
+
+        let client = SdkClient::builder()
+            .credential(
+                Credential::builder()
+                    .secret_id("AKIDtest")
+                    .secret_key("test")
+                    .build(),
+            )
+            .http_profile(HttpProfile::builder().schema(Schema::Http).build())
+            .client_profile(
+                ClientProfile::builder()
+                    .network_failure_max_retries(1)
+                    .network_failure_retry_duration(constant_backoff(Duration::from_millis(1)))
+                    .build(),
+            )
+            .endpoint(server.uri())
+            .client_name(get_sdk_client_name!())
+            .build()
+            .expect("build");
+
+        let req = SdkRequest::builder()
+            .service("cvm")
+            .action("RunInstances")
+            .version("2017-03-12")
+            .payload(TokenPayload {
+                client_token: "tok".into(),
+            })
+            .build();
+        let resp: SdkResponse<DemoResponse> = client.execute(req).await.expect("ok");
+        assert_eq!(resp.total_count, 11);
+        assert_eq!(server.received_requests().await.unwrap().len(), 2);
+    }
+
+    #[tokio::test]
+    async fn test_rate_limit_honors_retry_after() {
+        use std::time::Instant;
+
+        use crate::{ClientProfile, constant_backoff};
+
+        let server = MockServer::start().await;
+        Mock::given(method("POST"))
+            .respond_with(
+                ResponseTemplate::new(429)
+                    .insert_header("Retry-After", "0")
+                    .set_body_string("slow down"),
+            )
+            .up_to_n_times(1)
+            .mount(&server)
+            .await;
+        Mock::given(method("POST"))
+            .respond_with(ResponseTemplate::new(200).set_body_json(serde_json::json!({
+                "Response": {
+                    "RequestId": "after-429",
+                    "TotalCount": 12
+                }
+            })))
+            .mount(&server)
+            .await;
+
+        let client = SdkClient::builder()
+            .credential(
+                Credential::builder()
+                    .secret_id("AKIDtest")
+                    .secret_key("test")
+                    .build(),
+            )
+            .http_profile(HttpProfile::builder().schema(Schema::Http).build())
+            .client_profile(
+                ClientProfile::builder()
+                    .rate_limit_exceeded_max_retries(1)
+                    .rate_limit_exceeded_retry_duration(constant_backoff(Duration::from_secs(8)))
+                    .build(),
+            )
+            .endpoint(server.uri())
+            .client_name(get_sdk_client_name!())
+            .build()
+            .expect("build");
+
+        let started = Instant::now();
+        let resp: SdkResponse<DemoResponse> = client.execute(build_request()).await.expect("ok");
+        assert_eq!(resp.total_count, 12);
+        assert!(
+            started.elapsed() < Duration::from_secs(3),
+            "Retry-After: 0 should skip the 8s configured backoff, elapsed={:?}",
+            started.elapsed()
+        );
     }
 }

@@ -2,13 +2,15 @@
 //!
 //! 本 crate 为各腾讯云产品 SDK 提供统一的底层能力：
 //!
-//! - **TC3-HMAC-SHA256 签名与请求执行**：[`SdkClient`] 支持 `ClientToken` 请求的网络重试、
-//!   连接失败重放、限流（429 / `RequestLimitExceeded*`）退避重试、`backup_endpoint` 故障切换、
+//! - **TC3-HMAC-SHA256 签名与请求执行**：[`SdkClient`] 支持 `ClientToken` 请求的网络 / 5xx 重试、
+//!   连接失败重放、限流（429 / `RequestLimitExceeded*`）退避重试（优先 `Retry-After`）、`backup_endpoint` 故障切换、
 //!   可选地域熔断、`apigw_endpoint`、`unsigned_payload`、`HttpProfile::proxy` 以及默认 [`Region`] 回退。
 //! - **共享热更新凭证**：用 [`Credential`] 创建客户端后，通过 `credential_handle()` 取出
 //!   [`CredentialHandle`] 注入其他客户端；随后任意一方 `set_credential`，共享方的后续请求都会使用新凭证。
 //!   详见 [`CredentialHandle`]。
-//! - **统一响应与错误**：[`SdkResponse`] 保留 `request_id` 并实现 `Deref`/`DerefMut` 透传业务数据；[`SdkError`] 统一封装网络、HTTP 状态码、反序列化与云 API 业务错误。
+//! - **默认凭证链**：[`Credential::from_env`] 读取环境变量；[`load_default_credentials`] 依次尝试环境变量、
+//!   配置文件、CVM 实例角色和 TKE OIDC。CVM / OIDC 临时密钥会在到期前自动刷新。
+//! - **统一响应与错误**：[`SdkResponse`] 保留 `request_id` 并实现 `Deref`/`DerefMut` 透传业务数据；[`SdkError`] 统一封装网络、HTTP 状态码、反序列化与云 API 业务错误，并提供 [`SdkError::request_id`] / [`SdkError::is_retryable`]。
 //! - **公共枚举**：[`Region`]、[`Language`]、[`ReqMethod`]、[`Schema`]、[`SignMethod`]。
 //!
 //! ## Feature Flags
@@ -29,6 +31,8 @@ mod macros;
 mod method;
 mod models;
 mod profile;
+mod provider;
+mod refresh;
 mod region;
 mod schema;
 mod sign;
@@ -46,6 +50,10 @@ pub use language::Language;
 pub use method::ReqMethod;
 pub use models::EmptyData;
 pub use profile::{ClientProfile, HttpProfile};
+pub use provider::{
+    CredentialSource, LoadedCredential, load_default_credential_handle, load_default_credentials,
+};
+pub use refresh::{REFRESH_AHEAD_SECS, spawn_auto_refresh};
 pub use region::Region;
 pub use reqwest;
 pub use schema::Schema;

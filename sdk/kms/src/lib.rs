@@ -31,7 +31,7 @@
 //!     let resp = client
 //!         .generate_random(GenerateRandomRequest::builder().number_of_bytes(16).build())
 //!         .await?;
-//!     println!("RequestId: {}, plaintext(base64): {}", resp.request_id, resp.plaintext);
+//!     println!("RequestId: {}, plaintext_len={}", resp.request_id, resp.plaintext_bytes()?.len());
 //!     Ok(())
 //! }
 //! ```

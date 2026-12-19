@@ -3,6 +3,7 @@
 #![allow(clippy::derivable_impls)]
 
 use bon::Builder;
+use secrecy::SecretString;
 use serde::{Deserialize, Serialize};
 
 #[allow(unused_imports)]
@@ -621,8 +622,9 @@ pub struct DescribeTKEEdgeScriptRequest {
 pub struct DescribeTKEEdgeScriptResponse {
     /// 下载链接
     pub link: Option<String>,
-    /// 下载需要的token
-    pub token: Option<String>,
+    /// 下载需要的 token（敏感，受 [`SecretString`] 保护）
+    #[serde(serialize_with = "super::common::serialize_option_secret")]
+    pub token: Option<SecretString>,
     /// 下载命令
     pub command: Option<String>,
     /// edgectl脚本版本，默认拉取最新版本

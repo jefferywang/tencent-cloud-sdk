@@ -46,7 +46,7 @@ use crate::domain::get_domain;
 /// let resp = client
 ///     .generate_random(GenerateRandomRequest::builder().number_of_bytes(16).build())
 ///     .await?;
-/// println!("{}", resp.plaintext);
+/// println!("{:?}", resp.plaintext_bytes()?);
 /// # Ok(())
 /// # }
 /// ```

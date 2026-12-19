@@ -1,5 +1,5 @@
 use hmac::digest::InvalidLength;
-use reqwest::header::{InvalidHeaderValue, ToStrError};
+use reqwest::header::{HeaderMap, InvalidHeaderValue, ToStrError};
 use thiserror::Error;
 
 /// SDK error
@@ -27,18 +27,32 @@ pub enum SdkError {
     #[error("Failed to convert header value to string: {0}")]
     HeaderValueToStrError(#[from] ToStrError),
 
-    #[error("JSON error: {0}")]
-    JsonError(#[from] serde_json::Error),
+    /// JSON 编解码失败。HTTP 200 但业务字段缺失时，会尽量带上响应里的 `RequestId`。
+    #[error("JSON error: {source}")]
+    JsonError {
+        #[source]
+        source: serde_json::Error,
+        request_id: Option<String>,
+    },
 
     #[error("Digest invalid length: {0}")]
     DigestInvalidLength(#[from] InvalidLength),
 
-    #[error("HTTP error: {0}")]
-    HttpError(#[from] reqwest::Error),
+    /// 传输层错误（连接、超时、读响应体失败等）。
+    #[error("HTTP error: {source}")]
+    HttpError {
+        #[source]
+        source: reqwest::Error,
+        request_id: Option<String>,
+    },
 
     /// 非 2xx HTTP 状态码错误
     #[error("HTTP status error {status}: {body}")]
-    HttpStatus { status: u16, body: String },
+    HttpStatus {
+        status: u16,
+        body: String,
+        request_id: Option<String>,
+    },
 
     #[error("Invalid endpoint: {0}")]
     InvalidEndpoint(String),
@@ -51,6 +65,14 @@ pub enum SdkError {
     #[error("Missing credential for signed request")]
     MissingCredential,
 
+    /// 默认凭证链或环境变量中找不到可用凭证
+    #[error("Credential not found: {0}")]
+    CredentialNotFound(String),
+
+    /// 读取或刷新凭证失败
+    #[error("Failed to load credential: {0}")]
+    CredentialLoad(String),
+
     /// API错误（TencentCloudAPIError）
     #[error("[TencentCloudAPIError] Code={code}, Message={message}, RequestId={request_id}")]
     ApiError {
@@ -58,4 +80,149 @@ pub enum SdkError {
         message: String,
         request_id: String,
     },
+}
+
+impl SdkError {
+    /// 返回错误关联的腾讯云 `RequestId`（若已知）。
+    ///
+    /// 业务错误 [`ApiError`](Self::ApiError) 始终携带；`JsonError` / `HttpStatus` /
+    /// `HttpError` 在响应头 `X-TC-RequestId` 或 JSON `Response.RequestId` 可解析时返回。
+    pub fn request_id(&self) -> Option<&str> {
+        match self {
+            Self::ApiError { request_id, .. } => Some(request_id.as_str()),
+            Self::JsonError { request_id, .. }
+            | Self::HttpError { request_id, .. }
+            | Self::HttpStatus { request_id, .. } => request_id.as_deref(),
+            _ => None,
+        }
+    }
+
+    /// 判断该错误是否属于 SDK 默认可重试类别。
+    ///
+    /// 包括传输层失败、HTTP 429 / 5xx，以及业务码 `RequestLimitExceeded*` / `InternalError*`。
+    /// 调用方仍需自行确认接口幂等；客户端仅对带 `ClientToken` 的请求自动重试网络失败与 5xx。
+    pub fn is_retryable(&self) -> bool {
+        match self {
+            Self::HttpError { source, .. } => is_retryable_http_error(source),
+            Self::HttpStatus { status, .. } => *status == 429 || (500..600).contains(status),
+            Self::ApiError { code, .. } => {
+                is_rate_limit_code(code)
+                    || code == "InternalError"
+                    || code.starts_with("InternalError.")
+            }
+            _ => false,
+        }
+    }
+
+    pub(crate) fn json(source: serde_json::Error, request_id: Option<String>) -> Self {
+        Self::JsonError { source, request_id }
+    }
+
+    pub(crate) fn http(source: reqwest::Error, request_id: Option<String>) -> Self {
+        Self::HttpError { source, request_id }
+    }
+
+    pub(crate) fn http_status(status: u16, body: String, request_id: Option<String>) -> Self {
+        Self::HttpStatus {
+            status,
+            body,
+            request_id,
+        }
+    }
+}
+
+impl From<serde_json::Error> for SdkError {
+    fn from(source: serde_json::Error) -> Self {
+        Self::json(source, None)
+    }
+}
+
+impl From<reqwest::Error> for SdkError {
+    fn from(source: reqwest::Error) -> Self {
+        Self::http(source, None)
+    }
+}
+
+pub(crate) fn is_rate_limit_code(code: &str) -> bool {
+    code == "RequestLimitExceeded" || code.starts_with("RequestLimitExceeded.")
+}
+
+pub(crate) fn request_id_from_response(headers: &HeaderMap, body: &[u8]) -> Option<String> {
+    request_id_from_headers(headers).or_else(|| request_id_from_json(body))
+}
+
+pub(crate) fn request_id_from_headers(headers: &HeaderMap) -> Option<String> {
+    headers
+        .get("X-TC-RequestId")
+        .and_then(|value| value.to_str().ok())
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+        .map(ToOwned::to_owned)
+}
+
+pub(crate) fn request_id_from_json(body: &[u8]) -> Option<String> {
+    let value: serde_json::Value = serde_json::from_slice(body).ok()?;
+    value
+        .get("Response")
+        .and_then(|response| response.get("RequestId"))
+        .and_then(serde_json::Value::as_str)
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+        .map(ToOwned::to_owned)
+}
+
+fn is_retryable_http_error(err: &reqwest::Error) -> bool {
+    err.is_timeout() || err.is_connect() || err.is_request() || err.is_body()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn request_id_from_json_body() {
+        let body = br#"{"Response":{"RequestId":"rid-1","TotalCount":1}}"#;
+        assert_eq!(request_id_from_json(body).as_deref(), Some("rid-1"));
+        assert_eq!(request_id_from_json(b"not-json"), None);
+    }
+
+    #[test]
+    fn api_error_exposes_request_id_and_retry_flag() {
+        let err = SdkError::ApiError {
+            code: "RequestLimitExceeded".into(),
+            message: "slow down".into(),
+            request_id: "rid-limit".into(),
+        };
+        assert_eq!(err.request_id(), Some("rid-limit"));
+        assert!(err.is_retryable());
+
+        let auth = SdkError::ApiError {
+            code: "AuthFailure.SignatureFailure".into(),
+            message: "bad sign".into(),
+            request_id: "rid-auth".into(),
+        };
+        assert_eq!(auth.request_id(), Some("rid-auth"));
+        assert!(!auth.is_retryable());
+    }
+
+    #[test]
+    fn http_status_retryable_for_429_and_5xx() {
+        let too_many = SdkError::http_status(429, "limit".into(), Some("rid-429".into()));
+        assert_eq!(too_many.request_id(), Some("rid-429"));
+        assert!(too_many.is_retryable());
+
+        let server = SdkError::http_status(503, "down".into(), None);
+        assert!(server.is_retryable());
+
+        let bad_request = SdkError::http_status(400, "bad".into(), Some("rid-400".into()));
+        assert!(!bad_request.is_retryable());
+    }
+
+    #[test]
+    fn json_error_keeps_request_id() {
+        let source = serde_json::from_str::<u32>("\"x\"").unwrap_err();
+        let err = SdkError::json(source, Some("rid-json".into()));
+        assert_eq!(err.request_id(), Some("rid-json"));
+        assert!(!err.is_retryable());
+    }
 }

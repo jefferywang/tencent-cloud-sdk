@@ -68,6 +68,22 @@ pub fn default_exponential_backoff() -> BackoffFn {
     BackoffFn::new(exponential_backoff)
 }
 
+/// 解析 `Retry-After`（十进制秒），并限制不超过 [`MAX_EXPONENTIAL_BACKOFF`]。
+pub(crate) fn parse_retry_after(headers: &reqwest::header::HeaderMap) -> Option<Duration> {
+    let raw = headers
+        .get(reqwest::header::RETRY_AFTER)?
+        .to_str()
+        .ok()?
+        .trim();
+    let secs = raw.parse::<u64>().ok()?;
+    Some(Duration::from_secs(secs).min(MAX_EXPONENTIAL_BACKOFF))
+}
+
+/// 服务端给出 `Retry-After` 时优先采用，否则使用配置的退避间隔。
+pub(crate) fn retry_delay(configured: Duration, retry_after: Option<Duration>) -> Duration {
+    retry_after.unwrap_or(configured)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -96,5 +112,33 @@ mod tests {
             let d_huge = exponential_backoff(100);
             assert!(d_huge >= MAX_EXPONENTIAL_BACKOFF / 2 && d_huge <= MAX_EXPONENTIAL_BACKOFF);
         }
+    }
+
+    #[test]
+    fn parse_retry_after_seconds_and_cap() {
+        let mut headers = reqwest::header::HeaderMap::new();
+        headers.insert(reqwest::header::RETRY_AFTER, "2".parse().unwrap());
+        assert_eq!(parse_retry_after(&headers), Some(Duration::from_secs(2)));
+
+        headers.insert(reqwest::header::RETRY_AFTER, "120".parse().unwrap());
+        assert_eq!(parse_retry_after(&headers), Some(MAX_EXPONENTIAL_BACKOFF));
+
+        headers.insert(
+            reqwest::header::RETRY_AFTER,
+            "Wed, 21 Oct 2015 07:28:00 GMT".parse().unwrap(),
+        );
+        assert_eq!(parse_retry_after(&headers), None);
+    }
+
+    #[test]
+    fn retry_delay_prefers_retry_after() {
+        assert_eq!(
+            retry_delay(Duration::from_secs(8), Some(Duration::ZERO)),
+            Duration::ZERO
+        );
+        assert_eq!(
+            retry_delay(Duration::from_secs(8), None),
+            Duration::from_secs(8)
+        );
     }
 }

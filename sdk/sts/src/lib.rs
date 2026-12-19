@@ -50,6 +50,7 @@
 //!   匿名客户端没有凭证槽。详见 [`Client`] 的凭证热更新说明。
 //! - **免签名匿名客户端**：调用 [`Client::assume_role_with_saml`] / [`Client::assume_role_with_web_identity`] 时，可使用 [`Client::new_anonymous`]，无需传入长期 `Credential`。
 //! - **临时凭证转换**：接口返回的 [`Credentials`] 实现了 `Into<tencent_cloud_common::Credential>`，可直接用于构造 COS、KMS 等其他产品客户端，也可交给已有客户端的 `set_credential` 做热更新。
+//! - **自动刷新**：[`Client::assume_role_refreshing`] / [`Client::get_federation_token_refreshing`] 会在临时凭证到期前自动重新申请，并把新密钥写入共享 [`RefreshingCredential::handle`]。
 //! - **响应元数据**：所有接口返回 `SdkResponse<T>`，除通过 `Deref` 直接访问业务字段外，还可通过 `resp.request_id` 获取腾讯云 `RequestId`。
 //! - **TLS 切换**：默认启用 `rustls`；如需切换原生 TLS，请使用 `default-features = false, features = ["native-tls"]`。
 //! - **可选 tracing**：启用 feature `tracing` 后，在 Cloud API 请求发送链路输出脱敏后的 span 与事件。
@@ -98,9 +99,11 @@ mod api;
 mod client;
 mod domain;
 mod models;
+mod refresh;
 
 pub use client::*;
 pub use models::*;
+pub use refresh::RefreshingCredential;
 use serde::Serialize;
 use tencent_cloud_common::SdkRequest;
 

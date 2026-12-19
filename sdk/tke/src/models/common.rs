@@ -2,7 +2,18 @@
 
 #![allow(clippy::derivable_impls)]
 
-use serde::{Deserialize, Serialize};
+use secrecy::{ExposeSecret, SecretString};
+use serde::{Deserialize, Serialize, Serializer};
+
+pub(crate) fn serialize_option_secret<S: Serializer>(
+    secret: &Option<SecretString>,
+    serializer: S,
+) -> Result<S::Ok, S::Error> {
+    match secret {
+        Some(value) => serializer.serialize_some(value.expose_secret()),
+        None => serializer.serialize_none(),
+    }
+}
 
 /// cuDNN的版本信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
@@ -24,8 +35,18 @@ pub struct CUDNN {
 pub struct ClusterCredential {
     /// CA 根证书
     pub ca_cert: Option<String>,
-    /// 认证用的Token
-    pub token: Option<String>,
+    /// 认证用的 Token（敏感，受 [`SecretString`] 保护）
+    #[serde(serialize_with = "serialize_option_secret")]
+    pub token: Option<SecretString>,
+}
+
+impl ClusterCredential {
+    /// 暴露集群 Token 明文。
+    ///
+    /// **注意**：调用后不要将返回值长期保存或克隆到非 zeroize 容器中。
+    pub fn token(&self) -> Option<&str> {
+        self.token.as_ref().map(ExposeSecret::expose_secret)
+    }
 }
 
 /// 自定义驱动信息

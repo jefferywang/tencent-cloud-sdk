@@ -3,6 +3,7 @@
 #![allow(clippy::derivable_impls)]
 
 use bon::Builder;
+use secrecy::SecretString;
 use serde::{Deserialize, Serialize};
 
 #[allow(unused_imports)]
@@ -198,8 +199,9 @@ pub struct DescribeExternalNodeScriptRequest {
 pub struct DescribeExternalNodeScriptResponse {
     /// 添加脚本cos下载链接
     pub link: Option<String>,
-    /// cos临时密钥
-    pub token: Option<String>,
+    /// cos临时密钥（敏感，受 [`SecretString`] 保护）
+    #[serde(serialize_with = "super::common::serialize_option_secret")]
+    pub token: Option<SecretString>,
     /// 添加脚本下载命令
     pub command: Option<String>,
 }

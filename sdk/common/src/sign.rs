@@ -1,6 +1,7 @@
 use jiff::Timestamp;
 use reqwest::header::{AUTHORIZATION, CONTENT_TYPE, HOST, HeaderMap};
 use serde::Serialize;
+use zeroize::Zeroizing;
 
 use crate::{
     SdkClient, SdkError, SdkRequest, SdkResult,
@@ -137,10 +138,11 @@ impl SdkClient {
         time: Timestamp,
         string_to_sign: &str,
     ) -> SdkResult<String> {
-        let secret_date = hmac_sha256(
-            format!("TC3{}", credential.secret_key()).as_bytes(),
-            format_sign_date(time).as_bytes(),
-        )?;
+        let secret_key = credential.secret_key().as_bytes();
+        let mut tc3_key = Zeroizing::new(Vec::with_capacity(3 + secret_key.len()));
+        tc3_key.extend_from_slice(b"TC3");
+        tc3_key.extend_from_slice(secret_key);
+        let secret_date = hmac_sha256(&tc3_key, format_sign_date(time).as_bytes())?;
         let secret_service = hmac_sha256(&secret_date, service.as_bytes())?;
         let secret_signing = hmac_sha256(&secret_service, b"tc3_request")?;
 
@@ -236,7 +238,7 @@ impl SdkClient {
         }
         headers.insert("X-TC-Timestamp", timestamp.try_into()?);
         headers.insert("X-TC-Version", request.version().try_into()?);
-        if let Some(token) = credential.and_then(|c| c.token().map(str::to_owned)) {
+        if let Some(token) = credential.and_then(|c| c.token()) {
             headers.insert("X-TC-Token", token.try_into()?);
         }
         headers.insert(

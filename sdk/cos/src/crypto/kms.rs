@@ -2,6 +2,7 @@
 
 use std::sync::Arc;
 
+use secrecy::ExposeSecret;
 use tencent_cloud_common::{Credential, Region};
 use tencent_cloud_kms::{Client as KmsClient, DecryptRequest, EncryptRequest};
 
@@ -77,7 +78,12 @@ impl KmsMasterCipher {
             .encrypt(request)
             .await
             .map_err(|e| CosError::Internal(format!("kms Encrypt: {e}")))?;
-        Ok(resp.into_inner().ciphertext_blob.into_bytes())
+        Ok(resp
+            .into_inner()
+            .ciphertext_blob
+            .expose_secret()
+            .as_bytes()
+            .to_vec())
     }
 
     pub(crate) async fn decrypt(&self, ciphertext: &[u8]) -> CosResult<Vec<u8>> {

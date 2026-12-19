@@ -33,7 +33,10 @@ pub struct ClientProfile {
     #[builder(default = true)]
     disable_region_breaker: bool,
 
-    /// 网络失败最大重试次数(Network Failure Max Retries)
+    /// 网络失败与 5xx 的最大重试次数(Network Failure Max Retries)
+    ///
+    /// 仅作用于 payload 含非空 `ClientToken` 的请求，避免对非幂等 POST 重复提交。
+    /// HTTP 429 与业务码 `RequestLimitExceeded*` 走 [`rate_limit_exceeded_max_retries`](Self::rate_limit_exceeded_max_retries)。
     #[builder(default = 0)]
     network_failure_max_retries: u32,
 
@@ -46,6 +49,8 @@ pub struct ClientProfile {
     rate_limit_exceeded_max_retries: u32,
 
     /// 限流超过重试间隔(Rate Limit Exceeded Retry Duration)
+    ///
+    /// 若响应带 `Retry-After`（秒），优先使用该等待时间，并限制不超过 60 秒。
     #[builder(default = default_exponential_backoff(), into)]
     rate_limit_exceeded_retry_duration: BackoffFn,
 
