@@ -41,7 +41,7 @@ const NEED_SIGN_HEADERS: &[&str] = &[
 ];
 
 /// 判断 header 是否需要参与签名
-fn is_sign_header(key: &str) -> bool {
+pub(crate) fn is_sign_header(key: &str) -> bool {
     let lower = key.to_lowercase();
     lower.starts_with("x-cos-")
         || lower.starts_with("x-ci-")
@@ -153,7 +153,7 @@ fn gen_authorization(
 /// # Arguments
 /// * `credential` - 认证凭证
 /// * `method` - HTTP 方法（GET, PUT, POST 等）
-/// * `uri_path` - 请求路径（如 "/object-key"）
+/// * `uri_path` - 签名用请求路径，使用解码后的原始对象键（如 `"/object-key"`、`"/测试.jpg"`）
 /// * `headers` - 请求头部
 /// * `params` - URL 查询参数
 /// * `auth_time` - 签名时间范围
@@ -231,14 +231,21 @@ pub struct PostObjectAuth {
 /// 2. 计算签名
 /// 3. 返回 [`PostObjectAuth`]，调用方只需将 `fields` 注入 multipart form
 ///
+/// Policy 会约束 `key`；`bucket` 在能解析出桶名时一并约束。
+/// `key` 含 `${filename}` 时使用 `starts-with` 前缀匹配，否则精确匹配。
+///
 /// # Arguments
 /// * `credential` - 腾讯云凭证
 /// * `auth_time` - 签名时间范围
 /// * `form_fields` - 业务表单字段（由 `RequestParts::from_options` 产生）
+/// * `bucket` - 存储桶名；自定义域名无法从 Host 解析时可传 `None`
+/// * `key` - 对象键（可含 `${filename}`）
 pub fn build_post_object_auth(
     credential: &Credential,
     auth_time: &AuthTime,
     form_fields: &BTreeMap<String, String>,
+    bucket: Option<&str>,
+    key: &str,
 ) -> CosResult<PostObjectAuth> {
     // 生成 KeyTime
     let key_time = auth_time.key_time_str();
@@ -259,6 +266,10 @@ pub fn build_post_object_auth(
     if let Some(token) = credential.token().filter(|t| !t.is_empty()) {
         conditions.push(serde_json::json!({ "x-cos-security-token": token }));
     }
+    if let Some(bucket) = bucket.filter(|b| !b.is_empty()) {
+        conditions.push(serde_json::json!({ "bucket": bucket }));
+    }
+    conditions.push(post_object_key_condition(key));
     for (name, value) in form_fields {
         let mut entry = serde_json::Map::with_capacity(1);
         entry.insert(name.clone(), serde_json::Value::String(value.clone()));
@@ -288,6 +299,15 @@ pub fn build_post_object_auth(
     }
 
     Ok(PostObjectAuth { fields })
+}
+
+/// POST policy 的 key 条件：普通键精确匹配；`${filename}` 用 starts-with 前缀。
+fn post_object_key_condition(key: &str) -> serde_json::Value {
+    if let Some(idx) = key.find("${filename}") {
+        serde_json::json!(["starts-with", "$key", &key[..idx]])
+    } else {
+        serde_json::json!({ "key": key })
+    }
 }
 
 /// 预签名 URL 选项
@@ -338,6 +358,8 @@ pub fn get_presigned_url(
         .unwrap_or_else(|| AuthTime::new(expire));
 
     let trimmed = object_key.trim_start_matches('/');
+    // 签名使用原始路径；最终 URL 再按 COS 规则编码。
+    let sign_path = format!("/{trimmed}");
     let uri_path = if opt.encode_delimiter {
         format!("/{}", url_encode(trimmed))
     } else {
@@ -350,7 +372,7 @@ pub fn get_presigned_url(
     let sign_key = cal_sign_key(credential.secret_key(), &auth_time.key_time_str());
     let (format_headers, header_list) = gen_format_headers(&sign_headers);
     let (format_parameters, param_list) = gen_format_parameters(&sign_params);
-    let format_string = gen_format_string(method, &uri_path, &format_parameters, &format_headers);
+    let format_string = gen_format_string(method, &sign_path, &format_parameters, &format_headers);
     let string_to_sign = cal_string_to_sign(&auth_time.sign_time_str(), &format_string);
     let signature = cal_signature(&sign_key, &string_to_sign);
 
@@ -421,6 +443,29 @@ mod tests {
                 "https://example-1250000000.cos.ap-guangzhou.myqcloud.com/dir/file.txt?"
             )
         );
+    }
+
+    #[test]
+    fn test_get_presigned_url_encodes_path_but_keeps_query_signature() {
+        let cred = Credential::builder()
+            .secret_id("AKID_TEST")
+            .secret_key("SECRET_TEST")
+            .build();
+        let url = get_presigned_url(
+            &cred,
+            "GET",
+            "https://example-1250000000.cos.ap-guangzhou.myqcloud.com",
+            "iss13/腾讯 云.txt",
+            Duration::from_secs(3600),
+            None,
+        );
+        assert!(
+            url.starts_with(
+                "https://example-1250000000.cos.ap-guangzhou.myqcloud.com/iss13/%E8%85%BE%E8%AE%AF%20%E4%BA%91.txt?"
+            ),
+            "{url}"
+        );
+        assert!(url.contains("q-signature="), "{url}");
     }
 
     #[test]
@@ -510,7 +555,14 @@ mod tests {
             "val\"one\\}\n".to_string(),
         )]);
 
-        let auth = build_post_object_auth(&credential, &auth_time, &form_fields).unwrap();
+        let auth = build_post_object_auth(
+            &credential,
+            &auth_time,
+            &form_fields,
+            Some("examplebucket-1250000000"),
+            "dir/file.txt",
+        )
+        .unwrap();
         let policy_b64 = auth
             .fields
             .iter()
@@ -530,5 +582,63 @@ mod tests {
         assert!(conditions.contains(&serde_json::json!({
             "x-cos-meta-\"bad\\key": "val\"one\\}\n"
         })));
+        assert!(conditions.contains(&serde_json::json!({
+            "bucket": "examplebucket-1250000000"
+        })));
+        assert!(conditions.contains(&serde_json::json!({ "key": "dir/file.txt" })));
+    }
+
+    fn decode_post_policy(auth: &PostObjectAuth) -> serde_json::Value {
+        use base64::Engine;
+        let policy_b64 = auth
+            .fields
+            .iter()
+            .find(|(k, _)| k == "policy")
+            .map(|(_, v)| v.as_str())
+            .unwrap();
+        let policy_bytes = base64::engine::general_purpose::STANDARD
+            .decode(policy_b64)
+            .unwrap();
+        serde_json::from_slice(&policy_bytes).unwrap()
+    }
+
+    #[test]
+    fn test_build_post_object_auth_filename_placeholder_uses_starts_with() {
+        let credential = Credential::new("AKIDEXAMPLE", "SECRETKEYEXAMPLE");
+        let auth_time = AuthTime::builder()
+            .sign_start_time(1557989151)
+            .sign_end_time(1557996351)
+            .key_start_time(1557989151)
+            .key_end_time(1557996351)
+            .build();
+        let auth = build_post_object_auth(
+            &credential,
+            &auth_time,
+            &BTreeMap::new(),
+            Some("examplebucket-1250000000"),
+            "uploads/${filename}",
+        )
+        .unwrap();
+        let policy = decode_post_policy(&auth);
+        let conditions = policy["conditions"].as_array().unwrap();
+        assert!(conditions.contains(&serde_json::json!(["starts-with", "$key", "uploads/"])));
+        assert!(!conditions.iter().any(|c| c.get("key").is_some()));
+    }
+
+    #[test]
+    fn test_build_post_object_auth_omits_bucket_when_unknown() {
+        let credential = Credential::new("AKIDEXAMPLE", "SECRETKEYEXAMPLE");
+        let auth_time = AuthTime::builder()
+            .sign_start_time(1557989151)
+            .sign_end_time(1557996351)
+            .key_start_time(1557989151)
+            .key_end_time(1557996351)
+            .build();
+        let auth = build_post_object_auth(&credential, &auth_time, &BTreeMap::new(), None, "a.txt")
+            .unwrap();
+        let policy = decode_post_policy(&auth);
+        let conditions = policy["conditions"].as_array().unwrap();
+        assert!(conditions.contains(&serde_json::json!({ "key": "a.txt" })));
+        assert!(!conditions.iter().any(|c| c.get("bucket").is_some()));
     }
 }

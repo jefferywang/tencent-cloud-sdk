@@ -189,6 +189,9 @@ pub struct PutFromUrlOptions {
     /// 分块大小（字节）。`None` 时默认 8 MiB
     pub part_size: Option<u64>,
 
+    /// 下载大小上限（字节）。`None` 时为 `10000 * part_size`，避免超大或无限响应一直占用缓冲
+    pub max_size: Option<u64>,
+
     /// Initiate Multipart Upload 选项
     pub initiate: Option<InitiateMultipartUploadOptions>,
 }
@@ -197,6 +200,13 @@ impl Validate for PutFromUrlOptions {
     fn validate(&self) -> CosResult<()> {
         if let Some(part_size) = self.part_size {
             ensure_in_range(&part_size, MIN_PART_SIZE..=MAX_PART_SIZE, "part_size")?;
+        }
+        if let Some(max_size) = self.max_size
+            && max_size == 0
+        {
+            return Err(crate::CosError::InvalidParameter(
+                "max_size must be greater than 0".into(),
+            ));
         }
         Ok(())
     }

@@ -94,6 +94,45 @@ pub enum CosError {
     Internal(String),
 }
 
+/// 读取 XML 根元素的本地名；无法识别时返回 `None`。
+pub(crate) fn xml_root_local_name(body: &[u8]) -> Option<String> {
+    let mut reader = quick_xml::Reader::from_reader(body);
+    let mut buf = Vec::new();
+    loop {
+        match reader.read_event_into(&mut buf) {
+            Ok(quick_xml::events::Event::Start(e)) | Ok(quick_xml::events::Event::Empty(e)) => {
+                return Some(e.local_name().as_ref().to_owned());
+            }
+            Ok(quick_xml::events::Event::Eof) => return None,
+            Ok(_) => {}
+            Err(_) => return None,
+        }
+        buf.clear();
+    }
+}
+
+/// 判断 XML 根元素本地名是否为 `name`。
+pub(crate) fn xml_root_is(body: &[u8], name: &str) -> bool {
+    xml_root_local_name(body).as_deref() == Some(name)
+}
+
+/// 判断响应体是否为 COS `<Error>` XML。
+///
+/// Copy Object、Complete Multipart Upload、Upload Part - Copy 等接口在耗时较长时，
+/// 可能先返回 HTTP 200，再在 body 中写入 `<Error>`。此时不能按成功结果反序列化。
+pub(crate) fn is_cos_error_xml(body: &[u8]) -> bool {
+    xml_root_is(body, "Error")
+}
+
+/// 若 body 为 COS `<Error>` XML，转换为 [`CosError::Server`]。
+pub(crate) fn reject_cos_error_xml(body: &[u8], status_code: u16) -> CosResult<()> {
+    if is_cos_error_xml(body) {
+        Err(ErrorResponse::from_bytes(body, status_code))
+    } else {
+        Ok(())
+    }
+}
+
 /// COS 服务端返回的 XML 错误响应
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename = "Error")]
@@ -382,5 +421,50 @@ mod tests {
         let err = CosError::InvalidConfig("Unknown".to_string());
         assert!(is_cos_error(&err).is_none());
         assert!(!is_not_found_error(&err));
+    }
+
+    #[test]
+    fn test_is_cos_error_xml_detects_error_root() {
+        assert!(is_cos_error_xml(
+            br#"<?xml version="1.0" encoding="UTF-8"?>
+<Error>
+  <Code>InternalError</Code>
+  <Message>We encountered an internal error.</Message>
+</Error>"#
+        ));
+        assert!(is_cos_error_xml(br#"<Error/>"#));
+        assert!(!is_cos_error_xml(
+            br#"<CopyObjectResult><ETag>"abc"</ETag></CopyObjectResult>"#
+        ));
+        assert!(!is_cos_error_xml(
+            br#"<PostResponse><Key>exampleobject</Key></PostResponse>"#
+        ));
+        assert!(xml_root_is(
+            br#"<?xml version="1.0"?><PostResponse><Key>k</Key></PostResponse>"#,
+            "PostResponse"
+        ));
+        assert!(!is_cos_error_xml(b""));
+        assert!(!is_cos_error_xml(b"not xml"));
+    }
+
+    #[test]
+    fn test_reject_cos_error_xml_on_http_200() {
+        let body = br#"<Error><Code>InternalError</Code><Message>failed</Message><RequestId>req-200</RequestId></Error>"#;
+        let err = reject_cos_error_xml(body, 200).unwrap_err();
+        match err {
+            CosError::Server(resp) => {
+                assert_eq!(resp.status_code, 200);
+                assert_eq!(resp.code, "InternalError");
+                assert_eq!(resp.request_id, "req-200");
+            }
+            other => panic!("expected CosError::Server, got {other:?}"),
+        }
+        assert!(
+            reject_cos_error_xml(
+                br#"<CopyObjectResult><ETag>"abc"</ETag></CopyObjectResult>"#,
+                200
+            )
+            .is_ok()
+        );
     }
 }

@@ -12,6 +12,7 @@
 mod api;
 mod types;
 
+pub(crate) use types::combine_completed_part_crcs;
 pub use types::*;
 
 #[cfg(test)]
@@ -37,6 +38,34 @@ mod tests {
         );
         assert_eq!(parts.headers.get("x-cos-forbid-overwrite").unwrap(), "true");
         assert_eq!(parts.headers.get("x-cos-acl").unwrap(), "public-read");
+        Ok(())
+    }
+
+    #[test]
+    fn test_initiate_defaults_required_content_type() -> CosResult<()> {
+        let opt = InitiateMultipartUploadOptions::default().with_required_content_type();
+        let parts = RequestParts::from_options(Some(&opt))?;
+        assert_eq!(
+            parts.headers.get("content-type").unwrap(),
+            "application/octet-stream"
+        );
+
+        let opt = InitiateMultipartUploadOptions::builder()
+            .content_type("")
+            .build()
+            .with_required_content_type();
+        let parts = RequestParts::from_options(Some(&opt))?;
+        assert_eq!(
+            parts.headers.get("content-type").unwrap(),
+            "application/octet-stream"
+        );
+
+        let opt = InitiateMultipartUploadOptions::builder()
+            .content_type("video/mp4")
+            .build()
+            .with_required_content_type();
+        let parts = RequestParts::from_options(Some(&opt))?;
+        assert_eq!(parts.headers.get("content-type").unwrap(), "video/mp4");
         Ok(())
     }
 
@@ -166,6 +195,38 @@ mod tests {
     }
 
     #[test]
+    fn test_list_multipart_uploads_decodes_url_encoding() -> CosResult<()> {
+        let xml = r#"<ListMultipartUploadsResult>
+            <Bucket>examplebucket-1250000000</Bucket>
+            <EncodingType>url</EncodingType>
+            <KeyMarker>k%201</KeyMarker>
+            <UploadIdMarker>uid</UploadIdMarker>
+            <NextKeyMarker>%E8%85%BE%E8%AE%AF%E4%BA%91.jpg</NextKeyMarker>
+            <MaxUploads>1000</MaxUploads>
+            <Prefix>dir%2F</Prefix>
+            <Delimiter>%2F</Delimiter>
+            <IsTruncated>true</IsTruncated>
+            <Upload>
+                <Key>dir%2Ffile.txt</Key>
+                <UploadId>upload-id-1</UploadId>
+                <StorageClass>STANDARD</StorageClass>
+                <Initiated>2023-10-13T04:25:26.000Z</Initiated>
+            </Upload>
+            <CommonPrefixes><Prefix>dir%2Fsub%2F</Prefix></CommonPrefixes>
+        </ListMultipartUploadsResult>"#;
+        let mut result: ListMultipartUploadsResult = quick_xml::de::from_str(xml)?;
+        result.decode_url_encoding()?;
+        assert_eq!(result.key_marker, "k 1");
+        assert_eq!(result.upload_id_marker, "uid");
+        assert_eq!(result.next_key_marker.as_deref(), Some("腾讯云.jpg"));
+        assert_eq!(result.prefix, "dir/");
+        assert_eq!(result.delimiter.as_deref(), Some("/"));
+        assert_eq!(result.uploads[0].key, "dir/file.txt");
+        assert_eq!(result.common_prefixes[0].prefix, "dir/sub/");
+        Ok(())
+    }
+
+    #[test]
     fn test_list_parts_result_xml() -> CosResult<()> {
         let xml = r#"<ListPartsResult>
             <Bucket>examplebucket-1250000000</Bucket>
@@ -203,6 +264,24 @@ mod tests {
         assert_eq!(result.parts[0].size, 1048576);
         assert_eq!(result.parts[0].etag, "\"39270a968a357d24207e9911162507eb\"");
         assert!(!result.is_truncated);
+        Ok(())
+    }
+
+    #[test]
+    fn test_list_parts_decodes_url_encoding() -> CosResult<()> {
+        let xml = r#"<ListPartsResult>
+            <Bucket>examplebucket-1250000000</Bucket>
+            <EncodingType>url</EncodingType>
+            <Key>%E8%85%BE%E8%AE%AF%E4%BA%91.jpg</Key>
+            <UploadId>upload-id-1</UploadId>
+            <PartNumberMarker>0</PartNumberMarker>
+            <MaxParts>1000</MaxParts>
+            <IsTruncated>false</IsTruncated>
+        </ListPartsResult>"#;
+        let mut result: ListPartsResult = quick_xml::de::from_str(xml)?;
+        result.decode_url_encoding()?;
+        assert_eq!(result.key, "腾讯云.jpg");
+        assert_eq!(result.upload_id, "upload-id-1");
         Ok(())
     }
 

@@ -78,17 +78,19 @@ impl<'a> BucketService<'a> {
     ///
     /// # encoding-type
     ///
-    /// SDK 不对返回结果做解码。指定 `encoding_type = "url"` 时，
-    /// `Contents.Key`、`Prefix`、`Marker`、`NextMarker`、`Delimiter`、`CommonPrefixes.Prefix`
-    /// 为 URL 编码后的值，需自行调用 [`decode_uri_component`](crate::decode_uri_component) 解码；
-    /// 翻页时 `next_marker` 原样传回作为下一页的 `marker`。
+    /// 指定 `encoding_type = "url"` 时，服务端会对对象键等字段做 URL 编码。
+    /// SDK 在响应 `EncodingType` 为 `url` 时自动解码
+    /// `Contents.Key`、`Prefix`、`Marker`、`NextMarker`、`Delimiter`、`CommonPrefixes.Prefix`。
+    /// 翻页时将解码后的 `next_marker` 作为下一页的 `marker` 传入。
     pub async fn get_object_list(
         &self,
         opt: Option<BucketGetObjectsOptions>,
     ) -> CosResult<CosResponse<ListBucketResult>> {
         let url = self.client.bucket_url()?.clone();
         let request = self.client.build_request(url, Method::GET, opt.as_ref())?;
-        self.client.execute(request).await
+        let mut resp: CosResponse<ListBucketResult> = self.client.execute(request).await?;
+        resp.data.decode_url_encoding()?;
+        Ok(resp)
     }
 
     /// 检查存储桶是否存在及是否有权限访问
@@ -162,11 +164,11 @@ impl<'a> BucketService<'a> {
     ///
     /// # encoding-type
     ///
-    /// SDK 不对返回结果做解码。指定 `encoding_type = "url"` 时，
+    /// 指定 `encoding_type = "url"` 时，服务端会对对象键等字段做 URL 编码。
+    /// SDK 在响应 `EncodingType` 为 `url` 时自动解码
     /// `Version.Key`、`DeleteMarker.Key`、`Prefix`、`KeyMarker`、`NextKeyMarker`、`Delimiter`、
-    /// `CommonPrefixes.Prefix` 为 URL 编码后的值，需自行调用
-    /// [`decode_uri_component`](crate::decode_uri_component) 解码；
-    /// 翻页时 `next_key_marker`、`next_version_id_marker` 原样传回。
+    /// `CommonPrefixes.Prefix`。翻页时将解码后的 `next_key_marker` 与
+    /// `next_version_id_marker` 传回。
     pub async fn get_object_versions(
         &self,
         opt: Option<BucketGetObjectVersionsOptions>,
@@ -174,7 +176,10 @@ impl<'a> BucketService<'a> {
         let mut url = self.client.bucket_url()?.clone();
         url.query_pairs_mut().append_key_only("versions");
         let request = self.client.build_request(url, Method::GET, opt.as_ref())?;
-        self.client.execute(request).await
+        let mut resp: CosResponse<BucketGetObjectVersionsResult> =
+            self.client.execute(request).await?;
+        resp.data.decode_url_encoding()?;
+        Ok(resp)
     }
 
     /// 为 Rapid Bucket 创建访问会话，返回临时凭证

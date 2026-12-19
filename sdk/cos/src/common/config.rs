@@ -26,7 +26,9 @@ pub struct CosConfig {
     ///
     /// - [`ObjectService::put`](crate::object::ObjectService::put) /
     ///   [`put_file`](crate::object::ObjectService::put_file) /
-    ///   [`post`](crate::object::ObjectService::post)
+    ///   [`post`](crate::object::ObjectService::post) /
+    ///   [`post_file`](crate::object::ObjectService::post_file) /
+    ///   [`append`](crate::object::ObjectService::append)
     /// - [`ObjectService::upload_part`](crate::object::ObjectService::upload_part)
     /// - [`ObjectService::complete_multipart_upload`](crate::object::ObjectService::complete_multipart_upload)
     ///   （各 [`CompletedPart`](crate::object::CompletedPart) 需带齐 CRC / size）
@@ -45,9 +47,21 @@ pub struct CosConfig {
     #[builder(default = Duration::from_secs(1))]
     pub retry_interval: Duration,
 
-    /// 请求超时（默认 `100` 秒）
+    /// 建立连接（含 TLS）的超时（默认 `10` 秒）
+    #[builder(default = Duration::from_secs(10))]
+    pub connect_timeout: Duration,
+
+    /// 读超时（默认 `100` 秒）
+    ///
+    /// 作用于每一次读取响应体；成功读到数据后重新计时。下载过程中只要持续收到数据，
+    /// 大文件 `get` / `download` 就不会因为总耗时超过该值而失败。
     #[builder(default = Duration::from_secs(100))]
-    pub timeout: Duration,
+    pub read_timeout: Duration,
+
+    /// 整次请求超时（从开始连接到读完整个响应体）
+    ///
+    /// 默认 `None`，避免大文件传输被总时长截断。需要限制单次调用总耗时时再设置。
+    pub timeout: Option<Duration>,
 
     /// 签名有效期（默认 `3600` 秒）
     #[builder(default = Duration::from_secs(3600))]
@@ -80,7 +94,9 @@ mod tests {
         assert!(config.enable_crc);
         assert_eq!(config.retry_count, 3);
         assert_eq!(config.retry_interval, Duration::from_secs(1));
-        assert_eq!(config.timeout, Duration::from_secs(100));
+        assert_eq!(config.connect_timeout, Duration::from_secs(10));
+        assert_eq!(config.read_timeout, Duration::from_secs(100));
+        assert_eq!(config.timeout, None);
         assert_eq!(config.sign_expire, Duration::from_secs(3600));
         assert_eq!(
             config.user_agent,
@@ -92,7 +108,9 @@ mod tests {
         assert!(config.enable_crc);
         assert_eq!(config.retry_count, 3);
         assert_eq!(config.retry_interval, Duration::from_secs(1));
-        assert_eq!(config.timeout, Duration::from_secs(100));
+        assert_eq!(config.connect_timeout, Duration::from_secs(10));
+        assert_eq!(config.read_timeout, Duration::from_secs(100));
+        assert_eq!(config.timeout, None);
         assert_eq!(config.sign_expire, Duration::from_secs(3600));
         assert_eq!(
             config.user_agent,
@@ -105,5 +123,14 @@ mod tests {
     fn test_modify() {
         let config = CosConfig::builder().enable_crc(false).build();
         assert!(!config.enable_crc);
+
+        let config = CosConfig::builder()
+            .connect_timeout(Duration::from_secs(3))
+            .read_timeout(Duration::from_secs(30))
+            .timeout(Duration::from_secs(60))
+            .build();
+        assert_eq!(config.connect_timeout, Duration::from_secs(3));
+        assert_eq!(config.read_timeout, Duration::from_secs(30));
+        assert_eq!(config.timeout, Some(Duration::from_secs(60)));
     }
 }

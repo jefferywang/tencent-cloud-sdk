@@ -25,7 +25,8 @@ impl<'a> ObjectService<'a> {
     ///
     /// # Arguments
     /// * `key` - 对象键
-    /// * `opt` - 元数据、ACL、SSE 等选项；`content_type` 为 COS 必选头部
+    /// * `opt` - 元数据、ACL、SSE 等选项。官方文档将 `Content-Type` 标为必选；
+    ///   未指定或为空时 SDK 默认发送 `application/octet-stream`
     pub async fn initiate_multipart_upload(
         &self,
         key: impl Into<String>,
@@ -34,7 +35,8 @@ impl<'a> ObjectService<'a> {
         let mut url = self.client.make_bucket_url(&key.into())?;
         url.query_pairs_mut().append_key_only("uploads");
 
-        let request = self.client.build_request(url, Method::POST, opt.as_ref())?;
+        let opt = opt.unwrap_or_default().with_required_content_type();
+        let request = self.client.build_request(url, Method::POST, Some(&opt))?;
         self.client.execute(request).await
     }
 
@@ -360,6 +362,9 @@ impl<'a> ObjectService<'a> {
     /// 官方文档：<https://cloud.tencent.com/document/product/436/7736>
     ///
     /// 单次最多返回 1000 条。
+    ///
+    /// 指定 `encoding_type = "url"` 时，SDK 会自动解码
+    /// `Upload.Key`、`Prefix`、`KeyMarker`、`NextKeyMarker`、`Delimiter`、`CommonPrefixes.Prefix`。
     pub async fn list_multipart_uploads(
         &self,
         opt: Option<ListMultipartUploadsOptions>,
@@ -371,7 +376,10 @@ impl<'a> ObjectService<'a> {
         let mut url = self.client.bucket_url()?.clone();
         url.query_pairs_mut().append_key_only("uploads");
         let request = self.client.build_request(url, Method::GET, opt.as_ref())?;
-        self.client.execute(request).await
+        let mut resp: CosResponse<ListMultipartUploadsResult> =
+            self.client.execute(request).await?;
+        resp.data.decode_url_encoding()?;
+        Ok(resp)
     }
 
     /// 列出指定 UploadId 下已上传的分块
@@ -381,6 +389,8 @@ impl<'a> ObjectService<'a> {
     /// 官方文档：<https://cloud.tencent.com/document/product/436/7747>
     ///
     /// 单次最多返回 1000 条。
+    ///
+    /// 指定 `encoding_type = "url"` 时，SDK 会自动解码响应中的对象键 `Key`。
     pub async fn list_parts(
         &self,
         key: impl Into<String>,
@@ -395,6 +405,8 @@ impl<'a> ObjectService<'a> {
         url.query_pairs_mut()
             .append_pair("uploadId", &upload_id.into());
         let request = self.client.build_request(url, Method::GET, opt.as_ref())?;
-        self.client.execute(request).await
+        let mut resp: CosResponse<ListPartsResult> = self.client.execute(request).await?;
+        resp.data.decode_url_encoding()?;
+        Ok(resp)
     }
 }

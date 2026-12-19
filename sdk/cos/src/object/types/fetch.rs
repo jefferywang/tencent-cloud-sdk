@@ -6,10 +6,11 @@
 //! - 查询：<https://cloud.tencent.com/document/product/436/53418>
 
 use bon::Builder;
+use bytes::Bytes;
+use http::HeaderMap;
 use serde::{Deserialize, Serialize};
-use tencent_cloud_cos_derive::FromHttpResponse;
 
-use crate::{Validate, ensure_non_empty_str};
+use crate::{CosError, CosResult, ErrorResponse, FromHttpResponse, Validate, ensure_non_empty_str};
 
 /// PUT FetchTask（发起离线回源）请求体
 ///
@@ -55,8 +56,7 @@ impl Validate for PutFetchTaskOptions {
 }
 
 /// PUT FetchTask 响应
-#[derive(Debug, Clone, Default, Deserialize, FromHttpResponse)]
-#[cos(from_http = "json")]
+#[derive(Debug, Clone, Default, Deserialize)]
 pub struct PutFetchTaskResult {
     /// 请求状态码（成功一般为 `0`）
     #[serde(default)]
@@ -84,8 +84,7 @@ pub struct PutFetchTaskData {
 }
 
 /// GET FetchTask 响应
-#[derive(Debug, Clone, Default, Deserialize, FromHttpResponse)]
-#[cos(from_http = "json")]
+#[derive(Debug, Clone, Default, Deserialize)]
 pub struct GetFetchTaskResult {
     /// 请求状态码（成功一般为 `0`）
     #[serde(default)]
@@ -122,4 +121,95 @@ pub struct GetFetchTaskData {
     /// 任务状态（如 `TASK_SUCCESS` / `TASK_FAILED` / `TASK_WORKING`）
     #[serde(default)]
     pub status: Option<String>,
+}
+
+impl FromHttpResponse for PutFetchTaskResult {
+    fn from_http(status: u16, _: &HeaderMap, body: Bytes) -> CosResult<Self> {
+        let result: Self = serde_json::from_slice(&body)?;
+        ensure_fetch_code(
+            status,
+            result.code,
+            result.message.as_deref(),
+            result.request_id.as_deref(),
+        )?;
+        Ok(result)
+    }
+}
+
+impl FromHttpResponse for GetFetchTaskResult {
+    fn from_http(status: u16, _: &HeaderMap, body: Bytes) -> CosResult<Self> {
+        let result: Self = serde_json::from_slice(&body)?;
+        ensure_fetch_code(
+            status,
+            result.code,
+            result.message.as_deref(),
+            result.request_id.as_deref(),
+        )?;
+        Ok(result)
+    }
+}
+
+/// Fetch 接口在 HTTP 200 时仍可能用业务 `code != 0` 表示失败。
+/// `code` 缺失视为成功；`GetFetchTask` 的 `data.status = TASK_FAILED` 仍是一次成功查询。
+fn ensure_fetch_code(
+    status: u16,
+    code: Option<i64>,
+    message: Option<&str>,
+    request_id: Option<&str>,
+) -> CosResult<()> {
+    match code {
+        Some(0) | None => Ok(()),
+        Some(code) => Err(CosError::Server(Box::new(ErrorResponse {
+            code: code.to_string(),
+            message: message.unwrap_or_default().to_string(),
+            resource: String::new(),
+            request_id: request_id.unwrap_or_default().to_string(),
+            trace_id: String::new(),
+            status_code: status,
+        }))),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_put_fetch_task_from_http_rejects_nonzero_code() {
+        let body = Bytes::from_static(
+            br#"{"code":1,"message":"failed","request_id":"rid","data":{"taskid":""}}"#,
+        );
+        let err = PutFetchTaskResult::from_http(200, &HeaderMap::new(), body).unwrap_err();
+        match err {
+            CosError::Server(resp) => {
+                assert_eq!(resp.code, "1");
+                assert_eq!(resp.message, "failed");
+                assert_eq!(resp.request_id, "rid");
+                assert_eq!(resp.status_code, 200);
+            }
+            other => panic!("expected CosError::Server, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn test_get_fetch_task_from_http_allows_task_failed_when_code_zero() {
+        let body = Bytes::from_static(
+            br#"{"code":0,"message":"SUCCESS","request_id":"rid","data":{"status":"TASK_FAILED","percent":0}}"#,
+        );
+        let result = GetFetchTaskResult::from_http(200, &HeaderMap::new(), body).unwrap();
+        assert_eq!(result.data.status.as_deref(), Some("TASK_FAILED"));
+    }
+
+    #[test]
+    fn test_get_fetch_task_from_http_rejects_nonzero_code() {
+        let body = Bytes::from_static(br#"{"code":-1,"message":"no such task","data":{}}"#);
+        let err = GetFetchTaskResult::from_http(200, &HeaderMap::new(), body).unwrap_err();
+        match err {
+            CosError::Server(resp) => {
+                assert_eq!(resp.code, "-1");
+                assert_eq!(resp.message, "no such task");
+            }
+            other => panic!("expected CosError::Server, got {other:?}"),
+        }
+    }
 }

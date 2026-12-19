@@ -62,13 +62,44 @@ impl ReturnBodyOutcome {
     }
 }
 
-/// 从 PUT/POST 响应体解析 ReturnBody
+/// PUT/POST ReturnBody 响应体的类型
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum ReturnBodyKind {
+    Json,
+    Xml,
+    Other,
+}
+
+/// 按 Content-Type 判断 ReturnBody 类型；头缺失或无法识别时回退到正文形态。
+///
+/// 官方 ReturnBody 成功示例未给出 Content-Type，缺头时按正文形态判断。
+fn classify_return_body(content_type: Option<&str>, trimmed: &[u8]) -> ReturnBodyKind {
+    if crate::is_json_media_type(content_type) {
+        return ReturnBodyKind::Json;
+    }
+    if crate::is_xml_media_type(content_type) {
+        return ReturnBodyKind::Xml;
+    }
+    if trimmed.starts_with(b"{") || trimmed.starts_with(b"[") {
+        ReturnBodyKind::Json
+    } else if trimmed.starts_with(b"<") {
+        ReturnBodyKind::Xml
+    } else {
+        ReturnBodyKind::Other
+    }
+}
+
+/// 从 PUT/POST 响应解析 ReturnBody
+///
+/// 优先按 `Content-Type` 区分 JSON / XML；头缺失或无法识别时回退到正文形态。
 ///
 /// - 空 body → `None`
-/// - JSON object → [`ReturnBodyOutcome::Ok`]
+/// - JSON → [`ReturnBodyOutcome::Ok`]
 /// - XML `<Error>`（常见于 HTTP 203）→ [`ReturnBodyOutcome::Failed`]
+/// - 其它 XML（如 `<PostResponse>`）→ `None`
 pub(crate) fn parse_put_post_return_body(
     status_code: u16,
+    content_type: Option<&str>,
     body: &Bytes,
 ) -> CosResult<Option<ReturnBodyOutcome>> {
     if body.is_empty() {
@@ -80,13 +111,25 @@ pub(crate) fn parse_put_post_return_body(
         return Ok(None);
     }
 
-    if trimmed.starts_with(b"{") || trimmed.starts_with(b"[") {
-        let value: serde_json::Value = serde_json::from_slice(trimmed)?;
-        return Ok(Some(ReturnBodyOutcome::Ok(value)));
+    match classify_return_body(content_type, trimmed) {
+        ReturnBodyKind::Json => {
+            let value: serde_json::Value = serde_json::from_slice(trimmed)?;
+            Ok(Some(ReturnBodyOutcome::Ok(value)))
+        }
+        ReturnBodyKind::Xml => parse_return_body_xml(status_code, trimmed),
+        ReturnBodyKind::Other if status_code == 203 => Ok(Some(ReturnBodyOutcome::Failed {
+            code: "GetReturnBodyFailed".into(),
+            message: String::from_utf8_lossy(trimmed).into_owned(),
+        })),
+        ReturnBodyKind::Other => Ok(None),
     }
+}
 
-    // 203 或错误正文多为 XML Error
-    if trimmed.starts_with(b"<") {
+/// 仅把根元素为 `<Error>` 的 XML 视为 ReturnBody 失败。
+///
+/// `success_action_status=201` 的 `<PostResponse>` 也是 XML，不能按 Error 解析。
+fn parse_return_body_xml(status_code: u16, trimmed: &[u8]) -> CosResult<Option<ReturnBodyOutcome>> {
+    if crate::is_cos_error_xml(trimmed) {
         match quick_xml::de::from_reader::<_, ErrorResponse>(trimmed) {
             Ok(err) => {
                 return Ok(Some(ReturnBodyOutcome::Failed {
@@ -107,14 +150,12 @@ pub(crate) fn parse_put_post_return_body(
             Err(e) => return Err(CosError::Xml(e)),
         }
     }
-
     if status_code == 203 {
         return Ok(Some(ReturnBodyOutcome::Failed {
             code: "GetReturnBodyFailed".into(),
             message: String::from_utf8_lossy(trimmed).into_owned(),
         }));
     }
-
     Ok(None)
 }
 
@@ -202,7 +243,8 @@ mod tests {
         let body = Bytes::from_static(
             br#"{"bucket":"b-125","key":"a.jpg","myfilesize":"214513","height":"887"}"#,
         );
-        let outcome = parse_put_post_return_body(200, &body)?.expect("outcome");
+        let outcome =
+            parse_put_post_return_body(200, Some("application/json"), &body)?.expect("outcome");
         match outcome {
             ReturnBodyOutcome::Ok(v) => {
                 assert_eq!(v["bucket"], "b-125");
@@ -221,7 +263,8 @@ mod tests {
                 <Message>Invalid return body params.</Message>
             </Error>"#,
         );
-        let outcome = parse_put_post_return_body(203, &body)?.expect("outcome");
+        let outcome =
+            parse_put_post_return_body(203, Some("application/xml"), &body)?.expect("outcome");
         match outcome {
             ReturnBodyOutcome::Failed { code, message } => {
                 assert_eq!(code, "GetReturnBodyFailed");
@@ -234,7 +277,48 @@ mod tests {
 
     #[test]
     fn test_parse_empty() -> CosResult<()> {
-        assert!(parse_put_post_return_body(200, &Bytes::new())?.is_none());
+        assert!(parse_put_post_return_body(200, None, &Bytes::new())?.is_none());
+        Ok(())
+    }
+
+    /// `success_action_status=201` 返回 `<PostResponse>`，不是 ReturnBody 失败。
+    #[test]
+    fn test_parse_post_response_xml_is_not_return_body_failure() -> CosResult<()> {
+        let body = Bytes::from_static(
+            br#"<?xml version="1.0" encoding="UTF-8"?>
+<PostResponse>
+  <Location>http://examplebucket-1250000000.cos.ap-beijing.myqcloud.com/exampleobject</Location>
+  <Bucket>examplebucket-1250000000</Bucket>
+  <Key>exampleobject</Key>
+  <ETag>"aa259a62513358f69e98e72e59856d88"</ETag>
+</PostResponse>"#,
+        );
+        assert!(parse_put_post_return_body(201, Some("application/xml"), &body)?.is_none());
+        Ok(())
+    }
+
+    #[test]
+    fn test_parse_json_content_type_with_charset() -> CosResult<()> {
+        let body = Bytes::from_static(br#"{"bucket":"b-125","key":"a.jpg"}"#);
+        let outcome =
+            parse_put_post_return_body(200, Some("application/json; charset=utf-8"), &body)?
+                .expect("outcome");
+        match outcome {
+            ReturnBodyOutcome::Ok(v) => assert_eq!(v["key"], "a.jpg"),
+            other => panic!("expected Ok, got {other:?}"),
+        }
+        Ok(())
+    }
+
+    /// 官方 ReturnBody 成功示例未给出 Content-Type，缺头时仍按 JSON 正文解析。
+    #[test]
+    fn test_parse_json_without_content_type() -> CosResult<()> {
+        let body = Bytes::from_static(br#"{"bucket":"b-125","key":"a.jpg"}"#);
+        let outcome = parse_put_post_return_body(200, None, &body)?.expect("outcome");
+        match outcome {
+            ReturnBodyOutcome::Ok(v) => assert_eq!(v["bucket"], "b-125"),
+            other => panic!("expected Ok, got {other:?}"),
+        }
         Ok(())
     }
 

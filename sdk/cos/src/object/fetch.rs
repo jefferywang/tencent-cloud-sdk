@@ -26,6 +26,8 @@ impl<'a> ObjectService<'a> {
     ///
     /// 使用前需为 COS 服务角色授予目标桶的上传权限，参见
     /// [异步拉取](https://cloud.tencent.com/document/product/436/53421)。
+    ///
+    /// HTTP 200 但业务 `code != 0` 时返回 [`CosError::Server`]。
     pub async fn put_fetch_task(
         &self,
         opt: PutFetchTaskOptions,
@@ -58,6 +60,9 @@ impl<'a> ObjectService<'a> {
     /// `task_id` 来自 [`PutFetchTaskResult`] 的
     /// [`task_id`](crate::object::PutFetchTaskData::task_id)。
     /// `bucket` 省略规则同 [`put_fetch_task`](Self::put_fetch_task)。
+    ///
+    /// HTTP 200 但业务 `code != 0` 时返回 [`CosError::Server`]。
+    /// `data.status = TASK_FAILED` 表示任务失败，仍作为一次成功的进度查询返回。
     pub async fn get_fetch_task(
         &self,
         task_id: impl Into<String>,

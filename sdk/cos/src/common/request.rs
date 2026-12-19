@@ -6,11 +6,7 @@ use http::{HeaderMap, Method, header::AUTHORIZATION};
 use tencent_cloud_common::Credential;
 use url::Url;
 
-use crate::{
-    AuthTime, CosError, CosResult,
-    helper::{url_decode, url_encode_path},
-    new_authorization,
-};
+use crate::{AuthTime, CosError, CosResult, helper::url_decode, new_authorization};
 
 #[derive(Debug, Builder)]
 pub(crate) struct CosRequest {
@@ -31,6 +27,12 @@ pub(crate) struct CosRequest {
     /// `reqwest::Body` 无法克隆、不可重放，因此设置后请求**只能发送一次、不可重试**，
     /// 需通过 [`into_signed_request`](Self::into_signed_request) 消费式发送。
     pub(crate) stream: Option<reqwest::Body>,
+
+    /// 为 `true` 时，即使 HTTP 方法非幂等也按幂等策略重试 5xx 与网络错误。
+    ///
+    /// 用于 APPEND Object：接口走 POST，但带 `position` 的追加在冲突时可恢复。
+    #[builder(default)]
+    pub(crate) retry_server_errors: bool,
 }
 
 impl CosRequest {
@@ -102,8 +104,17 @@ impl CosRequest {
             sign_headers.insert("host".to_string(), host);
         }
         for (key, value) in self.headers.iter().flatten() {
-            if let Ok(v) = value.to_str() {
-                sign_headers.insert(key.as_str().to_lowercase(), v.to_string());
+            let name = key.as_str().to_lowercase();
+            match std::str::from_utf8(value.as_bytes()) {
+                Ok(v) => {
+                    sign_headers.insert(name, v.to_string());
+                }
+                Err(_) if super::sign::is_sign_header(&name) => {
+                    return Err(CosError::InvalidParameter(format!(
+                        "header `{name}` is not valid UTF-8 and cannot be signed"
+                    )));
+                }
+                Err(_) => {}
             }
         }
 
@@ -145,10 +156,12 @@ fn apply_query_pairs(url: &mut Url, query: &BTreeMap<String, String>) {
 
 /// 计算签名用的 URI 路径
 ///
-/// `Url::path()` 返回的是已编码路径，且编码规则与 COS 不同（如保留 `(`、`)`、`!`），
-/// 需先解码还原对象键，再按 COS 规则编码一次，避免二次编码或编码不一致。
+/// 官方签名要求 [`UriPathname`] 使用解码后的原始路径，例如 `/测试.jpg`，
+/// 请求行里的路径才做 URL 编码。`Url::path()` 返回已编码路径，需先解码还原。
+///
+/// [`UriPathname`]: https://cloud.tencent.com/document/product/436/7778
 fn sign_uri_path(url: &Url) -> CosResult<String> {
-    Ok(url_encode_path(&url_decode(url.path())?))
+    Ok(url_decode(url.path())?)
 }
 
 impl TryFrom<&CosRequest> for reqwest::Request {
@@ -191,26 +204,28 @@ mod tests {
 
     const BASE: &str = "https://examplebucket-1250000000.cos.ap-guangzhou.myqcloud.com";
 
-    /// (对象键, 期望的签名路径)
+    /// (对象键, 期望的签名路径)。签名使用解码后的原始路径，不做 URL 编码。
     const CASES: &[(&str, &str)] = &[
         ("a.txt", "/a.txt"),
         ("dir/sub/a-b_c.d~", "/dir/sub/a-b_c.d~"),
-        ("中文 a.txt", "/%E4%B8%AD%E6%96%87%20a.txt"),
-        ("a+b.txt", "/a%2Bb.txt"),
-        ("a(1)!.txt", "/a%281%29%21.txt"),
-        ("a%b.txt", "/a%25b.txt"),
+        ("中文 a.txt", "/中文 a.txt"),
+        ("iss13/腾讯 云.txt", "/iss13/腾讯 云.txt"),
+        ("a+b.txt", "/a+b.txt"),
+        ("a(1)!.txt", "/a(1)!.txt"),
+        ("a%b.txt", "/a%b.txt"),
     ];
 
-    /// URL 已按 COS 规则编码（`make_bucket_url` 的产出）时，签名路径不应被二次编码
+    /// URL 已按 COS 规则编码（`make_bucket_url` 的产出）时，签名路径应还原为原始对象键
     #[test]
     fn test_sign_uri_path_with_encoded_url() {
         for (key, expected) in CASES {
-            let url = Url::parse(&format!("{BASE}/{}", url_encode_path(key))).unwrap();
+            let url =
+                Url::parse(&format!("{BASE}/{}", crate::helper::url_encode_path(key))).unwrap();
             assert_eq!(sign_uri_path(&url).unwrap(), *expected, "key = {key:?}");
         }
     }
 
-    /// URL 未预先编码（由 `url` crate 按自身规则编码）时，签名路径仍应符合 COS 规则
+    /// URL 未预先编码（由 `url` crate 按自身规则编码）时，签名路径仍应还原为原始对象键
     #[test]
     fn test_sign_uri_path_with_raw_url() {
         for (key, expected) in CASES.iter().filter(|(k, _)| !k.contains('%')) {
@@ -224,5 +239,50 @@ mod tests {
     fn test_sign_uri_path_invalid_utf8() {
         let url = Url::parse(&format!("{BASE}/%FF")).unwrap();
         assert!(matches!(sign_uri_path(&url), Err(CosError::UrlDecode(_))));
+    }
+
+    #[test]
+    fn test_sign_rejects_non_utf8_signed_header() {
+        let mut headers = HeaderMap::new();
+        headers.insert(
+            "content-type",
+            http::HeaderValue::from_bytes(&[0xff, 0xfe]).unwrap(),
+        );
+        let req = CosRequest::builder()
+            .url(Url::parse(BASE).unwrap())
+            .method(Method::PUT)
+            .headers(headers)
+            .build();
+        let err = req
+            .to_signed_request(
+                &tencent_cloud_common::Credential::new("id", "key"),
+                Duration::from_secs(60),
+            )
+            .unwrap_err();
+        match err {
+            CosError::InvalidParameter(msg) => {
+                assert!(msg.contains("content-type"), "{msg}");
+            }
+            other => panic!("expected InvalidParameter, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn test_sign_accepts_utf8_meta_header() {
+        let mut headers = HeaderMap::new();
+        headers.insert(
+            "x-cos-meta-name",
+            http::HeaderValue::from_bytes("中文".as_bytes()).unwrap(),
+        );
+        let req = CosRequest::builder()
+            .url(Url::parse(BASE).unwrap())
+            .method(Method::PUT)
+            .headers(headers)
+            .build();
+        req.to_signed_request(
+            &tencent_cloud_common::Credential::new("id", "key"),
+            Duration::from_secs(60),
+        )
+        .unwrap();
     }
 }

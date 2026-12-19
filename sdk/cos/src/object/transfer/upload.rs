@@ -46,6 +46,8 @@ impl<'a> ObjectService<'a> {
     /// - 返回值按实际 HTTP 路径分流为 [`UploadOutcome`]，不伪造 Complete 响应
     /// - 图片处理请设置 `put.pic_operations` 或 `complete.pic_operations`
     /// - 开启 `checkpoint` 时写入 `{local_path}.cosupload`（或自定义路径）以支持断点续传
+    /// - Complete 使用 [`complete_multipart_upload_with_head`](Self::complete_multipart_upload_with_head)：
+    ///   若合并成功但客户端收到 `NoSuchUpload`，会 HEAD 确认对象是否已生成
     pub async fn upload(
         &self,
         key: impl Into<String>,
@@ -208,12 +210,21 @@ impl<'a> ObjectService<'a> {
             return Err(e);
         }
 
+        completed.sort_by_key(|p| p.part_number);
+        let expected_crc64 = self
+            .client
+            .config
+            .enable_crc
+            .then(|| super::super::multipart::combine_completed_part_crcs(&completed))
+            .flatten();
+
         let resp = self
-            .complete_multipart_upload(
+            .complete_multipart_upload_with_head(
                 &key,
                 &upload_id,
                 CompleteMultipartUploadRequest { parts: completed },
                 opt.complete.clone(),
+                expected_crc64,
             )
             .await;
 
@@ -225,6 +236,7 @@ impl<'a> ObjectService<'a> {
                 Ok(UploadOutcome::Multipart(r))
             }
             Err(e) => {
+                // HEAD 兜底仍失败后再 abort。对象已合并时 abort 返回 NoSuchUpload，对象保留。
                 if owned_upload && !opt.checkpoint {
                     let _ = self.abort_multipart_upload(&key, &upload_id).await;
                 }

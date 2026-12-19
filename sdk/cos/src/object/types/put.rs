@@ -8,7 +8,7 @@ use tencent_cloud_cos_derive::CosOptions;
 use super::{SseHeaderOptions, SseRespHeaderEnum, detect_sse};
 #[cfg(feature = "ci")]
 use crate::ci::PicOperations;
-use crate::{AclHeaderOptions, CosResult, FromHttpResponse, FromResponseHeaders};
+use crate::{AclHeaderOptions, CosResult, FromHttpResponse, FromResponseHeaders, header_string};
 
 /// PUT Object 请求选项
 #[derive(Debug, Clone, Default, Builder, CosOptions)]
@@ -134,7 +134,11 @@ impl FromHttpResponse for ObjectPutResponse {
     fn from_http(status: u16, headers: &HeaderMap, body: Bytes) -> CosResult<Self> {
         let mut data = Self::from_headers(headers)?;
         data.sse = detect_sse(headers)?;
-        data.return_body = crate::object::parse_put_post_return_body(status, &body)?;
+        data.return_body = crate::object::parse_put_post_return_body(
+            status,
+            header_string(headers, "content-type").as_deref(),
+            &body,
+        )?;
         Ok(data)
     }
 }

@@ -174,6 +174,26 @@ pub struct ListBucketResult {
     pub encoding_type: String,
 }
 
+impl ListBucketResult {
+    /// 当 `EncodingType` 为 `url` 时，解码对象键、前缀、分页标记等字段
+    pub(crate) fn decode_url_encoding(&mut self) -> CosResult<()> {
+        if !crate::helper::is_url_encoding(Some(self.encoding_type.as_str())) {
+            return Ok(());
+        }
+        crate::helper::decode_url_encoded_field(&mut self.prefix)?;
+        crate::helper::decode_url_encoded_field(&mut self.marker)?;
+        crate::helper::decode_url_encoded_field(&mut self.next_marker)?;
+        crate::helper::decode_url_encoded_field(&mut self.delimiter)?;
+        for obj in &mut self.contents {
+            crate::helper::decode_url_encoded_field(&mut obj.key)?;
+        }
+        for prefix in &mut self.common_prefixes {
+            crate::helper::decode_url_encoded_field(&mut prefix.prefix)?;
+        }
+        Ok(())
+    }
+}
+
 /// 获取对象版本列表的请求选项
 #[derive(Debug, Clone, Builder, CosOptions)]
 pub struct BucketGetObjectVersionsOptions {
@@ -264,6 +284,29 @@ pub struct BucketGetObjectVersionsResult {
     /// 删除标记列表
     #[serde(rename = "DeleteMarker", default)]
     pub delete_markers: Vec<DeleteMarker>,
+}
+
+impl BucketGetObjectVersionsResult {
+    /// 当 `EncodingType` 为 `url` 时，解码对象键、前缀、分页标记等字段
+    pub(crate) fn decode_url_encoding(&mut self) -> CosResult<()> {
+        if !crate::helper::is_url_encoding(self.encoding_type.as_deref()) {
+            return Ok(());
+        }
+        crate::helper::decode_url_encoded_field(&mut self.prefix)?;
+        crate::helper::decode_url_encoded_field(&mut self.key_marker)?;
+        crate::helper::decode_url_encoded_field(&mut self.next_key_marker)?;
+        crate::helper::decode_opt_url_encoded_field(&mut self.delimiter)?;
+        for prefix in &mut self.common_prefixes {
+            crate::helper::decode_url_encoded_field(&mut prefix.prefix)?;
+        }
+        for version in &mut self.versions {
+            crate::helper::decode_url_encoded_field(&mut version.key)?;
+        }
+        for marker in &mut self.delete_markers {
+            crate::helper::decode_url_encoded_field(&mut marker.key)?;
+        }
+        Ok(())
+    }
 }
 
 /// 对象版本信息

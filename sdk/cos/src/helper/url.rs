@@ -34,6 +34,9 @@ pub fn url_decode(s: &str) -> Result<String, std::string::FromUtf8Error> {
 ///
 /// `+` 解码为空格，`%XX` 解码为对应字节。
 ///
+/// 存储桶列举、对象版本列举、List Multipart Uploads、List Parts 在响应
+/// `EncodingType` 为 `url` 时会自动调用本函数解码相关字段。
+///
 /// 解码结果不是合法 UTF-8 时返回 [`CosError::UrlDecode`](crate::CosError::UrlDecode)。
 ///
 /// # 示例
@@ -46,6 +49,28 @@ pub fn url_decode(s: &str) -> Result<String, std::string::FromUtf8Error> {
 /// ```
 pub fn decode_uri_component(s: &str) -> crate::CosResult<String> {
     Ok(url_decode(&s.replace('+', " "))?)
+}
+
+/// 响应 `EncodingType` 是否为 `url`
+pub(crate) fn is_url_encoding(encoding_type: Option<&str>) -> bool {
+    encoding_type.is_some_and(|v| v.eq_ignore_ascii_case("url"))
+}
+
+/// 原地解码 URL 编码字段；空字符串保持不变
+pub(crate) fn decode_url_encoded_field(value: &mut String) -> crate::CosResult<()> {
+    if value.is_empty() {
+        return Ok(());
+    }
+    *value = decode_uri_component(value)?;
+    Ok(())
+}
+
+/// 原地解码可选 URL 编码字段
+pub(crate) fn decode_opt_url_encoded_field(value: &mut Option<String>) -> crate::CosResult<()> {
+    if let Some(v) = value.as_mut() {
+        decode_url_encoded_field(v)?;
+    }
+    Ok(())
 }
 
 /// 简化对象键名，防止路径遍历攻击

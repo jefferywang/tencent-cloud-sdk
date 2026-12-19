@@ -44,7 +44,7 @@
 //!
 //! | 标注 | 含义 |
 //! |---|---|
-//! | `#[cos(from_http = "xml")]` | 从响应 body 反序列化 XML（`quick_xml`） |
+//! | `#[cos(from_http = "xml")]` | 从响应 body 反序列化 XML；若根元素为 `<Error>` 则返回服务端错误 |
 //! | `#[cos(from_http = "json")]` | 从响应 body 反序列化 JSON（`serde_json`） |
 //! | `#[cos(from_http = "headers")]` | 委托给 [`FromResponseHeaders`]（需同时 derive 或手写实现） |
 //!
@@ -177,11 +177,11 @@ fn expand_from_http_response(input: DeriveInput) -> syn::Result<TokenStream2> {
     let body = match mode {
         FromHttpMode::Xml => quote! {
             fn from_http(
-                _: u16,
+                status: u16,
                 _: &::http::HeaderMap,
                 body: ::bytes::Bytes,
             ) -> #cos_crate::CosResult<Self> {
-                ::core::result::Result::Ok(::quick_xml::de::from_reader(body.as_ref())?)
+                #cos_crate::from_xml_response(status, body.as_ref())
             }
         },
         FromHttpMode::Json => quote! {
@@ -809,7 +809,7 @@ mod tests {
         .unwrap()
         .to_string();
         assert!(tokens.contains("impl :: tencent_cloud_cos :: FromHttpResponse for Demo"));
-        assert!(tokens.contains("quick_xml :: de :: from_reader"));
+        assert!(tokens.contains("from_xml_response"));
     }
 
     #[test]

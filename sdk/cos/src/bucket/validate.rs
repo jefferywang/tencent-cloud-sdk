@@ -6,9 +6,9 @@ use crate::{
         AccelerateConfiguration, BucketLoggingStatus, BucketPolicy, BucketPutAclOptions,
         BucketPutRapidOptions, CorsConfiguration, DomainConfiguration,
         IntelligentTieringConfiguration, InventoryConfiguration, LifecycleConfiguration,
-        ObjectLockConfiguration, OriginConfiguration, RefererConfiguration,
-        ReplicationConfiguration, ServerSideEncryptionConfiguration, VersioningConfiguration,
-        WebsiteConfiguration,
+        NotificationConfiguration, ObjectLockConfiguration, OriginConfiguration,
+        RefererConfiguration, ReplicationConfiguration, ServerSideEncryptionConfiguration,
+        VersioningConfiguration, WebsiteConfiguration,
     },
     ensure_exclusive, ensure_in_range, ensure_len_range, ensure_max_len, ensure_non_empty,
     ensure_non_empty_str, ensure_one_of, ensure_required_non_empty,
@@ -73,6 +73,54 @@ impl Validate for LifecycleConfiguration {
 impl Validate for BucketPolicy {
     fn validate(&self) -> CosResult<()> {
         ensure_non_empty(&self.statement, "Statement")?;
+        Ok(())
+    }
+}
+
+impl Validate for NotificationConfiguration {
+    fn validate(&self) -> CosResult<()> {
+        // 空配置表示删除原有通知
+        for (i, rule) in self.cloud_functions.iter().enumerate() {
+            ensure_non_empty_str(
+                &rule.cloud_function,
+                &format!("CloudFunctionConfiguration[{i}].CloudFunction"),
+            )?;
+            ensure_required_non_empty(
+                &rule.events,
+                &format!("CloudFunctionConfiguration[{i}].Event"),
+            )?;
+            for (j, event) in rule.events.iter().enumerate() {
+                ensure_non_empty_str(
+                    event,
+                    &format!("CloudFunctionConfiguration[{i}].Event[{j}]"),
+                )?;
+            }
+            if let Some(filter) = rule.filter.as_ref()
+                && let Some(key) = filter.s3_key.as_ref()
+            {
+                ensure_len_range(
+                    &key.rules,
+                    1..=2,
+                    &format!("CloudFunctionConfiguration[{i}].Filter.S3Key.FilterRule"),
+                )?;
+                for (k, filter_rule) in key.rules.iter().enumerate() {
+                    let name = filter_rule.name.as_deref().unwrap_or("");
+                    ensure_one_of(
+                        name,
+                        &["Prefix", "Suffix"],
+                        &format!(
+                            "CloudFunctionConfiguration[{i}].Filter.S3Key.FilterRule[{k}].Name"
+                        ),
+                    )?;
+                    ensure_non_empty_str(
+                        filter_rule.value.as_deref().unwrap_or(""),
+                        &format!(
+                            "CloudFunctionConfiguration[{i}].Filter.S3Key.FilterRule[{k}].Value"
+                        ),
+                    )?;
+                }
+            }
+        }
         Ok(())
     }
 }

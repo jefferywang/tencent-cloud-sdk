@@ -97,3 +97,6 @@ pub use client::{CosClient, CosClientBuilder, CredentialHandle};
 pub use common::*;
 pub use error::*;
 pub use helper::{decode_uri_component, format_range, url_safe_base64};
+
+pub(crate) use common::{from_xml_response, header_string, is_json_media_type, is_xml_media_type};
+pub(crate) use error::{is_cos_error_xml, reject_cos_error_xml, xml_root_is};

@@ -7,13 +7,14 @@
 //!
 //! | 类别 | 方法 |
 //! |------|------|
-//! | 读写 | [`ObjectService::get`] / [`get_to_file`](ObjectService::get_to_file) / [`put`](ObjectService::put) / [`put_file`](ObjectService::put_file) / [`put_from_url`](ObjectService::put_from_url) / [`append`](ObjectService::append) / [`upload`](ObjectService::upload) / [`download`](ObjectService::download) / [`head`](ObjectService::head) / [`is_exist`](ObjectService::is_exist) / [`delete`](ObjectService::delete) / [`delete_multiple`](ObjectService::delete_multiple) / [`copy`](ObjectService::copy) / [`multi_copy`](ObjectService::multi_copy) / [`post`](ObjectService::post) / [`rename`](ObjectService::rename) / [`put_symlink`](ObjectService::put_symlink) / [`get_symlink`](ObjectService::get_symlink) |
+//! | 读写 | [`ObjectService::get`] / [`get_to_file`](ObjectService::get_to_file) / [`put`](ObjectService::put) / [`put_file`](ObjectService::put_file) / [`put_from_url`](ObjectService::put_from_url) / [`append`](ObjectService::append) / [`upload`](ObjectService::upload) / [`download`](ObjectService::download) / [`head`](ObjectService::head) / [`is_exist`](ObjectService::is_exist) / [`delete`](ObjectService::delete) / [`delete_multiple`](ObjectService::delete_multiple) / [`copy`](ObjectService::copy) / [`multi_copy`](ObjectService::multi_copy) / [`post`](ObjectService::post) / [`post_file`](ObjectService::post_file) / [`rename`](ObjectService::rename) / [`put_symlink`](ObjectService::put_symlink) / [`get_symlink`](ObjectService::get_symlink) |
 //! | 异步拉取 | [`put_fetch_task`](ObjectService::put_fetch_task) / [`get_fetch_task`](ObjectService::get_fetch_task) |
 //! | 归档 / 锁定 | [`ObjectService::restore`] / [`get_retention`](ObjectService::get_retention) / [`put_retention`](ObjectService::put_retention) |
 //! | Select | [`ObjectService::select`] / [`select_stream`](ObjectService::select_stream) / [`select_to_file`](ObjectService::select_to_file) |
 //! | 分片 | [`initiate_multipart_upload`](ObjectService::initiate_multipart_upload) / [`upload_part`](ObjectService::upload_part) / [`upload_part_file`](ObjectService::upload_part_file) / [`upload_part_copy`](ObjectService::upload_part_copy) / [`complete_multipart_upload`](ObjectService::complete_multipart_upload) / [`complete_multipart_upload_with_head`](ObjectService::complete_multipart_upload_with_head) / [`abort_multipart_upload`](ObjectService::abort_multipart_upload) / [`list_multipart_uploads`](ObjectService::list_multipart_uploads) / [`list_parts`](ObjectService::list_parts) |
 //! | ACL / Tag | [`get_acl`](ObjectService::get_acl) / [`put_acl`](ObjectService::put_acl) / [`get_tagging`](ObjectService::get_tagging) / [`put_tagging`](ObjectService::put_tagging) / [`delete_tagging`](ObjectService::delete_tagging) |
-//! | 其它 | [`get_object_url`](ObjectService::get_object_url) / [`options`](ObjectService::options) / [`get_session_presigned_url`](ObjectService::get_session_presigned_url) |
+//! | 预签名 | [`get_presigned_url`](ObjectService::get_presigned_url) / [`get_session_presigned_url`](ObjectService::get_session_presigned_url) |
+//! | 其它 | [`get_object_url`](ObjectService::get_object_url) / [`options`](ObjectService::options) |
 //!
 //! # 简单用法
 //!

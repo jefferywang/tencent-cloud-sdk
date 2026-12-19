@@ -85,9 +85,26 @@ impl CosClientBuilder {
         self
     }
 
-    /// 设置请求超时
+    /// 设置建立连接（含 TLS）的超时
+    pub fn connect_timeout(mut self, timeout: std::time::Duration) -> Self {
+        self.config.connect_timeout = timeout;
+        self
+    }
+
+    /// 设置读超时：两次成功读取响应体之间的最长等待
+    ///
+    /// 详见 [`CosConfig::read_timeout`](crate::CosConfig::read_timeout)。
+    pub fn read_timeout(mut self, timeout: std::time::Duration) -> Self {
+        self.config.read_timeout = timeout;
+        self
+    }
+
+    /// 设置整次请求超时（含读完整个响应体）
+    ///
+    /// 默认不限制总时长。大文件传输请使用 [`connect_timeout`](Self::connect_timeout)
+    /// 与 [`read_timeout`](Self::read_timeout)。
     pub fn timeout(mut self, timeout: std::time::Duration) -> Self {
-        self.config.timeout = timeout;
+        self.config.timeout = Some(timeout);
         self
     }
 
@@ -111,12 +128,15 @@ impl CosClientBuilder {
 
         let base_url = self.base_url.unwrap_or_default();
 
-        let http_client = reqwest::Client::builder()
-            .timeout(self.config.timeout)
+        let mut http_client = reqwest::Client::builder()
+            .connect_timeout(self.config.connect_timeout)
+            .read_timeout(self.config.read_timeout)
             .user_agent(&self.config.user_agent)
-            .redirect(reqwest::redirect::Policy::none())
-            .build()
-            .map_err(CosError::Http)?;
+            .redirect(reqwest::redirect::Policy::none());
+        if let Some(timeout) = self.config.timeout {
+            http_client = http_client.timeout(timeout);
+        }
+        let http_client = http_client.build().map_err(CosError::Http)?;
 
         Ok(CosClient {
             http_client,
@@ -531,8 +551,9 @@ impl CosClient {
     /// 发送请求（带重试）
     ///
     /// - 每次尝试都重新签名，防止长时间重试后签名过期
-    /// - 区分 HTTP 幂等性：幂等方法（GET/HEAD/PUT/DELETE/OPTIONS）在 5xx、429 与网络错误时重试；
-    ///   非幂等方法（POST 等）仅在收到 `429 Too Many Requests` 或连接建立前失败（`is_connect`）时重试
+    /// - 区分 HTTP 幂等性：幂等方法（GET/HEAD/PUT/DELETE/OPTIONS）以及
+    ///   [`CosRequest::retry_server_errors`] 为 `true` 的请求，在 5xx、429 与网络错误时重试；
+    ///   其余非幂等方法（POST 等）仅在收到 `429 Too Many Requests` 或连接建立前失败（`is_connect`）时重试
     /// - 支持解析 `Retry-After` 响应头，退避采用带 Equal Jitter 的指数退避并限制最大等待上限
     /// - 最后一次的 5xx/429 响应原样返回，由 `CosResponse` 统一解析为 `CosError::Server`
     #[cfg_attr(
@@ -563,7 +584,7 @@ impl CosClient {
             );
         }
 
-        let idempotent = is_idempotent_method(&req.method);
+        let retry_server_errors = is_idempotent_method(&req.method) || req.retry_server_errors;
         let mut attempt = 0;
         loop {
             let credential = self.credential_snapshot()?;
@@ -571,7 +592,9 @@ impl CosClient {
             let can_retry = attempt < self.config.retry_count;
 
             let delay_override = match self.http_client.execute(request).await {
-                Ok(resp) if can_retry && should_retry_status(resp.status(), idempotent) => {
+                Ok(resp)
+                    if can_retry && should_retry_status(resp.status(), retry_server_errors) =>
+                {
                     #[cfg(feature = "tracing")]
                     tracing::warn!(
                         status = %resp.status(),
@@ -580,7 +603,7 @@ impl CosClient {
                     );
                     parse_retry_after(resp.headers())
                 }
-                Err(e) if can_retry && should_retry_error(&e, idempotent) => {
+                Err(e) if can_retry && should_retry_error(&e, retry_server_errors) => {
                     #[cfg(feature = "tracing")]
                     tracing::warn!(error = %e, attempt, "COS 请求失败，准备重试");
                     None
@@ -625,7 +648,8 @@ impl CosClient {
     /// 每次重试都重新计算 policy + 签名并构建新 form。
     ///
     /// - 仅在 `429 Too Many Requests` 或连接建立前失败（`is_connect`）时重试，遵循 `Retry-After` 与指数退避 + Jitter
-    /// - 返回的响应需由调用方检查状态码（通过 [`crate::ensure_success`]）
+    /// - 返回的响应需由调用方检查状态码。POST Object 使用
+    ///   [`CosResponse::parse_post_object`]，以便把 `success_action_redirect` 的 303 视为成功
     #[cfg_attr(
         feature = "tracing",
         tracing::instrument(
@@ -634,9 +658,14 @@ impl CosClient {
             fields(url = %url),
         )
     )]
-    pub(crate) async fn send_post_form<F>(&self, url: Url, mut build_form: F) -> CosResult<Response>
+    pub(crate) async fn send_post_form<F, Fut>(
+        &self,
+        url: Url,
+        mut build_form: F,
+    ) -> CosResult<Response>
     where
-        F: FnMut(&Credential, &crate::AuthTime) -> CosResult<reqwest::multipart::Form>,
+        F: FnMut(Credential, crate::AuthTime) -> Fut,
+        Fut: std::future::Future<Output = CosResult<reqwest::multipart::Form>>,
     {
         #[cfg(feature = "tracing")]
         tracing::trace!("POST Object 表单请求");
@@ -645,7 +674,7 @@ impl CosClient {
         loop {
             let credential = self.credential_snapshot()?;
             let auth_time = crate::AuthTime::new(self.config.sign_expire);
-            let form = build_form(&credential, &auth_time)?;
+            let form = build_form(credential, auth_time).await?;
 
             let request = self
                 .http_client

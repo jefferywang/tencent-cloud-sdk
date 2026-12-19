@@ -10,6 +10,7 @@ mod list;
 mod location;
 mod logging;
 mod meta;
+mod notification;
 mod object_lock;
 mod origin;
 mod policy;
@@ -31,6 +32,7 @@ pub use list::*;
 pub use location::*;
 pub use logging::*;
 pub use meta::*;
+pub use notification::*;
 pub use object_lock::*;
 pub use origin::*;
 pub use policy::*;
@@ -196,6 +198,67 @@ mod tests {
     }
 
     #[test]
+    fn test_list_bucket_result_decodes_url_encoding() -> Result<()> {
+        let xml = concat!(
+            "<ListBucketResult>",
+            "<Name>examplebucket-1250000000</Name>",
+            "<EncodingType>url</EncodingType>",
+            "<Prefix>dir%2F</Prefix>",
+            "<Marker>Tencent%20Cloud.jpg</Marker>",
+            "<NextMarker>%E8%85%BE%E8%AE%AF%E4%BA%91.jpg</NextMarker>",
+            "<MaxKeys>1000</MaxKeys>",
+            "<IsTruncated>true</IsTruncated>",
+            "<Delimiter>%2F</Delimiter>",
+            "<Contents><Key>dir%2F%E8%85%BE%E8%AE%AF%E4%BA%91.jpg</Key></Contents>",
+            "<CommonPrefixes><Prefix>dir%2Fsub%2F</Prefix></CommonPrefixes>",
+            "</ListBucketResult>",
+        );
+        let mut result: ListBucketResult = quick_xml::de::from_str(xml)?;
+        result.decode_url_encoding()?;
+        assert_eq!(result.prefix, "dir/");
+        assert_eq!(result.marker, "Tencent Cloud.jpg");
+        assert_eq!(result.next_marker, "腾讯云.jpg");
+        assert_eq!(result.delimiter, "/");
+        assert_eq!(result.contents[0].key, "dir/腾讯云.jpg");
+        assert_eq!(result.common_prefixes[0].prefix, "dir/sub/");
+        assert_eq!(result.encoding_type, "url");
+        Ok(())
+    }
+
+    #[test]
+    fn test_list_versions_result_decodes_url_encoding() -> Result<()> {
+        let xml = concat!(
+            "<ListVersionsResult>",
+            "<EncodingType>url</EncodingType>",
+            "<Name>examplebucket-1250000000</Name>",
+            "<Prefix>a%2Fb</Prefix>",
+            "<KeyMarker>k%201</KeyMarker>",
+            "<VersionIdMarker>vid</VersionIdMarker>",
+            "<MaxKeys>10</MaxKeys>",
+            "<IsTruncated>true</IsTruncated>",
+            "<NextKeyMarker>k%202</NextKeyMarker>",
+            "<NextVersionIdMarker>vid2</NextVersionIdMarker>",
+            "<Delimiter>%2F</Delimiter>",
+            "<Version><Key>%E8%85%BE%E8%AE%AF%E4%BA%91.jpg</Key><VersionId>v1</VersionId></Version>",
+            "<DeleteMarker><Key>gone%2Fkey</Key><VersionId>v2</VersionId></DeleteMarker>",
+            "<CommonPrefixes><Prefix>p%2F</Prefix></CommonPrefixes>",
+            "</ListVersionsResult>",
+        );
+        let mut result: BucketGetObjectVersionsResult = quick_xml::de::from_str(xml)?;
+        result.decode_url_encoding()?;
+        assert_eq!(result.prefix, "a/b");
+        assert_eq!(result.key_marker, "k 1");
+        assert_eq!(result.next_key_marker, "k 2");
+        assert_eq!(result.version_id_marker, "vid");
+        assert_eq!(result.next_version_id_marker, "vid2");
+        assert_eq!(result.delimiter.as_deref(), Some("/"));
+        assert_eq!(result.versions[0].key, "腾讯云.jpg");
+        assert_eq!(result.delete_markers[0].key, "gone/key");
+        assert_eq!(result.common_prefixes[0].prefix, "p/");
+        Ok(())
+    }
+
+    #[test]
     fn test_get_objects_options_for_rapid() -> Result<()> {
         let opt = BucketGetObjectsOptions::for_rapid(Some("dir/"), None::<String>, Some(100))?;
         assert_eq!(opt.delimiter.as_deref(), Some("/"));
@@ -280,6 +343,76 @@ mod tests {
         let again: CorsConfiguration = quick_xml::de::from_str(&encoded)?;
         assert_eq!(again.rules.len(), 2);
         assert_eq!(again.response_vary, Some(true));
+        Ok(())
+    }
+
+    #[test]
+    fn test_notification_configuration_xml_roundtrip() -> Result<()> {
+        use crate::Validate;
+
+        let xml = concat!(
+            "<NotificationConfiguration>",
+            "<CloudFunctionConfiguration>",
+            "<Id>id1</Id>",
+            "<Filter>",
+            "<S3Key>",
+            "<FilterRule><Name>Prefix</Name><Value>images/</Value></FilterRule>",
+            "<FilterRule><Name>Suffix</Name><Value>.jpg</Value></FilterRule>",
+            "</S3Key>",
+            "</Filter>",
+            "<CloudFunction>qcs:0:lambda:ap-guangzhou:appid/1250000000:default.Function.Latest</CloudFunction>",
+            "<Event>cos:ObjectCreated:*</Event>",
+            "<Event>cos:ObjectRemove:Delete</Event>",
+            "</CloudFunctionConfiguration>",
+            "</NotificationConfiguration>",
+        );
+        let cfg: NotificationConfiguration = quick_xml::de::from_str(xml)?;
+        assert_eq!(cfg.cloud_functions.len(), 1);
+        let rule = &cfg.cloud_functions[0];
+        assert_eq!(rule.id.as_deref(), Some("id1"));
+        assert_eq!(
+            rule.cloud_function,
+            "qcs:0:lambda:ap-guangzhou:appid/1250000000:default.Function.Latest"
+        );
+        assert_eq!(
+            rule.events,
+            vec!["cos:ObjectCreated:*", "cos:ObjectRemove:Delete"]
+        );
+        let rules = rule
+            .filter
+            .as_ref()
+            .and_then(|f| f.s3_key.as_ref())
+            .map(|k| k.rules.as_slice())
+            .unwrap();
+        assert_eq!(rules[0].name.as_deref(), Some("Prefix"));
+        assert_eq!(rules[0].value.as_deref(), Some("images/"));
+        assert_eq!(rules[1].name.as_deref(), Some("Suffix"));
+        cfg.validate()?;
+
+        let encoded = quick_xml::se::to_string(&cfg)?;
+        let again: NotificationConfiguration = quick_xml::de::from_str(&encoded)?;
+        assert_eq!(again.cloud_functions.len(), 1);
+        assert_eq!(again.cloud_functions[0].events.len(), 2);
+
+        let empty: NotificationConfiguration =
+            quick_xml::de::from_str("<NotificationConfiguration></NotificationConfiguration>")?;
+        assert!(empty.cloud_functions.is_empty());
+        empty.validate()?;
+
+        let encoded_empty = quick_xml::se::to_string(&NotificationConfiguration::default())?;
+        assert_eq!(encoded_empty, "<NotificationConfiguration/>");
+
+        assert!(
+            NotificationConfiguration {
+                cloud_functions: vec![CloudFunctionConfiguration {
+                    cloud_function: String::new(),
+                    events: vec!["cos:ObjectCreated:*".into()],
+                    ..Default::default()
+                }],
+            }
+            .validate()
+            .is_err()
+        );
         Ok(())
     }
 

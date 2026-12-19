@@ -1,4 +1,5 @@
 use std::{
+    collections::BTreeMap,
     path::Path,
     sync::{Arc, Mutex},
     time::Duration,
@@ -13,7 +14,10 @@ use url::Url;
 use crate::{
     CosError, CosRequest, CosResponse, CosResult, PresignedURLOptions, RequestParts, Validate,
     build_post_object_auth, ensure_non_empty_str, get_presigned_url,
-    helper::{Crc64Hasher, cal_crc64, md5_base64, url_encode, url_encode_path, verify_crc64},
+    helper::{
+        Crc64Hasher, cal_crc64, cal_crc64_file, crc64_combine, md5_base64, url_encode,
+        url_encode_path, verify_crc64,
+    },
     object::{
         CopyObjectResult, DeleteMultipleObjectsRequest, DeleteMultipleObjectsResult,
         ObjectAppendResponse, ObjectCopyOptions, ObjectDeleteOptions, ObjectDeleteResponse,
@@ -92,6 +96,13 @@ impl<'a> ObjectService<'a> {
     /// [`ObjectAppendResponse::next_append_position`]。对象属性为 `appendable` 时才能继续追加；
     /// 对 `normal` 对象追加会返回 409。选项字段与 [`put`](Self::put) 类似（元数据 / ACL 等）。
     ///
+    /// APPEND 使用 POST，但仍会按幂等策略重试 5xx 与网络错误。若重试时服务端返回 409，
+    /// 且 HEAD 得到的对象长度等于 `position + data.len()`，视为上次追加已成功。
+    ///
+    /// 当 [`CosConfig::enable_crc`](crate::CosConfig::enable_crc) 为 `true` 时：
+    /// `position = 0` 将本次内容 CRC64 与响应头比对；`position > 0` 时先 HEAD 取已有对象
+    /// CRC，再与本次内容合并后比对。服务端未返回 CRC 头时跳过。
+    ///
     /// # Arguments
     /// * `key` - 对象键
     /// * `position` - 追加起始字节偏移
@@ -104,15 +115,33 @@ impl<'a> ObjectService<'a> {
         data: impl Into<Bytes>,
         opt: Option<ObjectPutOptions>,
     ) -> CosResult<CosResponse<ObjectAppendResponse>> {
+        let key = key.into();
         let data = data.into();
-        let mut url = self.client.make_bucket_url(&key.into())?;
+        let chunk_len = data.len() as u64;
+        let expected_len = position.saturating_add(chunk_len);
+        let expected_crc = self.append_expected_crc(&key, position, &data).await;
+
+        let mut url = self.client.make_bucket_url(&key)?;
         url.query_pairs_mut()
             .append_key_only("append")
             .append_pair("position", &position.to_string());
 
         let mut request = self.client.build_request(url, Method::POST, opt.as_ref())?;
         request.body = Some(data);
-        self.client.execute(request).await
+        request.retry_server_errors = true;
+
+        let resp = match self.client.execute(request).await {
+            Ok(resp) => resp,
+            Err(err) if is_append_conflict(&err) => {
+                self.recover_append_conflict(&key, expected_len, expected_crc, err)
+                    .await?
+            }
+            Err(err) => return Err(err),
+        };
+        if let Some(expected_crc) = expected_crc {
+            verify_crc64(true, resp.headers.crc64, expected_crc)?;
+        }
+        Ok(resp)
     }
 
     /// 上传对象
@@ -351,13 +380,53 @@ impl<'a> ObjectService<'a> {
         self.client.execute(request).await
     }
 
+    /// 使用客户端当前凭证生成预签名 URL
+    ///
+    /// 官方文档：
+    /// - [生成预签名 URL](https://cloud.tencent.com/document/product/436/35153)
+    /// - [预签名授权下载](https://cloud.tencent.com/document/product/436/14116)
+    ///
+    /// 使用 [`CosClient`](crate::CosClient) 当前凭证与已配置的 `bucket_url`。
+    /// 临时密钥会自动附带 `x-cos-security-token`。
+    /// Rapid CreateSession 场景请使用 [`get_session_presigned_url`](Self::get_session_presigned_url)。
+    ///
+    /// # Arguments
+    /// * `method` - HTTP 方法，例如 `GET` / `PUT` / `HEAD` / `DELETE`
+    /// * `object_key` - 对象键
+    /// * `expire` - 签名有效期
+    /// * `opt` - 额外查询参数、签名头等
+    pub fn get_presigned_url(
+        &self,
+        method: &str,
+        object_key: &str,
+        expire: Duration,
+        opt: Option<&PresignedURLOptions>,
+    ) -> CosResult<String> {
+        ensure_non_empty_str(method, "method")?;
+        ensure_non_empty_str(object_key, "object_key")?;
+        let credential = self.client.credential()?;
+        self.presign_url(&credential, method, object_key, expire, opt)
+    }
+
     /// 使用 Rapid CreateSession 临时凭证生成预签名 URL
     ///
     /// 官方文档：<https://cloud.tencent.com/document/product/436/139738>
     ///
     /// `credentials` 通常来自 [`CreateSessionResult`](crate::bucket::CreateSessionResult)；
-    /// 底层复用 [`get_presigned_url`]，会自动附带 `x-cos-security-token`。
+    /// 底层复用 [`crate::get_presigned_url`]，会自动附带 `x-cos-security-token`。
+    /// 使用客户端自身凭证时请调用 [`get_presigned_url`](Self::get_presigned_url)。
     pub fn get_session_presigned_url(
+        &self,
+        credentials: &Credential,
+        method: &str,
+        object_key: &str,
+        expire: Duration,
+        opt: Option<&PresignedURLOptions>,
+    ) -> CosResult<String> {
+        self.presign_url(credentials, method, object_key, expire, opt)
+    }
+
+    fn presign_url(
         &self,
         credentials: &Credential,
         method: &str,
@@ -579,6 +648,11 @@ impl<'a> ObjectService<'a> {
     ///
     /// 当 [`CosConfig::enable_crc`](crate::CosConfig::enable_crc) 为 `true` 时，会将本地
     /// CRC64 与响应头 `x-cos-hash-crc64ecma` 比对。
+    ///
+    /// Policy 会约束当前桶名（可从标准 COS / Rapid Host 解析时）和 `key`。
+    ///
+    /// 若设置了 [`PostObjectOptions::success_action_redirect`]，成功时返回 HTTP 303，
+    /// [`CosResponse::status_code`] 为 303，[`PostObjectResponse::location`] 为重定向 URL。
     pub async fn post(
         &self,
         key: impl Into<String>,
@@ -592,32 +666,303 @@ impl<'a> ObjectService<'a> {
         let local_crc = self.client.config.enable_crc.then(|| cal_crc64(&data));
         let parts = RequestParts::from_options(opt.as_ref())?;
         let form_fields = parts.form;
+        let bucket = post_policy_bucket(self.client)?;
 
         let url = self.client.bucket_url()?.clone();
         let resp = self
             .client
-            .send_post_form(url, |credential, auth_time| {
-                let auth = build_post_object_auth(credential, auth_time, &form_fields)?;
-
-                let mut form = reqwest::multipart::Form::new().text("key", key.clone());
-                for (name, value) in auth.fields {
-                    form = form.text(name, value);
+            .send_post_form(url, {
+                let key = key.clone();
+                let filename = filename.clone();
+                let data = data.clone();
+                let form_fields = form_fields.clone();
+                let bucket = bucket.clone();
+                move |credential, auth_time| {
+                    let key = key.clone();
+                    let filename = filename.clone();
+                    let data = data.clone();
+                    let form_fields = form_fields.clone();
+                    let bucket = bucket.clone();
+                    async move {
+                        let file_part = post_bytes_part(data, filename);
+                        build_post_object_form(
+                            &key,
+                            file_part,
+                            &form_fields,
+                            &credential,
+                            &auth_time,
+                            bucket.as_deref(),
+                        )
+                    }
                 }
-                for (name, value) in &form_fields {
-                    form = form.text(name.clone(), value.clone());
-                }
-                let file_part =
-                    reqwest::multipart::Part::bytes(data.to_vec()).file_name(filename.clone());
-                form = form.part("file", file_part);
-
-                Ok(form)
             })
             .await?;
 
-        let resp = CosResponse::parse(resp).await?;
+        let resp = CosResponse::parse_post_object(resp).await?;
         if let Some(local_crc) = local_crc {
             verify_crc64(true, resp.headers.crc64, local_crc)?;
         }
         Ok(resp)
+    }
+
+    /// 以流式方式用 POST Object 上传本地文件
+    ///
+    /// 对应 COS API: POST Object
+    ///
+    /// 官方文档：<https://cloud.tencent.com/document/product/436/14690>
+    ///
+    /// 不会把整个文件读入内存。每次重试都会重新打开文件并重建表单。
+    /// multipart 中的 `filename` 取本地路径的文件名；若路径没有文件名则使用对象键。
+    ///
+    /// 当 [`CosConfig::enable_crc`](crate::CosConfig::enable_crc) 为 `true` 时，会先计算
+    /// 本地文件 CRC64，上传后再与响应头比对。
+    pub async fn post_file(
+        &self,
+        key: impl Into<String>,
+        local_path: impl AsRef<Path>,
+        opt: Option<PostObjectOptions>,
+    ) -> CosResult<CosResponse<PostObjectResponse>> {
+        let key = key.into();
+        let local_path = local_path.as_ref().to_path_buf();
+        let filename = local_path
+            .file_name()
+            .map(|name| name.to_string_lossy().into_owned())
+            .unwrap_or_else(|| key.clone());
+        let local_crc = if self.client.config.enable_crc {
+            Some(cal_crc64_file(&local_path).await.map_err(CosError::Io)?)
+        } else {
+            None
+        };
+        let parts = RequestParts::from_options(opt.as_ref())?;
+        let form_fields = parts.form;
+        let bucket = post_policy_bucket(self.client)?;
+
+        let url = self.client.bucket_url()?.clone();
+        let resp = self
+            .client
+            .send_post_form(url, {
+                let key = key.clone();
+                let filename = filename.clone();
+                let local_path = local_path.clone();
+                let form_fields = form_fields.clone();
+                let bucket = bucket.clone();
+                move |credential, auth_time| {
+                    let key = key.clone();
+                    let filename = filename.clone();
+                    let local_path = local_path.clone();
+                    let form_fields = form_fields.clone();
+                    let bucket = bucket.clone();
+                    async move {
+                        let file_part = post_path_part(&local_path, filename).await?;
+                        build_post_object_form(
+                            &key,
+                            file_part,
+                            &form_fields,
+                            &credential,
+                            &auth_time,
+                            bucket.as_deref(),
+                        )
+                    }
+                }
+            })
+            .await?;
+
+        let resp = CosResponse::parse_post_object(resp).await?;
+        if let Some(local_crc) = local_crc {
+            verify_crc64(true, resp.headers.crc64, local_crc)?;
+        }
+        Ok(resp)
+    }
+}
+
+impl<'a> ObjectService<'a> {
+    async fn append_expected_crc(&self, key: &str, position: u64, data: &[u8]) -> Option<u64> {
+        if !self.client.config.enable_crc {
+            return None;
+        }
+        let chunk_crc = cal_crc64(data);
+        if position == 0 {
+            return Some(chunk_crc);
+        }
+        let head = self.head(key, None).await.ok()?;
+        head.headers
+            .crc64
+            .map(|prev| crc64_combine(prev, chunk_crc, data.len() as u64))
+    }
+
+    async fn recover_append_conflict(
+        &self,
+        key: &str,
+        expected_len: u64,
+        expected_crc: Option<u64>,
+        original: CosError,
+    ) -> CosResult<CosResponse<ObjectAppendResponse>> {
+        let Ok(head) = self.head(key, None).await else {
+            return Err(original);
+        };
+        if head.headers.content_length != Some(expected_len) {
+            return Err(original);
+        }
+        if let Some(expected_crc) = expected_crc
+            && head.headers.crc64.is_some()
+        {
+            verify_crc64(true, head.headers.crc64, expected_crc)?;
+        }
+        Ok(CosResponse {
+            status_code: 200,
+            headers: head.headers.clone(),
+            data: ObjectAppendResponse {
+                next_append_position: Some(expected_len),
+                etag: head.headers.etag.clone(),
+            },
+        })
+    }
+}
+
+fn is_append_conflict(err: &CosError) -> bool {
+    matches!(err, CosError::Server(resp) if resp.status_code == 409)
+}
+
+fn post_bytes_part(data: Bytes, filename: String) -> reqwest::multipart::Part {
+    let len = data.len() as u64;
+    reqwest::multipart::Part::stream_with_length(reqwest::Body::from(data), len).file_name(filename)
+}
+
+async fn post_path_part(path: &Path, filename: String) -> CosResult<reqwest::multipart::Part> {
+    let file = tokio::fs::File::open(path).await.map_err(CosError::Io)?;
+    let len = file.metadata().await.map_err(CosError::Io)?.len();
+    let stream = tokio_util::io::ReaderStream::with_capacity(file, 256 * 1024);
+    Ok(
+        reqwest::multipart::Part::stream_with_length(reqwest::Body::wrap_stream(stream), len)
+            .file_name(filename),
+    )
+}
+
+fn build_post_object_form(
+    key: &str,
+    file_part: reqwest::multipart::Part,
+    form_fields: &BTreeMap<String, String>,
+    credential: &Credential,
+    auth_time: &crate::AuthTime,
+    bucket: Option<&str>,
+) -> CosResult<reqwest::multipart::Form> {
+    let auth = build_post_object_auth(credential, auth_time, form_fields, bucket, key)?;
+
+    let mut form = reqwest::multipart::Form::new().text("key", key.to_string());
+    for (name, value) in auth.fields {
+        form = form.text(name, value);
+    }
+    for (name, value) in form_fields {
+        form = form.text(name.clone(), value.clone());
+    }
+    Ok(form.part("file", file_part))
+}
+
+/// 从标准 COS / Rapid Host 解析桶名，供 POST policy 约束 `bucket`。
+/// 自定义域名无法解析时返回 `None`，此时 policy 仍约束 `key`。
+fn post_policy_bucket(client: &crate::CosClient) -> CosResult<Option<String>> {
+    let host = client
+        .bucket_url()?
+        .host_str()
+        .ok_or_else(|| CosError::InvalidConfig("bucket_url missing host".into()))?;
+    Ok(parse_bucket_name_from_cos_host(host))
+}
+
+fn parse_bucket_name_from_cos_host(host: &str) -> Option<String> {
+    let host = host.split(':').next().unwrap_or(host);
+    let parts: Vec<&str> = host.split('.').collect();
+    if parts.len() < 5 {
+        return None;
+    }
+    if !matches!(
+        parts[1],
+        "cos" | "cosrapid" | "cos-internal" | "cos-website"
+    ) {
+        return None;
+    }
+    let domain = parts[3..].join(".");
+    if domain != "myqcloud.com" && domain != "tencentcos.cn" {
+        return None;
+    }
+    Some(parts[0].to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_parse_bucket_name_from_cos_host() {
+        assert_eq!(
+            parse_bucket_name_from_cos_host(
+                "examplebucket-1250000000.cos.ap-guangzhou.myqcloud.com"
+            )
+            .as_deref(),
+            Some("examplebucket-1250000000")
+        );
+        assert_eq!(
+            parse_bucket_name_from_cos_host(
+                "examplebucket-x--1250000000.cosrapid.ap-shanghai.myqcloud.com"
+            )
+            .as_deref(),
+            Some("examplebucket-x--1250000000")
+        );
+        assert!(parse_bucket_name_from_cos_host("cdn.example.com").is_none());
+    }
+
+    fn test_client(credential: Credential) -> crate::CosClient {
+        crate::CosClient::builder()
+            .credential(credential)
+            .base_url(
+                crate::BaseUrl::from_bucket_info(
+                    "examplebucket-1250000000",
+                    crate::Region::Guangzhou,
+                    true,
+                )
+                .unwrap(),
+            )
+            .build()
+            .unwrap()
+    }
+
+    #[test]
+    fn test_get_presigned_url_uses_client_credential() {
+        let client = test_client(Credential::new("AKID_TEST", "SECRET_TEST"));
+        let url = client
+            .object()
+            .get_presigned_url("GET", "dir/file.txt", Duration::from_secs(3600), None)
+            .unwrap();
+        assert!(url.starts_with(
+            "https://examplebucket-1250000000.cos.ap-guangzhou.myqcloud.com/dir/file.txt?"
+        ));
+        assert!(url.contains("q-ak=AKID_TEST"));
+        assert!(url.contains("q-signature="));
+        assert!(!url.contains("x-cos-security-token="));
+    }
+
+    #[test]
+    fn test_get_presigned_url_includes_session_token() {
+        let cred = Credential::builder()
+            .secret_id("AKID_TMP")
+            .secret_key("SECRET_TMP")
+            .token("SESSION_TOKEN")
+            .build();
+        let client = test_client(cred);
+        let url = client
+            .object()
+            .get_presigned_url("PUT", "upload.bin", Duration::from_secs(120), None)
+            .unwrap();
+        assert!(url.contains("q-ak=AKID_TMP"));
+        assert!(url.contains("x-cos-security-token=SESSION_TOKEN"));
+    }
+
+    #[test]
+    fn test_get_presigned_url_rejects_empty_key() {
+        let client = test_client(Credential::new("AKID_TEST", "SECRET_TEST"));
+        let err = client
+            .object()
+            .get_presigned_url("GET", "", Duration::from_secs(60), None)
+            .unwrap_err();
+        assert!(err.to_string().contains("object_key"));
     }
 }

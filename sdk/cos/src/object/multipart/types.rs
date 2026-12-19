@@ -11,15 +11,16 @@ use super::super::{
     ReturnBodyResult, SseCHeaderOptions, SseHeaderOptions, SseRespHeaderEnum, detect_sse,
 };
 use crate::{
-    AclHeaderOptions, CosResponse, CosResult, FromHttpResponse, FromResponseHeaders, header_string,
-    helper::crc64_combine, service::Owner,
+    AclHeaderOptions, CosResponse, CosResult, FromHttpResponse, FromResponseHeaders,
+    from_xml_response, header_string, helper::crc64_combine, service::Owner,
 };
 
 /// Initiate Multipart Upload 请求选项
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/436/7746>
 ///
-/// `Content-Type` 为必选头部（将作为对象元数据保存）。
+/// `Content-Type` 为必选头部（将作为对象元数据保存）。未指定时 SDK 默认
+/// `application/octet-stream`。
 #[derive(Debug, Clone, Default, Builder, CosOptions)]
 pub struct InitiateMultipartUploadOptions {
     /// RFC 2616 缓存指令，将作为对象元数据保存
@@ -76,6 +77,16 @@ pub struct InitiateMultipartUploadOptions {
     pub sse: Option<SseHeaderOptions>,
 }
 
+impl InitiateMultipartUploadOptions {
+    /// 官方 REST 将 `Content-Type` 标为必选。未指定或为空时默认 `application/octet-stream`。
+    pub(crate) fn with_required_content_type(mut self) -> Self {
+        if self.content_type.as_deref().is_none_or(str::is_empty) {
+            self.content_type = Some("application/octet-stream".into());
+        }
+        self
+    }
+}
+
 /// Initiate Multipart Upload 响应体
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/436/7746>
@@ -100,8 +111,8 @@ pub struct InitiateMultipartUploadResult {
 }
 
 impl FromHttpResponse for InitiateMultipartUploadResult {
-    fn from_http(_: u16, headers: &HeaderMap, body: Bytes) -> CosResult<Self> {
-        let mut data: Self = quick_xml::de::from_reader(body.as_ref())?;
+    fn from_http(status: u16, headers: &HeaderMap, body: Bytes) -> CosResult<Self> {
+        let mut data: Self = from_xml_response(status, body.as_ref())?;
         data.sse = detect_sse(headers)?;
         Ok(data)
     }
@@ -255,8 +266,8 @@ pub struct CopyPartResult {
 }
 
 impl FromHttpResponse for CopyPartResult {
-    fn from_http(_: u16, headers: &HeaderMap, body: Bytes) -> CosResult<Self> {
-        let mut data: Self = quick_xml::de::from_reader(body.as_ref())?;
+    fn from_http(status: u16, headers: &HeaderMap, body: Bytes) -> CosResult<Self> {
+        let mut data: Self = from_xml_response(status, body.as_ref())?;
         data.copy_source_version_id = header_string(headers, "x-cos-copy-source-version-id");
         Ok(data)
     }
@@ -317,7 +328,7 @@ impl CompletedPart {
 }
 
 /// 按 PartNumber 顺序合并各分块 CRC；任一分块缺 CRC，或第二块起缺 size 时返回 `None`
-pub(super) fn combine_completed_part_crcs(parts: &[CompletedPart]) -> Option<u64> {
+pub(crate) fn combine_completed_part_crcs(parts: &[CompletedPart]) -> Option<u64> {
     let first = parts.first()?;
     let mut acc = first.crc64?;
     for part in parts.iter().skip(1) {
@@ -406,8 +417,8 @@ pub struct CompleteMultipartUploadResult {
 }
 
 impl FromHttpResponse for CompleteMultipartUploadResult {
-    fn from_http(_: u16, headers: &HeaderMap, body: Bytes) -> CosResult<Self> {
-        let mut data: Self = quick_xml::de::from_reader(body.as_ref())?;
+    fn from_http(status: u16, headers: &HeaderMap, body: Bytes) -> CosResult<Self> {
+        let mut data: Self = from_xml_response(status, body.as_ref())?;
         data.version_id = header_string(headers, "x-cos-version-id");
         data.sse = detect_sse(headers)?;
         Ok(data)
@@ -503,6 +514,26 @@ pub struct ListMultipartUploadsResult {
     /// 公共前缀列表
     #[serde(rename = "CommonPrefixes", default)]
     pub common_prefixes: Vec<MultipartCommonPrefix>,
+}
+
+impl ListMultipartUploadsResult {
+    /// 当 `EncodingType` 为 `url` 时，解码对象键、前缀、分页标记等字段
+    pub(crate) fn decode_url_encoding(&mut self) -> CosResult<()> {
+        if !crate::helper::is_url_encoding(self.encoding_type.as_deref()) {
+            return Ok(());
+        }
+        crate::helper::decode_url_encoded_field(&mut self.key_marker)?;
+        crate::helper::decode_opt_url_encoded_field(&mut self.next_key_marker)?;
+        crate::helper::decode_url_encoded_field(&mut self.prefix)?;
+        crate::helper::decode_opt_url_encoded_field(&mut self.delimiter)?;
+        for upload in &mut self.uploads {
+            crate::helper::decode_url_encoded_field(&mut upload.key)?;
+        }
+        for prefix in &mut self.common_prefixes {
+            crate::helper::decode_url_encoded_field(&mut prefix.prefix)?;
+        }
+        Ok(())
+    }
 }
 
 /// 进行中的分块上传条目
@@ -615,6 +646,16 @@ pub struct ListPartsResult {
     /// 已上传分块列表
     #[serde(rename = "Part", default)]
     pub parts: Vec<UploadedPart>,
+}
+
+impl ListPartsResult {
+    /// 当 `EncodingType` 为 `url` 时，解码对象键
+    pub(crate) fn decode_url_encoding(&mut self) -> CosResult<()> {
+        if !crate::helper::is_url_encoding(self.encoding_type.as_deref()) {
+            return Ok(());
+        }
+        crate::helper::decode_url_encoded_field(&mut self.key)
+    }
 }
 
 /// 已上传分块信息
