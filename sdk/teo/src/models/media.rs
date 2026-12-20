@@ -9,12 +9,14 @@ use serde::{Deserialize, Serialize};
 use super::common::*;
 
 /// 音频流配置参数。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct AudioTemplateInfo {
     /// 音频流的编码格式。可选值为： libfdk_aac。
+    #[builder(into)]
     pub codec: Option<String>,
     /// 音频通道数，可选值： 2：双通道。 默认值：2。
+    #[builder(into)]
     pub audio_channel: Option<u64>,
 }
 
@@ -150,26 +152,33 @@ pub struct JustInTimeTranscodeTemplate {
 }
 
 /// 视频流配置参数。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct VideoTemplateInfo {
     /// 视频流的编码格式，可选值： H.264: 使用 H.264 编码； H.265: 使用 H.265 编码。
+    #[builder(into)]
     pub codec: Option<String>,
     /// 视频帧率，取值范围：\[0, 30\]，单位：Hz。 取值为 0，表示帧率和原始视频保持一致，但最大不超过 30。 默认值：0。
+    #[builder(into)]
     pub fps: Option<f64>,
     /// 视频流的码率，取值范围：0 和 \[128, 10000\]，单位：kbps。 取值为 0，表示自动根据视频画面和质量选择视频码率。 默认值：0。
+    #[builder(into)]
     pub bitrate: Option<u64>,
     /// 分辨率自适应，可选值： open：开启，此时，Width 代表视频的长边，Height 表示视频的短边； close：关闭，此时，Width 代表视频的宽度，Height 表示视频的高度。
     /// 默认值：open。
+    #[builder(into)]
     pub resolution_adaptive: Option<String>,
     /// 视频流宽度（或长边）的最大值，取值范围：0 和 \[128, 1920\]，单位：px。 当 Width、Height 均为 0，则分辨率同源； 当 Width 为 0，Height 非
     /// 0，则 Width 按比例缩放； 当 Width 非 0，Height 为 0，则 Height 按比例缩放； 当 Width、Height 均非 0，则分辨率按用户指定。 默认值：0。
+    #[builder(into)]
     pub width: Option<u64>,
     /// 视频流高度（或短边）的最大值，取值范围：0 和 \[128, 1080\]，单位：px。 当 Width、Height 均为 0，则分辨率同源； 当 Width 为 0，Height 非
     /// 0，则 Width 按比例缩放； 当 Width 非 0，Height 为 0，则 Height 按比例缩放； 当 Width、Height 均非 0，则分辨率按用户指定。 默认值：0。
+    #[builder(into)]
     pub height: Option<u64>,
     /// 填充方式，当视频流配置宽高参数与原始视频的宽高比不一致时，对转码的处理方式，即为“填充”。可选填充方式：
     /// stretch：拉伸，对每一帧进行拉伸，填满整个画面，可能导致转码后的视频被“压扁”或者“拉长”。 black：留黑，保持视频宽高比不变，边缘剩余部分使用黑色填充。
     /// white：留白，保持视频宽高比不变，边缘剩余部分使用白色填充。 gauss：高斯模糊，保持视频宽高比不变，边缘剩余部分使用高斯模糊填充。 默认值：black 。
+    #[builder(into)]
     pub fill_type: Option<String>,
 }

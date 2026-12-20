@@ -29,14 +29,17 @@ pub struct AttachDisksRequest {
 }
 
 /// 自动挂载并初始化该数据盘。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct AutoMountConfiguration {
     /// 待挂载的实例ID。指定的实例必须与指定的数据盘处于同一可用区，实例状态必须处于“运行中”状态，且实例必须支持[自动化助手](https://cloud.tencent.com/document/product/1340/50752)。
+    #[builder(into)]
     pub instance_id: Option<String>,
     /// 实例内的挂载点。仅Linux操作系统的实例可传入该参数, 不传则默认挂载在“/data/disk”路径下。
+    #[builder(into)]
     pub mount_point: Option<String>,
     /// 文件系统类型。取值: “ext4”、“xfs”。仅Linux操作系统的实例可传入该参数, 不传则默认为“ext4”。
+    #[builder(into)]
     pub file_system_type: Option<String>,
 }
 
@@ -322,16 +325,19 @@ pub struct Disk {
 }
 
 /// 云硬盘包年包月相关参数设置
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DiskChargePrepaid {
     /// 新购周期。 可选值：1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 24, 36, 48, 60。
+    #[builder(into)]
     pub period: Option<i64>,
     /// 自动续费标识。取值范围： – NOTIFY_AND_AUTO_RENEW：通知过期且自动续费。 – NOTIFY_AND_MANUAL_RENEW：通知过期不自动续费，用户需要手动续费。 –
     /// DISABLE_NOTIFY_AND_MANUAL_RENEW：不自动续费，且不通知。
     /// 默认取值：NOTIFY_AND_MANUAL_RENEW。若该参数指定为NOTIFY_AND_AUTO_RENEW，在账户余额充足的情况下，云硬盘到期后将按月自动续费。
+    #[builder(into)]
     pub renew_flag: Option<String>,
     /// 新购单位.。 可选值：m – 月。 默认值：m – 月。
+    #[builder(into)]
     pub time_unit: Option<String>,
 }
 
@@ -510,19 +516,23 @@ pub struct ModifyDisksRenewFlagRequest {
 }
 
 /// 续费云硬盘包年包月相关参数设置。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct RenewDiskChargePrepaid {
     /// 续费周期。 单位：月。 取值范围: \[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 24, 36\]
+    #[builder(into)]
     pub period: Option<i64>,
     /// 自动续费标识。 取值范围： NOTIFY_AND_AUTO_RENEW：通知过期且自动续费 NOTIFY_AND_MANUAL_RENEW：通知过期不自动续费，用户需要手动续费
     /// DISABLE_NOTIFY_AND_MANUAL_RENEW：不自动续费，且不通知
     /// 默认取值：NOTIFY_AND_MANUAL_RENEW。若该参数指定为NOTIFY_AND_AUTO_RENEW，在账户余额充足的情况下，云硬盘到期后将按月自动续费。
+    #[builder(into)]
     pub renew_flag: Option<String>,
     /// 周期单位。取值范围：“m”(月)。默认值: "m"。
+    #[builder(into)]
     pub time_unit: Option<String>,
     /// 当前实例到期时间。如“2018-01-01 00:00:00”。 指定该参数即可对齐云硬盘所挂载的实例到期时间。 该参数与Period必须指定其一，且不支持同时指定。
     /// 该参数值必须大于入参中云硬盘的过期时间。
+    #[builder(into)]
     pub cur_instance_deadline: Option<String>,
 }
 

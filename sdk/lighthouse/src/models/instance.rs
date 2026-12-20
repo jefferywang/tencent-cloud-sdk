@@ -23,16 +23,20 @@ pub struct AttachDetail {
 }
 
 /// 用户执行TAT命令的数据结构。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct Command {
     /// Base64编码后的命令内容，长度不可超过64KB。
+    #[builder(into)]
     pub content: Option<String>,
     /// 命令超时时间，默认60秒。取值范围\[1, 86400\]。
+    #[builder(into)]
     pub timeout: Option<i64>,
     /// 命令执行路径，对于 SHELL 命令默认为 /root，对于 POWERSHELL 命令默认为 C:\Program Files\qcloud\tat_agent\workdir。
+    #[builder(into)]
     pub working_directory: Option<String>,
     /// 在 Lighthouse 实例中执行命令的用户名称。 默认情况下，在 Linux 实例中以 root 用户执行命令；在Windows 实例中以 System 用户执行命令。
+    #[builder(into)]
     pub username: Option<String>,
 }
 
@@ -548,18 +552,21 @@ pub struct IsolateInstancesRequest {
 }
 
 /// 实例密码登录配置信息。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct LoginConfiguration {
     /// "YES"代表选择自动生成密码，这时不指定Password字段。 "NO"代表选择自定义密码，这时要指定Password字段。
+    #[builder(into)]
     pub auto_generate_password: Option<String>,
     /// 实例登录密码。具体按照操作系统的复杂度要求。 `LINUX_UNIX` 实例密码必须 8-30 位，推荐使用 12
     /// 位以上密码，不能包含空格，不能以“/”开头，至少包含以下字符中的三种不同字符，字符种类： 小写字母：\[a-z\] 大写字母：\[A-Z\] 数字：0-9 特殊字符：
     /// ()\&#96;\~!@#$%^&\*-+=\_|{}\[\]:;' <\>,.?/ `WINDOWS` 实例密码必须 12-30
     /// 位，不能包含空格，不能以“/”开头且不包括用户名，至少包含以下字符中的三种不同字符： 小写字母：\[a-z\] 大写字母：\[A-Z\] 数字：0-9
     /// 特殊字符：()\&#96;~!@#$%^&\*-+=\_|{}\[\]:;' <\>,.?/
+    #[builder(into)]
     pub password: Option<String>,
     /// 密钥ID列表，最多同时指定5个密钥。关联密钥后，就可以通过对应的私钥来访问实例。密钥与密码不能同时指定，同时WINDOWS操作系统不支持指定密钥。密钥ID列表可以通过[DescribeKeyPairs](https://cloud.tencent.com/document/product/1207/55540)接口获取。
+    #[builder(into)]
     pub key_ids: Option<Vec<String>>,
 }
 

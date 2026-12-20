@@ -9,32 +9,41 @@ use serde::{Deserialize, Serialize};
 use super::common::*;
 
 /// API 资源。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct APIResource {
     /// 资源 ID。
+    #[builder(into)]
     pub id: Option<String>,
     /// 资源名称。
+    #[builder(into)]
     pub name: Option<String>,
     /// API 资源关联的 API 服务 ID 列表。
+    #[builder(into)]
     pub api_service_ids: Option<Vec<String>>,
     /// 资源路径。
+    #[builder(into)]
     pub path: Option<String>,
     /// 请求方法列表。支持以下取值：GET, POST, PUT, HEAD, PATCH, OPTIONS, DELETE。
+    #[builder(into)]
     pub methods: Option<Vec<String>>,
     /// 请求内容匹配规则的具体内容，需符合表达式语法，详细规范参见产品文档。
+    #[builder(into)]
     pub request_constraint: Option<String>,
 }
 
 /// API 服务配置。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct APIService {
     /// API 服务 ID。
+    #[builder(into)]
     pub id: Option<String>,
     /// API 服务名称。
+    #[builder(into)]
     pub name: Option<String>,
     /// 基础路径。
+    #[builder(into)]
     pub base_path: Option<String>,
 }
 

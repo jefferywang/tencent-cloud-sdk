@@ -372,16 +372,20 @@ pub struct GlobalMaintenanceWindowAndExclusion {
 }
 
 /// 维护时间排除项
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct MaintenanceExclusion {
     /// 维护排除项名称
+    #[builder(into)]
     pub name: Option<String>,
     /// 维护排除项开始时间
+    #[builder(into)]
     pub start_at: Option<String>,
     /// 维护排除项结束时间
+    #[builder(into)]
     pub end_at: Option<String>,
     /// 维护排除项ID
+    #[builder(into)]
     pub id: Option<i64>,
 }
 
@@ -512,22 +516,26 @@ pub struct RollOutSequence {
 }
 
 /// 发布序列步骤
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct SequenceFlow {
     /// 发布序列步骤标签
+    #[builder(into)]
     pub tags: Option<Vec<SequenceTag>>,
     /// 等待时间（秒）
+    #[builder(into)]
     pub soak_time: Option<i64>,
 }
 
 /// 发布序列标签
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct SequenceTag {
     /// 标签键
+    #[builder(into)]
     pub key: Option<String>,
     /// 标签值
+    #[builder(into)]
     pub value: Option<Vec<String>>,
 }
 

@@ -2,6 +2,7 @@
 
 #![allow(clippy::derivable_impls)]
 
+use bon::Builder;
 use serde::{Deserialize, Serialize};
 
 /// 描述了镜像信息。
@@ -98,12 +99,14 @@ pub struct Bundle {
 }
 
 /// 容器环境变量
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ContainerEnv {
     /// 环境变量Key
+    #[builder(into)]
     pub key: Option<String>,
     /// 环境变量值
+    #[builder(into)]
     pub value: Option<String>,
 }
 
@@ -155,47 +158,60 @@ pub struct DiscountDetail {
 }
 
 /// Docker容器创建时的配置
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DockerContainerConfiguration {
     /// 容器镜像地址
+    #[builder(into)]
     pub container_image: Option<String>,
     /// 容器名称
+    #[builder(into)]
     pub container_name: Option<String>,
     /// 环境变量列表
+    #[builder(into)]
     pub envs: Option<Vec<ContainerEnv>>,
     /// 容器端口主机端口映射列表
+    #[builder(into)]
     pub publish_ports: Option<Vec<DockerContainerPublishPort>>,
     /// 容器加载本地卷列表
+    #[builder(into)]
     pub volumes: Option<Vec<DockerContainerVolume>>,
     /// 运行的命令
+    #[builder(into)]
     pub command: Option<String>,
     /// 容器重启策略。 – no -默认策略，在容器退出时不重启容器 – on-failure -在容器非正常退出时（退出状态非0），才会重启容器 – on-failure:3
     /// -在容器非正常退出时重启容器，最多重启3次 – always -在容器退出时总是重启容器
+    #[builder(into)]
     pub restart_policy: Option<String>,
 }
 
 /// Docker容器映射的端口
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DockerContainerPublishPort {
     /// 主机端口
+    #[builder(into)]
     pub host_port: Option<i64>,
     /// 容器端口
+    #[builder(into)]
     pub container_port: Option<i64>,
     /// 对外绑定IP，默认0.0.0.0
+    #[builder(into)]
     pub ip: Option<String>,
     /// 协议，默认tcp，支持tcp/udp/sctp
+    #[builder(into)]
     pub protocol: Option<String>,
 }
 
 /// Docker容器挂载卷
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DockerContainerVolume {
     /// 容器路径
+    #[builder(into)]
     pub container_path: Option<String>,
     /// 主机路径
+    #[builder(into)]
     pub host_path: Option<String>,
 }
 
@@ -203,25 +219,29 @@ pub struct DockerContainerVolume {
 /// 若同一个`Filter`存在多个`Values`，同一`Filter`下`Values`间的关系为逻辑或（`OR`）关系。
 /// 以DescribeInstances接口的`Filter`为例。若我们需要查询实例名称（&#96;instance-name&#96;）为test 并且
 /// 实例内网IP（&#96;private-ip-address&#96;）为10.10.10.10的实例时，可如下实现：
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct Filter {
     /// 需要过滤的字段。
+    #[builder(into)]
     pub name: Option<String>,
     /// 字段的过滤值。
+    #[builder(into)]
     pub values: Option<Vec<String>>,
 }
 
 /// 描述了实例的计费模式
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct InstanceChargePrepaid {
     /// 购买实例的时长，单位：月。 – 创建实例时，取值范围：1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 24, 36, 48, 60。 –
     /// 续费实例时，取值范围：1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 24, 36。
+    #[builder(into)]
     pub period: Option<i64>,
     /// 自动续费标识。取值范围： NOTIFY_AND_AUTO_RENEW：通知过期且自动续费 NOTIFY_AND_MANUAL_RENEW：通知过期不自动续费，用户需要手动续费
     /// DISABLE_NOTIFY_AND_MANUAL_RENEW：不自动续费，且不通知
     /// 默认取值：NOTIFY_AND_MANUAL_RENEW。若该参数指定为NOTIFY_AND_AUTO_RENEW，在账户余额充足的情况下，实例到期后将按月自动续费。
+    #[builder(into)]
     pub renew_flag: Option<String>,
 }
 
@@ -269,11 +289,13 @@ pub struct Price {
 }
 
 /// 标签
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct Tag {
     /// 标签键
+    #[builder(into)]
     pub key: Option<String>,
     /// 标签值
+    #[builder(into)]
     pub value: Option<String>,
 }

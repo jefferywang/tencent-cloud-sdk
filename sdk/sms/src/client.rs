@@ -11,9 +11,9 @@ use crate::domain::get_domain;
 ///
 /// # Region 是必填项
 ///
-/// 腾讯云 SMS 所有接口都要求请求体携带 `Region` 字段，但**短信资源本身不区分地域**。
+/// 腾讯云 SMS 所有接口都要求公共参数 `Region`，实现上写入 `X-TC-Region` 请求头，但**短信资源本身不区分地域**。
 /// 因此本 SDK 在创建客户端时强制传入一个 `Region` 作为**业务 region**：
-/// 该 region 会作为每次 API 请求的 `Region` 参数自动注入，调用方法时**无需再传**。
+/// 该 region 会写入每次请求的 `X-TC-Region`，调用方法时**无需再传**。
 ///
 /// # 服务节点选项
 ///
@@ -24,12 +24,13 @@ use crate::domain::get_domain;
 /// | 构造器 | 业务 Region | 服务节点 endpoint |
 /// |---|---|---|
 /// | [`Client::new`] | 必填 | 就近节点（默认） |
-/// | [`Client::new_with_local_endpoint`] | 必填 | 跟随业务 region |
+/// | [`Client::new_with_region`] | 必填 | 跟随业务 region |
 /// | [`Client::new_with_params`] | 必填 | 由参数显式控制 |
+/// | [`Client::new_with_endpoint`] | 必填 | 自定义域名 |
 ///
 /// 大多数场景下推荐直接使用 [`Client::new`]：延迟更低、且不会被某个节点故障影响。
 /// 只有当你需要把流量锁定到具体地域（例如金融区合规、网络专线、灰度等），
-/// 才使用 [`Client::new_with_local_endpoint`] 或 [`Client::new_with_params`]。
+/// 才使用 [`Client::new_with_region`] 或 [`Client::new_with_params`]。
 ///
 /// # Examples
 ///
@@ -125,7 +126,7 @@ impl Client {
     /// （`sms.tencentcloudapi.com`，由腾讯云 DNS 智能解析到延迟最低的集群）。
     ///
     /// 这是大多数场景的推荐选择。如需锁定具体地域节点，请使用
-    /// [`Client::new_with_local_endpoint`] 或 [`Client::builder`]。
+    /// [`Client::new_with_region`] 或 [`Client::builder`]。
     pub fn new(credential: Credential, region: Region) -> SdkResult<Self> {
         Self::builder()
             .credential(credential)
@@ -137,12 +138,18 @@ impl Client {
     ///
     /// 例如 `region = Region::Guangzhou` 时连接 `sms.ap-guangzhou.tencentcloudapi.com`。
     /// 适用于需要把流量锁定到具体地域的场景（金融区合规、网络专线、灰度等）。
-    pub fn new_with_local_endpoint(credential: Credential, region: Region) -> SdkResult<Self> {
+    pub fn new_with_region(credential: Credential, region: Region) -> SdkResult<Self> {
         Self::builder()
             .credential(credential)
             .region(region.clone())
             .endpoint_region(region)
             .build()
+    }
+
+    /// 旧名称，等价于 [`Client::new_with_region`]。
+    #[deprecated(note = "use Client::new_with_region")]
+    pub fn new_with_local_endpoint(credential: Credential, region: Region) -> SdkResult<Self> {
+        Self::new_with_region(credential, region)
     }
 
     /// 创建客户端，可自定义服务节点和 [`ClientProfile`] / [`HttpProfile`]。
@@ -167,7 +174,22 @@ impl Client {
             .build()
     }
 
-    /// 返回客户端绑定的业务 [`Region`]（即每次 API 请求注入的 `Region` 参数）。
+    /// 使用自定义接入域名创建客户端（如内网域名）。
+    ///
+    /// 业务 [`Region`] 仍会写入每次请求。
+    pub fn new_with_endpoint(
+        credential: Credential,
+        region: Region,
+        endpoint: impl Into<String>,
+    ) -> SdkResult<Self> {
+        Self::builder()
+            .credential(credential)
+            .region(region)
+            .endpoint(endpoint)
+            .build()
+    }
+
+    /// 返回客户端绑定的业务 [`Region`]（写入每次请求的 `X-TC-Region`）。
     pub fn region(&self) -> &Region {
         &self.region
     }

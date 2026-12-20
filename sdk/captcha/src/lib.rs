@@ -7,8 +7,8 @@
 //!
 //! ```no_run
 //! use anyhow::Result;
-//! use tencent_cloud_captcha::{Client, DescribeCaptchaAppIdInfoRequest};
 //! use tencent_cloud_common::Credential;
+//! use tencent_cloud_captcha::{Client, DescribeCaptchaAppIdInfoRequest};
 //!
 //! #[tokio::main]
 //! async fn main() -> Result<()> {
@@ -60,15 +60,19 @@
 //!
 //! ## 错误处理
 //!
-//! 所有 API 返回 [`SdkResult`](tencent_cloud_common::SdkResult)，包含两类错误：
+//! 所有 API 返回 [`tencent_cloud_common::SdkResult`]。常见错误：
 //!
 //! | 错误变体 | 触发场景 |
 //! |---|---|
-//! | [`SdkError::ApiError`](tencent_cloud_common::SdkError::ApiError) | 云 API `Error` 字段或验证码业务层错误（`CaptchaCode != 0` && `CaptchaCode != 1`），带 RequestId |
-//! | [`SdkError::HttpStatus`](tencent_cloud_common::SdkError::HttpStatus) | 非 2xx HTTP 状态码（含响应体） |
-//! | [`SdkError::HttpError`](tencent_cloud_common::SdkError::HttpError) | 网络 / 超时 / 连接错误 |
+//! | [`SdkError::ApiError`](tencent_cloud_common::SdkError::ApiError) | 云 API `Error` 字段或验证码业务层错误（`CaptchaCode != 0` 且 `CaptchaCode != 1`），带 `RequestId` |
+//! | [`SdkError::HttpStatus`](tencent_cloud_common::SdkError::HttpStatus) | 非 2xx HTTP 状态码，且响应无法解析为云 API 错误（含响应体） |
+//! | [`SdkError::JsonError`](tencent_cloud_common::SdkError::JsonError) | 请求或响应 JSON 编解码失败；响应侧会尽量带上 `RequestId` |
+//! | [`SdkError::HttpError`](tencent_cloud_common::SdkError::HttpError) | 网络 / 超时 / 连接 / 读响应体失败 |
+//! | [`SdkError::Unknown`](tencent_cloud_common::SdkError::Unknown) | 响应缺少业务数据 |
+//! | [`SdkError::MissingCredential`](tencent_cloud_common::SdkError::MissingCredential) | 签名请求缺少访问凭证 |
 //!
-//! 所有携带 `RequestId` 的错误都可直接用于腾讯云客服支持工单。
+//! 创建客户端时，非法接入域名会返回 [`SdkError::InvalidEndpoint`](tencent_cloud_common::SdkError::InvalidEndpoint)。
+//! 可用 [`SdkError::request_id`](tencent_cloud_common::SdkError::request_id) 取出已知 `RequestId`，用于腾讯云工单。
 
 mod api;
 mod client;

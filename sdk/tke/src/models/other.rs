@@ -9,18 +9,23 @@ use serde::{Deserialize, Serialize};
 use super::common::*;
 
 /// 组件日志采集配置
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ComponentLogConfig {
     /// 组件名称
+    #[builder(into)]
     pub name: Option<String>,
     /// 日志级别，对于支持动态调整日志级别的组件，开启日志时可指定该参数
+    #[builder(into)]
     pub log_level: Option<i64>,
     /// 日志集ID。如果不指定，则自动创建
+    #[builder(into)]
     pub log_set_id: Option<String>,
     /// 日志主题ID。如果不指定，则自动创建
+    #[builder(into)]
     pub topic_id: Option<String>,
     /// topic 所属region。 该参数可实现日志跨地域投递
+    #[builder(into)]
     pub topic_region: Option<String>,
 }
 

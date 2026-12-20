@@ -28,12 +28,13 @@ pub struct BillingData {
 }
 
 /// 计费数据过滤条件。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct BillingDataFilter {
     /// 参数名称。
     pub r#type: Option<String>,
     /// 参数值。
+    #[builder(into)]
     pub value: Option<String>,
 }
 
@@ -384,20 +385,23 @@ pub struct PlanInfo {
 }
 
 /// 预付费套餐计费参数
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct PrepaidPlanParam {
     /// 订阅预付费套餐的周期，单位：月，取值有：1，2，3，4，5，6，7，8，9，10，11，12，24，36。 不填写使用默认值 1。
+    #[builder(into)]
     pub period: Option<i64>,
     /// 预付费套餐的自动续费标志，取值有： on：开启自动续费； off：不开启自动续费。 不填写使用默认值 off，自动续费时，默认续费1个月。
+    #[builder(into)]
     pub renew_flag: Option<String>,
 }
 
 /// 预付费套餐自动续费配置项。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct RenewFlag {
     /// 预付费套餐的自动续费标志，取值有： on：开启自动续费； off：不开启自动续费。
+    #[builder(into)]
     pub switch: Option<String>,
 }
 

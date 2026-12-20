@@ -11,7 +11,7 @@
 tencent-cloud-common = { path = "sdk/common" }
 ```
 
-发布到 crates.io 后改为版本号即可。多数产品 crate 已再导出或直接依赖本库，业务侧通常只需声明对应产品 crate。
+发布到 crates.io 后改为版本号即可。JSON 产品 crate 使用本库的 `Credential`、`CredentialHandle`、`Region`、`SdkError`、`SdkResponse`、`SdkResult`，业务侧需同时声明对应产品 crate 与 `tencent-cloud-common`。
 
 ### Feature Flags
 

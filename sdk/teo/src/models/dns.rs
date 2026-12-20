@@ -129,14 +129,17 @@ pub struct DescribeDnsRecordsResponse {
 }
 
 /// DNS 记录
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DnsRecord {
     /// 站点 ID。 注意：ZoneId 仅做出参使用，在 ModifyDnsRecords 不可作为入参使用，如有传此参数，会忽略。
+    #[builder(into)]
     pub zone_id: Option<String>,
     /// DNS 记录 ID。
+    #[builder(into)]
     pub record_id: Option<String>,
     /// DNS 记录名。
+    #[builder(into)]
     pub name: Option<String>,
     /// DNS 记录类型，取值有： A：将域名指向一个外网 IPv4 地址，如 8.8.8.8； AAAA：将域名指向一个外网 IPv6 地址； MX：用于邮箱服务器。存在多条 MX
     /// 记录时，优先级越低越优先； CNAME：将域名指向另一个域名，再由该域名解析出最终 IP 地址； TXT：对域名进行标识和说明，常用于域名验证和 SPF 记录（反垃圾邮件）；
@@ -145,21 +148,29 @@ pub struct DnsRecord {
     pub r#type: Option<String>,
     /// DNS 记录解析线路，不指定默认为 Default，表示默认解析线路，代表全部地域生效。 解析线路配置仅适用于当 Type（DNS 记录类型）为 A、AAAA、CNAME 时。
     /// 取值请参考：[解析线路及对应代码枚举](https://cloud.tencent.com/document/product/1552/112542)。
+    #[builder(into)]
     pub location: Option<String>,
     /// DNS 记录内容。根据 Type 值填入与之相对应的内容。
+    #[builder(into)]
     pub content: Option<String>,
     /// 缓存时间，取值范围 60~86400，数值越小，修改记录各地生效时间越快，单位：秒。
+    #[builder(into)]
     pub ttl: Option<i64>,
     /// DNS 记录权重，取值范围 -1~100，为 -1 时表示不分配权重，为 0 时表示不解析。权重配置仅适用于当 Type（DNS 记录类型）为 A、AAAA、CNAME 时。
+    #[builder(into)]
     pub weight: Option<i64>,
     /// MX 记录优先级，取值范围 0~50，数值越小越优先。
+    #[builder(into)]
     pub priority: Option<i64>,
     /// DNS 记录解析状态，取值有： enable：已生效； disable：已停用。 注意：Status 仅做出参使用，在 ModifyDnsRecords
     /// 不可作为入参使用，如有传此参数，会忽略。
+    #[builder(into)]
     pub status: Option<String>,
     /// 创建时间。 注意：CreatedOn 仅做出参使用，在 ModifyDnsRecords 不可作为入参使用，如有传此参数，会忽略。
+    #[builder(into)]
     pub created_on: Option<String>,
     /// 修改时间。 注意：ModifiedOn 仅做出参使用，在 ModifyDnsRecords 不可作为入参使用，如有传此参数，会忽略。
+    #[builder(into)]
     pub modified_on: Option<String>,
 }
 

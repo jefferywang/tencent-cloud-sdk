@@ -345,21 +345,27 @@ pub struct DescribeFirewallTemplatesResponse {
 }
 
 /// 描述防火墙规则信息。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct FirewallRule {
     /// 协议，取值：TCP，UDP，ICMP，ALL，ICMPv6。 – 使用ICMP协议时，只支持CidrBlock，不支持使用Port、Ipv6CidrBlock参数； –
     /// 使用ICMPv6协议时，只支持Ipv6CidrBlock，不支持使用Port、Ipv6CidrBlock参数；
+    #[builder(into)]
     pub protocol: Option<String>,
     /// 端口，取值：ALL，单独的端口，逗号分隔的离散端口，减号分隔的端口范围。注意：单独的端口与离散端口不能同时存在。
+    #[builder(into)]
     pub port: Option<String>,
     /// IPv4网段或 IPv4地址(互斥)。 示例值：0.0.0.0/0。 和Ipv6CidrBlock互斥，两者都不指定时，如果Protocol不是ICMPv6，则取默认值0.0.0.0/0。
+    #[builder(into)]
     pub cidr_block: Option<String>,
     /// IPv6网段或IPv6地址(互斥)。 示例值：::/0。 和CidrBlock互斥，两者都不指定时，如果Protocol是ICMPv6，则取默认值::/0。
+    #[builder(into)]
     pub ipv6_cidr_block: Option<String>,
     /// 取值：ACCEPT（允许），DROP（拒绝）。默认为 ACCEPT。
+    #[builder(into)]
     pub action: Option<String>,
     /// 防火墙规则描述。
+    #[builder(into)]
     pub firewall_rule_description: Option<String>,
 }
 
@@ -460,12 +466,14 @@ pub struct FirewallTemplateRuleInfo {
 }
 
 /// 实例标识信息。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct InstanceIdentifier {
     /// 实例ID。
+    #[builder(into)]
     pub instance_id: Option<String>,
     /// 实例地域。
+    #[builder(into)]
     pub region: Option<String>,
 }
 

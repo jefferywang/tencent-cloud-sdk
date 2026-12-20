@@ -393,14 +393,17 @@ pub struct Instance {
 }
 
 /// 加入存量节点时的节点池选项
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct NodePoolOption {
     /// 是否加入节点池
+    #[builder(into)]
     pub add_to_node_pool: Option<bool>,
     /// 节点池id
+    #[builder(into)]
     pub node_pool_id: Option<String>,
     /// 是否继承节点池相关配置
+    #[builder(into)]
     pub inherit_configuration_from_node_pool: Option<bool>,
 }
 

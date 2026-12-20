@@ -297,27 +297,35 @@ pub struct RuleEngineCustomActionParameterSchema {
 }
 
 /// 规则引擎规则详情。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct RuleEngineItem {
     /// 规则状态。取值有： enable: 启用； disable: 未启用。
+    #[builder(into)]
     pub status: Option<String>,
     /// 规则 ID。规则的唯一性标识，当调用 ModifyL7AccRule 时，该参数必填。
+    #[builder(into)]
     pub rule_id: Option<String>,
     /// 规则名称。名称长度限制不超过 255 个字符。
+    #[builder(into)]
     pub rule_name: Option<String>,
     /// 规则注释。可以填写多个注释。
+    #[builder(into)]
     pub description: Option<Vec<String>>,
     /// 规则级自定义变量列表。CustomVariable.Name 需要使用 user.rule. 作为前缀。变量按照数组顺序依次初始化，InitialValue
     /// 支持引用站点级自定义变量，以及位于当前变量之前的规则级自定义变量，不支持引用当前变量自身或位于其后的规则级自定义变量。站点级自定义变量可通过
     /// DescribeZoneCustomVariables 接口查询。当 Branches 为空时 CustomVariable 不允许填写，填写无效。
+    #[builder(into)]
     pub custom_variables: Option<Vec<CustomVariable>>,
     /// 规则级自定义变量运算详情。运算中支持引用站点级自定义变量和当前规则已定义的规则级自定义变量。站点级自定义变量可通过 DescribeZoneCustomVariables
     /// 接口查询。此列表当前只支持填写一项规则，多填无效。当 Branches 为空时 CustomVariableOperations 不允许填写，填写无效。
+    #[builder(into)]
     pub custom_variable_operations: Option<Vec<CustomVariableOperation>>,
     /// 子规则分支。此列表当前只支持填写一项规则，多填无效。
+    #[builder(into)]
     pub branches: Option<Vec<RuleBranch>>,
     /// 规则优先级。仅作为出参使用。
+    #[builder(into)]
     pub rule_priority: Option<i64>,
 }
 

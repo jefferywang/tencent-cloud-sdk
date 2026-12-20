@@ -65,27 +65,35 @@ pub struct ConfigGroupRuleEngineItem {
 }
 
 /// 配置组版本信息。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ConfigGroupVersionInfo {
     /// 配置组版本 ID，创建配置组版本时 EdgeOne 分配的唯一资源 ID。 参数格式：ver-2kplomhisdcb 取值参考： CreateConfigGroupVersion 返回值
     /// VersionId DescribeConfigGroupVersions 返回值 ConfigGroupVersionInfos
+    #[builder(into)]
     pub version_id: Option<String>,
     /// 配置组版本号。该参数仅作展示使用，配置组每创建一次新版本，该版本号自增加一，初始版本的版本号为 "0"。 取值参考： DescribeConfigGroupVersions 返回值
     /// ConfigGroupVersionInfos
+    #[builder(into)]
     pub version_number: Option<String>,
     /// 配置组版本所基于的来源版本 ID，在创建配置组版本时进行指定来源版本 ID，新版本将在该来源版本的配置基础上派生创建。 参数格式：ver-2kplomhisdcb 取值参考：
     /// CreateConfigGroupVersion 返回值 VersionId DescribeConfigGroupVersions 返回值 ConfigGroupVersionInfos
+    #[builder(into)]
     pub source_version: Option<String>,
     /// 版本归属的配置组类型。 枚举值： l7_acceleration： 七层加速配置组 edge_functions： 边缘函数配置组 web_security： Web 防护配置组
+    #[builder(into)]
     pub group_type: Option<String>,
     /// 版本归属的配置组 ID。 参数格式：cg-2kplomhisdcb
+    #[builder(into)]
     pub group_id: Option<String>,
     /// 版本描述。
+    #[builder(into)]
     pub description: Option<String>,
     /// 版本生效状态。 枚举值： creating： 版本创建中 inactive： 版本未生效 active： 版本已生效
+    #[builder(into)]
     pub status: Option<String>,
     /// 版本创建时间。时间为世界标准时间（UTC）， 遵循 ISO 8601 标准的日期和时间格式。
+    #[builder(into)]
     pub create_time: Option<String>,
 }
 

@@ -9,78 +9,104 @@ use serde::{Deserialize, Serialize};
 use super::common::*;
 
 /// cloudrun安全特性能力
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct Capabilities {
     /// 启用安全能力项列表
+    #[builder(into, name = adds)]
     pub add: Option<Vec<String>>,
     /// 禁用安全能力向列表
+    #[builder(into)]
     pub drop: Option<Vec<String>>,
 }
 
 /// EKS Instance CBS volume
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CbsVolume {
     /// 腾讯云cbs盘Id
+    #[builder(into)]
     pub cbs_disk_id: Option<String>,
     /// cbs volume 数据卷名称
+    #[builder(into)]
     pub name: Option<String>,
 }
 
 /// EKS Instance Container容器
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct Container {
     /// 镜像
+    #[builder(into)]
     pub image: Option<String>,
     /// 容器名
+    #[builder(into)]
     pub name: Option<String>,
     /// 容器启动参数
+    #[builder(into)]
     pub args: Option<Vec<String>>,
     /// 容器启动命令
+    #[builder(into)]
     pub commands: Option<Vec<String>>,
     /// CPU，制改容器最多可使用的核数，该值不可超过容器实例的总核数。单位：核。
+    #[builder(into)]
     pub cpu: Option<f64>,
     /// 当前状态
+    #[builder(into)]
     pub current_state: Option<ContainerState>,
     /// 容器内操作系统的环境变量
+    #[builder(into)]
     pub environment_vars: Option<Vec<EnvironmentVariable>>,
     /// Gpu限制
+    #[builder(into)]
     pub gpu_limit: Option<u64>,
     /// 存活探针
+    #[builder(into)]
     pub liveness_probe: Option<LivenessOrReadinessProbe>,
     /// 内存，限制该容器最多可使用的内存值，该值不可超过容器实例的总内存值。单位：GiB
+    #[builder(into)]
     pub memory: Option<f64>,
     /// 就绪探针
+    #[builder(into)]
     pub readiness_probe: Option<LivenessOrReadinessProbe>,
     /// 重启次数
+    #[builder(into)]
     pub restart_count: Option<u64>,
     /// 容器的安全上下文
+    #[builder(into)]
     pub security_context: Option<SecurityContext>,
     /// 数据卷挂载信息
+    #[builder(into)]
     pub volume_mounts: Option<Vec<VolumeMount>>,
     /// 容器工作目录
+    #[builder(into)]
     pub working_dir: Option<String>,
 }
 
 /// 容器状态
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ContainerState {
     /// 容器运行退出码
+    #[builder(into)]
     pub exit_code: Option<i64>,
     /// 容器运行结束时间
+    #[builder(into)]
     pub finish_time: Option<String>,
     /// 容器状态信息
+    #[builder(into)]
     pub message: Option<String>,
     /// 容器状态 Reason
+    #[builder(into)]
     pub reason: Option<String>,
     /// 容器重启次数
+    #[builder(into)]
     pub restart_count: Option<i64>,
     /// 容器运行开始时间
+    #[builder(into)]
     pub start_time: Option<String>,
     /// 容器状态：created, running, exited, unknown
+    #[builder(into)]
     pub state: Option<String>,
 }
 
@@ -253,24 +279,29 @@ pub struct CreateImageCacheResponse {
 }
 
 /// 自定义DNS配置
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DNSConfig {
     /// DNS 服务器IP地址列表
+    #[builder(into)]
     pub nameservers: Option<Vec<String>>,
     /// 对象选项列表，每个对象由name和value（可选）构成
+    #[builder(into)]
     pub options: Option<Vec<DNSConfigOption>>,
     /// DNS搜索域列表
+    #[builder(into)]
     pub searches: Option<Vec<String>>,
 }
 
 /// DNS配置选项
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DNSConfigOption {
     /// 配置项名称
+    #[builder(into)]
     pub name: Option<String>,
     /// 项值
+    #[builder(into)]
     pub value: Option<String>,
 }
 
@@ -479,14 +510,17 @@ pub struct DescribeImageCachesResponse {
 }
 
 /// 用以帮助用户自动创建EIP的配置
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct EipAttribute {
     /// 容器实例删除后，EIP是否释放。 Never表示不释放，其他任意值（包括空字符串）表示释放。
+    #[builder(into)]
     pub delete_policy: Option<String>,
     /// EIP线路类型。默认值：BGP。 已开通静态单线IP白名单的用户，可选值： CMCC：中国移动 CTCC：中国电信 CUCC：中国联通 注意：仅部分地域支持静态单线IP。
+    #[builder(into)]
     pub internet_service_provider: Option<String>,
     /// EIP出带宽上限，单位：Mbps。
+    #[builder(into)]
     pub internet_max_bandwidth_out: Option<u64>,
 }
 
@@ -561,22 +595,26 @@ pub struct EksCiRegionInfo {
 }
 
 /// EKS Instance Volume, 可选包括CbsVolume和NfsVolume
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct EksCiVolume {
     /// Cbs Volume
+    #[builder(into)]
     pub cbs_volumes: Option<Vec<CbsVolume>>,
     /// Nfs Volume
+    #[builder(into)]
     pub nfs_volumes: Option<Vec<NfsVolume>>,
 }
 
 /// EnvironmentVariable
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct EnvironmentVariable {
     /// key
+    #[builder(into)]
     pub name: Option<String>,
     /// val
+    #[builder(into)]
     pub value: Option<String>,
 }
 
@@ -601,10 +639,11 @@ pub struct Event {
 }
 
 /// 探针在容器内执行检测命令参数类型
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct Exec {
     /// 容器内检测的命令
+    #[builder(into)]
     pub commands: Option<Vec<String>>,
 }
 
@@ -636,14 +675,17 @@ pub struct GetMostSuitableImageCacheResponse {
 }
 
 /// Probe中的HttpGet
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct HttpGet {
     /// HttpGet检测的路径
+    #[builder(into)]
     pub path: Option<String>,
     /// HttpGet检测的端口号
+    #[builder(into)]
     pub port: Option<i64>,
     /// HTTP or HTTPS
+    #[builder(into)]
     pub scheme: Option<String>,
 }
 
@@ -707,62 +749,79 @@ pub struct ImageCacheEvent {
 }
 
 /// 从镜像仓库拉取镜像的凭据
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ImageRegistryCredential {
     /// 镜像仓库地址
+    #[builder(into)]
     pub server: Option<String>,
     /// 用户名
+    #[builder(into)]
     pub username: Option<String>,
     /// 密码
+    #[builder(into)]
     pub password: Option<String>,
     /// ImageRegistryCredential的名字
+    #[builder(into)]
     pub name: Option<String>,
 }
 
 /// 健康探针
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct LivenessOrReadinessProbe {
     /// 探针参数
+    #[builder(into)]
     pub probe: Option<Probe>,
     /// 容器内检测命令参数
+    #[builder(into)]
     pub exec: Option<Exec>,
     /// HttpGet检测参数
+    #[builder(into)]
     pub http_get: Option<HttpGet>,
     /// TcpSocket检测的端口参数
+    #[builder(into)]
     pub tcp_socket: Option<TcpSocket>,
 }
 
 /// EKS Instance Nfs Volume
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct NfsVolume {
     /// nfs volume 数据卷名称
+    #[builder(into)]
     pub name: Option<String>,
     /// NFS 数据卷路径
+    #[builder(into)]
     pub path: Option<String>,
     /// NFS 服务器地址
+    #[builder(into)]
     pub server: Option<String>,
     /// 默认为 False
+    #[builder(into)]
     pub read_only: Option<bool>,
 }
 
 /// 健康检查探测参数
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct Probe {
     /// Minimum consecutive failures for the probe to be considered failed after having
     /// succeeded.Defaults to 3. Minimum value is 1.
+    #[builder(into)]
     pub failure_threshold: Option<i64>,
     /// Number of seconds after the container has started before liveness probes are initiated.
+    #[builder(into)]
     pub initial_delay_seconds: Option<i64>,
     /// How often (in seconds) to perform the probe. Default to 10 seconds. Minimum value is 1.
+    #[builder(into)]
     pub period_seconds: Option<i64>,
     /// Minimum consecutive successes for the probe to be considered successful after having
     /// failed.Defaults to 1. Must be 1 for liveness. Minimum value is 1.
+    #[builder(into)]
     pub success_threshold: Option<i64>,
     /// Number of seconds after which the probe times out. Defaults to 1 second. Minimum value is 1.
+    #[builder(into)]
     pub timeout_seconds: Option<i64>,
 }
 
@@ -778,18 +837,20 @@ pub struct RestartEKSContainerInstancesRequest {
 }
 
 /// cloudrun安全特性
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct SecurityContext {
     /// 安全能力清单
+    #[builder(into)]
     pub capabilities: Option<Capabilities>,
 }
 
 /// 探针使用TcpSocket检测容器
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct TcpSocket {
     /// TcpSocket检测的端口
+    #[builder(into)]
     pub port: Option<u64>,
 }
 
@@ -878,19 +939,25 @@ pub struct UpdateImageCacheRequest {
 }
 
 /// 数据卷挂载路径信息
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct VolumeMount {
     /// 挂载路径
+    #[builder(into)]
     pub mount_path: Option<String>,
     /// volume名称
+    #[builder(into)]
     pub name: Option<String>,
     /// 传播挂载方式
+    #[builder(into)]
     pub mount_propagation: Option<String>,
     /// 是否只读
+    #[builder(into)]
     pub read_only: Option<bool>,
     /// 子路径
+    #[builder(into)]
     pub sub_path: Option<String>,
     /// 子路径表达式
+    #[builder(into)]
     pub sub_path_expr: Option<String>,
 }

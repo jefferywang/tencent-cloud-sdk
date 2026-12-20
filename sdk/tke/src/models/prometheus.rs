@@ -1090,16 +1090,20 @@ pub struct ModifyPrometheusTemplateRequest {
 }
 
 /// 托管Prometheus agent信息
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct PrometheusAgentInfo {
     /// 集群类型
+    #[builder(into)]
     pub cluster_type: Option<String>,
     /// 集群id
+    #[builder(into)]
     pub cluster_id: Option<String>,
     /// 备注
+    #[builder(into)]
     pub describe: Option<String>,
     /// 集群所在地域
+    #[builder(into)]
     pub region: Option<String>,
 }
 
@@ -1147,122 +1151,160 @@ pub struct PrometheusAlertHistoryItem {
 }
 
 /// 告警渠道使用自建alertmanager的配置
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct PrometheusAlertManagerConfig {
     /// alertmanager url
+    #[builder(into)]
     pub url: Option<String>,
     /// alertmanager部署所在集群类型
+    #[builder(into)]
     pub cluster_type: Option<String>,
     /// alertmanager部署所在集群ID
+    #[builder(into)]
     pub cluster_id: Option<String>,
 }
 
 /// 托管prometheus告警策略实例
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct PrometheusAlertPolicyItem {
     /// 策略名称
+    #[builder(into)]
     pub name: Option<String>,
     /// 规则列表
+    #[builder(into)]
     pub rules: Option<Vec<PrometheusAlertRule>>,
     /// 告警策略 id
+    #[builder(into)]
     pub id: Option<String>,
     /// 如果该告警来自模板下发，则TemplateId为模板id
+    #[builder(into)]
     pub template_id: Option<String>,
     /// 告警渠道，模板中使用可能返回null
+    #[builder(into)]
     pub notification: Option<PrometheusNotificationItem>,
     /// 最后修改时间
+    #[builder(into)]
     pub updated_at: Option<String>,
     /// 如果告警策略来源于用户集群CRD资源定义，则ClusterId为所属集群ID
+    #[builder(into)]
     pub cluster_id: Option<String>,
 }
 
 /// Prometheus告警规则
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct PrometheusAlertRule {
     /// 规则名称
+    #[builder(into)]
     pub name: Option<String>,
     /// prometheus语句
+    #[builder(into)]
     pub rule: Option<String>,
     /// 额外标签
+    #[builder(into)]
     pub labels: Option<Vec<Label>>,
     /// 告警发送模板
+    #[builder(into)]
     pub template: Option<String>,
     /// 持续时间
     pub r#for: Option<String>,
     /// 该条规则的描述信息
+    #[builder(into)]
     pub describe: Option<String>,
     /// 参考prometheus rule中的annotations
+    #[builder(into)]
     pub annotations: Option<Vec<Label>>,
     /// 告警规则状态
+    #[builder(into)]
     pub rule_state: Option<i64>,
 }
 
 /// 托管prometheus告警配置实例
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct PrometheusAlertRuleDetail {
     /// 规则名称
+    #[builder(into)]
     pub name: Option<String>,
     /// 规则列表
+    #[builder(into)]
     pub rules: Option<Vec<PrometheusAlertRule>>,
     /// 最后修改时间
+    #[builder(into)]
     pub updated_at: Option<String>,
     /// 告警渠道
+    #[builder(into)]
     pub notification: Option<PrometheusNotification>,
     /// 告警 id
+    #[builder(into)]
     pub id: Option<String>,
     /// 如果该告警来至模板下发，则TemplateId为模板id
+    #[builder(into)]
     pub template_id: Option<String>,
     /// 计算周期
+    #[builder(into)]
     pub interval: Option<String>,
 }
 
 /// 与云监控融合托管prometheus实例，关联集群基础信息
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct PrometheusClusterAgentBasic {
     /// 地域
+    #[builder(into)]
     pub region: Option<String>,
     /// 集群类型
+    #[builder(into)]
     pub cluster_type: Option<String>,
     /// 集群ID
+    #[builder(into)]
     pub cluster_id: Option<String>,
     /// 是否开启公网CLB
+    #[builder(into)]
     pub enable_external: Option<bool>,
     /// 集群内部署组件的pod配置
+    #[builder(into)]
     pub in_cluster_pod_config: Option<PrometheusClusterAgentPodConfig>,
     /// 该集群采集的所有指标都会带上这些labels
+    #[builder(into)]
     pub external_labels: Option<Vec<Label>>,
     /// 是否安装默认采集配置
+    #[builder(into)]
     pub not_install_basic_scrape: Option<bool>,
     /// 是否采集指标，true代表drop所有指标，false代表采集默认指标
+    #[builder(into)]
     pub not_scrape: Option<bool>,
 }
 
 /// 关联集群时在集群内部署组件的pod额外配置
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct PrometheusClusterAgentPodConfig {
     /// 是否使用HostNetWork
+    #[builder(into)]
     pub host_net: Option<bool>,
     /// 指定pod运行节点
+    #[builder(into)]
     pub node_selector: Option<Vec<Label>>,
     /// 容忍污点
+    #[builder(into)]
     pub tolerations: Option<Vec<Toleration>>,
 }
 
 /// prometheus配置
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct PrometheusConfigItem {
     /// 名称
+    #[builder(into)]
     pub name: Option<String>,
     /// 配置内容
+    #[builder(into)]
     pub config: Option<String>,
     /// 用于出参，如果该配置来至模板，则为模板id
+    #[builder(into)]
     pub template_id: Option<String>,
 }
 
@@ -1358,68 +1400,93 @@ pub struct PrometheusJobTargets {
 }
 
 /// amp告警渠道配置
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct PrometheusNotification {
     /// 是否启用
+    #[builder(into)]
     pub enabled: Option<bool>,
     /// 收敛时间
+    #[builder(into)]
     pub repeat_interval: Option<String>,
     /// 生效起始时间
+    #[builder(into)]
     pub time_range_start: Option<String>,
     /// 生效结束时间
+    #[builder(into)]
     pub time_range_end: Option<String>,
     /// 告警通知方式。目前有SMS、EMAIL、CALL、WECHAT方式。 分别代表：短信、邮件、电话、微信
+    #[builder(into)]
     pub notify_way: Option<Vec<String>>,
     /// 告警接收组（用户组）
+    #[builder(into)]
     pub receiver_groups: Option<Vec<u64>>,
     /// 电话告警顺序。 注：NotifyWay选择CALL，采用该参数。
+    #[builder(into)]
     pub phone_notify_order: Option<Vec<u64>>,
     /// 电话告警次数。 注：NotifyWay选择CALL，采用该参数。
+    #[builder(into)]
     pub phone_circle_times: Option<i64>,
     /// 电话告警轮内间隔。单位：秒 注：NotifyWay选择CALL，采用该参数。
+    #[builder(into)]
     pub phone_inner_interval: Option<i64>,
     /// 电话告警轮外间隔。单位：秒 注：NotifyWay选择CALL，采用该参数。
+    #[builder(into)]
     pub phone_circle_interval: Option<i64>,
     /// 电话告警触达通知 注：NotifyWay选择CALL，采用该参数。
+    #[builder(into)]
     pub phone_arrive_notice: Option<bool>,
     /// 通道类型，默认为amp，支持以下 amp webhook
     pub r#type: Option<String>,
     /// 如果Type为webhook, 则该字段为必填项
+    #[builder(into)]
     pub web_hook: Option<String>,
 }
 
 /// 告警通知渠道配置
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct PrometheusNotificationItem {
     /// 是否启用
+    #[builder(into)]
     pub enabled: Option<bool>,
     /// 通道类型，默认为amp，支持以下 amp webhook alertmanager
     pub r#type: Option<String>,
     /// 如果Type为webhook, 则该字段为必填项
+    #[builder(into)]
     pub web_hook: Option<String>,
     /// 如果Type为alertmanager, 则该字段为必填项
+    #[builder(into)]
     pub alert_manager: Option<PrometheusAlertManagerConfig>,
     /// 收敛时间
+    #[builder(into)]
     pub repeat_interval: Option<String>,
     /// 生效起始时间
+    #[builder(into)]
     pub time_range_start: Option<String>,
     /// 生效结束时间
+    #[builder(into)]
     pub time_range_end: Option<String>,
     /// 告警通知方式。目前有SMS、EMAIL、CALL、WECHAT方式。
+    #[builder(into)]
     pub notify_way: Option<Vec<String>>,
     /// 告警接收组（用户组）
+    #[builder(into)]
     pub receiver_groups: Option<Vec<String>>,
     /// 电话告警顺序。 注：NotifyWay选择CALL，采用该参数。
+    #[builder(into)]
     pub phone_notify_order: Option<Vec<u64>>,
     /// 电话告警次数。 注：NotifyWay选择CALL，采用该参数。
+    #[builder(into)]
     pub phone_circle_times: Option<i64>,
     /// 电话告警轮内间隔。单位：秒 注：NotifyWay选择CALL，采用该参数。
+    #[builder(into)]
     pub phone_inner_interval: Option<i64>,
     /// 电话告警轮外间隔。单位：秒 注：NotifyWay选择CALL，采用该参数。
+    #[builder(into)]
     pub phone_circle_interval: Option<i64>,
     /// 电话告警触达通知 注：NotifyWay选择CALL，采用该参数。
+    #[builder(into)]
     pub phone_arrive_notice: Option<bool>,
 }
 
@@ -1459,130 +1526,179 @@ pub struct PrometheusTarget {
 }
 
 /// 模板实例
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct PrometheusTemp {
     /// 模板名称
+    #[builder(into)]
     pub name: Option<String>,
     /// 模板维度，支持以下类型 instance 实例级别 cluster 集群级别
+    #[builder(into)]
     pub level: Option<String>,
     /// 模板描述
+    #[builder(into)]
     pub describe: Option<String>,
     /// 当Level为instance时有效， 模板中的聚合规则列表
+    #[builder(into)]
     pub record_rules: Option<Vec<PrometheusConfigItem>>,
     /// 当Level为cluster时有效， 模板中的ServiceMonitor规则列表
+    #[builder(into)]
     pub service_monitors: Option<Vec<PrometheusConfigItem>>,
     /// 当Level为cluster时有效， 模板中的PodMonitors规则列表
+    #[builder(into)]
     pub pod_monitors: Option<Vec<PrometheusConfigItem>>,
     /// 当Level为cluster时有效， 模板中的RawJobs规则列表
+    #[builder(into)]
     pub raw_jobs: Option<Vec<PrometheusConfigItem>>,
     /// 模板的ID, 用于出参
+    #[builder(into)]
     pub template_id: Option<String>,
     /// 最近更新时间，用于出参
+    #[builder(into)]
     pub update_time: Option<String>,
     /// 当前版本，用于出参
+    #[builder(into)]
     pub version: Option<String>,
     /// 是否系统提供的默认模板，用于出参
+    #[builder(into)]
     pub is_default: Option<bool>,
     /// 当Level为instance时有效， 模板中的告警配置列表
+    #[builder(into)]
     pub alert_detail_rules: Option<Vec<PrometheusAlertPolicyItem>>,
     /// 关联实例数目
+    #[builder(into)]
     pub targets_total: Option<i64>,
 }
 
 /// 云原生Prometheus模板可修改项
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct PrometheusTempModify {
     /// 修改名称
+    #[builder(into)]
     pub name: Option<String>,
     /// 修改描述
+    #[builder(into)]
     pub describe: Option<String>,
     /// 当Level为cluster时有效， 模板中的ServiceMonitor规则列表
+    #[builder(into)]
     pub service_monitors: Option<Vec<PrometheusConfigItem>>,
     /// 当Level为cluster时有效， 模板中的PodMonitors规则列表
+    #[builder(into)]
     pub pod_monitors: Option<Vec<PrometheusConfigItem>>,
     /// 当Level为cluster时有效， 模板中的RawJobs规则列表
+    #[builder(into)]
     pub raw_jobs: Option<Vec<PrometheusConfigItem>>,
     /// 当Level为instance时有效， 模板中的聚合规则列表
+    #[builder(into)]
     pub record_rules: Option<Vec<PrometheusConfigItem>>,
     /// 修改内容，只有当模板类型是Alert时生效
+    #[builder(into)]
     pub alert_detail_rules: Option<Vec<PrometheusAlertPolicyItem>>,
 }
 
 /// 模板实例
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct PrometheusTemplate {
     /// 模板名称
+    #[builder(into)]
     pub name: Option<String>,
     /// 模板维度，支持以下类型 instance 实例级别 cluster 集群级别
+    #[builder(into)]
     pub level: Option<String>,
     /// 模板描述
+    #[builder(into)]
     pub describe: Option<String>,
     /// 当Level为instance时有效， 模板中的告警配置列表
+    #[builder(into)]
     pub alert_rules: Option<Vec<PrometheusAlertRule>>,
     /// 当Level为instance时有效， 模板中的聚合规则列表
+    #[builder(into)]
     pub record_rules: Option<Vec<PrometheusConfigItem>>,
     /// 当Level为cluster时有效， 模板中的ServiceMonitor规则列表
+    #[builder(into)]
     pub service_monitors: Option<Vec<PrometheusConfigItem>>,
     /// 当Level为cluster时有效， 模板中的PodMonitors规则列表
+    #[builder(into)]
     pub pod_monitors: Option<Vec<PrometheusConfigItem>>,
     /// 当Level为cluster时有效， 模板中的RawJobs规则列表
+    #[builder(into)]
     pub raw_jobs: Option<Vec<PrometheusConfigItem>>,
     /// 模板的ID, 用于出参
+    #[builder(into)]
     pub template_id: Option<String>,
     /// 最近更新时间，用于出参
+    #[builder(into)]
     pub update_time: Option<String>,
     /// 当前版本，用于出参
+    #[builder(into)]
     pub version: Option<String>,
     /// 是否系统提供的默认模板，用于出参
+    #[builder(into)]
     pub is_default: Option<bool>,
     /// 当Level为instance时有效， 模板中的告警配置列表
+    #[builder(into)]
     pub alert_detail_rules: Option<Vec<PrometheusAlertRuleDetail>>,
 }
 
 /// 云原生Prometheus模板可修改项
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct PrometheusTemplateModify {
     /// 修改名称
+    #[builder(into)]
     pub name: Option<String>,
     /// 修改描述
+    #[builder(into)]
     pub describe: Option<String>,
     /// 修改内容，只有当模板类型是Alert时生效
+    #[builder(into)]
     pub alert_rules: Option<Vec<PrometheusAlertRule>>,
     /// 当Level为instance时有效， 模板中的聚合规则列表
+    #[builder(into)]
     pub record_rules: Option<Vec<PrometheusConfigItem>>,
     /// 当Level为cluster时有效， 模板中的ServiceMonitor规则列表
+    #[builder(into)]
     pub service_monitors: Option<Vec<PrometheusConfigItem>>,
     /// 当Level为cluster时有效， 模板中的PodMonitors规则列表
+    #[builder(into)]
     pub pod_monitors: Option<Vec<PrometheusConfigItem>>,
     /// 当Level为cluster时有效， 模板中的RawJobs规则列表
+    #[builder(into)]
     pub raw_jobs: Option<Vec<PrometheusConfigItem>>,
     /// 修改内容，只有当模板类型是Alert时生效
+    #[builder(into)]
     pub alert_detail_rules: Option<Vec<PrometheusAlertRuleDetail>>,
 }
 
 /// 云原生Prometheus模板同步目标
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct PrometheusTemplateSyncTarget {
     /// 目标所在地域
+    #[builder(into)]
     pub region: Option<String>,
     /// 目标实例
+    #[builder(into)]
     pub instance_id: Option<String>,
     /// 集群id，只有当采集模板的Level为cluster的时候需要
+    #[builder(into)]
     pub cluster_id: Option<String>,
     /// 最后一次同步时间， 用于出参
+    #[builder(into)]
     pub sync_time: Option<String>,
     /// 当前使用的模板版本，用于出参
+    #[builder(into)]
     pub version: Option<String>,
     /// 集群类型，只有当采集模板的Level为cluster的时候需要
+    #[builder(into)]
     pub cluster_type: Option<String>,
     /// 用于出参，实例名称
+    #[builder(into)]
     pub instance_name: Option<String>,
     /// 用于出参，集群名称
+    #[builder(into)]
     pub cluster_name: Option<String>,
 }
 
@@ -1630,13 +1746,16 @@ pub struct SyncPrometheusTemplateRequest {
 }
 
 /// kubernetes Taint
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct Toleration {
     /// 容忍应用到的 taint key
+    #[builder(into)]
     pub key: Option<String>,
     /// 键与值的关系
+    #[builder(into)]
     pub operator: Option<String>,
     /// 要匹配的污点效果
+    #[builder(into)]
     pub effect: Option<String>,
 }

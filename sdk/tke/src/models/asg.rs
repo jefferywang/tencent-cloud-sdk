@@ -9,12 +9,14 @@ use serde::{Deserialize, Serialize};
 use super::common::*;
 
 /// 集群关联的伸缩组最大实例数最小值实例数
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct AutoScalingGroupRange {
     /// 伸缩组最小实例数
+    #[builder(into)]
     pub min_size: Option<i64>,
     /// 伸缩组最大实例数
+    #[builder(into)]
     pub max_size: Option<i64>,
 }
 
@@ -37,14 +39,17 @@ pub struct ClusterAsGroup {
 }
 
 /// 集群伸缩组属性
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ClusterAsGroupAttribute {
     /// 伸缩组ID
+    #[builder(into)]
     pub auto_scaling_group_id: Option<String>,
     /// 是否开启
+    #[builder(into)]
     pub auto_scaling_group_enabled: Option<bool>,
     /// 伸缩组最大最小实例数
+    #[builder(into)]
     pub auto_scaling_group_range: Option<AutoScalingGroupRange>,
 }
 

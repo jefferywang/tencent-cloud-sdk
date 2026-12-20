@@ -21,10 +21,11 @@ tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 
 ## Region 说明
 
-短信资源本身不区分地域，但请求体需带 `Region`。本 SDK 在创建 `Client` 时绑定业务 region，并自动注入每次请求：
+短信资源本身不区分地域，但云 API 公共参数 `Region` 仍需提供。本 SDK 在创建 `Client` 时绑定业务 region，并自动写入每次请求的 `X-TC-Region`：
 
 - 默认 endpoint：`sms.tencentcloudapi.com`（就近解析）
-- 锁定地域节点：使用 `Client::new_with_local_endpoint`
+- 锁定地域节点：使用 `Client::new_with_region`
+- 自定义域名：使用 `Client::new_with_endpoint`
 - 调用 API 时无需再传 region
 
 ## 快速开始
@@ -75,7 +76,19 @@ HTTP 成功不代表每个号码都发送成功：请遍历 `send_status_set`，
 
 ## 错误处理
 
-返回 `tencent_cloud_common::SdkResult`：`ApiError`（带 `RequestId`）、`HttpError`（网络 / 超时 / 反序列化）。
+返回 `SdkResult`。常见错误：
+
+| 变体 | 场景 |
+|------|------|
+| `SdkError::ApiError` | 云 API `Error` 字段，带 `RequestId` |
+| `SdkError::HttpStatus` | 非 2xx 且无法解析为云 API 错误 |
+| `SdkError::JsonError` | JSON 编解码失败 |
+| `SdkError::HttpError` | 网络 / 超时 / 连接错误 |
+| `SdkError::Unknown` | 响应缺少业务数据 |
+| `SdkError::MissingCredential` | 签名请求缺少凭证 |
+
+创建客户端时，非法接入域名返回 `SdkError::InvalidEndpoint`。
+可用 `SdkError::request_id()` 取出已知 `RequestId`，用于工单排查。
 
 ## 相关文档
 

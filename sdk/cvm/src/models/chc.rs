@@ -9,17 +9,21 @@ use serde::{Deserialize, Serialize};
 use super::common::*;
 
 /// chc部署网络minos引导配置。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ChcDeployExtraConfig {
     /// MiniOS类型。是使用腾讯云的MiniOS，还是客户私有的MiniOS。 枚举值： public： 腾讯云的MiniOS。 private： 客户私有的MiniOS。
+    #[builder(into)]
     pub mini_os_type: Option<String>,
     /// 服务器的架构和启动方式。 枚举值： x86_legacy： X86架构、Legacy启动模式。 x86_uefi： X86架构、UEFI启动模式。 arm_uefi：
     /// ARM架构，UEFI启动模式。
+    #[builder(into)]
     pub boot_type: Option<String>,
     /// PXE使用的引导文件。默认为pxelinux.0。
+    #[builder(into)]
     pub boot_file: Option<String>,
     /// TFTP服务器的IP地址。
+    #[builder(into)]
     pub next_server_address: Option<String>,
 }
 
@@ -286,29 +290,39 @@ pub struct DescribeChcImportTaskResponse {
     pub task_result_set: Vec<ChcImportResult>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ImportChcHost {
     /// 服务器设备序列号
+    #[builder(into)]
     pub serial_number: Option<String>,
     /// 服务器核心数
+    #[builder(into)]
     pub cpu: Option<i64>,
     /// 服务器内存大小 单位：GB
+    #[builder(into)]
     pub memory: Option<i64>,
     /// 服务器硬盘描述
+    #[builder(into)]
     pub disk: Option<String>,
     /// 服务器网卡带宽 枚举值： 1G： 1Gbps 10G： 10Gbps 25G： 25Gbps 50G： 50Gbps 100G： 100Gbps 200G： 200Gbps
+    #[builder(into)]
     pub network_card_bandwidth: Option<String>,
     /// 服务器硬件架构 枚举值： X86： x86 架构 ARM： ARM 架构
+    #[builder(into)]
     pub architecture: Option<String>,
     /// 服务器启动模式 枚举值： LEGACY： Legacy BIOS 启动方式 UEFI： UEFI 启动方式 如 BIOS 中修改了启动模式，请调用 ModifyChcAttribute
     /// 接口进行修改
+    #[builder(into)]
     pub boot_mode: Option<String>,
     /// 服务器设备型号
+    #[builder(into)]
     pub device_type: Option<String>,
     /// 服务器带外账号 无带外时传空字符串
+    #[builder(into)]
     pub bmc_user: Option<String>,
     /// 服务器带外密码 无带外时传空字符串
+    #[builder(into)]
     pub password: Option<String>,
 }
 

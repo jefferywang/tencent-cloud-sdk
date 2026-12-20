@@ -491,12 +491,14 @@ pub struct Sv {
 }
 
 /// 自定义 nameservers
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct VanityNameServers {
     /// 自定义 ns 开关，取值有： on：开启； off：关闭。
+    #[builder(into)]
     pub switch: Option<String>,
     /// 自定义 ns 列表。
+    #[builder(into)]
     pub servers: Option<Vec<String>>,
 }
 

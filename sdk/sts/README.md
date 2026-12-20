@@ -23,10 +23,11 @@ tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 
 ## Region 说明
 
-STS 资源本身不区分地域，但请求体需带 `Region`。创建 `Client` 时绑定业务 region 并自动注入：
+STS 资源本身不区分地域，但云 API 公共参数 `Region` 仍需提供。创建 `Client` 时绑定业务 region，并自动写入每次请求的 `X-TC-Region`：
 
 - 默认 endpoint：`sts.tencentcloudapi.com`（就近解析）
-- 锁定地域节点：使用 `Client::new_with_local_endpoint`
+- 锁定地域节点：使用 `Client::new_with_region`
+- 自定义域名：使用 `Client::new_with_endpoint`
 - 调用 API 时无需再传 region
 
 ## 快速开始
@@ -64,7 +65,20 @@ println!("ARN: {}, AccountId: {}", resp.arn, resp.account_id);
 
 ## 错误处理
 
-返回 `tencent_cloud_common::SdkResult`：`ApiError`（带 `RequestId`）、`HttpError`。
+返回 `SdkResult`。常见错误：
+
+| 变体 | 场景 |
+|------|------|
+| `SdkError::ApiError` | 云 API `Error` 字段，带 `RequestId` |
+| `SdkError::HttpStatus` | 非 2xx 且无法解析为云 API 错误 |
+| `SdkError::JsonError` | JSON 编解码失败 |
+| `SdkError::HttpError` | 网络 / 超时 / 连接错误 |
+| `SdkError::Unknown` | 响应缺少业务数据 |
+| `SdkError::MissingCredential` | 签名请求缺少凭证 |
+
+创建客户端时，非法接入域名返回 `SdkError::InvalidEndpoint`。
+可用 `SdkError::request_id()` 取出已知 `RequestId`，用于工单排查。
+匿名客户端调用需要签名的接口时，返回 `SdkError::MissingCredential`。
 
 ## 相关文档
 

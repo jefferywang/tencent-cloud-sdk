@@ -453,56 +453,71 @@ pub struct InferenceAPIToken {
 }
 
 /// 推理服务的亲和配置
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct InferenceAffinityConfig {
     /// 推理服务亲和总开关。 枚举值： On： 开启推理服务亲和； Off： 关闭推理服务亲和。
+    #[builder(into)]
     pub switch: Option<String>,
     /// 推理服务亲和方式。 枚举值： SessionId： 根据会话 ID 实现亲和。 默认值：SessionId。
+    #[builder(into)]
     pub affinity_mode: Option<String>,
     /// 推理服务亲和性配置。当 AffinityMode 为 SessionId 时必填。
+    #[builder(into)]
     pub session_id_affinity_config: Option<SessionIdAffinityConfig>,
 }
 
 /// 推理服务自动伸缩配置。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct InferenceAutoScalingConfig {
     /// 最小实例数量。当配置了伸缩策略并且策略处于有效期时，将不会生效。
+    #[builder(into)]
     pub min_instance_count: Option<i64>,
     /// 伸缩策略列表。最多支持 5 个策略。
+    #[builder(into)]
     pub scaling_policies: Option<Vec<InferenceScalingPolicy>>,
 }
 
 /// 推理服务的容器配置。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct InferenceContainerConfig {
     /// 镜像类型。取值有： TCR：腾讯云容器镜像服务的镜像。
+    #[builder(into)]
     pub image_type: Option<String>,
     /// TCR 镜像仓库信息。当 ImageType 为 TCR 时必填。
+    #[builder(into)]
     pub tcr_repository_config: Option<InferenceTCRRepositoryConfig>,
     /// 容器启动时执行的命令，未填写时默认使用镜像的 Entrypoint/CMD。最长支持 1024 字符。
+    #[builder(into)]
     pub startup_command: Option<String>,
     /// 容器运行时的环境变量。最多支持 50 个变量。
+    #[builder(into)]
     pub environment_variables: Option<Vec<InferenceEnvironmentVariable>>,
     /// 容器健康检查配置。
+    #[builder(into)]
     pub health_check_config: Option<InferenceHealthCheckConfig>,
 }
 
 /// 推理服务容器配置的修改参数。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct InferenceContainerConfigForModify {
     /// 镜像类型。取值有： TCR：腾讯云容器镜像服务的镜像。
+    #[builder(into)]
     pub image_type: Option<String>,
     /// TCR 镜像仓库信息。当 ImageType 为 TCR 时必填。
+    #[builder(into)]
     pub tcr_repository_config: Option<InferenceTCRRepositoryConfig>,
     /// 容器启动时执行的命令，未填写时默认使用镜像的 Entrypoint/CMD。最长支持 1024 字符。
+    #[builder(into)]
     pub startup_command: Option<String>,
     /// 容器运行时的环境变量。最多支持 50 个变量。
+    #[builder(into)]
     pub environment_variables: Option<Vec<InferenceEnvironmentVariable>>,
     /// 容器健康检查配置。
+    #[builder(into)]
     pub health_check_config: Option<InferenceHealthCheckConfig>,
 }
 
@@ -530,39 +545,48 @@ pub struct InferenceDomain {
 }
 
 /// 推理容器运行时的环境变量。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct InferenceEnvironmentVariable {
     /// 变量名。仅允许包含大小写字母、数字、下划线，且必须以字母或下划线开头。长度限制不超过 64 个字符。
+    #[builder(into)]
     pub key: Option<String>,
     /// 变量值。支持任意可见字符如字母、数字、符号等。长度限制不超过 2048 个字符。
+    #[builder(into)]
     pub value: Option<String>,
 }
 
 /// 推理服务硬件配置。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct InferenceHardwareConfig {
     /// 推理服务单个实例分配的 GPU 卡数，当前仅支持整数值，且必须为 HardwareSpecId 对应规格的 AllowedGPUNums 中的可选值。 若不填充，则使用所选
     /// HardwareSpecId 规格对应的默认 GPUNum 值。
+    #[builder(into)]
     pub gpu_num: Option<f64>,
     /// 推理服务单个实例分配的 CPU 核数，当前仅支持整数值。 若不填充，则使用所选 HardwareSpecId 规格对应的默认 CPUNum 值。
+    #[builder(into)]
     pub cpu_num: Option<f64>,
     /// 推理服务单实例分配的内存大小。 单位：MB 若不填充，则使用所选 HardwareSpecId 对应规格的默认 MemSize 值；若填充，则必须为 1024 的整数倍。
+    #[builder(into)]
     pub mem_size: Option<i64>,
     /// 推理服务单实例分配的临时磁盘大小。 单位：MB 若不填充，则使用所选 HardwareSpecId 对应规格的默认 DiskSize 值；若填充，则必须为 1024 的整数倍。
+    #[builder(into)]
     pub disk_size: Option<i64>,
 }
 
 /// 推理服务资源硬件配置的修改参数。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct InferenceHardwareConfigForModify {
     /// 推理服务单实例分配的 CPU 核数，当前仅支持整数值。 若不填充，则不修改。
+    #[builder(into)]
     pub cpu_num: Option<f64>,
     /// 推理服务单实例分配的内存大小。 单位：MB 若不填充，则不修改；若填写，则必须为 1024 的整数倍。
+    #[builder(into)]
     pub mem_size: Option<i64>,
     /// 推理服务单实例分配的临时磁盘大小。 单位：MB 若不填充，则不修改；若填充，则必须为 1024 的整数倍。
+    #[builder(into)]
     pub disk_size: Option<i64>,
 }
 
@@ -590,156 +614,196 @@ pub struct InferenceHardwareSpecification {
 }
 
 /// 边缘推理健康检查配置。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct InferenceHealthCheckConfig {
     /// 启动探针。 若不填充，则不配置启动探针检查。
+    #[builder(into)]
     pub startup_probe: Option<InferenceProbe>,
     /// 存活探针。 若不填充，则不配置存活探针检查。
+    #[builder(into)]
     pub liveness_probe: Option<InferenceProbe>,
     /// 就绪探针。 若不填充，则不配置就绪探针检查。
+    #[builder(into)]
     pub readiness_probe: Option<InferenceProbe>,
 }
 
 /// 推理服务人工设置实例配置。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct InferenceManualInstanceConfig {
     /// 固定实例数量。
+    #[builder(into)]
     pub fixed_instance_count: Option<i64>,
 }
 
 /// 推理探针。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct InferenceProbe {
     /// 探针检查类型。 枚举值： HTTPGet： HTTP GET 方式检查； TCPSocket： TCP 套接字方式检查； GRPC： GRPC 方式检查。 默认值：HTTPGet
+    #[builder(into)]
     pub probe_type: Option<String>,
     /// HTTP GET 请求检查配置。 入参限制： ProbeType 取值为 HTTPGet 时必填。 探测 HTTP 响应状态码大于等于 200 且小于 400 时判定为健康。
+    #[builder(into)]
     pub http_get: Option<InferenceProbeHTTPGetConfig>,
     /// TCP 套接字检查配置。 入参限制： ProbeType 取值为 TCPSocket 时必填。 探测成功建立 TCP 连接即视为健康。
+    #[builder(into)]
     pub tcp_socket: Option<InferenceProbeTCPSocketConfig>,
     /// GRPC 检查配置。 入参限制： ProbeType 取值为 GRPC 时必填。 调用 gRPC 健康检查接口，响应的 status 为 SERVING 视为健康。
+    #[builder(into)]
     pub grpc: Option<InferenceProbeGRPCConfig>,
     /// 初始延迟时间。 取值范围：\[0, 600\] 单位：秒 默认值：0
+    #[builder(into)]
     pub initial_delay_seconds: Option<i64>,
     /// 探测时间间隔。 取值范围：\[1, 120\] 单位：秒 默认值：10
+    #[builder(into)]
     pub period_seconds: Option<i64>,
     /// 探测超时时间 取值范围：\[1, 120\] 单位：秒 默认值：1
+    #[builder(into)]
     pub timeout_seconds: Option<i64>,
     /// 探测成功阈值。 取值范围：\[1, 120\] 单位：次 默认值：1 启动探针和存活探针取值固定为 1 。
+    #[builder(into)]
     pub success_threshold: Option<i64>,
     /// 探测失败阈值。 取值范围：\[1, 120\] 单位：次 默认值：3
+    #[builder(into)]
     pub failure_threshold: Option<i64>,
 }
 
 /// 推理探针 gRPC 检查配置。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct InferenceProbeGRPCConfig {
     /// 探测端口 默认值：0 若不填充或填充 0 时，则跟随服务 ListenPort ；若填充，端口有效取值范围： \[1024, 9999\] 。
+    #[builder(into)]
     pub port: Option<i64>,
     /// 探测服务名称。 入参限制：最大长度为 256 个字符。 如果未填充，则使用 gRPC 定义的默认行为。
+    #[builder(into)]
     pub service: Option<String>,
 }
 
 /// 推理探针 HTTP GET 请求配置。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct InferenceProbeHTTPGetConfig {
     /// HTTP 探测路径。 参数格式：必须以 / 开头，最大长度 256 个字符。 默认值： /health
+    #[builder(into)]
     pub path: Option<String>,
     /// HTTP 探测端口。 若不填充或填充 0 时，则跟随服务 ListenPort ；若填充，端口有效取值范围： \[1024, 9999\] 。
+    #[builder(into)]
     pub port: Option<i64>,
 }
 
 /// 推理探针 TCP 套接字检查配置。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct InferenceProbeTCPSocketConfig {
     /// TCP 套接字探测端口。 默认值：0 若不填充或填充 0 时，则跟随服务 ListenPort ；若填充，端口有效取值范围： \[1024, 9999\] 。
+    #[builder(into)]
     pub port: Option<i64>,
 }
 
 /// 推理服务的资源配置。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct InferenceResourceConfig {
     /// 扩容缩容的方式。取值有： Auto：根据请求量自动调整实例数量； Manual：人工设置固定的实例数量。
+    #[builder(into)]
     pub scaling_mode: Option<String>,
     /// 硬件规格唯一标识 ID，可通过 DescribeInferenceHardwareSpecifications 接口获取当前站点支持的硬件规格。 系统默认按照所选 HardwareSpecId
     /// 对应的硬件规格配置推理服务所需资源；如需调整，可通过 HardwareConfig 自定义硬件资源配置。
+    #[builder(into)]
     pub hardware_spec_id: Option<String>,
     /// 推理服务硬件配置。 作为入参时，若未填充则按照所选 HardwareSpecId 规格的默认值配置硬件资源；若填充则优先按照填写值进行配置。
+    #[builder(into)]
     pub hardware_config: Option<InferenceHardwareConfig>,
     /// 推理服务自动伸缩配置。当 ScalingMode 为 Auto 时必填。
+    #[builder(into)]
     pub auto_scaling_config: Option<InferenceAutoScalingConfig>,
     /// 推理服务人工设置实例配置。当 ScalingMode 为 Manual 时必填。
+    #[builder(into)]
     pub manual_instance_config: Option<InferenceManualInstanceConfig>,
     /// 单实例的并发数。默认值为 1。
+    #[builder(into)]
     pub concurrency: Option<i64>,
 }
 
 /// 推理服务资源配置的修改参数。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct InferenceResourceConfigForModify {
     /// 扩容缩容的方式。取值有： Auto：根据请求量自动调整实例数量； Manual：人工设置固定的实例数量。
+    #[builder(into)]
     pub scaling_mode: Option<String>,
     /// 推理服务自动伸缩配置。当 ScalingMode 为 Auto 时必填。
+    #[builder(into)]
     pub auto_scaling_config: Option<InferenceAutoScalingConfig>,
     /// 推理服务人工设置实例配置。当 ScalingMode 为 Manual 时必填。
+    #[builder(into)]
     pub manual_instance_config: Option<InferenceManualInstanceConfig>,
     /// 单实例的并发数。默认值为 1。
+    #[builder(into)]
     pub concurrency: Option<i64>,
     /// 推理服务的硬件资源配置。
+    #[builder(into)]
     pub hardware_config: Option<InferenceHardwareConfigForModify>,
 }
 
 /// 边缘推理弹性伸缩策略。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct InferenceScalingPolicy {
     /// 策略名称。长度限制为 1~30 个字符。同一服务内策略名称需唯一。
+    #[builder(into)]
     pub policy_name: Option<String>,
     /// 策略类型，创建后不可修改。取值： ScheduledScaling：定时伸缩。
+    #[builder(into)]
     pub policy_type: Option<String>,
     /// 定时伸缩配置。当 PolicyType 取值为 ScheduledScaling 时，该字段必填。
+    #[builder(into)]
     pub scheduled_scaling_policy: Option<InferenceScheduledScalingPolicy>,
 }
 
 /// 边缘推理定时伸缩动作配置，用于描述一条具体的定时伸缩动作。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct InferenceScheduledScalingAction {
     /// Cron 表达式，用于描述定时伸缩动作的触发时间。采用 5 字段标准 Cron 格式：分钟 小时 日期 月份 星期。不支持秒字段和年份字段。
+    #[builder(into)]
     pub cron_expression: Option<String>,
     /// 命中该定时伸缩动作后，推理服务需要调整到的最小实例数。若同一评估窗口内多个定时伸缩动作同时命中，则使用其中最大的 MinInstanceCount。
+    #[builder(into)]
     pub min_instance_count: Option<i64>,
 }
 
 /// 边缘推理定时伸缩有效期范围配置。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct InferenceScheduledScalingEffectiveRange {
     /// 有效期类型。取值有： LongTerm：长期有效； Custom：自定义起止日期。
+    #[builder(into)]
     pub effective_type: Option<String>,
     /// 有效期起始日期。当 EffectiveType 为 Custom 时必填；当 EffectiveType 为 LongTerm 时不传该字段。
+    #[builder(into)]
     pub start_date: Option<String>,
     /// 有效期终止日期。当 EffectiveType 为 Custom 时必填，且不得早于 StartDate；当 EffectiveType 为 LongTerm 时不传该字段。
+    #[builder(into)]
     pub end_date: Option<String>,
 }
 
 /// 边缘推理定时伸缩策略配置。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct InferenceScheduledScalingPolicy {
     /// 定时伸缩动作列表。至少填写 1 个，最多支持 10 个。
+    #[builder(into)]
     pub scheduled_actions: Option<Vec<InferenceScheduledScalingAction>>,
     /// 有效期范围，用于描述该定时伸缩策略长期有效或仅在指定日期范围内有效。
+    #[builder(into)]
     pub effective_range: Option<InferenceScheduledScalingEffectiveRange>,
     /// 时区，使用 [IANA 时区](https://www.iana.org/time-zones) 标识 ScheduledActions 中的触发时间，例如
     /// UTC、Asia/Shanghai、America/New_York、Europe/London、Asia/Kolkata。不传时默认使用 UTC。
+    #[builder(into)]
     pub time_zone: Option<String>,
 }
 
@@ -853,16 +917,20 @@ pub struct InferenceServiceMonitorRecord {
 }
 
 /// 推理的 TCR 镜像仓库配置。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct InferenceTCRRepositoryConfig {
     /// TCR 服务类型。取值有： Personal：个人版； Enterprise：企业版。
+    #[builder(into)]
     pub tcr_type: Option<String>,
     /// 镜像地址。
+    #[builder(into)]
     pub image: Option<String>,
     /// 镜像仓库实例 ID。当 TCRType = Enterprise 时必填。
+    #[builder(into)]
     pub registry_id: Option<String>,
     /// 地域名称。
+    #[builder(into)]
     pub region_name: Option<String>,
 }
 
@@ -942,12 +1010,14 @@ pub struct OperateInferenceServiceRequest {
 }
 
 /// 基于会话ID的亲和配置。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct SessionIdAffinityConfig {
     /// 会话 ID 参数的传递位置。不填写时默认为 Header。 枚举值： Header： 在请求头中传递参数。 默认值：Header。
+    #[builder(into)]
     pub source: Option<String>,
     /// 传递会话 ID 的请求头名称。当 Source 为 Header 时必填。 不填写时默认为 EO-Infer-Session-Id。 入参限制：长度为 1-64
     /// 个字符，仅支持字母、数字、中划线。 默认值：EO-Infer-Session-Id。
+    #[builder(into)]
     pub header_name: Option<String>,
 }

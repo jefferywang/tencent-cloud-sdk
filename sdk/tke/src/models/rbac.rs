@@ -65,17 +65,22 @@ pub struct GrantUserPermissionsRequest {
 }
 
 /// 用户权限项，定义用户在集群中的 RBAC 权限绑定
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct PermissionItem {
     /// 集群 ID
+    #[builder(into)]
     pub cluster_id: Option<String>,
     /// 角色名称。预置角色包括：tke:admin（集群管理员）、tke:ops（运维人员）、tke:dev（开发人员）、tke:ro（只读用户）、tke:ns:dev（命名空间开发人员）、tke:ns:ro（命名空间只读用户），其余为用户自定义角色
+    #[builder(into)]
     pub role_name: Option<String>,
     /// 授权类型。枚举值：cluster（集群级别权限，对应 ClusterRoleBinding）、namespace（命名空间级别权限，对应 RoleBinding）
+    #[builder(into)]
     pub role_type: Option<String>,
     /// 是否为自定义角色，默认 false
+    #[builder(into)]
     pub is_custom: Option<bool>,
     /// 命名空间。当 RoleType 为 namespace 时必填
+    #[builder(into)]
     pub namespace: Option<String>,
 }

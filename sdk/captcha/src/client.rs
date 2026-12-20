@@ -9,14 +9,14 @@ use crate::{CaptchaResponse, domain::get_domain};
 
 /// 验证码 API 客户端。
 ///
-/// 通过 [`Client::new`] / [`Client::new_with_region`] / [`Client::new_with_params`]
-/// 任一构造器创建后，可调用 `crate` 中其它接口方法。
+/// 通过 [`Client::new`] / [`Client::new_with_region`] / [`Client::new_with_params`] /
+/// [`Client::new_with_endpoint`] 任一构造器创建后，可调用 `crate` 中其它接口方法。
 ///
 /// # Examples
 ///
 /// ```no_run
-/// use tencent_cloud_captcha::Client;
 /// use tencent_cloud_common::Credential;
+/// use tencent_cloud_captcha::Client;
 ///
 /// let credential = Credential::builder()
 ///     .secret_id("AKIDxxx")
@@ -30,8 +30,8 @@ use crate::{CaptchaResponse, domain::get_domain};
 /// [`Clone`] 后的客户端共享同一凭证槽。跨客户端共享时，先取出 handle 再注入：
 ///
 /// ```
-/// use tencent_cloud_captcha::Client;
 /// use tencent_cloud_common::Credential;
+/// use tencent_cloud_captcha::Client;
 ///
 /// # fn demo() -> tencent_cloud_common::SdkResult<()> {
 /// let client = Client::new(Credential::new("AKIDxxx", "xxx"))?;
@@ -116,6 +116,19 @@ impl Client {
             .maybe_region(region)
             .maybe_client_profile(client_profile)
             .maybe_http_profile(http_profile)
+            .build()
+    }
+
+    /// 使用自定义接入域名创建客户端（如内网域名）。
+    ///
+    /// 默认不指定 Region；金融区请同时通过 [`Client::builder`] 设置 `region`。
+    pub fn new_with_endpoint(
+        credential: Credential,
+        endpoint: impl Into<String>,
+    ) -> SdkResult<Self> {
+        Self::builder()
+            .credential(credential)
+            .endpoint(endpoint)
             .build()
     }
 

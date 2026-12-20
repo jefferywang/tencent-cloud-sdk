@@ -9,10 +9,11 @@ use serde::{Deserialize, Serialize};
 use super::common::*;
 
 /// 节点缓存清除类型取值为 purge_cache_tag 时附带的信息。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CacheTag {
     /// 待清除缓存的域名列表。
+    #[builder(into)]
     pub domains: Option<Vec<String>>,
 }
 

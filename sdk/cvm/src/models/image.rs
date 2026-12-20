@@ -366,10 +366,11 @@ pub struct ImageOsList {
 }
 
 /// 导入镜像的数据盘信息
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ImportImageDataDisk {
     /// 数据盘镜像 COS 链接
+    #[builder(into)]
     pub image_url: Option<String>,
 }
 

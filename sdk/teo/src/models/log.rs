@@ -9,33 +9,41 @@ use serde::{Deserialize, Serialize};
 use super::common::*;
 
 /// AWS S3 目的地信息。通过 IAM 角色 External ID 授权 EdgeOne 将实时日志投递至客户的 AWS S3 桶，无需提供长期访问密钥，详情见 推送至 AWS S3。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct AWSS3 {
     /// AWS S3 存储桶对应的服务端点域名，取值可参考 AWS 服务端点 。例如：s3.us-west-2.amazonaws.com 。
+    #[builder(into)]
     pub endpoint: Option<String>,
     /// AWS S3 存储桶名称。可在 AWS S3 控制台 Buckets（存储桶）列表中查看对应桶名。 长度须为 3–63
     /// 个字符，只能包含小写字母、数字、句点（.）和连字符（-），且必须以字母或数字开头和结尾。
+    #[builder(into)]
     pub bucket_name: Option<String>,
     /// 日志文件在 AWS S3 桶中的存储目录路径，以 / 分隔可创建多级目录，且不能包含 ./.. 等相对路径段，路径总长度不超过 1024 个字节。
     /// 当目录路径存在时直接使用该路径，当目录路径不存在时会自动创建。 目录名仅允许由字母、数字、 及 !-_.*'() 构成。 示例： eo-logs/l7-access-logs 。
+    #[builder(into)]
     pub path: Option<String>,
     /// 授权 EdgeOne 访问 AWS S3 桶的 IAM 角色的 ARN。 需先在 AWS 账号中创建一个授予 EdgeOne 写入权限的 IAM 角色（创建方式详情见 推送至 AWS S3
     /// ），创建后可在 AWS IAM 控制台的角色详情页顶部查看并复制该角色的 ARN。 例如： arn:aws:iam::123456789012:role/eo-logs 。
+    #[builder(into)]
     pub role_arn: Option<String>,
     /// 数据压缩类型，取值有: gzip：gzip压缩。 不填表示不启用压缩。
+    #[builder(into)]
     pub compress_type: Option<String>,
 }
 
 /// 实时日志投递到腾讯云 CLS 的配置信息。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CLSTopic {
     /// 腾讯云 CLS 日志集 ID。
+    #[builder(into)]
     pub log_set_id: Option<String>,
     /// 腾讯云 CLS 日志主题 ID。
+    #[builder(into)]
     pub topic_id: Option<String>,
     /// 腾讯云 CLS 日志集所在的地域。
+    #[builder(into)]
     pub log_set_region: Option<String>,
 }
 
@@ -194,48 +202,60 @@ pub struct CreateRealtimeLogDeliveryTaskResponse {
 }
 
 /// 实时日志投递到自定义 HTTP(S) 接口的配置信息。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CustomEndpoint {
     /// 实时日志投递的自定义 HTTP 接口地址，暂仅支持 HTTP/HTTPS 协议。
+    #[builder(into)]
     pub url: Option<String>,
     /// 填写自定义的 SecretId 用于生成加密签名，如果源站需要鉴权此参数必填。
+    #[builder(into)]
     pub access_id: Option<String>,
     /// 填写自定义的 SecretKey 用于生成加密签名，如果源站需要鉴权此参数必填。
+    #[builder(into)]
     pub access_key: Option<String>,
     /// 数据压缩类型，取值有: gzip：使用 gzip 方式压缩。 不填表示不启用压缩。
+    #[builder(into)]
     pub compress_type: Option<String>,
     /// POST 请求投递日志时，使用的应用层协议类型，取值有： http：HTTP 协议； https：HTTPS 协议。 如果不填默认根据填写的 URL 地址解析出协议类型。
+    #[builder(into)]
     pub protocol: Option<String>,
     /// 投递日志时携带的自定义请求头。若您填写的头部名称为 Content-Type 等 EdgeOne
     /// 日志推送默认携带的头部，那么您填写的头部值将覆盖默认值。头部值引用单个变量${batchSize}，以获取每次 POST 请求中包含的日志条数。
+    #[builder(into)]
     pub headers: Option<Vec<Header>>,
 }
 
 /// 实时日志投递任务中的自定义日志字段，字段支持自定义命名和配置取值表达式，使用详情见 自定义日志字段表达式。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CustomExpressionField {
     /// 自定义日志字段名称。可输入1-100个字符，允许的字符为字母、数字、_，仅能以字母开头，该名称不能重复。
+    #[builder(into)]
     pub name: Option<String>,
     /// 自定义日志字段的取值表达式，表达式长度上限 4KB，语法说明详见 自定义日志字段表达式 。
+    #[builder(into)]
     pub expression: Option<String>,
     /// 是否投递该字段，不填表示不投递此字段。
+    #[builder(into)]
     pub enabled: Option<bool>,
 }
 
 /// 实时日志投递任务中的自定义日志字段。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CustomField {
     /// 自定义日志字段类型。从 HTTP 请求和响应中的指定位置提取数据，取值有： ReqHeader：从 HTTP 请求头中提取指定字段值； RspHeader：从 HTTP
     /// 响应头中提取指定字段值； Cookie: 从 Cookie 中提取指定字段值； ReqBody: 从 HTTP 请求正文中通过 Google RE2 正则表达式提取指定内容。
+    #[builder(into)]
     pub name: Option<String>,
     /// 根据字段类型（Name）填入字段值的定义。需要区分大小写。 当字段类型为 ReqHeader、RspHeader、Cookie
     /// 时，填入需要提取值的参数名称，例如：Accept-Language。可输入 1-100 个字符，允许的字符开头为字母，中间为字母、数字、-，结尾为字母、数字； 当字段类型为 ReqBody
     /// 时，填入 Google RE2 正则表达式，正则表达式长度上限为 4KB。
+    #[builder(into)]
     pub value: Option<String>,
     /// 是否投递该字段，不填表示不投递此字段。
+    #[builder(into)]
     pub enabled: Option<bool>,
 }
 
@@ -254,7 +274,7 @@ pub struct DeleteRealtimeLogDeliveryTaskRequest {
 }
 
 /// 实时日志投递条件，用于定义投递日志范围。DeliveryCondition 数组内多个项的关系为“或”，内层 Conditions 数组内多个项的关系为“且”。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DeliveryCondition {
     /// 日志过滤条件，详细的过滤条件如下： EdgeResponseStatusCode：按照 EdgeOne 节点响应返回给客户端的状态码进行过滤。
@@ -267,6 +287,7 @@ pub struct DeliveryCondition {
     /// RateLimitingCustomRule：Web防护 – 速率限制规则 ManagedRule：Web防护 – 托管规则 L7DDoS：Web防护 – CC攻击防护
     /// BotManagement：Bot管理 – Bot基础管理 BotClientReputation：Bot管理 – 客户端画像分析 BotBehaviorAnalysis：Bot管理 –
     /// Bot智能分析 BotCustomRule：Bot管理 – 自定义Bot规则 BotActiveDetection：Bot管理 – 主动特征识别
+    #[builder(into)]
     pub conditions: Option<Vec<QueryCondition>>,
 }
 
@@ -620,25 +641,33 @@ pub struct LogAnalysisDownloadTask {
 
 /// 实时日志投递的输出格式。您可以直接通过 FormatType 参数使用指定预设日志输出格式（JSON Lines /
 /// csv），也可以在预设日志输出格式基础上，通过其他参数来自定义变体输出格式，使用详情见 自定义日志输出格式。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct LogFormat {
     /// 日志输出格式，取值有： json：使用预设日志输出格式 JSON Lines，单条日志中的字段以键值对方式呈现； csv：使用预设日志输出格式 csv，单条日志中仅呈现字段值，不呈现字段名称。
     /// template：使用用户自定义输出模板，单条日志中支持按照自定义模板进行自定义排版和拼接，需配合 RecordTemplate 字段使用。
+    #[builder(into)]
     pub format_type: Option<String>,
     /// 在每个日志投递批次之前添加的字符串。每个日志投递批次可能包含多条日志记录。
+    #[builder(into)]
     pub batch_prefix: Option<String>,
     /// 在每个日志投递批次后附加的字符串。
+    #[builder(into)]
     pub batch_suffix: Option<String>,
     /// 单条日志前缀，在每条日志记录之前添加的字符串。
+    #[builder(into)]
     pub record_prefix: Option<String>,
     /// 单条日志后缀，在每条日志记录后附加的字符串。
+    #[builder(into)]
     pub record_suffix: Option<String>,
     /// 日志分隔符，插入日志记录之间作为分隔的字符串，取值有： \n：换行符； \t：制表符； ，：半角逗号。
+    #[builder(into)]
     pub record_delimiter: Option<String>,
     /// 日志模板，单条日志的输出模板，长度限制 4KB，仅当 FormatType = template 生效。支持对配置的推送字段按照模板进行自定义排版和拼接。
+    #[builder(into)]
     pub record_template: Option<String>,
     /// 字段分隔符，单条日志记录内，插入字段之间作为分隔符的字符串，仅当 FormatType = csv 生效。取值有： \t：制表符； ，：半角逗号； ;：半角分号。
+    #[builder(into)]
     pub field_delimiter: Option<String>,
 }
 
@@ -652,12 +681,14 @@ pub struct LogItem {
     pub log_json: Option<String>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct LogStoreDeliveryInfo {
     /// 推送目标日志库所属站点 ID。
+    #[builder(into)]
     pub zone_id: Option<String>,
     /// 推送目标日志库的 ID 。
+    #[builder(into)]
     pub log_store_id: Option<String>,
 }
 
@@ -785,20 +816,26 @@ pub struct RealtimeLogDeliveryTask {
 }
 
 /// 实时日志投递到 AWS S3 兼容存储桶的配置信息。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct S3 {
     /// 不包含存储桶名称或路径的 URL，例如：&#96;<https://storage.googleapis.com&#96;、&#96;https://s3.ap-northeast-2.amazonaws.com&#96;、&#96;https://cos.ap-nanjing.myqcloud.com&#96;>。
+    #[builder(into)]
     pub endpoint: Option<String>,
     /// 存储桶所在的地域，例如：&#96;ap-northeast-2&#96;。
+    #[builder(into)]
     pub region: Option<String>,
     /// 存储桶名称和日志存储目录，例如：&#96;your_bucket_name/EO-logs/&#96;。如果存储桶中无此目录则会自动创建。
+    #[builder(into)]
     pub bucket: Option<String>,
     /// 访问存储桶使用的 Access Key ID。
+    #[builder(into)]
     pub access_id: Option<String>,
     /// 访问存储桶使用的 secret key。
+    #[builder(into)]
     pub access_key: Option<String>,
     /// 数据压缩类型，取值有: gzip：gzip压缩。 不填表示不启用压缩。
+    #[builder(into)]
     pub compress_type: Option<String>,
 }
 

@@ -271,14 +271,16 @@ pub struct DescribeReservedInstancesResponse {
 }
 
 /// 包年包月配置
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct InstanceChargePrepaid {
     /// 购买实例的时长，单位：月。取值范围：1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 24, 36。
+    #[builder(into)]
     pub period: Option<u64>,
     /// 自动续费标识。取值范围： NOTIFY_AND_AUTO_RENEW：通知过期且自动续费 NOTIFY_AND_MANUAL_RENEW：通知过期不自动续费
     /// DISABLE_NOTIFY_AND_MANUAL_RENEW：不通知过期不自动续费
     /// 默认取值：NOTIFY_AND_MANUAL_RENEW。若该参数指定为NOTIFY_AND_AUTO_RENEW，在账户余额充足的情况下，实例到期后将按月自动续费。
+    #[builder(into)]
     pub renew_flag: Option<String>,
 }
 
@@ -417,30 +419,37 @@ pub struct ReservedInstance {
 
 /// 预留券抵扣范围的描述信息，当抵扣范围为 Region 时，表示地域抵扣，其他参数不需要传；当抵扣范围为 Zone 时，表示可用区抵扣，Zone 参数必传；当抵扣范围为 Node
 /// 时，表示节点抵扣，参数 Zone、ClusterId和NodeName均必传。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ReservedInstanceScope {
     /// 抵扣范围，取值：Region、Zone 和 Node
+    #[builder(into)]
     pub scope: Option<String>,
     /// 可用区
+    #[builder(into)]
     pub zone: Option<String>,
     /// 集群 ID
+    #[builder(into)]
     pub cluster_id: Option<String>,
     /// 节点 ID
+    #[builder(into)]
     pub node_name: Option<String>,
 }
 
 /// 预留券规格
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ReservedInstanceSpec {
     /// 资源类型：common、amd、v100、t4、a10\*gnv4、a10\*gnv4v、a10\*pnv4、windows-common、windows-amd，common表示通用类型。
     pub r#type: Option<String>,
     /// 核数
+    #[builder(into)]
     pub cpu: Option<f64>,
     /// 内存，单位：GiB
+    #[builder(into)]
     pub memory: Option<f64>,
     /// GPU卡数，当Type为GPU类型时设置。
+    #[builder(into)]
     pub gpu: Option<f64>,
 }
 

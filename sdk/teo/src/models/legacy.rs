@@ -9,10 +9,11 @@ use serde::{Deserialize, Serialize};
 use super::common::*;
 
 /// 中国大陆加速优化配置。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct AccelerateMainland {
     /// 是否开启中国大陆加速优化配置，取值有： on：开启； off：关闭。
+    #[builder(into)]
     pub switch: Option<String>,
 }
 
@@ -25,7 +26,7 @@ pub struct AccelerateType {
 }
 
 /// 规则引擎功能项操作，对于一种功能只对应下面三种类型的其中一种，RuleAction 数组中的每一项只能是其中一个类型，更多功能项的填写规范可调用接口 查询规则引擎的设置参数 查看。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct Action {
     /// 常规功能操作，选择该类型的功能项有： 访问URL 重写（AccessUrlRedirect）； 回源 URL 重写 （UpstreamUrlRedirect）； QUIC（QUIC）；
@@ -36,10 +37,13 @@ pub struct Action {
     /// Hsts； ClientIpHeader； SslTlsSecureConf； OcspStapling； HTTP/2 访问（Http2）；
     /// 回源跟随重定向(UpstreamFollowRedirect)； 修改源站(Origin)。 七层回源超时(HTTPUpstreamTimeout)。
     /// Http应答（HttpResponse）。
+    #[builder(into)]
     pub normal_action: Option<NormalAction>,
     /// 带有请求头/响应头的功能操作，选择该类型的功能项有： 修改 HTTP 请求头（RequestHeader）； 修改HTTP响应头（ResponseHeader）。
+    #[builder(into)]
     pub rewrite_action: Option<RewriteAction>,
     /// 带有状态码的功能操作，选择该类型的功能项有： 自定义错误页面（ErrorPage）； 状态码缓存 TTL（StatusCodeCache）。
+    #[builder(into)]
     pub code_action: Option<CodeAction>,
 }
 
@@ -88,34 +92,45 @@ pub struct ApplicationProxy {
 }
 
 /// 应用代理规则
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ApplicationProxyRule {
     /// 协议，取值有： TCP：TCP协议； UDP：UDP协议。
+    #[builder(into)]
     pub proto: Option<String>,
     /// 端口，支持格式： 单个端口，如：80。 端口段，如：81-82。表示81，82两个端口。 注意：一条规则最多可填写20个端口。
+    #[builder(into)]
     pub port: Option<Vec<String>>,
     /// 源站类型，取值有： custom：手动添加； loadbalancer：负载均衡； origins：源站组。
+    #[builder(into)]
     pub origin_type: Option<String>,
     /// 源站信息： 当 OriginType 为 custom 时，表示一个或多个源站，如&#96;\["8.8.8.8","9.9.9.9"\]&#96; 或
     /// &#96;OriginValue=\["test.com"\]&#96;； 当 OriginType 为 loadbalancer
     /// 时，表示一个负载均衡，如&#96;\["lb-3pbiw4d9iqz0"\]&#96;； 当 OriginType 为 origins
     /// 时，要求有且仅有一个元素，表示源站组ID，如&#96;\["origin-537f5b41-162a-11ed-abaa-525400c5da15"\]&#96;。
+    #[builder(into)]
     pub origin_value: Option<Vec<String>>,
     /// 规则ID。
+    #[builder(into)]
     pub rule_id: Option<String>,
     /// 状态，取值有： online：启用； offline：停用； progress：部署中； stopping：停用中； fail：部署失败/停用失败。
+    #[builder(into)]
     pub status: Option<String>,
     /// 传递客户端IP，取值有： TOA：TOA（仅Proto=TCP时可选）； PPV1：Proxy Protocol传递，协议版本V1（仅Proto=TCP时可选）； PPV2：Proxy
     /// Protocol传递，协议版本V2； OFF：不传递。 默认值：OFF。
+    #[builder(into)]
     pub forward_client_ip: Option<String>,
     /// 是否开启会话保持，取值有： true：开启； false：关闭。 默认值：false。
+    #[builder(into)]
     pub session_persist: Option<bool>,
     /// 会话保持的时间，单位为秒，只有当SessionPersist为true时，该值才会生效。
+    #[builder(into)]
     pub session_persist_time: Option<u64>,
     /// 源站端口，支持格式： 单端口，如：80。 端口段：81-82，表示81，82两个端口。
+    #[builder(into)]
     pub origin_port: Option<String>,
     /// 规则标签。
+    #[builder(into)]
     pub rule_tag: Option<String>,
 }
 
@@ -130,86 +145,104 @@ pub struct CC {
 }
 
 /// 缓存时间设置
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct Cache {
     /// 缓存配置开关，取值有： on：开启； off：关闭。
+    #[builder(into)]
     pub switch: Option<String>,
     /// 缓存过期时间设置。 单位为秒，最大可设置为 365 天。
+    #[builder(into)]
     pub cache_time: Option<i64>,
 }
 
 /// 缓存规则配置。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CacheConfig {
     /// 缓存配置。
+    #[builder(into)]
     pub cache: Option<Cache>,
     /// 不缓存配置。
+    #[builder(into)]
     pub no_cache: Option<NoCache>,
     /// 遵循源站配置。
+    #[builder(into)]
     pub follow_origin: Option<FollowOrigin>,
 }
 
 /// 缓存键配置。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CacheKey {
     /// 是否开启全路径缓存，取值有： on：开启全路径缓存（即关闭参数忽略）； off：关闭全路径缓存（即开启参数忽略）。
+    #[builder(into)]
     pub full_url_cache: Option<String>,
     /// 是否忽略大小写缓存，取值有： on：忽略； off：不忽略。
+    #[builder(into)]
     pub ignore_case: Option<String>,
     /// CacheKey 中包含请求参数。
+    #[builder(into)]
     pub query_string: Option<QueryString>,
 }
 
 /// 缓存预刷新
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CachePrefresh {
     /// 缓存预刷新配置开关，取值有： on：开启； off：关闭。
+    #[builder(into)]
     pub switch: Option<String>,
     /// 缓存预刷新百分比，取值范围：1-99。
+    #[builder(into)]
     pub percent: Option<i64>,
 }
 
 /// 回源时携带客户端IP所属地域信息，值的格式为ISO-3166-1两位字母代码。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ClientIpCountry {
     /// 配置开关，取值有： on：开启； off：关闭。
+    #[builder(into)]
     pub switch: Option<String>,
     /// 存放客户端 IP 所属地域信息的请求头名称，当 Switch=on 时有效。 为空则使用默认值：EO-Client-IPCountry。
+    #[builder(into)]
     pub header_name: Option<String>,
 }
 
 /// 存储客户端请求IP的头部信息配置
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ClientIpHeader {
     /// 配置开关，取值有： on：开启； off：关闭。
+    #[builder(into)]
     pub switch: Option<String>,
     /// 回源时，存放客户端 IP 的请求头名称。当 Switch 为 on 时，该参数必填。该参数不允许填写 X-Forwarded-For。
+    #[builder(into)]
     pub header_name: Option<String>,
 }
 
 /// 规则引擎带有状态码的动作
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CodeAction {
     /// 功能名称，功能名称填写规范可调用接口 [查询规则引擎的设置参数](https://cloud.tencent.com/document/product/1552/80618) 查看。
+    #[builder(into)]
     pub action: Option<String>,
     /// 操作参数。
+    #[builder(into)]
     pub parameters: Option<Vec<RuleCodeActionParams>>,
 }
 
 /// 智能压缩配置。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct Compression {
     /// 智能压缩配置开关，取值有： on：开启； off：关闭。
+    #[builder(into)]
     pub switch: Option<String>,
     /// 支持的压缩算法列表，取值有： brotli：brotli算法； gzip：gzip算法。
+    #[builder(into)]
     pub algorithms: Option<Vec<String>>,
 }
 
@@ -725,56 +758,70 @@ pub struct DiffIPWhitelist {
 }
 
 /// 访问协议强制 HTTPS 跳转配置。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ForceRedirect {
     /// 访问强制跳转配置开关，取值有： on：开启； off：关闭。
+    #[builder(into)]
     pub switch: Option<String>,
     /// 重定向状态码，取值有： 301：301跳转； 302：302跳转。
+    #[builder(into)]
     pub redirect_status_code: Option<i64>,
 }
 
 /// Grpc配置项
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct Grpc {
     /// 是否开启 Grpc 配置，取值有： on：开启； off：关闭。
+    #[builder(into)]
     pub switch: Option<String>,
 }
 
 /// Hsts配置
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct Hsts {
     /// 是否开启，取值有： on：开启； off：关闭。
+    #[builder(into)]
     pub switch: Option<String>,
     /// MaxAge 数值。单位为秒，最大值为1天。
+    #[builder(into)]
     pub max_age: Option<i64>,
     /// 是否包含子域名，取值有： on：开启； off：关闭。
+    #[builder(into)]
     pub include_sub_domains: Option<String>,
     /// 是否开启预加载，取值有： on：开启； off：关闭。
+    #[builder(into)]
     pub preload: Option<String>,
 }
 
 /// 域名 https 加速配置，默认为关闭状态
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct Https {
     /// http2 配置开关，取值有： on：开启； off：关闭。
+    #[builder(into)]
     pub http2: Option<String>,
     /// OCSP 配置开关，取值有： on：开启； off：关闭。
+    #[builder(into)]
     pub ocsp_stapling: Option<String>,
     /// Tls 版本设置，取值有： TLSv1：TLSv1版本； TLSv1.1：TLSv1.1版本； TLSv1.2：TLSv1.2版本； TLSv1.3：TLSv1.3版本。
     /// 修改时必须开启连续的版本。
+    #[builder(into)]
     pub tls_version: Option<Vec<String>>,
     /// HSTS 配置。
+    #[builder(into)]
     pub hsts: Option<Hsts>,
     /// 证书配置。
+    #[builder(into)]
     pub cert_info: Option<Vec<ServerCertInfo>>,
     /// 申请类型，取值有： apply：托管EdgeOne； none：不托管EdgeOne。 不填，默认取值为none。
+    #[builder(into)]
     pub apply_type: Option<String>,
     /// 密码套件，取值有： loose-v2023：提供高兼容性，安全性一般，支持 TLS 1.0-1.3 密码套件； general-v2023：提供较高兼容性，安全性中等，支持 TLS
     /// 1.2-1.3 密码套件； strict-v2023：提供高安全性能，禁用所有含不安全隐患的加密套件，支持 TLS 1.2-1.3 密码套件。
+    #[builder(into)]
     pub cipher_suite: Option<String>,
 }
 
@@ -791,36 +838,41 @@ pub struct IPWhitelist {
 }
 
 /// 图片优化配置。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ImageOptimize {
     /// 开关，取值有： on：开启； off：关闭。
+    #[builder(into)]
     pub switch: Option<String>,
 }
 
 /// Ipv6访问配置
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct Ipv6 {
     /// Ipv6 访问功能配置，取值有： on：开启Ipv6访问功能； off：关闭Ipv6访问功能。
+    #[builder(into)]
     pub switch: Option<String>,
 }
 
 /// 视频即时处理配置
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct JITVideoProcess {
     /// 视频即时处理配置开关，取值有： on：开启； off：关闭。
+    #[builder(into)]
     pub switch: Option<String>,
 }
 
 /// 浏览器缓存规则配置，用于设置 MaxAge 默认值，默认为关闭状态
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct MaxAge {
     /// 是否遵循源站，取值有： on：遵循源站，忽略MaxAge 时间设置； off：不遵循源站，使用MaxAge 时间设置。
+    #[builder(into)]
     pub follow_origin: Option<String>,
     /// MaxAge 时间设置，单位为秒，取值：0～315360000。 注意：时间为0，即不缓存。
+    #[builder(into)]
     pub max_age_time: Option<i64>,
 }
 
@@ -1085,42 +1137,50 @@ pub struct ModifyZoneSettingRequest {
 }
 
 /// 网络错误日志记录配置项
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct NetworkErrorLogging {
     /// 是否开启网络错误日志记录配置，取值有： on：开启； off：关闭。
+    #[builder(into)]
     pub switch: Option<String>,
 }
 
 /// 规则引擎常规类型的动作
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct NormalAction {
     /// 功能名称，功能名称填写规范可调用接口 [查询规则引擎的设置参数](https://cloud.tencent.com/document/product/1552/80618) 查看。
+    #[builder(into)]
     pub action: Option<String>,
     /// 参数。
+    #[builder(into)]
     pub parameters: Option<Vec<RuleNormalActionParams>>,
 }
 
 /// 离线缓存是否开启
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct OfflineCache {
     /// 离线缓存是否开启，取值有： on：开启； off：关闭。
+    #[builder(into)]
     pub switch: Option<String>,
 }
 
 /// 源站配置。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct Origin {
     /// 主源站列表。
+    #[builder(into)]
     pub origins: Option<Vec<String>>,
     /// 备源站列表。
+    #[builder(into)]
     pub backup_origins: Option<Vec<String>>,
     /// 回源协议配置，取值有： http：强制 http 回源； follow：协议跟随回源； https：强制 https 回源。
+    #[builder(into)]
     pub origin_pull_protocol: Option<String>,
     /// 源站为腾讯云 COS 时，是否为私有访问 bucket，取值有： on：私有访问； off：公共访问。
+    #[builder(into)]
     pub cos_private_access: Option<String>,
 }
 
@@ -1149,62 +1209,74 @@ pub struct OriginProtectionInfo {
 }
 
 /// POST请求上传文件流式传输最大限制
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct PostMaxSize {
     /// 是否开启 POST 请求上传文件限制，平台默认为限制为32MB，取值有： on：开启限制； off：关闭限制。
+    #[builder(into)]
     pub switch: Option<String>,
     /// 最大限制，该字段仅在 Switch 为 on 时生效，取值在 1MB 和 800MB 之间，单位字节。
+    #[builder(into)]
     pub max_size: Option<i64>,
 }
 
 /// CacheKey中包含请求参数
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct QueryString {
     /// CacheKey是否由QueryString组成，取值有： on：是； off：否。
+    #[builder(into)]
     pub switch: Option<String>,
     /// CacheKey使用QueryString的方式，取值有： includeCustom：使用部分url参数； excludeCustom：排除部分url参数。
+    #[builder(into)]
     pub action: Option<String>,
     /// 使用/排除的url参数数组。
+    #[builder(into)]
     pub value: Option<Vec<String>>,
 }
 
 /// Quic配置项
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct Quic {
     /// 是否开启 Quic 配置，取值有： on：开启； off：关闭。
+    #[builder(into)]
     pub switch: Option<String>,
 }
 
 /// 规则引擎HTTP请求头/响应头类型的动作
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct RewriteAction {
     /// 功能名称，功能名称填写规范可调用接口 [查询规则引擎的设置参数](https://cloud.tencent.com/document/product/1552/80618) 查看。
+    #[builder(into)]
     pub action: Option<String>,
     /// 参数。
+    #[builder(into)]
     pub parameters: Option<Vec<RuleRewriteActionParams>>,
 }
 
 /// 规则引擎规则项，Conditions 数组内多个项的关系为 或，内层 Conditions 列表内多个项的关系为 且。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct Rule {
     /// 执行功能判断条件。 注意：满足该数组内任意一项条件，功能即可执行。
+    #[builder(into)]
     pub conditions: Option<Vec<RuleAndConditions>>,
     /// 执行的功能。注意：Actions 和 SubRules 不可都为空
+    #[builder(into)]
     pub actions: Option<Vec<Action>>,
     /// 嵌套规则。注意：SubRules 和 Actions 不可都为空
+    #[builder(into)]
     pub sub_rules: Option<Vec<SubRuleItem>>,
 }
 
 /// 规则引擎条件且关系条件列表
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct RuleAndConditions {
     /// 规则引擎条件，该数组内所有项全部满足即判断该条件满足。
+    #[builder(into)]
     pub conditions: Option<Vec<RuleCondition>>,
 }
 
@@ -1234,14 +1306,17 @@ pub struct RuleChoicePropertiesItem {
 }
 
 /// 规则引擎条件使用StatusCode字段动作参数
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct RuleCodeActionParams {
     /// 状态 Code。
+    #[builder(into)]
     pub status_code: Option<i64>,
     /// 参数名称，参数填写规范可调用接口 [查询规则引擎的设置参数](https://cloud.tencent.com/document/product/1552/80618) 查看。
+    #[builder(into)]
     pub name: Option<String>,
     /// 参数值。
+    #[builder(into)]
     pub values: Option<Vec<String>>,
 }
 
@@ -1280,24 +1355,29 @@ pub struct RuleItem {
 }
 
 /// 规则引擎条件常规动作参数
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct RuleNormalActionParams {
     /// 参数名称，参数填写规范可调用接口 [查询规则引擎的设置参数](https://cloud.tencent.com/document/product/1552/80618) 查看。
+    #[builder(into)]
     pub name: Option<String>,
     /// 参数值。
+    #[builder(into)]
     pub values: Option<Vec<String>>,
 }
 
 /// 规则引擎条件 HTTP 请求/响应头操作动作参数。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct RuleRewriteActionParams {
     /// 功能参数名称，参数填写规范可调用接口 [查询规则引擎的设置参数](https://cloud.tencent.com/document/product/1552/80618) 查看。现在只有三种取值： add：添加 HTTP 头部； set：重写 HTTP 头部； del：删除 HTTP 头部。
+    #[builder(into)]
     pub action: Option<String>,
     /// 参数名称。
+    #[builder(into)]
     pub name: Option<String>,
     /// 参数值。
+    #[builder(into)]
     pub values: Option<Vec<String>>,
 }
 
@@ -1355,50 +1435,59 @@ pub struct SecurityType {
 }
 
 /// 智能加速配置
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct SmartRouting {
     /// 智能加速配置开关，取值有： on：开启； off：关闭。
+    #[builder(into)]
     pub switch: Option<String>,
 }
 
 /// 支持标准debug结构体
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct StandardDebug {
     /// Debug 功能开关，取值有： on：开启； off：关闭。
+    #[builder(into)]
     pub switch: Option<String>,
     /// 允许的客户端来源。支持填写 IPv4 以及 IPv6 的 IP/IP 段。0.0.0.0/0 表示允许所有 IPv4 客户端进行调试，::/0 表示允许所有 IPv6 客户端进行调试。
+    #[builder(into)]
     pub allow_client_ip_list: Option<Vec<String>>,
     /// Debug 功能到期时间。超出设置的时间，则功能失效。
+    #[builder(into)]
     pub expire_time: Option<String>,
 }
 
 /// 嵌套规则信息。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct SubRule {
     /// 执行功能判断条件。 注意：满足该数组内任意一项条件，功能即可执行。
+    #[builder(into)]
     pub conditions: Option<Vec<RuleAndConditions>>,
     /// 执行的功能。
+    #[builder(into)]
     pub actions: Option<Vec<Action>>,
 }
 
 /// 规则引擎嵌套规则
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct SubRuleItem {
     /// 嵌套规则信息。
+    #[builder(into)]
     pub rules: Option<Vec<SubRule>>,
     /// 规则标签。
+    #[builder(into)]
     pub tags: Option<Vec<String>>,
 }
 
 /// Http2回源配置
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct UpstreamHttp2 {
     /// http2 回源配置开关，取值有： on：开启； off：关闭。
+    #[builder(into)]
     pub switch: Option<String>,
 }
 
@@ -1413,12 +1502,14 @@ pub struct Waf {
 }
 
 /// WebSocket配置
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct WebSocket {
     /// WebSocket 超时时间配置开关，取值有： on：使用Timeout作为WebSocket超时时间； off：平台仍支持WebSocket连接，此时使用系统默认的15秒为超时时间。
+    #[builder(into)]
     pub switch: Option<String>,
     /// 超时时间，单位为秒，最大超时时间120秒。
+    #[builder(into)]
     pub timeout: Option<i64>,
 }
 

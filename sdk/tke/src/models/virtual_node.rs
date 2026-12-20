@@ -9,22 +9,29 @@ use serde::{Deserialize, Serialize};
 use super::common::*;
 
 /// AgentPlugin 安装配置，包含域名、Chart 版本和外部 PostgreSQL 连接信息
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct AgentPluginConfig {
     /// Helm Chart 版本，一般无需指定
+    #[builder(into)]
     pub chart_version: Option<String>,
     /// 外部 PostgreSQL 内网地址；配置后跳过内置 PostgreSQL
+    #[builder(into)]
     pub host: Option<String>,
     /// 外部 PostgreSQL 密码，配置 Host 时必填
+    #[builder(into)]
     pub password: Option<String>,
     /// 外部 PostgreSQL 端口
+    #[builder(into)]
     pub port: Option<i64>,
     /// SSL 模式，取值：disable / require / verify-full
+    #[builder(into)]
     pub ssl_mode: Option<String>,
     /// Agent 实例访问域名，不填则不创建域名路由
+    #[builder(into)]
     pub service_domain: Option<String>,
     /// 外部 PostgreSQL 用户名，配置 Host 时必填
+    #[builder(into)]
     pub username: Option<String>,
 }
 
@@ -328,20 +335,23 @@ pub struct PodChargeInfo {
 }
 
 /// 子网资源分配
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct SubnetAllocation {
     /// 子网 ID
+    #[builder(into)]
     pub subnet_id: Option<String>,
     /// 分配比例（百分比），所有 Ratio 之和必须等于 100
+    #[builder(into)]
     pub ratio: Option<u64>,
 }
 
 /// 子网资源分配策略，精确控制各子网之间的资源分配比例。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct SubnetAllocationPolicy {
     /// 子网分配列表
+    #[builder(into)]
     pub allocations: Option<Vec<SubnetAllocation>>,
 }
 
@@ -383,15 +393,19 @@ pub struct VirtualNodePool {
 }
 
 /// 超级节点
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct VirtualNodeSpec {
     /// 节点展示名称，建议不超过20个字符
+    #[builder(into)]
     pub display_name: Option<String>,
     /// 子网ID
+    #[builder(into)]
     pub subnet_id: Option<String>,
     /// 腾讯云标签
+    #[builder(into)]
     pub tags: Option<Vec<Tag>>,
     /// 按量配额
+    #[builder(into)]
     pub quota: Option<SuperNodeResource>,
 }

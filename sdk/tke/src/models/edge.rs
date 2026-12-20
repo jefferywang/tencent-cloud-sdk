@@ -645,42 +645,50 @@ pub struct DescribeTKEEdgeScriptResponse {
 }
 
 /// ECM增强服务
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ECMEnhancedService {
     /// 是否开启云监控服务
+    #[builder(into)]
     pub security_service: Option<ECMRunMonitorServiceEnabled>,
     /// 是否开启云镜服务
+    #[builder(into)]
     pub monitor_service: Option<ECMRunSecurityServiceEnabled>,
 }
 
 /// ECM云监控服务
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ECMRunMonitorServiceEnabled {
     /// 是否开启
+    #[builder(into)]
     pub enabled: Option<bool>,
 }
 
 /// ECM云镜服务
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ECMRunSecurityServiceEnabled {
     /// 是否开启
+    #[builder(into)]
     pub enabled: Option<bool>,
     /// 云镜版本：0 基础版，1 专业版
+    #[builder(into)]
     pub version: Option<i64>,
 }
 
 /// ECM实例可用区及对应的实例创建数目及运营商的组合
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ECMZoneInstanceCountISP {
     /// 创建实例的可用区
+    #[builder(into)]
     pub zone: Option<String>,
     /// 在当前可用区欲创建的实例数目
+    #[builder(into)]
     pub instance_count: Option<i64>,
     /// 运营商
+    #[builder(into)]
     pub isp: Option<String>,
 }
 
@@ -725,34 +733,41 @@ pub struct EdgeCluster {
 }
 
 /// 边缘容器集群高级配置
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct EdgeClusterAdvancedSettings {
     /// 集群自定义参数
+    #[builder(into)]
     pub extra_args: Option<EdgeClusterExtraArgs>,
     /// 运行时类型，支持"docker"和"containerd"，默认为docker
+    #[builder(into)]
     pub runtime: Option<String>,
     /// 集群kube-proxy转发模式，支持"iptables"和"ipvs"，默认为iptables
+    #[builder(into)]
     pub proxy_mode: Option<String>,
 }
 
 /// 边缘计算集群内网访问LB信息
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct EdgeClusterInternalLB {
     /// 是否开启内网访问LB
+    #[builder(into)]
     pub enabled: Option<bool>,
     /// 内网访问LB关联的子网Id
+    #[builder(into)]
     pub subnet_id: Option<Vec<String>>,
 }
 
 /// 边缘计算集群公网访问负载均衡信息
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct EdgeClusterPublicLB {
     /// 是否开启公网访问LB
+    #[builder(into)]
     pub enabled: Option<bool>,
     /// 允许访问的公网cidr
+    #[builder(into)]
     pub allow_from_cidrs: Option<Vec<String>>,
 }
 

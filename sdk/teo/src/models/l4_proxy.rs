@@ -219,63 +219,79 @@ pub struct L4Proxy {
 }
 
 /// 四层远程鉴权信息
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct L4ProxyRemoteAuth {
     /// 四层远程鉴权开关，取值有： on：表示开启; off：表示关闭。
+    #[builder(into)]
     pub switch: Option<String>,
     /// 远程鉴权服务地址，格式为: domain/ip:port。例：example.auth.com:8888
+    #[builder(into)]
     pub address: Option<String>,
     /// 远程鉴权服务不可访问后，经过四层转发规则默认回源行为，取值有： reject：表示进行拦截，拒绝访问; allow：表示允许通过。
+    #[builder(into)]
     pub server_faulty_behavior: Option<String>,
 }
 
 /// 四层代理转发规则详情。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct L4ProxyRule {
     /// 转发规则 ID。 注意：L4ProxyRule 在 CreateL4ProxyRules 作为入参使用时，该参数请勿填写；在 ModifyL4ProxyRules 作为入参使用时，该参数必填。
+    #[builder(into)]
     pub rule_id: Option<String>,
     /// 转发协议。取值有： TCP：TCP 协议； UDP：UDP 协议。 注意：L4ProxyRule 在 CreateL4ProxyRules 作为入参使用时，该参数必填；在
     /// ModifyL4ProxyRules 作为入参使用时，该参数选填，不填写时表示不修改。
+    #[builder(into)]
     pub protocol: Option<String>,
     /// 转发端口，支持按照以下形式填写： 单端口，如：80； 端口段，如：81-85。表示 81、82、83、84、85 五个端口。 注意：L4ProxyRule 在
     /// CreateL4ProxyRules 作为入参使用时，该参数必填；在 ModifyL4ProxyRules 作为入参使用时，该参数选填，不填写时表示不修改。
+    #[builder(into)]
     pub port_range: Option<Vec<String>>,
     /// 源站类型，取值有： IP_DOMAIN：IP/域名源站； ORIGIN_GROUP：源站组； LB：负载均衡，当前仅白名单开放。 注意：L4ProxyRule 在
     /// CreateL4ProxyRules 作为入参使用时，该参数必填；在 ModifyL4ProxyRules 作为入参使用时，该参数选填，不填写时表示不修改。
+    #[builder(into)]
     pub origin_type: Option<String>,
     /// 源站地址： 当 OriginType 为 IP_DOMAIN 时，填写 IP 或域名，如 8.8.8.8 或 test.com ； 当 OriginType 为 ORIGIN_GROUP
     /// 时，填写源站组 ID，如 og-537y24vf5b41；如果引用了其它站点的源站组，格式为{源站组
     /// ID}@{ZoneID}。例如：og-testorigin@zone-38moq1z10wwwy； 当 OriginType 为 LB 时，填写负载均衡实例 ID，如
     /// lb-2qwk30xf7s9g；如果引用了其它站点的负载均衡，格式为{负载均衡 ID}@{ZoneID}。例如：lb-2rxpamcyqfzg@zone-38moq1z10wwwy。
     /// 注意：L4ProxyRule 在 CreateL4ProxyRules 作为入参使用时，该参数必填；在 ModifyL4ProxyRules 作为入参使用时，该参数选填，不填写时表示不修改。
+    #[builder(into)]
     pub origin_value: Option<Vec<String>>,
     /// 源站端口，支持按照以下形式填写： 单端口，如：80； 端口段，如：81-85，表示 81、82、83、84、85
     /// 五个端口。填写端口段时，则需要与转发端口段长度保持一致，例如转发端口：80-90，则转发端口：90-100。 注意：L4ProxyRule 在 CreateL4ProxyRules
     /// 作为入参使用时，该参数必填；在 ModifyL4ProxyRules 作为入参使用时，该参数选填，不填写时表示不修改。
+    #[builder(into)]
     pub origin_port_range: Option<String>,
     /// 传递客户端 IP 的形式，取值有： TOA：TOA（仅 Protocol = TCP 时可选）； PPV1：Proxy Protocol 传递，协议版本 V1（仅 Protocol = TCP
     /// 时可选）； PPV2：Proxy Protocol 传递，协议版本 V2； SPP：Simple Proxy Protocol 传递，（仅 Protocol = UDP 时可选）；
     /// OFF：不传递。 注意：L4ProxyRule 在 CreateL4ProxyRules 作为入参使用时，该参数选填，不填写时默认为 OFF；在 ModifyL4ProxyRules
     /// 作为入参使用时，该参数选填，不填写表示不修改。
+    #[builder(into)]
     pub client_ip_pass_through_mode: Option<String>,
     /// 是否开启会话保持，取值有： on：开启； off：关闭。 注意：L4ProxyRule 在 CreateL4ProxyRules 作为入参使用时，该参数选填，不填写时默认为 off；在
     /// ModifyL4ProxyRules 作为入参使用时，该参数选填，不填写表示不修改。
+    #[builder(into)]
     pub session_persist: Option<String>,
     /// 会话保持时间，取值范围为 30-3600，单位为秒。 注意：L4ProxyRule 在 CreateL4ProxyRules 作为入参使用时，该参数选填，仅当 SessionPersist =
     /// on 时，该值才会生效，且当 SessionPersist = on ，该值不填写默认为 3600；在 ModifyL4ProxyRules 作为入参使用时，该参数选填，不填写表示不修改。
+    #[builder(into)]
     pub session_persist_time: Option<u64>,
     /// 规则标签。可输入1-50 个任意字符。 注意：L4ProxyRule 在 CreateL4ProxyRules 作为入参使用时，该参数选填；在 ModifyL4ProxyRules
     /// 作为入参使用时，该参数选填，不填写表示不修改。
+    #[builder(into)]
     pub rule_tag: Option<String>,
     /// 规则状态，取值有： online：已启用； offline：已停用； progress：部署中； stopping：停用中； fail：部署失败/停用失败。 注意：L4ProxyRule 在
     /// CreateL4ProxyRules、ModifyL4ProxyRules 作为入参使用时，该参数请勿填写。
+    #[builder(into)]
     pub status: Option<String>,
     /// BuID。
+    #[builder(into)]
     pub bu_id: Option<String>,
     /// 远程鉴权信息。 注意：RemoteAuth 在 CreateL4ProxyRules 或 ModifyL4ProxyRules 不可作为入参使用，如有传此参数，会忽略。在
     /// DescribeL4ProxyRules 返回为空时，表示没有开启远程鉴权。
+    #[builder(into)]
     pub remote_auth: Option<L4ProxyRemoteAuth>,
 }
 

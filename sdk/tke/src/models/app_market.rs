@@ -373,12 +373,14 @@ pub struct ReleaseHistory {
 }
 
 /// 应用市场自定义参数
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ReleaseValues {
     /// 自定义参数原始值
+    #[builder(into)]
     pub raw_original: Option<String>,
     /// 自定义参数值类型
+    #[builder(into)]
     pub values_type: Option<String>,
 }
 

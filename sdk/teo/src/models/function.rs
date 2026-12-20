@@ -360,37 +360,43 @@ pub struct Function {
 }
 
 /// 边缘函数组件绑定配置，用于建立边缘函数与组件（如 KV 命名空间）的关联关系。通过绑定配置，边缘函数代码可在运行时通过指定的变量名访问绑定的资源。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct FunctionComponentBinding {
     /// 绑定的组件类型。取值有： kv_namespace：KV 命名空间。
     pub r#type: Option<String>,
     /// 用于绑定的变量名。限制 1-50 个字符，允许的字符为字母、数字和下划线，其中数字不能在开头。在边缘函数代码中通过该变量名访问绑定的组件。根据 Type 的取值不同，使用方式如下： 当
     /// Type 为 kv_namespace 时：在代码中可通过该变量名访问 KV 命名空间，例如设置为 "MY_KV" 时，可通过 MY_KV.get("key") 进行读写操作。
+    #[builder(into)]
     pub variable_name: Option<String>,
     /// KV 命名空间配置参数。用于指定绑定的 KV 命名空间详情。当 Type 为 kv_namespace 时，此字段必填。
+    #[builder(into)]
     pub kv_namespace_parameters: Option<KVNamespaceParameters>,
 }
 
 /// 边缘函数环境变量
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct FunctionEnvironmentVariable {
     /// 变量的名称，限制只能包含大小写字母、数字，特殊字符仅支持 @ . – _ ，最大 64 个字节，不支持重复。
+    #[builder(into)]
     pub key: Option<String>,
     /// 变量的值，限制最大 5000 字节，默认值为空。
+    #[builder(into)]
     pub value: Option<String>,
     /// 变量的类型，取值有： string：字符串类型； json：json 对象类型。 secret：密钥类型。 默认值为：string。
     pub r#type: Option<String>,
 }
 
 /// 地区策略配置。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct FunctionRegionSelection {
     /// 函数 ID 。
+    #[builder(into)]
     pub function_id: Option<String>,
     /// 国家/地区列表。示例值：CN：中国，CN.GD：中国广东。取值请参考：[国家/地区及对应代码枚举](https://cloud.tencent.com/document/product/1552/112542)。
+    #[builder(into)]
     pub regions: Option<Vec<String>>,
 }
 
@@ -444,21 +450,24 @@ pub struct FunctionRule {
 }
 
 /// 边缘函数触发规则条件。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct FunctionRuleCondition {
     /// 边缘函数触发规则条件，该列表内所有项全部满足即判断该条件满足。
+    #[builder(into)]
     pub rule_conditions: Option<Vec<RuleCondition>>,
 }
 
 /// 权重策略配置。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct FunctionWeightedSelection {
     /// 函数 ID 。
+    #[builder(into)]
     pub function_id: Option<String>,
     /// 选中权重。取值范围0-100，所有的权重之和需要为100。 选中概率计算方式为： weight/100。例如设置了两个函数 A 和 B ，其中 A 的权重为30，那么 B
     /// 的权重必须为70，最终选中 A 的概率为30%，选中 B 的概率为70%。
+    #[builder(into)]
     pub weight: Option<u64>,
 }
 
@@ -487,12 +496,14 @@ pub struct HandleFunctionRuntimeEnvironmentRequest {
 }
 
 /// 边缘函数绑定 KV 命名空间时所需的详细配置参数，用于指定绑定的命名空间来源。通过此配置，边缘函数可操作指定站点下的 KV 命名空间。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct KVNamespaceParameters {
     /// KV 命名空间所属的站点 ID。指定要绑定的 KV 命名空间所在的站点，支持跨站点绑定。
+    #[builder(into)]
     pub zone_id: Option<String>,
     /// KV 命名空间名称。指定要绑定的具体命名空间，可通过 DescribeKVNamespace 接口获取站点下的命名空间列表。
+    #[builder(into)]
     pub namespace: Option<String>,
 }
 

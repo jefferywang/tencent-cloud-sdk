@@ -21,10 +21,11 @@ pub struct AcquireClusterAdminRoleRequest {
 }
 
 /// 自动变配集群等级
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct AutoUpgradeClusterLevel {
     /// 是否开启自动变配集群等级
+    #[builder(into)]
     pub is_auto_upgrade: Option<bool>,
 }
 
@@ -69,12 +70,14 @@ pub struct BackupStorageLocation {
 }
 
 /// 调度器客户端连接配置参数
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ClientConnection {
     /// 客户端与服务器连接时每秒允许的最大查询数
+    #[builder(into)]
     pub qps: Option<f64>,
     /// 客户端在短时间内超过QPS限制的突发请求数量
+    #[builder(into)]
     pub burst: Option<u64>,
 }
 
@@ -146,128 +149,175 @@ pub struct Cluster {
 }
 
 /// 集群高级配置
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ClusterAdvancedSettings {
     /// 是否启用集群节点自动扩缩容(创建集群流程不支持开启此功能)
+    #[builder(into)]
     pub as_enabled: Option<bool>,
     /// 是否开启审计开关
+    #[builder(into)]
     pub audit_enabled: Option<bool>,
     /// 审计日志上传到的topic
+    #[builder(into)]
     pub audit_log_topic_id: Option<String>,
     /// 审计日志上传到的logset日志集
+    #[builder(into)]
     pub audit_logset_id: Option<String>,
     /// 自定义模式下的基础pod数量
+    #[builder(into)]
     pub base_pod_number: Option<i64>,
     /// 启用 CiliumMode 的模式，空值表示不启用，“clusterIP” 表示启用 Cilium 支持 ClusterIP
+    #[builder(into)]
     pub cilium_mode: Option<String>,
     /// 集群使用的runtime类型，包括"docker"和"containerd"两种类型，默认为"docker"
+    #[builder(into)]
     pub container_runtime: Option<String>,
     /// 是否启用 DataPlaneV2（cilium替代kube-proxy）
+    #[builder(into)]
     pub data_plane_v2: Option<bool>,
     /// 是否启用集群删除保护
+    #[builder(into)]
     pub deletion_protection: Option<bool>,
     /// 是否开节点podCIDR大小的自定义模式
+    #[builder(into)]
     pub enable_customized_pod_cidr: Option<bool>,
     /// 元数据拆分存储Etcd配置
+    #[builder(into)]
     pub etcd_override_configs: Option<Vec<EtcdOverrideConfig>>,
     /// 集群自定义参数
+    #[builder(into)]
     pub extra_args: Option<ClusterExtraArgs>,
     /// 是否启用IPVS
+    #[builder(into)]
     pub ipvs: Option<bool>,
     /// 集群VPC-CNI模式下是否是双栈集群，默认false，表明非双栈集群。
+    #[builder(into)]
     pub is_dual_stack: Option<bool>,
     /// 集群VPC-CNI模式是否为非固定IP，默认: FALSE 固定IP。
+    #[builder(into)]
     pub is_non_static_ip_mode: Option<bool>,
     /// 集群的网络代理模型，目前tke集群支持的网络代理模式有三种：iptables,ipvs,ipvs-bpf，此参数仅在使用ipvs-bpf模式时使用，三种网络模式的参数设置关系如下：
     /// iptables模式：IPVS和KubeProxyMode都不设置 ipvs模式: 设置IPVS为true, KubeProxyMode不设置 ipvs-bpf模式:
     /// 设置KubeProxyMode为kube-proxy-bpf 使用ipvs-bpf的网络模式需要满足以下条件： 集群版本必须为1.14及以上； 系统镜像必须是: Tencent Linux
     /// 2.4；
+    #[builder(into)]
     pub kube_proxy_mode: Option<String>,
     /// 集群网络类型，默认为GR。 GR: 全局路由 VPC-CNI: VPC-CNI模式 CiliumOverlay: CiliumOverlay模式
+    #[builder(into)]
     pub network_type: Option<String>,
     /// 集群中节点NodeName类型（包括
     /// hostname,lan-ip两种形式，默认为lan-ip。如果开启了hostname模式，创建节点时需要设置HostName参数，并且InstanceName需要和HostName一致）
+    #[builder(into)]
     pub node_name_type: Option<String>,
     /// 是否开启QGPU共享
+    #[builder(into)]
     pub qgpu_share_enable: Option<bool>,
     /// 运行时版本
+    #[builder(into)]
     pub runtime_version: Option<String>,
     /// 区分共享网卡多IP模式和独立网卡模式，共享网卡多 IP 模式填写"tke-route-eni"，独立网卡模式填写"tke-direct-eni"，默认为共享网卡模式
+    #[builder(into)]
     pub vpc_cni_type: Option<String>,
     /// 集群是否启用高可用模式。用于指导跨可用区资源打散等高可用策略的执行，默认为true
+    #[builder(into)]
     pub is_high_availability: Option<bool>,
     /// 集群安全模式配置
+    #[builder(into)]
     pub security_mode_config: Option<SecurityModeConfig>,
 }
 
 /// 描述集群的基本配置信息
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ClusterBasicSettings {
     /// 集群操作系统，支持设置公共镜像(字段传相应镜像Name)和自定义镜像(字段传相应镜像ID)，详情参考：<https://cloud.tencent.com/document/product/457/68289>
+    #[builder(into)]
     pub cluster_os: Option<String>,
     /// 集群版本,默认值为1.10.5
+    #[builder(into)]
     pub cluster_version: Option<String>,
     /// 集群名称
+    #[builder(into)]
     pub cluster_name: Option<String>,
     /// 集群描述
+    #[builder(into)]
     pub cluster_description: Option<String>,
     /// 私有网络ID，形如vpc-e55paxnt。创建托管空集群时必传。
+    #[builder(into)]
     pub vpc_id: Option<String>,
     /// 集群内新增资源所属项目ID。
+    #[builder(into)]
     pub project_id: Option<i64>,
     /// 标签描述列表。通过指定该参数可以同时绑定标签到相应的资源实例，当前仅支持绑定标签到集群实例。
+    #[builder(into)]
     pub tag_specification: Option<Vec<TagSpecification>>,
     /// 容器的镜像版本，"DOCKER_CUSTOMIZE"(容器定制版),"GENERAL"(普通版本，默认值)
+    #[builder(into)]
     pub os_customize_type: Option<String>,
     /// 是否开启节点的默认安全组(默认: 否，Alpha特性)
+    #[builder(into)]
     pub need_work_security_group: Option<bool>,
     /// 控制面子网信息，仅在以下场景使用时要求必填。 – 容器网络插件为CiliumOverlay时，TKE会从该子网获取2个IP用来创建内网负载均衡。 –
     /// 创建支持CDC的托管集群，且网络插件为VPC-CNI时，要求预留至少12个IP。
+    #[builder(into)]
     pub subnet_id: Option<String>,
     /// 集群等级，针对托管集群生效
+    #[builder(into)]
     pub cluster_level: Option<String>,
     /// 自动变配集群等级，针对托管集群生效
+    #[builder(into)]
     pub auto_upgrade_cluster_level: Option<AutoUpgradeClusterLevel>,
 }
 
 /// 集群容器网络相关参数
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ClusterCIDRSettings {
     /// 用于分配集群容器和服务 IP 的 CIDR，不得与 VPC CIDR 冲突，也不得与同 VPC 内其他集群 CIDR 冲突。且网段范围必须在内网网段内，例如:10.1.0.0/14,
     /// 192.168.0.1/18,172.16.0.0/16。
+    #[builder(into)]
     pub cluster_cidr: Option<String>,
     /// 是否忽略 ClusterCIDR 冲突错误, 默认不忽略
+    #[builder(into)]
     pub ignore_cluster_cidr_conflict: Option<bool>,
     /// 集群中每个Node上最大的Pod数量。取值范围16～256。不为2的幂值时会向上取最接近的2的幂值。
+    #[builder(into)]
     pub max_node_pod_num: Option<u64>,
     /// 集群最大的service数量。取值范围32～32768，不为2的幂值时会向上取最接近的2的幂值。默认值256
+    #[builder(into)]
     pub max_cluster_service_num: Option<u64>,
     /// 用于分配集群服务 IP 的 CIDR，不得与 VPC CIDR 冲突，也不得与同 VPC 内其他集群 CIDR 冲突。且网段范围必须在内网网段内，例如:10.1.0.0/14,
     /// 192.168.0.1/18,172.16.0.0/16。
+    #[builder(into)]
     pub service_cidr: Option<String>,
     /// VPC-CNI网络模式下，弹性网卡的子网Id。
+    #[builder(into)]
     pub eni_subnet_ids: Option<Vec<String>>,
     /// VPC-CNI网络模式下，弹性网卡IP的回收时间，取值范围\[300,15768000)
+    #[builder(into)]
     pub claim_expired_seconds: Option<i64>,
     /// 是否忽略 ServiceCIDR 冲突错误, 仅在 VPC-CNI 模式生效，默认不忽略
+    #[builder(into)]
     pub ignore_service_cidr_conflict: Option<bool>,
 }
 
 /// 集群master自定义参数
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ClusterExtraArgs {
     /// etcd自定义参数，只支持独立集群
+    #[builder(into)]
     pub etcd: Option<Vec<String>>,
     /// kube-apiserver自定义参数，参数格式为\["k1=v1", "k1=v2"\]，
     /// 例如\["max-requests-inflight=500","feature-gates=PodShareProcessNamespace=true,DynamicKubeletConfig=true"\]
+    #[builder(into)]
     pub kube_api_server: Option<Vec<String>>,
     /// kube-controller-manager自定义参数
+    #[builder(into)]
     pub kube_controller_manager: Option<Vec<String>>,
     /// kube-scheduler自定义参数
+    #[builder(into)]
     pub kube_scheduler: Option<Vec<String>>,
 }
 
@@ -367,10 +417,11 @@ pub struct ClusterNetworkSettings {
 }
 
 /// 集群属性
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ClusterProperty {
     /// 节点hostname命名模式
+    #[builder(into)]
     pub node_name_type: Option<String>,
 }
 
@@ -1477,93 +1528,117 @@ pub struct EnableEncryptionProtectionRequest {
 }
 
 /// 元数据拆分存储Etcd配置
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct EtcdOverrideConfig {
     /// k8s资源，支持核心资源，控制类资源，配置及敏感资源
+    #[builder(into)]
     pub resources: Option<Vec<String>>,
 }
 
 /// 不同角色的已存在节点配置参数
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ExistedInstancesForNode {
     /// 节点角色，取值:MASTER_ETCD, WORKER。MASTER_ETCD只有在创建 INDEPENDENT_CLUSTER
     /// 独立集群时需要指定。MASTER_ETCD节点数量为3～7，建议为奇数。MASTER_ETCD最小配置为4C8G。
+    #[builder(into)]
     pub node_role: Option<String>,
     /// 已存在实例的重装参数
+    #[builder(into)]
     pub existed_instances_para: Option<ExistedInstancesPara>,
     /// 节点高级设置，会覆盖集群级别设置的InstanceAdvancedSettings（当前只对节点自定义参数ExtraArgs生效）
+    #[builder(into)]
     pub instance_advanced_settings_override: Option<InstanceAdvancedSettings>,
     /// 自定义模式集群，可指定每个节点的pod数量
+    #[builder(into)]
     pub desired_pod_numbers: Option<Vec<i64>>,
 }
 
 /// 已存在实例的重装参数
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ExistedInstancesPara {
     /// 集群ID
+    #[builder(into)]
     pub instance_ids: Option<Vec<String>>,
     /// 实例额外需要设置参数信息（目前后端暂不支持此字段，我们将在未来的版本中实现）
+    #[builder(into)]
     pub instance_advanced_settings: Option<InstanceAdvancedSettings>,
     /// 增强服务。通过该参数可以指定是否开启云安全、云监控等服务。若不指定该参数，则默认开启云监控、云安全服务。
+    #[builder(into)]
     pub enhanced_service: Option<EnhancedService>,
     /// 节点登录信息（目前仅支持使用Password或者单个KeyIds）
+    #[builder(into)]
     pub login_settings: Option<LoginSettings>,
     /// 实例所属安全组。该参数可以通过调用 DescribeSecurityGroups 的返回值中的sgId字段来获取。若不指定该参数，则绑定默认安全组。
+    #[builder(into)]
     pub security_group_ids: Option<Vec<String>>,
     /// 重装系统时，可以指定修改实例的HostName(集群为HostName模式时，此参数必传，规则名称除不支持大写字符外与[CVM创建实例](https://cloud.tencent.com/document/product/213/15730)接口HostName一致)
+    #[builder(into)]
     pub host_name: Option<String>,
 }
 
 /// 扩展调度器(Extenders)客户端配置
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ExtenderClientConfig {
     /// 访问extender服务url设置
+    #[builder(into)]
     pub service: Option<ServiceReference>,
 }
 
 /// 扩展调度器(Extender)管理的扩展资源
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ExtenderManagedResource {
     /// 自定义资源的名称
+    #[builder(into)]
     pub name: Option<String>,
     /// 调度器是否忽略该资源的默认处理
+    #[builder(into)]
     pub ignored_by_scheduler: Option<bool>,
 }
 
 /// 扩展调度器(Extenders)
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct Extenders {
     /// 过滤阶段接口
+    #[builder(into)]
     pub filter_verb: Option<String>,
     /// 打分阶段扩展接口
+    #[builder(into)]
     pub prioritize_verb: Option<String>,
     /// 打分阶段节点分数的权重,取值范围限定(0,2】
+    #[builder(into)]
     pub weight: Option<i64>,
     /// 扩展调度器(Extender)管理的扩展资源
+    #[builder(into)]
     pub managed_resources: Option<Vec<ExtenderManagedResource>>,
     /// extender客户端配置
+    #[builder(into)]
     pub extender_client_config: Option<ExtenderClientConfig>,
     /// 抢占接口
+    #[builder(into)]
     pub preempt_verb: Option<String>,
     /// 节点缓存能力
+    #[builder(into)]
     pub node_cache_capable: Option<bool>,
     /// extender 是否可忽略
+    #[builder(into)]
     pub ignorable: Option<bool>,
 }
 
 /// 创建集群时，选择安装的扩展组件的信息
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ExtensionAddon {
     /// 扩展组件名称
+    #[builder(into)]
     pub addon_name: Option<String>,
     /// 扩展组件信息(扩展组件资源对象的json字符串描述)
+    #[builder(into)]
     pub addon_param: Option<String>,
 }
 
@@ -1657,14 +1732,17 @@ pub struct GetUpgradeInstanceProgressResponse {
 }
 
 /// CVM实例数据盘挂载配置
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct InstanceDataDiskMountSetting {
     /// CVM实例类型
+    #[builder(into)]
     pub instance_type: Option<String>,
     /// 数据盘挂载信息
+    #[builder(into)]
     pub data_disks: Option<Vec<DataDisk>>,
     /// CVM实例所属可用区
+    #[builder(into)]
     pub zone: Option<String>,
 }
 
@@ -1731,12 +1809,14 @@ pub struct InstanceUpgradeProgressItem {
 }
 
 /// kms加密参数
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct KMSConfiguration {
     /// 自定义密钥,当不指定KeyId时，采用默认生成密钥（TKE-KMS）
+    #[builder(into)]
     pub key_id: Option<String>,
     /// 默认生成密钥或自定义密钥地域信息
+    #[builder(into)]
     pub kms_region: Option<String>,
 }
 
@@ -1999,40 +2079,50 @@ pub struct ModifyOpenPolicyListRequest {
 }
 
 /// NodePool的运行时配置
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct NodePoolRuntime {
     /// 节点池ID
+    #[builder(into)]
     pub node_pool_id: Option<String>,
     /// 运行时类型，参考：<https://cloud.tencent.com/document/api/457/105241>
+    #[builder(into)]
     pub runtime_type: Option<String>,
     /// 运行时版本，参考：<https://cloud.tencent.com/document/api/457/105241>
+    #[builder(into)]
     pub runtime_version: Option<String>,
     /// 节点池名称，限制 255 字符
+    #[builder(into)]
     pub node_pool_name: Option<String>,
 }
 
 /// OIDC认证相关配置
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct OIDCConfigAuthenticationOptions {
     /// 创建身份提供商
+    #[builder(into)]
     pub auto_create_oidc_config: Option<bool>,
     /// 创建身份提供商的ClientId
+    #[builder(into)]
     pub auto_create_client_id: Option<Vec<String>>,
     /// 创建PodIdentityWebhook组件
+    #[builder(into)]
     pub auto_install_pod_identity_webhook_addon: Option<bool>,
 }
 
 /// 策略实例信息
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct OpenConstraintInfo {
     /// 策略实例关联事件数
+    #[builder(into)]
     pub event_nums: Option<u64>,
     /// 策略实例名称
+    #[builder(into)]
     pub name: Option<String>,
     /// 实例yaml详情base64编码
+    #[builder(into)]
     pub yaml_detail: Option<String>,
 }
 
@@ -2101,12 +2191,14 @@ pub struct OpenPolicyInfo {
 }
 
 /// opa策略开关
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct OpenPolicySwitch {
     /// 策略运行模式：dryrun空跑不生效，deny拦截生效
+    #[builder(into)]
     pub enforcement_action: Option<String>,
     /// 策略英文名称
+    #[builder(into)]
     pub name: Option<String>,
     /// 策略模板类型，可选值： 优选策略： blocknamespacedeletion：存在pod的命名空间不允许删除 blockcrddeletion：存在cr的crd不允许删除
     /// blockmountablevolumetype：禁止挂载指定的volume类型 disallowalwayspullimage：禁止镜像拉取策略使用Always
@@ -2146,10 +2238,13 @@ pub struct OpenPolicySwitch {
     /// k8spspselinuxv2：约束Pod定义SELinux配置的允许列表
     /// k8spspallowedusers：约束PodSecurityPolicy中的runAsUser、runAsGroup、supplementalGroups和fsGroup字段
     /// k8spspvolumetypes：约束PodSecurityPolicy中的volumes字段类型
+    #[builder(into)]
     pub kind: Option<String>,
     /// 策略开关状态：open打开，close关闭
+    #[builder(into)]
     pub enabled_status: Option<String>,
     /// 策略关联的实例列表
+    #[builder(into)]
     pub open_constraint_info_list: Option<Vec<OpenConstraintInfo>>,
 }
 
@@ -2167,12 +2262,14 @@ pub struct OptionalRuntimes {
 }
 
 /// 管理调度插件(plugins)的启用和禁用
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct PluginSet {
     /// 指定需要额外启用的插件列表
+    #[builder(into)]
     pub enabled: Option<Vec<SchedulerPolicyPriority>>,
     /// 指定需要禁用的默认插件列表
+    #[builder(into)]
     pub disabled: Option<Vec<SchedulerPolicyPriority>>,
 }
 
@@ -2233,15 +2330,18 @@ pub struct RotateClusterTokenRequest {
 }
 
 /// 不同角色的节点配置参数
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct RunInstancesForNode {
     /// 节点角色，取值:MASTER_ETCD, WORKER。MASTER_ETCD只有在创建 INDEPENDENT_CLUSTER
     /// 独立集群时需要指定。MASTER_ETCD节点数量为3～7，建议为奇数。MASTER_ETCD节点最小配置为4C8G。
+    #[builder(into)]
     pub node_role: Option<String>,
     /// CVM创建透传参数，json化字符串格式，详见[CVM创建实例](https://cloud.tencent.com/document/product/213/15730)接口，传入公共参数外的其他参数即可，其中ImageId会替换为TKE集群OS对应的镜像。
+    #[builder(into)]
     pub run_instances_para: Option<Vec<String>>,
     /// 节点高级设置，该参数会覆盖集群级别设置的InstanceAdvancedSettings，和上边的RunInstancesPara按照顺序一一对应（当前只对节点自定义参数ExtraArgs生效）。
+    #[builder(into)]
     pub instance_advanced_settings_overrides: Option<Vec<InstanceAdvancedSettings>>,
 }
 
@@ -2260,14 +2360,17 @@ pub struct ScaleInClusterMasterRequest {
 }
 
 /// master节点缩容参数
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ScaleInMaster {
     /// 实例ID
+    #[builder(into)]
     pub instance_id: Option<String>,
     /// 缩容的实例角色：MASTER,ETCD,MASTER_ETCD
+    #[builder(into)]
     pub node_role: Option<String>,
     /// 实例删除时的策略：terminate（销毁实例，仅支持按量计费云主机实例） retain （仅移除，保留实例）
+    #[builder(into)]
     pub instance_delete_mode: Option<String>,
 }
 
@@ -2299,76 +2402,95 @@ pub struct ScaleOutClusterMasterRequest {
 }
 
 /// 调度器plugin配置参数
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct SchedulerPluginConfigs {
     /// 配置的插件的名称
+    #[builder(into)]
     pub name: Option<String>,
     /// 初始化时传递给插件的参数，对{"apiVersion":"kubescheduler.config.k8s.io/v1beta3","kind":"NodeResourcesFitArgs","scoringStrategy":{"type":"LeastAllocated"}}base64后的结果
+    #[builder(into)]
     pub args: Option<String>,
 }
 
 /// SchedulerPolicy配置信息
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct SchedulerPolicyConfig {
     /// 调度器名称
+    #[builder(into)]
     pub scheduler_name: Option<String>,
     /// 调度器plugin配置参数
+    #[builder(into)]
     pub plugin_configs: Option<Vec<SchedulerPluginConfigs>>,
     /// 插件配置
+    #[builder(into)]
     pub plugin_set: Option<PluginSet>,
 }
 
 /// 调度策略权重
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct SchedulerPolicyPriority {
     /// 打分函数名称
+    #[builder(into)]
     pub name: Option<String>,
     /// 权重
+    #[builder(into)]
     pub weight: Option<i64>,
 }
 
 /// 集群安全模式相关参数
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct SecurityModeConfig {
     /// 安全模式开关（true 开启 / false 关闭）
+    #[builder(into)]
     pub enabled: Option<bool>,
     /// 灰度 namespace 列表
+    #[builder(into)]
     pub namespaces: Option<Vec<String>>,
     /// 灰度 Pod label
+    #[builder(into)]
     pub labels: Option<Vec<Label>>,
 }
 
 /// ServiceAccount认证相关配置
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ServiceAccountAuthenticationOptions {
     /// 使用TKE默认issuer和jwksuri
+    #[builder(into)]
     pub use_tke_default: Option<bool>,
     /// service-account-issuer
+    #[builder(into)]
     pub issuer: Option<String>,
     /// service-account-jwks-uri
+    #[builder(into)]
     pub jwksuri: Option<String>,
     /// 如果为true，则会自动创建允许匿名用户访问'/.well-known/openid-configuration'和/openid/v1/jwks的rbac规则
+    #[builder(into)]
     pub auto_create_discovery_anonymous_auth: Option<bool>,
 }
 
 /// 调度器访问自定义 Extender 服务 URL 的设置
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ServiceReference {
     /// 命名空间
+    #[builder(into)]
     pub namespace: Option<String>,
     /// 服务名称
+    #[builder(into)]
     pub name: Option<String>,
     /// 服务端口
+    #[builder(into)]
     pub port: Option<i64>,
     /// 服务路径
+    #[builder(into)]
     pub path: Option<String>,
     /// 服务协议
+    #[builder(into)]
     pub scheme: Option<String>,
 }
 
@@ -2510,15 +2632,19 @@ pub struct UpgradeClusterInstancesRequest {
 }
 
 /// 节点升级重装参数
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct UpgradeNodeResetParam {
     /// 实例额外需要设置参数信息
+    #[builder(into)]
     pub instance_advanced_settings: Option<InstanceAdvancedSettings>,
     /// 增强服务。通过该参数可以指定是否开启云安全、云监控等服务。若不指定该参数，则默认开启云监控、云安全服务。
+    #[builder(into)]
     pub enhanced_service: Option<EnhancedService>,
     /// 节点登录信息（目前仅支持使用Password或者单个KeyIds）
+    #[builder(into)]
     pub login_settings: Option<LoginSettings>,
     /// 实例所属安全组。该参数可以通过调用 DescribeSecurityGroups 的返回值中的sgId字段来获取。若不指定该参数，则绑定默认安全组。（目前仅支持设置单个sgId）
+    #[builder(into)]
     pub security_group_ids: Option<Vec<String>>,
 }

@@ -7,7 +7,6 @@
 ```toml
 [dependencies]
 tencent-cloud-captcha = { path = "sdk/captcha" }
-# Credential 来自 common；也可由产品侧再导出使用
 tencent-cloud-common = { path = "sdk/common" }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
@@ -23,8 +22,8 @@ tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ## 快速开始
 
 ```rust,no_run
-use tencent_cloud_captcha::{Client, DescribeCaptchaAppIdInfoRequest};
 use tencent_cloud_common::Credential;
+use tencent_cloud_captcha::{Client, DescribeCaptchaAppIdInfoRequest};
 
 # async fn example() -> tencent_cloud_common::SdkResult<()> {
 let credential = Credential::builder()
@@ -71,14 +70,19 @@ println!("{resp:?}");
 
 ## 错误处理
 
-API 返回 `tencent_cloud_common::SdkResult`：
+返回 `SdkResult`。常见错误：
 
 | 变体 | 场景 |
 |------|------|
 | `SdkError::ApiError` | 云 API `Error` 字段或业务层错误（`CaptchaCode` 非成功） |
-| `SdkError::HttpError` | 网络 / 超时 / 反序列化 |
+| `SdkError::HttpStatus` | 非 2xx 且无法解析为云 API 错误 |
+| `SdkError::JsonError` | JSON 编解码失败 |
+| `SdkError::HttpError` | 网络 / 超时 / 连接错误 |
+| `SdkError::Unknown` | 响应缺少业务数据 |
+| `SdkError::MissingCredential` | 签名请求缺少凭证 |
 
-带 `RequestId` 的错误可直接用于工单排查。
+创建客户端时，非法接入域名返回 `SdkError::InvalidEndpoint`。
+可用 `SdkError::request_id()` 取出已知 `RequestId`，用于工单排查。
 
 ## 相关文档
 

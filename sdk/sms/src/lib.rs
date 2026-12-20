@@ -6,15 +6,15 @@
 //!
 //! ## Region 设计说明
 //!
-//! 腾讯云 SMS 所有接口都要求请求体携带 `Region` 字段，但**短信资源本身不区分地域**。
+//! 腾讯云 SMS 所有接口都要求公共参数 `Region`，实现上写入 `X-TC-Region` 请求头，但**短信资源本身不区分地域**。
 //! 因此本 SDK 把 region 收敛到客户端：
 //!
 //! - 创建 [`Client`] 时**强制**传入一个 [`Region`](tencent_cloud_common::Region) 作为
-//!   **业务 region**，会自动注入到每次 API 请求体里
+//!   **业务 region**，会自动写入每次请求的 `X-TC-Region`
 //! - 默认服务节点 endpoint 使用**就近节点**（`sms.tencentcloudapi.com`，
 //!   由腾讯云 DNS 智能解析到延迟最低的集群）
 //! - 如需把流量锁定到具体地域节点（金融区合规、专线、灰度等），可使用
-//!   [`Client::new_with_local_endpoint`] 让 endpoint 跟随业务 region
+//!   [`Client::new_with_region`] 让 endpoint 跟随业务 region
 //! - API 方法调用时**无需再传** region
 //!
 //! ## 快速开始
@@ -90,18 +90,23 @@
 //!
 //! ## 错误处理
 //!
-//! 所有 API 返回 [`tencent_cloud_common::SdkResult`]，可能的错误：
+//! 所有 API 返回 [`tencent_cloud_common::SdkResult`]。常见错误：
 //!
 //! | 错误变体 | 触发场景 |
 //! |---|---|
-//! | [`SdkError::ApiError`](tencent_cloud_common::SdkError::ApiError) | API 层错误（HTTP 200 + `Error` 字段），带 `RequestId` |
-//! | [`SdkError::HttpError`](tencent_cloud_common::SdkError::HttpError) | 网络 / 超时 / 反序列化错误 |
+//! | [`SdkError::ApiError`](tencent_cloud_common::SdkError::ApiError) | 云 API 返回 `Error` 字段，带 `RequestId` |
+//! | [`SdkError::HttpStatus`](tencent_cloud_common::SdkError::HttpStatus) | 非 2xx HTTP 状态码，且响应无法解析为云 API 错误（含响应体） |
+//! | [`SdkError::JsonError`](tencent_cloud_common::SdkError::JsonError) | 请求或响应 JSON 编解码失败；响应侧会尽量带上 `RequestId` |
+//! | [`SdkError::HttpError`](tencent_cloud_common::SdkError::HttpError) | 网络 / 超时 / 连接 / 读响应体失败 |
+//! | [`SdkError::Unknown`](tencent_cloud_common::SdkError::Unknown) | 响应缺少业务数据 |
+//! | [`SdkError::MissingCredential`](tencent_cloud_common::SdkError::MissingCredential) | 签名请求缺少访问凭证 |
 //!
-//! **重要**：HTTP 调用成功（即上述错误均未发生）**并不代表每个手机号都发送成功**。
+//! 创建客户端时，非法接入域名会返回 [`SdkError::InvalidEndpoint`](tencent_cloud_common::SdkError::InvalidEndpoint)。
+//! 可用 [`SdkError::request_id`](tencent_cloud_common::SdkError::request_id) 取出已知 `RequestId`，用于腾讯云工单。
+//!
+//! **重要**：HTTP 调用成功并不代表每个手机号都发送成功。
 //! 调用 [`Client::send_sms`] 后必须遍历返回的 `send_status_set`，逐个检查 `code` 字段
 //! 是否等于 `"Ok"`。
-//!
-//! 携带 `RequestId` 的错误可直接用于腾讯云客服支持工单。
 
 mod api;
 mod client;

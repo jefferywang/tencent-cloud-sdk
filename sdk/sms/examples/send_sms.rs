@@ -24,7 +24,7 @@ async fn main() -> Result<()> {
         .build();
 
     // SMS 资源不区分地域，Region 在创建客户端时一并传入，
-    // 既决定连接哪个服务节点（endpoint 域名），也作为每次 API 请求的 Region 参数自动注入。
+    // 并写入每次请求的 `X-TC-Region`。`Client::new` 默认走就近接入域名。
     let client = Client::new(credential, Region::Guangzhou)?;
 
     // 构造请求：发送验证码短信

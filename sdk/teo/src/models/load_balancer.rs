@@ -106,12 +106,14 @@ pub struct CreateOriginGroupResponse {
 }
 
 /// 负载均衡实例 HTTP/HTTPS 健康检查策略下可配置的自定义头部。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CustomizedHeader {
     /// 自定义头部 Key。
+    #[builder(into)]
     pub key: Option<String>,
     /// 自定义头部 Value。
+    #[builder(into)]
     pub value: Option<String>,
 }
 
@@ -251,46 +253,60 @@ pub struct DescribeOriginGroupResponse {
 }
 
 /// 负载均衡实例健康检查策略。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct HealthChecker {
     /// 健康检查策略，取值有： HTTP； HTTPS； TCP； UDP； ICMP Ping； NoCheck。 注意：NoCheck 表示不启用健康检查策略。
     pub r#type: Option<String>,
     /// 检查端口。当 Type=HTTP 或 Type=HTTPS 或 Type=TCP 或 Type=UDP 时为必填。
+    #[builder(into)]
     pub port: Option<u64>,
     /// 检查频率，表示多久发起一次健康检查任务，单位为秒。可配置 10-600 秒。
+    #[builder(into)]
     pub interval: Option<u64>,
     /// 每一次健康检查的超时时间，若健康检查消耗时间大于此值，则检查结果判定为“不健康”， 单位为秒，默认值为 5s，取值必须小于 Interval。
+    #[builder(into)]
     pub timeout: Option<u64>,
     /// 健康阈值，表示连续几次健康检查结果为"健康"，则判断源站为"健康"，单位为次，默认 3 次，最小取值 1 次。
+    #[builder(into)]
     pub health_threshold: Option<u64>,
     /// 不健康阈值，表示连续几次健康检查结果为"不健康"，则判断源站为"不健康"，单位为次，默认 2 次。
+    #[builder(into)]
     pub critical_threshold: Option<u64>,
     /// 该参数仅当 Type=HTTP 或 Type=HTTPS 时有效，表示探测路径，需要填写完整的 host/path，不包含协议部分，例如：www.example.com/test。
+    #[builder(into)]
     pub path: Option<String>,
     /// 探测请求 Host Header 策略，仅当 Type=HTTP 或 Type=HTTPS ，且实例类型为 HTTP 专用型（V2）时生效。取值有： FollowCheckURL：遵循探测
     /// URL 指定的 Host，即 HealthChecker.Path 字段中的 Host 部分将作为探测的 Host 地址； FollowOriginGroup：遵循源站组配置的回源 Host
     /// Header，即探测时使用本次探测源站所在源站组的 OriginGroup.HostHeader 字段值作为探测 Host 地址，若该源站组未配置 HostHeader，则使用
     /// HealthChecker.Path 字段中的 Host 部分作为探测的 Host 地址； FollowOrigin：遵循源站地址，即探测时使用本次探测源站所在源站组中对应源站记录的
     /// OriginGroup.Records\[N\].Record 字段值（即源站本身地址）作为探测的 Host 地址。 默认为 FollowCheckURL。
+    #[builder(into)]
     pub host_header_policy: Option<String>,
     /// 该参数仅当 Type=HTTP 或 Type=HTTPS 时有效，表示请求方法，取值有： GET； HEAD。
+    #[builder(into)]
     pub method: Option<String>,
     /// 该参数仅当 Type=HTTP 或 Type=HTTPS 时有效，表示探测节点向源站发起健康检查时，响应哪些状态码可用于认定探测结果为健康。
+    #[builder(into)]
     pub expected_codes: Option<Vec<String>>,
     /// 该参数仅当 Type=HTTP 或 Type=HTTPS 时有效，表示探测请求携带的自定义 HTTP 请求头，至多可配置 10 个。
+    #[builder(into)]
     pub headers: Option<Vec<CustomizedHeader>>,
     /// 该参数仅当 Type=HTTP 或 Type=HTTPS 时有效，表示是否启用遵循 301/302 重定向。启用后，301/302 默认为"健康"的状态码，默认跳转 3 次。
+    #[builder(into)]
     pub follow_redirect: Option<String>,
     /// 该参数仅当 Type=UDP 时有效，表示健康检查发送的内容。只允许 ASCII 可见字符，最大长度限制 500 个字符。
+    #[builder(into)]
     pub send_context: Option<String>,
     /// 该参数仅当 Type=UDP 时有效，表示健康检查期望源站返回结果。只允许 ASCII 可见字符，最大长度限制 500 个字符。
+    #[builder(into)]
     pub recv_context: Option<String>,
     /// 健康检查探测集群。指定本负载均衡实例发起健康探测的集群区域范围，探测集群地区分布详见 健康检查策略介绍 ，仅 HTTP 专用型（V2）版本负载均衡实例支持设置。取值有：
     /// global：由全球所有区域的探测集群发起探测，包括中国大陆区域以及非中国大陆区域，各个区域的集群独立维护各自的探测结果；
     /// mainland_china：仅由中国大陆区域的探测集群发起探测，当前中国大陆区域共用一个探测集群，探测结果由中国大陆区域的探测集群维护，其他区域跟随中国大陆区域的集群的探测结果；
     /// overseas：仅由非中国大陆区域的探测集群发起探测，当前非中国大陆区域包含多个地区的探测集群，探测结果由各个地区的探测集群独立维护，中国大陆区域的探测结果由所有其他地区的探测集群的探测结果汇总生成。
     /// 默认为 global。
+    #[builder(into)]
     pub probe_cluster: Option<String>,
 }
 
@@ -452,13 +468,15 @@ pub struct OriginGroupHealthStatusDetail {
 }
 
 /// 负载均衡实例中需要绑定的源站组和优先级关系。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct OriginGroupInLoadBalancer {
     /// 优先级，填写格式为 "priority_" "数字"，最高优先级为 "priority_1"。参考取值有： priority_1：第一优先级； priority_2：第二优先级；
     /// priority_3：第三优先级。 其他优先级可以将数字递增，最多可以递增至 "priority_10"。
+    #[builder(into)]
     pub priority: Option<String>,
     /// 源站组 ID。
+    #[builder(into)]
     pub origin_group_id: Option<String>,
 }
 
@@ -492,20 +510,25 @@ pub struct OriginHealthStatus {
 }
 
 /// 源站组记录
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct OriginRecord {
     /// 源站记录值，不包含端口信息，可以为：IPv4，IPv6，域名格式。
+    #[builder(into)]
     pub record: Option<String>,
     /// 源站类型，取值有： IP_DOMAIN：IPV4、IPV6、域名类型源站； COS：COS源。 AWS_S3：AWS S3对象存储源站。
     pub r#type: Option<String>,
     /// 源站记录ID。
+    #[builder(into)]
     pub record_id: Option<String>,
     /// 【源站权重】：用于控制流量分配优先级的参数，取值范围：0-100（整数）： 空值：不设置权重，系统按默认策略调度； 0
     /// 值：明确设置权重为0，流量将不会分配到该源站，注意事项：必须确保至少有一个源站的权重值大于0； 正常值：数值越大分配流量越多 ；
+    #[builder(into)]
     pub weight: Option<u64>,
     /// 是否私有鉴权，当源站类型 RecordType=COS/AWS_S3 时生效，取值有： true：使用私有鉴权； false：不使用私有鉴权。 不填写，默认值为：false。
+    #[builder(into)]
     pub private: Option<bool>,
     /// 私有鉴权参数，当源站类型Private=true时有效。
+    #[builder(into)]
     pub private_parameters: Option<Vec<PrivateParameter>>,
 }

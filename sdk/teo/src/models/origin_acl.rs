@@ -205,14 +205,16 @@ pub struct NextOriginACL {
 }
 
 /// 需要配置特定回源 IP 网段回源的实例。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct OriginACLEntity {
     /// 实例类型，取值有： – l7：七层加速域名； – l4：四层代理实例。
     pub r#type: Option<String>,
     /// 实例详情，取值有： – 当 Type = l7 时，请填写七层加速域名； – 当 Type = l4 时，请填写四层代理实例 ID。
+    #[builder(into)]
     pub instances: Option<Vec<String>>,
     /// 操作模式，取值有： enable：启用； disable：停用。
+    #[builder(into)]
     pub operation_mode: Option<String>,
 }
 

@@ -15,6 +15,7 @@ use crate::domain::get_domain;
 ///
 /// - [`Client::new`]：就近接入 `teo.tencentcloudapi.com`，请求不带 Region
 /// - [`Client::new_with_region`]：锁定地域节点，并在每次请求注入该 Region
+/// - [`Client::new_with_endpoint`]：自定义接入域名
 /// - [`Client::builder`]：可分别自定义业务 Region 与 endpoint
 ///
 /// # Examples
@@ -128,6 +129,19 @@ impl Client {
             .maybe_region(region)
             .maybe_client_profile(client_profile)
             .maybe_http_profile(http_profile)
+            .build()
+    }
+
+    /// 使用自定义接入域名创建客户端（如内网域名）。
+    ///
+    /// 默认不注入 Region；需要同时锁定地域时请使用 [`Client::builder`]。
+    pub fn new_with_endpoint(
+        credential: Credential,
+        endpoint: impl Into<String>,
+    ) -> SdkResult<Self> {
+        Self::builder()
+            .credential(credential)
+            .endpoint(endpoint)
             .build()
     }
 

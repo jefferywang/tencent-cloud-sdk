@@ -26,12 +26,14 @@ pub struct AddNodeToNodePoolRequest {
 }
 
 /// 注释
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct AnnotationValue {
     /// 注释键
+    #[builder(into)]
     pub name: Option<String>,
     /// 注释值
+    #[builder(into)]
     pub value: Option<String>,
 }
 
@@ -50,34 +52,47 @@ pub struct AutoscalingAdded {
 }
 
 /// 集群弹性伸缩配置
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ClusterAsGroupOption {
     /// 是否开启缩容
+    #[builder(into)]
     pub is_scale_down_enabled: Option<bool>,
     /// 多伸缩组情况下扩容选择算法(random 随机选择，most-pods 最多类型的Pod least-waste 最少的资源浪费，默认为random)
+    #[builder(into)]
     pub expander: Option<String>,
     /// 最大并发缩容数
+    #[builder(into)]
     pub max_empty_bulk_delete: Option<i64>,
     /// 集群扩容后多少分钟开始判断缩容（默认为10分钟）
+    #[builder(into)]
     pub scale_down_delay: Option<i64>,
     /// 节点连续空闲多少分钟后被缩容（默认为 10分钟）
+    #[builder(into)]
     pub scale_down_unneeded_time: Option<i64>,
     /// 节点资源使用量低于多少(百分比)时认为空闲(默认: 50(百分比))
+    #[builder(into)]
     pub scale_down_utilization_threshold: Option<i64>,
     /// 含有本地存储Pod的节点是否不缩容(默认： true)
+    #[builder(into)]
     pub skip_nodes_with_local_storage: Option<bool>,
     /// 含有kube-system namespace下非DaemonSet管理的Pod的节点是否不缩容 (默认： true)
+    #[builder(into)]
     pub skip_nodes_with_system_pods: Option<bool>,
     /// 计算资源使用量时是否默认忽略DaemonSet的实例(默认值: False，不忽略)
+    #[builder(into)]
     pub ignore_daemon_sets_utilization: Option<bool>,
     /// CA做健康性判断的个数，默认3，即超过OkTotalUnreadyCount个数后，CA会进行健康性判断。
+    #[builder(into)]
     pub ok_total_unready_count: Option<i64>,
     /// 未就绪节点的最大百分比，此后CA会停止操作
+    #[builder(into)]
     pub max_total_unready_percentage: Option<i64>,
     /// 表示未准备就绪的节点在有资格进行缩减之前应该停留多少分钟
+    #[builder(into)]
     pub scale_down_unready_time: Option<i64>,
     /// CA删除未在Kubernetes中注册的节点之前等待的分钟数
+    #[builder(into)]
     pub unregistered_node_removal_time: Option<i64>,
 }
 

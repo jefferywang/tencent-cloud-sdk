@@ -10,18 +10,23 @@ use serde::{Deserialize, Serialize};
 use super::common::*;
 
 /// 开启注册节点池支持配置信息
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ClusterExternalConfig {
     /// 容器网络类型，支持：HostNetwork、CiliumBGP
+    #[builder(into)]
     pub network_type: Option<String>,
     /// 子网ID
+    #[builder(into)]
     pub subnet_id: Option<String>,
     /// 集群CIDR，网络模式HostNetwork 时无需填写
+    #[builder(into)]
     pub cluster_cidr: Option<String>,
     /// 【已废弃】是否开启专线连接能力
+    #[builder(into)]
     pub enabled: Option<bool>,
     /// ProxyCLBMode 枚举值： Dedicated： 默认，独立专属 CLB 元素 Shared： 复用支撑面 CLB 默认值：Dedicated
+    #[builder(into)]
     pub proxy_clb_mode: Option<String>,
 }
 

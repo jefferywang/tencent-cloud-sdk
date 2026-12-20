@@ -71,7 +71,20 @@ CMK 按地域隔离，创建客户端时必须传入 `Region`。默认接入 `km
 
 ## 错误处理
 
-返回 `tencent_cloud_common::SdkResult`：`ApiError`（带 `RequestId`）、`HttpError`（网络 / 超时 / 反序列化）。
+返回 `SdkResult`。常见错误：
+
+| 变体 | 场景 |
+|------|------|
+| `SdkError::ApiError` | 云 API `Error` 字段，带 `RequestId` |
+| `SdkError::HttpStatus` | 非 2xx 且无法解析为云 API 错误 |
+| `SdkError::JsonError` | JSON 编解码失败 |
+| `SdkError::HttpError` | 网络 / 超时 / 连接错误 |
+| `SdkError::Unknown` | 响应缺少业务数据 |
+| `SdkError::MissingCredential` | 签名请求缺少凭证 |
+| `SdkError::InvalidParameter` | 本地参数校验失败，请求未发往服务端 |
+
+创建客户端时，非法接入域名返回 `SdkError::InvalidEndpoint`。
+可用 `SdkError::request_id()` 取出已知 `RequestId`，用于工单排查。
 
 ## 相关文档
 

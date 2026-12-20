@@ -48,12 +48,14 @@ pub struct Attribute {
 }
 
 /// 描述了实例CPU拓扑结构的相关信息。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CpuTopology {
     /// 决定启用的CPU物理核心数。
+    #[builder(into)]
     pub core_count: Option<i64>,
     /// 每核心线程数。该参数决定是否开启或关闭超线程。 1 表示关闭超线程 2 表示开启超线程 不设置时，实例使用默认的超线程策略。开关超线程请参考文档：[开启与关闭超线程](https://cloud.tencent.com/document/product/213/103798)。
+    #[builder(into)]
     pub thread_per_core: Option<i64>,
 }
 
@@ -1178,12 +1180,14 @@ pub struct InstanceTypeQuotaItem {
 }
 
 /// 实例启动模板，通过该参数可使用实例模板中的预设参数创建实例。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct LaunchTemplate {
     /// 实例启动模板ID，通过该参数可使用实例模板中的预设参数创建实例。
+    #[builder(into)]
     pub launch_template_id: Option<String>,
     /// 实例启动模板版本号，若给定，新实例启动模板将基于给定的版本号创建
+    #[builder(into)]
     pub launch_template_version: Option<u64>,
 }
 

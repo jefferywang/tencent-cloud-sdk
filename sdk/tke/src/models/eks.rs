@@ -9,28 +9,35 @@ use serde::{Deserialize, Serialize};
 use super::common::*;
 
 /// 弹性容器集群内网访问LB信息
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ClusterInternalLB {
     /// 是否开启内网访问LB
+    #[builder(into)]
     pub enabled: Option<bool>,
     /// 内网访问LB关联的子网Id
+    #[builder(into)]
     pub subnet_id: Option<String>,
 }
 
 /// 弹性容器集群公网访问负载均衡信息
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ClusterPublicLB {
     /// 是否开启公网访问LB
+    #[builder(into)]
     pub enabled: Option<bool>,
     /// 允许访问的来源CIDR列表
+    #[builder(into)]
     pub allow_from_cidrs: Option<Vec<String>>,
     /// 安全策略放通单个IP或CIDR(例如: "192.168.1.0/24",默认为拒绝所有)
+    #[builder(into)]
     pub security_policies: Option<Vec<String>>,
     /// 外网访问相关的扩展参数，格式为json
+    #[builder(into)]
     pub extra_param: Option<String>,
     /// 新内外网功能，需要传递安全组
+    #[builder(into)]
     pub security_group: Option<String>,
 }
 
@@ -231,12 +238,14 @@ pub struct DescribePostNodeResourcesResponse {
 }
 
 /// Eks 自定义域名服务器 配置
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct DnsServerConf {
     /// 域名。空字符串表示所有域名。
+    #[builder(into)]
     pub domain: Option<String>,
     /// dns 服务器地址列表。地址格式 ip:port
+    #[builder(into)]
     pub dns_servers: Option<Vec<String>>,
 }
 
@@ -299,18 +308,23 @@ pub struct EnableEksEventPersistenceRequest {
 }
 
 /// 子网信息
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct SubnetInfos {
     /// 子网id
+    #[builder(into)]
     pub subnet_id: Option<String>,
     /// 子网节点名称
+    #[builder(into)]
     pub name: Option<String>,
     /// 安全组id
+    #[builder(into)]
     pub security_groups: Option<Vec<String>>,
     /// 系统，默认linux
+    #[builder(into)]
     pub os: Option<String>,
     /// 硬件架构，默认amd64
+    #[builder(into)]
     pub arch: Option<String>,
 }
 

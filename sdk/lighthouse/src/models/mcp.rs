@@ -159,12 +159,14 @@ pub struct McpServer {
 }
 
 /// MCP Server环境变量
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct McpServerEnv {
     /// MCP Server的环境变量键。最大长度：128
+    #[builder(into)]
     pub key: Option<String>,
     /// MCP Server的环境变量值。最大长度：1024。该字段可能存储密钥，出参时将固定返回“**********”，避免明文泄露。
+    #[builder(into)]
     pub value: Option<String>,
 }
 

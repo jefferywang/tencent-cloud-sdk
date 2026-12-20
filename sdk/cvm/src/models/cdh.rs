@@ -55,14 +55,16 @@ pub struct AllocateHostsResponse {
 }
 
 /// 描述预付费模式，即包年包月相关参数。包括购买时长和自动续费逻辑等。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ChargePrepaid {
     /// 购买实例的时长，单位：月。取值范围：1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 24, 36。
+    #[builder(into)]
     pub period: Option<u64>,
     /// 自动续费标识。取值范围： NOTIFY_AND_AUTO_RENEW：通知过期且自动续费 NOTIFY_AND_MANUAL_RENEW：通知过期不自动续费
     /// DISABLE_NOTIFY_AND_MANUAL_RENEW：不通知过期不自动续费
     /// 默认取值：NOTIFY_AND_AUTO_RENEW。若该参数指定为NOTIFY_AND_AUTO_RENEW，在账户余额充足的情况下，实例到期后将按月自动续费。
+    #[builder(into)]
     pub renew_flag: Option<String>,
 }
 
