@@ -1,6 +1,5 @@
 use anyhow::Result;
-use tencent_cloud_common::Credential;
-use tencent_cloud_teo::{Client, DescribeZonesRequest};
+use tencent_cloud_teo::{Credential, DescribeZonesRequest, TeoClient};
 
 #[tokio::main]
 async fn main() -> Result<()> {
@@ -14,7 +13,7 @@ async fn main() -> Result<()> {
         .secret_key(secret_key)
         .build();
 
-    let client = Client::new(credential)?;
+    let client = TeoClient::new(credential)?;
     let resp = client
         .describe_zones(DescribeZonesRequest::builder().limit(20u64).build())
         .await?;

@@ -1,7 +1,6 @@
 use anyhow::Result;
 use tencent_cloud_cam::{Policy, Statement};
-use tencent_cloud_common::{Credential, Region};
-use tencent_cloud_sts::{Client, GetFederationTokenRequest};
+use tencent_cloud_sts::{Credential, GetFederationTokenRequest, Region, StsClient};
 
 #[tokio::main]
 async fn main() -> Result<()> {
@@ -9,7 +8,7 @@ async fn main() -> Result<()> {
         .secret_id(std::env::var("TENCENTCLOUD_SECRET_ID")?)
         .secret_key(std::env::var("TENCENTCLOUD_SECRET_KEY")?)
         .build();
-    let client = Client::new(credential, Region::Beijing)?;
+    let client = StsClient::new(credential, Region::Beijing)?;
 
     let statement = Statement::builder()
         .effect(tencent_cloud_cam::Effect::Allow)

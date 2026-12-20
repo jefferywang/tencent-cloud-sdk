@@ -2,7 +2,7 @@
 
 腾讯云 Rust SDK workspace。当前版本 `0.1.1`，MSRV `1.88`，edition 2024，许可证 MIT。
 
-JSON 产品走云 API 3.0（TC3-HMAC-SHA256）。COS 走对象存储 XML / REST 协议。公共类型 `Credential`、`CredentialHandle`、`Region`、`SdkError`、`SdkResponse`、`SdkResult` 由 [`tencent-cloud-common`](sdk/common/README.md) 提供；JSON 产品 crate 不重新导出这些类型，业务侧需同时依赖对应产品 crate 与 `tencent-cloud-common`。
+JSON 产品走云 API 3.0（TC3-HMAC-SHA256）。COS 走对象存储 XML / REST 协议。公共类型 `Credential`、`CredentialHandle`、`Region`、`SdkError`、`SdkResponse`、`SdkResult` 定义在 [`tencent-cloud-common`](sdk/common/README.md)，并由各产品 crate 重新导出。只使用单个产品时，依赖对应产品 crate 即可。多产品项目仍可直接依赖 common，从那里统一引入这些类型；重新导出的是同一类型。
 
 ## 产品矩阵
 
@@ -18,7 +18,7 @@ JSON 产品走云 API 3.0（TC3-HMAC-SHA256）。COS 走对象存储 XML / REST 
 | [`tencent-cloud-tke`](sdk/tke/README.md) | `sdk/tke` | [容器服务 TKE](https://cloud.tencent.com/document/product/457) | JSON `2018-05-25` | Region 必填 |
 | [`tencent-cloud-teo`](sdk/teo/README.md) | `sdk/teo` | [边缘安全加速 EdgeOne](https://cloud.tencent.com/document/product/1552) | JSON `2022-09-01` | Region 可选 |
 | [`tencent-cloud-kms`](sdk/kms/README.md) | `sdk/kms` | [密钥管理系统 KMS](https://cloud.tencent.com/document/product/573) | JSON `2019-01-18` | Region 必填 |
-| [`tencent-cloud-sms`](sdk/sms/README.md) | `sdk/sms` | [短信 SMS](https://cloud.tencent.com/document/product/382) | JSON `2021-01-11` | 创建 Client 时绑定 Region |
+| [`tencent-cloud-sms`](sdk/sms/README.md) | `sdk/sms` | [短信 SMS](https://cloud.tencent.com/document/product/382) | JSON `2021-01-11` | 创建 SmsClient 时绑定 Region |
 | [`tencent-cloud-captcha`](sdk/captcha/README.md) | `sdk/captcha` | [验证码 Captcha](https://cloud.tencent.com/document/product/1110) | JSON `2019-07-22` | 控制台接口与票据核查 |
 
 各 crate 的安装方式、Region 约定和示例见对应 README。
@@ -55,7 +55,6 @@ tencent-cloud-cam
 ```toml
 [dependencies]
 tencent-cloud-cvm = "0.1.1"
-tencent-cloud-common = "0.1.1"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
@@ -64,29 +63,26 @@ tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```toml
 [dependencies]
 tencent-cloud-cvm = { path = "sdk/cvm" }
-tencent-cloud-common = { path = "sdk/common" }
 ```
 
 默认 TLS 后端是 `rustls`。改用系统 TLS 时：
 
 ```toml
 tencent-cloud-cvm = { version = "0.1.1", default-features = false, features = ["native-tls"] }
-tencent-cloud-common = { version = "0.1.1", default-features = false, features = ["native-tls"] }
 ```
 
 ## 快速开始
 
 ```rust,no_run
-use tencent_cloud_common::{Credential, Region};
-use tencent_cloud_cvm::{Client, DescribeInstancesRequest};
+use tencent_cloud_cvm::{CvmClient, Credential, DescribeInstancesRequest, Region};
 
-# async fn example() -> tencent_cloud_common::SdkResult<()> {
+# async fn example() -> tencent_cloud_cvm::SdkResult<()> {
 let credential = Credential::builder()
     .secret_id("AKIDxxxxxxxx")
     .secret_key("xxxxxxxx")
     .build();
 
-let client = Client::new(credential, Region::Guangzhou)?;
+let client = CvmClient::new(credential, Region::Guangzhou)?;
 let resp = client
     .describe_instances(DescribeInstancesRequest::builder().limit(20u64).build())
     .await?;

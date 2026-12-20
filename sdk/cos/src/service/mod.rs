@@ -13,8 +13,7 @@
 //!
 //! ```no_run
 //! use tencent_cloud_cos::service::ServiceGetOptions;
-//! use tencent_cloud_common::Credential;
-//! use tencent_cloud_cos::{BaseUrl, CosClient};
+//! use tencent_cloud_cos::{BaseUrl, CosClient, Credential};
 //!
 //! # async fn example() -> tencent_cloud_cos::CosResult<()> {
 //! let client = CosClient::builder()

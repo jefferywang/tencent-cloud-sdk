@@ -23,20 +23,19 @@ use crate::domain::get_domain;
 ///
 /// | 构造器 | 业务 Region | 服务节点 endpoint |
 /// |---|---|---|
-/// | [`Client::new`] | 必填 | 就近节点（默认） |
-/// | [`Client::new_with_region`] | 必填 | 跟随业务 region |
-/// | [`Client::new_with_params`] | 必填 | 由参数显式控制 |
-/// | [`Client::new_with_endpoint`] | 必填 | 自定义域名 |
+/// | [`crate::StsClient::new`] | 必填 | 就近节点（默认） |
+/// | [`crate::StsClient::new_with_region`] | 必填 | 跟随业务 region |
+/// | [`crate::StsClient::new_with_params`] | 必填 | 由参数显式控制 |
+/// | [`crate::StsClient::new_with_endpoint`] | 必填 | 自定义域名 |
 ///
-/// 大多数场景下推荐直接使用 [`Client::new`]：延迟更低、且不会被某个节点故障影响。
+/// 大多数场景下推荐直接使用 [`crate::StsClient::new`]：延迟更低、且不会被某个节点故障影响。
 /// 只有当你需要把流量锁定到具体地域（例如金融区合规、网络专线、灰度等），
-/// 才使用 [`Client::new_with_region`] 或 [`Client::new_with_params`]。
+/// 才使用 [`crate::StsClient::new_with_region`] 或 [`crate::StsClient::new_with_params`]。
 ///
 /// # Examples
 ///
 /// ```no_run
-/// # use tencent_cloud_sts::{Client, AssumeRoleRequest};
-/// # use tencent_cloud_common::{Credential, Region};
+/// # use tencent_cloud_sts::{AssumeRoleRequest, StsClient, Credential, Region};
 /// # async fn demo() -> Result<(), Box<dyn std::error::Error>> {
 /// let credential = Credential::builder()
 ///     .secret_id("AKIDxxx")
@@ -44,7 +43,7 @@ use crate::domain::get_domain;
 ///     .build();
 ///
 /// // 业务 region = 广州，服务节点 = 就近节点（推荐）
-/// let client = Client::new(credential, Region::Guangzhou)?;
+/// let client = StsClient::new(credential, Region::Guangzhou)?;
 ///
 /// let req = AssumeRoleRequest::builder()
 ///     .role_arn("qcs::cam::uin/12345678:roleName/testRoleName")
@@ -62,13 +61,12 @@ use crate::domain::get_domain;
 /// [`Clone`] 后共享同一凭证槽；跨客户端共享时先取出 handle 再注入：
 ///
 /// ```
-/// use tencent_cloud_common::{Credential, Region};
-/// use tencent_cloud_sts::Client;
+/// use tencent_cloud_sts::{StsClient, Credential, Region};
 ///
-/// # fn demo() -> tencent_cloud_common::SdkResult<()> {
-/// let client = Client::new(Credential::new("AKIDxxx", "xxx"), Region::Guangzhou)?;
+/// # fn demo() -> tencent_cloud_sts::SdkResult<()> {
+/// let client = StsClient::new(Credential::new("AKIDxxx", "xxx"), Region::Guangzhou)?;
 /// let handle = client.credential_handle().expect("handle");
-/// let shared = Client::builder()
+/// let shared = StsClient::builder()
 ///     .credential_handle(handle)
 ///     .region(Region::Shanghai)
 ///     .build()?;
@@ -82,11 +80,10 @@ use crate::domain::get_domain;
 /// STS 返回的临时凭证实现了 `Into<Credential>`，刷新时可以这样写回：
 ///
 /// ```no_run
-/// use tencent_cloud_common::{Credential, Region};
-/// use tencent_cloud_sts::{AssumeRoleRequest, Client};
+/// use tencent_cloud_sts::{AssumeRoleRequest, StsClient, Credential, Region};
 ///
-/// # async fn demo() -> tencent_cloud_common::SdkResult<()> {
-/// let sts = Client::new(Credential::new("AKIDxxx", "xxx"), Region::Guangzhou)?;
+/// # async fn demo() -> tencent_cloud_sts::SdkResult<()> {
+/// let sts = StsClient::new(Credential::new("AKIDxxx", "xxx"), Region::Guangzhou)?;
 /// let req = AssumeRoleRequest::builder()
 ///     .role_arn("qcs::cam::uin/12345678:roleName/testRoleName")
 ///     .role_session_name("cts")
@@ -98,11 +95,12 @@ use crate::domain::get_domain;
 /// # }
 /// ```
 ///
-/// [`Client::new_anonymous`] 创建的客户端没有凭证槽：[`credential_handle`](Self::credential_handle)
+/// [`crate::StsClient::new_anonymous`] 创建的客户端没有凭证槽：[`credential_handle`](Self::credential_handle)
 /// 返回 `None`，[`set_credential`](Self::set_credential) 返回
 /// [`SdkError::MissingCredential`](tencent_cloud_common::SdkError::MissingCredential)。
 ///
 /// 完整说明见 [`CredentialHandle`](tencent_cloud_common::CredentialHandle)。
+/// 推荐使用 [`crate::StsClient`]；`Client` 是同一类型的原名称。
 #[derive(Debug, Clone)]
 pub struct Client {
     pub(crate) inner: SdkClient,
@@ -151,7 +149,7 @@ impl Client {
     /// （`sts.tencentcloudapi.com`，由腾讯云 DNS 智能解析到延迟最低的集群）。
     ///
     /// 这是大多数场景的推荐选择。如需锁定具体地域节点，请使用
-    /// [`Client::new_with_region`] 或 [`Client::builder`]。
+    /// [`crate::StsClient::new_with_region`] 或 [`crate::StsClient::builder`]。
     pub fn new(credential: Credential, region: Region) -> SdkResult<Self> {
         Self::builder()
             .credential(credential)
@@ -171,7 +169,7 @@ impl Client {
             .build()
     }
 
-    /// 旧名称，等价于 [`Client::new_with_region`]。
+    /// 旧名称，等价于 [`crate::StsClient::new_with_region`]。
     #[deprecated(note = "use Client::new_with_region")]
     pub fn new_with_local_endpoint(credential: Credential, region: Region) -> SdkResult<Self> {
         Self::new_with_region(credential, region)
@@ -180,7 +178,7 @@ impl Client {
     /// 创建客户端，可自定义服务节点和 [`ClientProfile`] / [`HttpProfile`]。
     ///
     /// 参数 `endpoint_region` 控制服务节点 endpoint：
-    /// - `None`：就近节点 `sts.tencentcloudapi.com`（默认，与 [`Client::new`] 一致）
+    /// - `None`：就近节点 `sts.tencentcloudapi.com`（默认，与 [`crate::StsClient::new`] 一致）
     /// - `Some(r)`：使用 `r` 对应的节点（如 `sts.ap-guangzhou.tencentcloudapi.com`），
     ///   `r` 可以与业务 `region` **不同**
     pub fn new_with_params(
@@ -215,7 +213,7 @@ impl Client {
     }
 
     /// 创建匿名（无凭证）客户端，仅用于调用免签名接口：
-    /// [`Client::assume_role_with_saml`] 与 [`Client::assume_role_with_web_identity`]。
+    /// [`crate::StsClient::assume_role_with_saml`] 与 [`crate::StsClient::assume_role_with_web_identity`]。
     ///
     /// 若使用匿名客户端调用需要签名的接口，将返回 [`SdkError::MissingCredential`](tencent_cloud_common::SdkError::MissingCredential)。
     pub fn new_anonymous(region: Region) -> SdkResult<Self> {
@@ -244,7 +242,7 @@ impl Client {
 
     /// 热更新客户端凭证；共享同一 [`CredentialHandle`] 的客户端会同步生效。
     ///
-    /// 不需要 `&mut self`。适合刷新 STS 临时密钥。详见 [`Client`] 的凭证热更新说明。
+    /// 不需要 `&mut self`。适合刷新 STS 临时密钥。详见 [`crate::StsClient`] 的凭证热更新说明。
     ///
     /// 匿名客户端没有凭证槽，返回 [`SdkError::MissingCredential`](tencent_cloud_common::SdkError::MissingCredential)。
     pub fn set_credential(&self, credential: Credential) -> SdkResult<()> {
@@ -277,7 +275,7 @@ impl<S: client_builder::State> ClientBuilder<S> {
     /// 注入已有 [`CredentialHandle`]，便于多个客户端共享热更新。
     ///
     /// 与 [`credential`](Self::credential) 写入同一个槽。传入 handle 后，
-    /// 对该客户端或其他共享方调用 [`Client::set_credential`]，所有共享方都会看到新凭证。
+    /// 对该客户端或其他共享方调用 [`crate::StsClient::set_credential`]，所有共享方都会看到新凭证。
     /// 匿名客户端不要调用本方法。
     pub fn credential_handle(
         self,

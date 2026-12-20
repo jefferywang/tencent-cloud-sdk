@@ -1,6 +1,5 @@
 use anyhow::Result;
-use tencent_cloud_captcha::{Client, DescribeCaptchaAppIdInfoRequest};
-use tencent_cloud_common::Credential;
+use tencent_cloud_captcha::{CaptchaClient, Credential, DescribeCaptchaAppIdInfoRequest};
 
 #[tokio::main]
 async fn main() -> Result<()> {
@@ -8,7 +7,7 @@ async fn main() -> Result<()> {
         .secret_id(std::env::var("TENCENTCLOUD_SECRET_ID")?)
         .secret_key(std::env::var("TENCENTCLOUD_SECRET_KEY")?)
         .build();
-    let client = Client::new(credential)?;
+    let client = CaptchaClient::new(credential)?;
 
     let request = DescribeCaptchaAppIdInfoRequest::builder()
         .captcha_app_id(196783454)

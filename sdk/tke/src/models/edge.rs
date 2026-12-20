@@ -75,10 +75,13 @@ pub struct CreateECMInstancesRequest {
     /// 需要创建实例的可用区及创建数目及运营商的列表
     #[builder(into)]
     pub zone_instance_count_isp_set: Vec<ECMZoneInstanceCountISP>,
-    /// 密码
-    #[serde(skip_serializing_if = "Option::is_none")]
+    /// 密码。敏感字段，受 [`SecretString`] 保护。
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        serialize_with = "super::common::serialize_option_secret"
+    )]
     #[builder(into)]
-    pub password: Option<String>,
+    pub password: Option<SecretString>,
     /// 公网带宽，单位为Mbps
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
@@ -631,8 +634,20 @@ pub struct DescribeTKEEdgeExternalKubeconfigRequest {
 #[serde(rename_all = "PascalCase", default)]
 #[non_exhaustive]
 pub struct DescribeTKEEdgeExternalKubeconfigResponse {
-    /// kubeconfig文件内容
-    pub kubeconfig: Option<String>,
+    /// kubeconfig文件内容。敏感字段，受 [`SecretString`] 保护。
+    #[serde(serialize_with = "super::common::serialize_option_secret")]
+    pub kubeconfig: Option<SecretString>,
+}
+
+impl DescribeTKEEdgeExternalKubeconfigResponse {
+    /// 暴露 kubeconfig 明文。
+    ///
+    /// **注意**：调用后不要将返回值长期保存或克隆到非 zeroize 容器中。
+    pub fn kubeconfig(&self) -> Option<&str> {
+        self.kubeconfig
+            .as_ref()
+            .map(secrecy::ExposeSecret::expose_secret)
+    }
 }
 
 /// `DescribeTKEEdgeScriptRequest` 请求参数

@@ -3,6 +3,7 @@
 #![allow(clippy::derivable_impls)]
 
 use bon::Builder;
+use secrecy::SecretString;
 use serde::{Deserialize, Serialize};
 
 #[allow(unused_imports)]
@@ -2066,9 +2067,10 @@ pub struct TCCaptchaOption {
     /// CaptchaAppId 信息。
     #[builder(into)]
     pub captcha_app_id: Option<String>,
-    /// AppSecretKey 信息。
+    /// AppSecretKey 信息。敏感字段，受 [`SecretString`] 保护。
+    #[serde(serialize_with = "super::common::serialize_option_secret")]
     #[builder(into)]
-    pub app_secret_key: Option<String>,
+    pub app_secret_key: Option<SecretString>,
 }
 
 /// EdgeOne 人机校验认证实例信息。

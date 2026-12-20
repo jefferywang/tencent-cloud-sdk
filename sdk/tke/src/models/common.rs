@@ -263,8 +263,10 @@ pub struct LoginSettings {
     /// ! @ # $ % ^ & – = | { } \[ \] : ; ' , . ? / \]中的特殊符号。
     /// Windows实例密码必须12到30位，至少包括三项\[a-z\]，\[A-Z\]，\[0-9\] 和 \[( ) \` ~ ! @ # $ % ^ & – = | { } \[ \]
     /// : ; ' , . ? /\]中的特殊符号。 若不指定该参数，则由系统随机生成密码，并通过站内信方式通知到用户。
+    /// 敏感字段，受 [`SecretString`] 保护。
+    #[serde(serialize_with = "serialize_option_secret")]
     #[builder(into)]
-    pub password: Option<String>,
+    pub password: Option<SecretString>,
     /// 密钥ID列表。关联密钥后，就可以通过对应的私钥来访问实例；KeyId可通过接口[DescribeKeyPairs](https://cloud.tencent.com/document/api/213/15699)获取，密钥与密码不能同时指定，同时Windows操作系统不支持指定密钥。
     #[builder(into)]
     pub key_ids: Option<Vec<String>>,

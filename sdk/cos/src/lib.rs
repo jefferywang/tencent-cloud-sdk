@@ -6,8 +6,7 @@
 //! # 快速开始
 //!
 //! ```no_run
-//! use tencent_cloud_common::Credential;
-//! use tencent_cloud_cos::{BaseUrl, CosClient, Region};
+//! use tencent_cloud_cos::{BaseUrl, CosClient, Credential, Region};
 //!
 //! # async fn example() -> tencent_cloud_cos::CosResult<()> {
 //! let credential = Credential::builder()
@@ -70,8 +69,9 @@
 //! - **凭证热更新**：[`Clone`] 后的 [`CosClient`] 共享同一凭证槽。跨客户端共享时，用
 //!   [`CosClient::credential_handle`] 取出 [`CredentialHandle`]，再交给
 //!   [`CosClientBuilder::credential_handle`]。随后任意一方 [`CosClient::set_credential`]，
-//!   共享方的后续请求都会使用新凭证。两次分别传入 [`Credential`](tencent_cloud_common::Credential)
+//!   共享方的后续请求都会使用新凭证。两次分别传入 [`Credential`]
 //!   会得到两份独立 handle。详见 [`CosClient`]。
+//! - **公共类型**：[`Credential`]、[`CredentialHandle`]、[`Region`] 由本 crate 重新导出，与 [`tencent_cloud_common`] 中的定义是同一类型。
 //!
 //! # 相关文档
 //!
@@ -102,6 +102,42 @@ pub use client::{CosClient, CosClientBuilder, CredentialHandle};
 pub use common::*;
 pub use error::*;
 pub use helper::{decode_uri_component, format_range, url_safe_base64};
+/// 重新导出 common 凭证类型。与 [`tencent_cloud_common::Credential`] 是同一类型。
+pub use tencent_cloud_common::Credential;
 
 pub(crate) use common::{from_xml_response, header_string, is_json_media_type, is_xml_media_type};
 pub(crate) use error::{is_cos_error_xml, reject_cos_error_xml, xml_root_is};
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn reexports_common_credential_types() {
+        fn same_credential(credential: Credential) -> tencent_cloud_common::Credential {
+            credential
+        }
+        fn same_region(region: Region) -> tencent_cloud_common::Region {
+            region
+        }
+        fn same_handle(handle: CredentialHandle) -> tencent_cloud_common::CredentialHandle {
+            handle
+        }
+
+        let credential = same_credential(Credential::new("id", "key"));
+        let _ = same_region(Region::Guangzhou);
+        let _ = same_handle(std::sync::Arc::new(std::sync::RwLock::new(credential)));
+        assert_eq!(
+            std::any::TypeId::of::<Credential>(),
+            std::any::TypeId::of::<tencent_cloud_common::Credential>()
+        );
+        assert_eq!(
+            std::any::TypeId::of::<Region>(),
+            std::any::TypeId::of::<tencent_cloud_common::Region>()
+        );
+        assert_eq!(
+            std::any::TypeId::of::<CredentialHandle>(),
+            std::any::TypeId::of::<tencent_cloud_common::CredentialHandle>()
+        );
+    }
+}

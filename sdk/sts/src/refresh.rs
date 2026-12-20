@@ -10,11 +10,10 @@ use crate::{AssumeRoleRequest, Client, GetFederationTokenRequest};
 /// 刷新任务在所有 handle 引用释放后结束。
 ///
 /// ```no_run
-/// use tencent_cloud_common::{Credential, Region};
-/// use tencent_cloud_sts::{AssumeRoleRequest, Client};
+/// use tencent_cloud_sts::{AssumeRoleRequest, StsClient, Credential, Region};
 ///
-/// # async fn demo() -> tencent_cloud_common::SdkResult<()> {
-/// let sts = Client::new(Credential::new("AKIDxxx", "xxx"), Region::Guangzhou)?;
+/// # async fn demo() -> tencent_cloud_sts::SdkResult<()> {
+/// let sts = StsClient::new(Credential::new("AKIDxxx", "xxx"), Region::Guangzhou)?;
 /// let refreshing = sts
 ///     .assume_role_refreshing(
 ///         AssumeRoleRequest::builder()

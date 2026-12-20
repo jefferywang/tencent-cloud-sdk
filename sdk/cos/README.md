@@ -9,10 +9,9 @@
 ```toml
 [dependencies]
 tencent-cloud-cos = { path = "sdk/cos" }
-tencent-cloud-common = { path = "sdk/common" }
 ```
 
-发布到 crates.io 后改为版本号即可。`Credential` 来自 `tencent-cloud-common`（与其它产品 crate 一致），请显式依赖 common。
+发布到 crates.io 后改为版本号即可。本 crate 重新导出 `Credential`、`CredentialHandle`、`Region`，与 `tencent-cloud-common` 中的定义是同一类型。只使用 COS 时无需再单独依赖 common。多产品项目仍可直接依赖 common，从那里统一引入这些类型。
 
 可选 feature：
 
@@ -31,8 +30,7 @@ tencent-cloud-common = { path = "sdk/common" }
 ## 快速开始
 
 ```rust,no_run
-use tencent_cloud_common::Credential;
-use tencent_cloud_cos::{BaseUrl, CosClient, Region};
+use tencent_cloud_cos::{BaseUrl, CosClient, Credential, Region};
 
 # async fn example() -> tencent_cloud_cos::CosResult<()> {
 let credential = Credential::builder()
@@ -151,9 +149,8 @@ CI 任务回调类型（`*JobCallback` / 审核 Simple·Detail）见 `ci` 模块
 ### 列出存储桶
 
 ```rust,no_run
-use tencent_cloud_common::Credential;
 use tencent_cloud_cos::service::ServiceGetOptions;
-use tencent_cloud_cos::{BaseUrl, CosClient};
+use tencent_cloud_cos::{BaseUrl, CosClient, Credential};
 
 # async fn example() -> tencent_cloud_cos::CosResult<()> {
 let client = CosClient::builder()
@@ -180,8 +177,7 @@ for bucket in &resp.data.buckets.bucket {
 ### 获取媒体信息（CI 同步，需启用 `ci` feature）
 
 ```rust,no_run
-use tencent_cloud_common::Credential;
-use tencent_cloud_cos::{BaseUrl, CosClient, Region};
+use tencent_cloud_cos::{BaseUrl, CosClient, Credential, Region};
 
 # async fn example() -> tencent_cloud_cos::CosResult<()> {
 let client = CosClient::builder()
@@ -209,9 +205,8 @@ if let Some(format) = resp.data.media_info.as_ref().and_then(|m| m.format.as_ref
 ### 提交并查询 MediaInfo 异步任务（需启用 `ci` feature）
 
 ```rust,no_run
-use tencent_cloud_common::Credential;
 use tencent_cloud_cos::ci::CreateMediaInfoJobRequest;
-use tencent_cloud_cos::{BaseUrl, CosClient, Region};
+use tencent_cloud_cos::{BaseUrl, CosClient, Credential, Region};
 
 # async fn example() -> tencent_cloud_cos::CosResult<()> {
 # let client = CosClient::builder()

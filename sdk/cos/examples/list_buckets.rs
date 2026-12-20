@@ -9,9 +9,8 @@
 //! ```
 
 use anyhow::{Context, Result};
-use tencent_cloud_common::Credential;
 use tencent_cloud_cos::service::ServiceGetOptions;
-use tencent_cloud_cos::{BaseUrl, CosClient};
+use tencent_cloud_cos::{BaseUrl, CosClient, Credential};
 
 #[tokio::main]
 async fn main() -> Result<()> {

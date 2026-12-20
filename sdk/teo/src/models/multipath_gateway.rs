@@ -3,6 +3,7 @@
 #![allow(clippy::derivable_impls)]
 
 use bon::Builder;
+use secrecy::SecretString;
 use serde::{Deserialize, Serialize};
 
 #[allow(unused_imports)]
@@ -120,10 +121,13 @@ pub struct CreateMultiPathGatewaySecretKeyRequest {
     #[builder(into)]
     pub zone_id: String,
     /// 多通道安全加速网关接入密钥，base64字符串，编码前字符串长度为 32-48 个字符，非必填，不填系统自动生成，可通过接口 DescribeMultiPathGatewaySecretKey
-    /// 查询。
-    #[serde(skip_serializing_if = "Option::is_none")]
+    /// 查询。敏感字段，受 [`SecretString`] 保护。
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        serialize_with = "super::common::serialize_option_secret"
+    )]
     #[builder(into)]
-    pub secret_key: Option<String>,
+    pub secret_key: Option<SecretString>,
 }
 
 /// `DeleteMultiPathGatewayLineRequest` 请求参数
@@ -283,8 +287,20 @@ pub struct DescribeMultiPathGatewaySecretKeyRequest {
 #[serde(rename_all = "PascalCase", default)]
 #[non_exhaustive]
 pub struct DescribeMultiPathGatewaySecretKeyResponse {
-    /// 接入密钥。
-    pub secret_key: Option<String>,
+    /// 接入密钥。敏感字段，受 [`SecretString`] 保护。
+    #[serde(serialize_with = "super::common::serialize_option_secret")]
+    pub secret_key: Option<SecretString>,
+}
+
+impl DescribeMultiPathGatewaySecretKeyResponse {
+    /// 暴露接入密钥明文。
+    ///
+    /// **注意**：调用后不要将返回值长期保存或克隆到非 zeroize 容器中。
+    pub fn secret_key(&self) -> Option<&str> {
+        self.secret_key
+            .as_ref()
+            .map(secrecy::ExposeSecret::expose_secret)
+    }
 }
 
 /// `DescribeMultiPathGatewaysRequest` 请求参数
@@ -415,8 +431,10 @@ pub struct ModifyMultiPathGatewaySecretKeyRequest {
     #[builder(into)]
     pub zone_id: String,
     /// 多通道安全加速网关接入密钥，base64 字符串，编码前字符串长度为 32-48 个字符。
+    /// 敏感字段，受 [`SecretString`] 保护。
+    #[serde(serialize_with = "super::common::serialize_secret")]
     #[builder(into)]
-    pub secret_key: String,
+    pub secret_key: SecretString,
 }
 
 /// `ModifyMultiPathGatewayStatusRequest` 请求参数
@@ -544,6 +562,18 @@ pub struct RefreshMultiPathGatewaySecretKeyRequest {
 #[serde(rename_all = "PascalCase", default)]
 #[non_exhaustive]
 pub struct RefreshMultiPathGatewaySecretKeyResponse {
-    /// 多通道安全加速网关接入密钥。
-    pub secret_key: Option<String>,
+    /// 多通道安全加速网关接入密钥。敏感字段，受 [`SecretString`] 保护。
+    #[serde(serialize_with = "super::common::serialize_option_secret")]
+    pub secret_key: Option<SecretString>,
+}
+
+impl RefreshMultiPathGatewaySecretKeyResponse {
+    /// 暴露接入密钥明文。
+    ///
+    /// **注意**：调用后不要将返回值长期保存或克隆到非 zeroize 容器中。
+    pub fn secret_key(&self) -> Option<&str> {
+        self.secret_key
+            .as_ref()
+            .map(secrecy::ExposeSecret::expose_secret)
+    }
 }

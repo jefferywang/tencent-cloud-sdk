@@ -1,6 +1,5 @@
 use anyhow::Result;
-use tencent_cloud_common::{Credential, Region};
-use tencent_cloud_kms::{Client, GenerateRandomRequest};
+use tencent_cloud_kms::{Credential, GenerateRandomRequest, KmsClient, Region};
 
 /// 生成随机数示例。
 ///
@@ -20,7 +19,7 @@ async fn main() -> Result<()> {
         .secret_id(std::env::var("TENCENTCLOUD_SECRET_ID")?)
         .secret_key(std::env::var("TENCENTCLOUD_SECRET_KEY")?)
         .build();
-    let client = Client::new(credential, Region::Guangzhou)?;
+    let client = KmsClient::new(credential, Region::Guangzhou)?;
 
     let request = GenerateRandomRequest::builder().number_of_bytes(16).build();
     let res = client.generate_random(request).await;

@@ -9,20 +9,19 @@
 //! 腾讯云 SMS 所有接口都要求公共参数 `Region`，实现上写入 `X-TC-Region` 请求头，但**短信资源本身不区分地域**。
 //! 因此本 SDK 把 region 收敛到客户端：
 //!
-//! - 创建 [`Client`] 时**强制**传入一个 [`Region`](tencent_cloud_common::Region) 作为
+//! - 创建 [`SmsClient`] 时**强制**传入一个 [`Region`] 作为
 //!   **业务 region**，会自动写入每次请求的 `X-TC-Region`
 //! - 默认服务节点 endpoint 使用**就近节点**（`sms.tencentcloudapi.com`，
 //!   由腾讯云 DNS 智能解析到延迟最低的集群）
 //! - 如需把流量锁定到具体地域节点（金融区合规、专线、灰度等），可使用
-//!   [`Client::new_with_region`] 让 endpoint 跟随业务 region
+//!   [`SmsClient::new_with_region`] 让 endpoint 跟随业务 region
 //! - API 方法调用时**无需再传** region
 //!
 //! ## 快速开始
 //!
 //! ```no_run
 //! use anyhow::Result;
-//! use tencent_cloud_common::{Credential, Region};
-//! use tencent_cloud_sms::{Client, SendSmsRequest};
+//! use tencent_cloud_sms::{SmsClient, Credential, Region, SendSmsRequest};
 //!
 //! #[tokio::main]
 //! async fn main() -> Result<()> {
@@ -31,7 +30,7 @@
 //!         .secret_key("xxxxxxxxxxxxxxxx")
 //!         .build();
 //!
-//!     let client = Client::new(credential, Region::Guangzhou)?;
+//!     let client = SmsClient::new(credential, Region::Guangzhou)?;
 //!
 //!     let req = SendSmsRequest::builder()
 //!         .phone_number_set(vec!["+8618501234444".to_string()])
@@ -52,46 +51,47 @@
 //!
 //! ## 进阶用法
 //!
-//! - **自定义构造**：通过 [`Client::builder`] 自定义 `endpoint`、注入自定义 `reqwest::Client`、配置重试/代理（`ClientProfile`）。
-//! - **凭证热更新**：[`Clone`] 后共享同一凭证槽。跨客户端共享时，用 [`Client::credential_handle`] 取出
-//!   [`CredentialHandle`](tencent_cloud_common::CredentialHandle)，再交给 [`Client::builder`] 的
-//!   `credential_handle(...)`。随后任意一方 [`Client::set_credential`]，共享方的后续请求都会使用新凭证。
-//!   详见 [`Client`] 的凭证热更新说明。
+//! - **自定义构造**：通过 [`SmsClient::builder`] 自定义 `endpoint`、注入自定义 `reqwest::Client`、配置重试/代理（`ClientProfile`）。
+//! - **凭证热更新**：[`Clone`] 后共享同一凭证槽。跨客户端共享时，用 [`SmsClient::credential_handle`] 取出
+//!   [`CredentialHandle`](tencent_cloud_common::CredentialHandle)，再交给 [`SmsClient::builder`] 的
+//!   `credential_handle(...)`。随后任意一方 [`SmsClient::set_credential`]，共享方的后续请求都会使用新凭证。
+//!   详见 [`SmsClient`] 的凭证热更新说明。
 //! - **响应元数据**：所有接口返回 `SdkResponse<T>`，可通过 `resp.request_id` 获取腾讯云 `RequestId`。
 //! - **TLS 切换**：默认启用 `rustls`；如需切换原生 TLS，请使用 `default-features = false, features = ["native-tls"]`。
 //! - **可选 tracing**：启用 feature `tracing` 后，在 Cloud API 请求发送链路输出脱敏后的 span 与事件。
 //! - **模型演进**：请求、响应及嵌套模型标了 `#[non_exhaustive]`。请用 `Builder` 或 `Default` 构造；后续官方 API 新增字段时，下游不必改结构体字面量。
+//! - **公共类型**：[`Credential`]、[`Region`]、[`SdkError`] 等由本 crate 重新导出，与 [`tencent_cloud_common`] 中的定义是同一类型。推荐使用 [`SmsClient`]。
 //!
 //! ## 接口分类
 //!
 //! ### 发送短信
-//! - [`Client::send_sms`]：发送短信（国内 / 国际港澳台，单次 ≤ 200 个号码）
-//! - [`Client::send_multi_global_sms`]：批量发送国际短信（支持不同 SenderId）
+//! - [`SmsClient::send_sms`]：发送短信（国内 / 国际港澳台，单次 ≤ 200 个号码）
+//! - [`SmsClient::send_multi_global_sms`]：批量发送国际短信（支持不同 SenderId）
 //!
 //! ### 短信模板
-//! - [`Client::add_sms_template`] / [`Client::modify_sms_template`] / [`Client::delete_sms_template`]
-//! - [`Client::describe_sms_template_list`]：模板状态查询
+//! - [`SmsClient::add_sms_template`] / [`SmsClient::modify_sms_template`] / [`SmsClient::delete_sms_template`]
+//! - [`SmsClient::describe_sms_template_list`]：模板状态查询
 //!
 //! ### 短信签名
-//! - [`Client::add_sms_sign`] / [`Client::modify_sms_sign`] / [`Client::delete_sms_sign`]
-//! - [`Client::describe_sms_sign_list`]：签名状态查询
+//! - [`SmsClient::add_sms_sign`] / [`SmsClient::modify_sms_sign`] / [`SmsClient::delete_sms_sign`]
+//! - [`SmsClient::describe_sms_sign_list`]：签名状态查询
 //!
 //! ### 状态拉取（需联系腾讯云短信小助手开通）
-//! - [`Client::pull_sms_send_status`] / [`Client::pull_sms_send_status_by_phone_number`]：下发状态
-//! - [`Client::pull_sms_reply_status`] / [`Client::pull_sms_reply_status_by_phone_number`]：回复状态
+//! - [`SmsClient::pull_sms_send_status`] / [`SmsClient::pull_sms_send_status_by_phone_number`]：下发状态
+//! - [`SmsClient::pull_sms_reply_status`] / [`SmsClient::pull_sms_reply_status_by_phone_number`]：回复状态
 //!
 //! ### 统计与号码服务
-//! - [`Client::send_status_statistics`]：发送数据统计
-//! - [`Client::callback_status_statistics`]：回执数据统计
-//! - [`Client::sms_packages_statistics`]：套餐包信息统计
-//! - [`Client::describe_phone_number_info`]：号码信息查询（单次 ≤ 200 个号码）
+//! - [`SmsClient::send_status_statistics`]：发送数据统计
+//! - [`SmsClient::callback_status_statistics`]：回执数据统计
+//! - [`SmsClient::sms_packages_statistics`]：套餐包信息统计
+//! - [`SmsClient::describe_phone_number_info`]：号码信息查询（单次 ≤ 200 个号码）
 //!
 //! ### 转化率
-//! - [`Client::report_conversion`]：转化率上报（白名单接口）
+//! - [`SmsClient::report_conversion`]：转化率上报（白名单接口）
 //!
 //! ## 错误处理
 //!
-//! 所有 API 返回 [`tencent_cloud_common::SdkResult`]。常见错误：
+//! 所有 API 返回 [`SdkResult`]。常见错误：
 //!
 //! | 错误变体 | 触发场景 |
 //! |---|---|
@@ -106,7 +106,7 @@
 //! 可用 [`SdkError::request_id`](tencent_cloud_common::SdkError::request_id) 取出已知 `RequestId`，用于腾讯云工单。
 //!
 //! **重要**：HTTP 调用成功并不代表每个手机号都发送成功。
-//! 调用 [`Client::send_sms`] 后必须遍历返回的 `send_status_set`，逐个检查 `code` 字段
+//! 调用 [`SmsClient::send_sms`] 后必须遍历返回的 `send_status_set`，逐个检查 `code` 字段
 //! 是否等于 `"Ok"`。
 
 mod api;
@@ -117,6 +117,15 @@ mod paginate;
 
 pub use client::*;
 pub use models::*;
+/// 重新导出 common 公共类型。这些类型与 [`tencent_cloud_common`] 中的定义是同一类型。
+pub use tencent_cloud_common::{
+    ClientProfile, Credential, CredentialHandle, HttpProfile, Region, SdkError, SdkResponse,
+    SdkResult,
+};
+
+/// SMS 客户端。推荐使用此名称；[`Client`] 是同一类型的原名称。
+pub type SmsClient = Client;
+
 use serde::Serialize;
 use tencent_cloud_common::SdkRequest;
 
@@ -128,7 +137,7 @@ const SERVICE_NAME: &str = "sms";
 
 /// 构造一个 sms 服务的 [`SdkRequest`]，自动填充 service/version。
 ///
-/// 注意：`region` 不在此处填写，由 [`Client::execute`](crate::Client) 在发送前
+/// 注意：`region` 不在此处填写，由 [`SmsClient::execute`](crate::SmsClient) 在发送前
 /// 用客户端自身绑定的 region 统一注入。
 pub(crate) fn new_sdk_request<T: Serialize>(action: &str, payload: T) -> SdkRequest<T> {
     SdkRequest::builder()
@@ -143,6 +152,39 @@ pub(crate) fn new_sdk_request<T: Serialize>(action: &str, payload: T) -> SdkRequ
 mod tests {
     use super::*;
     use tencent_cloud_common::Region;
+
+    #[test]
+    fn reexports_common_types_and_prefixed_client_alias() {
+        fn same_credential(credential: Credential) -> tencent_cloud_common::Credential {
+            credential
+        }
+        fn same_region(region: Region) -> tencent_cloud_common::Region {
+            region
+        }
+        fn same_error(error: SdkError) -> tencent_cloud_common::SdkError {
+            error
+        }
+
+        let _ = same_credential(Credential::new("id", "key"));
+        let _ = same_region(Region::Guangzhou);
+        let _ = same_error(SdkError::Unknown("x".into()));
+        assert_eq!(
+            std::any::TypeId::of::<SmsClient>(),
+            std::any::TypeId::of::<Client>()
+        );
+        assert_eq!(
+            std::any::TypeId::of::<Credential>(),
+            std::any::TypeId::of::<tencent_cloud_common::Credential>()
+        );
+        assert_eq!(
+            std::any::TypeId::of::<Region>(),
+            std::any::TypeId::of::<tencent_cloud_common::Region>()
+        );
+        assert_eq!(
+            std::any::TypeId::of::<SdkResult<()>>(),
+            std::any::TypeId::of::<tencent_cloud_common::SdkResult<()>>()
+        );
+    }
 
     #[test]
     fn new_sdk_request_fills_service_version_action() {

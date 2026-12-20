@@ -7,11 +7,12 @@
 ```toml
 [dependencies]
 tencent-cloud-sts = { path = "sdk/sts" }
-tencent-cloud-common = { path = "sdk/common" }
 # 构造 CAM Policy 时可选
 tencent-cloud-cam = { path = "sdk/cam" }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
+
+本 crate 重新导出 `Credential`、`Region`、`SdkError` 等公共类型，与 `tencent-cloud-common` 中的定义是同一类型。只使用本产品时无需再单独依赖 common。多产品项目仍可直接依赖 common，从那里统一引入这些类型。推荐使用 `StsClient`；`Client` 是同一类型的原名称。
 
 ### Feature Flags
 
@@ -23,26 +24,25 @@ tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 
 ## Region 说明
 
-STS 资源本身不区分地域，但云 API 公共参数 `Region` 仍需提供。创建 `Client` 时绑定业务 region，并自动写入每次请求的 `X-TC-Region`：
+STS 资源本身不区分地域，但云 API 公共参数 `Region` 仍需提供。创建 `StsClient` 时绑定业务 region，并自动写入每次请求的 `X-TC-Region`：
 
 - 默认 endpoint：`sts.tencentcloudapi.com`（就近解析）
-- 锁定地域节点：使用 `Client::new_with_region`
-- 自定义域名：使用 `Client::new_with_endpoint`
+- 锁定地域节点：使用 `StsClient::new_with_region`
+- 自定义域名：使用 `StsClient::new_with_endpoint`
 - 调用 API 时无需再传 region
 
 ## 快速开始
 
 ```rust,no_run
-use tencent_cloud_common::{Credential, Region};
-use tencent_cloud_sts::Client;
+use tencent_cloud_sts::{StsClient, Credential, Region};
 
-# async fn example() -> tencent_cloud_common::SdkResult<()> {
+# async fn example() -> tencent_cloud_sts::SdkResult<()> {
 let credential = Credential::builder()
     .secret_id("AKIDxxxxxxxx")
     .secret_key("xxxxxxxx")
     .build();
 
-let client = Client::new(credential, Region::Guangzhou)?;
+let client = StsClient::new(credential, Region::Guangzhou)?;
 let resp = client.get_caller_identity().await?;
 println!("ARN: {}, AccountId: {}", resp.arn, resp.account_id);
 # Ok(())
@@ -59,7 +59,7 @@ println!("ARN: {}, AccountId: {}", resp.arn, resp.account_id);
 
 ### 联合身份接口说明
 
-`assume_role_with_saml` 与 `assume_role_with_web_identity` 通过请求体中的 SAML 断言 / OIDC 令牌鉴权，发送时使用 `Authorization: SKIP`，且不携带 `X-TC-Token`。推荐使用 `Client::new_anonymous(region)` 构造匿名客户端调用，无需传入占位 `Credential`。
+`assume_role_with_saml` 与 `assume_role_with_web_identity` 通过请求体中的 SAML 断言 / OIDC 令牌鉴权，发送时使用 `Authorization: SKIP`，且不携带 `X-TC-Token`。推荐使用 `StsClient::new_anonymous(region)` 构造匿名客户端调用，无需传入占位 `Credential`。
 
 策略 JSON 建议用 `tencent-cloud-cam` 的 `Policy` 构造后再序列化传入。
 

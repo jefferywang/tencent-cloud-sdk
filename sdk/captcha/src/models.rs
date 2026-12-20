@@ -559,8 +559,8 @@ pub struct CaptchaUserAllAppId {
 
 /// 验证码统计图对象（CaptchaStatisticObj）
 ///
-/// 被 [`crate::Client::get_request_statistics`]、[`crate::Client::get_ticket_statistics`]、
-/// [`crate::Client::get_total_request_statistics`]、[`crate::Client::get_total_ticket_statistics`] 共用。
+/// 被 [`crate::CaptchaClient::get_request_statistics`]、[`crate::CaptchaClient::get_ticket_statistics`]、
+/// [`crate::CaptchaClient::get_total_request_statistics`]、[`crate::CaptchaClient::get_total_ticket_statistics`] 共用。
 ///
 /// 官方文档：<https://cloud.tencent.com/document/api/1110/40481#CaptchaStatisticObj>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]

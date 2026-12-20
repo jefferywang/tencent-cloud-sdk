@@ -3,6 +3,7 @@
 #![allow(clippy::derivable_impls)]
 
 use bon::Builder;
+use secrecy::SecretString;
 use serde::{Deserialize, Serialize};
 
 #[allow(unused_imports)]
@@ -793,9 +794,10 @@ pub struct ImageRegistryCredential {
     /// 用户名
     #[builder(into)]
     pub username: Option<String>,
-    /// 密码
+    /// 密码。敏感字段，受 [`SecretString`] 保护。
+    #[serde(serialize_with = "super::common::serialize_option_secret")]
     #[builder(into)]
-    pub password: Option<String>,
+    pub password: Option<SecretString>,
     /// ImageRegistryCredential的名字
     #[builder(into)]
     pub name: Option<String>,

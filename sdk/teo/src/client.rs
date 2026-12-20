@@ -13,23 +13,22 @@ use crate::domain::get_domain;
 ///
 /// TEO 云 API 公共参数 `Region` **非必填**。本 SDK 默认不注入 Region：
 ///
-/// - [`Client::new`]：就近接入 `teo.tencentcloudapi.com`，请求不带 Region
-/// - [`Client::new_with_region`]：锁定地域节点，并在每次请求注入该 Region
-/// - [`Client::new_with_endpoint`]：自定义接入域名
-/// - [`Client::builder`]：可分别自定义业务 Region 与 endpoint
+/// - [`crate::TeoClient::new`]：就近接入 `teo.tencentcloudapi.com`，请求不带 Region
+/// - [`crate::TeoClient::new_with_region`]：锁定地域节点，并在每次请求注入该 Region
+/// - [`crate::TeoClient::new_with_endpoint`]：自定义接入域名
+/// - [`crate::TeoClient::builder`]：可分别自定义业务 Region 与 endpoint
 ///
 /// # Examples
 ///
 /// ```no_run
-/// use tencent_cloud_common::Credential;
-/// use tencent_cloud_teo::{Client, DescribeZonesRequest};
+/// use tencent_cloud_teo::{TeoClient, Credential, DescribeZonesRequest};
 ///
-/// # async fn demo() -> tencent_cloud_common::SdkResult<()> {
+/// # async fn demo() -> tencent_cloud_teo::SdkResult<()> {
 /// let credential = Credential::builder()
 ///     .secret_id("AKIDxxx")
 ///     .secret_key("xxx")
 ///     .build();
-/// let client = Client::new(credential)?;
+/// let client = TeoClient::new(credential)?;
 /// let resp = client
 ///     .describe_zones(DescribeZonesRequest::builder().limit(20u64).build())
 ///     .await?;
@@ -43,13 +42,12 @@ use crate::domain::get_domain;
 /// [`Clone`] 后的客户端共享同一凭证槽。跨客户端共享时，先取出 handle 再注入：
 ///
 /// ```
-/// use tencent_cloud_common::Credential;
-/// use tencent_cloud_teo::Client;
+/// use tencent_cloud_teo::{TeoClient, Credential};
 ///
-/// # fn demo() -> tencent_cloud_common::SdkResult<()> {
-/// let client = Client::new(Credential::new("AKIDxxx", "xxx"))?;
+/// # fn demo() -> tencent_cloud_teo::SdkResult<()> {
+/// let client = TeoClient::new(Credential::new("AKIDxxx", "xxx"))?;
 /// let handle = client.credential_handle().expect("handle");
-/// let shared = Client::builder().credential_handle(handle).build()?;
+/// let shared = TeoClient::builder().credential_handle(handle).build()?;
 /// client.set_credential(Credential::new("AKIDnew", "new"))?;
 /// // `shared` 的后续请求也会使用新凭证
 /// # let _ = shared;
@@ -58,6 +56,7 @@ use crate::domain::get_domain;
 /// ```
 ///
 /// 完整说明见 [`CredentialHandle`](tencent_cloud_common::CredentialHandle)。
+/// 推荐使用 [`crate::TeoClient`]；`Client` 是同一类型的原名称。
 #[derive(Debug, Clone)]
 pub struct Client {
     pub(crate) inner: SdkClient,
@@ -135,7 +134,7 @@ impl Client {
 
     /// 使用自定义接入域名创建客户端（如内网域名）。
     ///
-    /// 默认不注入 Region；需要同时锁定地域时请使用 [`Client::builder`]。
+    /// 默认不注入 Region；需要同时锁定地域时请使用 [`crate::TeoClient::builder`]。
     pub fn new_with_endpoint(
         credential: Credential,
         endpoint: impl Into<String>,
@@ -153,7 +152,7 @@ impl Client {
 
     /// 热更新客户端凭证；共享同一 [`CredentialHandle`] 的客户端会同步生效。
     ///
-    /// 不需要 `&mut self`。适合刷新 STS 临时密钥。详见 [`Client`] 的凭证热更新说明。
+    /// 不需要 `&mut self`。适合刷新 STS 临时密钥。详见 [`crate::TeoClient`] 的凭证热更新说明。
     pub fn set_credential(&self, credential: Credential) -> SdkResult<()> {
         self.inner.set_credential(credential)
     }
@@ -205,7 +204,7 @@ impl<S: client_builder::State> ClientBuilder<S> {
     /// 注入已有 [`CredentialHandle`]，便于多个客户端共享热更新。
     ///
     /// 与 [`credential`](Self::credential) 写入同一个槽。传入 handle 后，
-    /// 对该客户端或其他共享方调用 [`Client::set_credential`]，所有共享方都会看到新凭证。
+    /// 对该客户端或其他共享方调用 [`crate::TeoClient::set_credential`]，所有共享方都会看到新凭证。
     pub fn credential_handle(
         self,
         handle: CredentialHandle,

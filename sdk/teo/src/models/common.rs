@@ -3,7 +3,25 @@
 #![allow(clippy::derivable_impls)]
 
 use bon::Builder;
-use serde::{Deserialize, Serialize};
+use secrecy::{ExposeSecret, SecretString};
+use serde::{Deserialize, Serialize, Serializer};
+
+pub(crate) fn serialize_secret<S: Serializer>(
+    secret: &SecretString,
+    serializer: S,
+) -> Result<S::Ok, S::Error> {
+    serializer.serialize_str(secret.expose_secret())
+}
+
+pub(crate) fn serialize_option_secret<S: Serializer>(
+    secret: &Option<SecretString>,
+    serializer: S,
+) -> Result<S::Ok, S::Error> {
+    match secret {
+        Some(value) => serializer.serialize_some(value.expose_secret()),
+        None => serializer.serialize_none(),
+    }
+}
 
 /// AI 爬虫检测的具体配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
@@ -204,16 +222,20 @@ pub struct AuthenticationParameters {
     #[builder(into)]
     pub auth_type: Option<String>,
     /// 主鉴权密钥，由 6～40 位大小写英文字母或数字组成，不能包含 " 和 $。
+    /// 敏感字段，受 [`SecretString`] 保护。
+    #[serde(serialize_with = "serialize_option_secret")]
     #[builder(into)]
-    pub secret_key: Option<String>,
+    pub secret_key: Option<SecretString>,
     /// 鉴权 URL 的有效时长，单位为秒，取值：1～630720000。用于判断客户端访问请求是否过期： 若当前时间超过 “timestamp 有效时长” 时间，则为过期请求，直接返回 403。
     /// 若当前时间未超过 “timestamp 有效时长” 时间，则请求未过期，继续校验 md5 字符串。 注意：当 AuthType 为 TypeA、TypeB、TypeC、TypeD
     /// 之一时，此字段必填。
     #[builder(into)]
     pub timeout: Option<i64>,
     /// 备鉴权密钥，由 6～40 位大小写英文字母或数字组成，不能包含 " 和 $。
+    /// 敏感字段，受 [`SecretString`] 保护。
+    #[serde(serialize_with = "serialize_option_secret")]
     #[builder(into)]
-    pub backup_secret_key: Option<String>,
+    pub backup_secret_key: Option<SecretString>,
     /// 鉴权参数名称，节点将校验此参数名对应的值。由 1～100 位大小写字母、数字或下划线组成。 注意：当 AuthType 为 TypeA、TypeD 之一时，此字段必填。
     #[builder(into)]
     pub auth_param: Option<String>,
@@ -223,6 +245,24 @@ pub struct AuthenticationParameters {
     /// 鉴权时间格式，取值有： dec：十进制； hex：十六进制。 注意：当 AuthType 为 TypeD 时，此字段必填。默认为 hex。
     #[builder(into)]
     pub time_format: Option<String>,
+}
+
+impl AuthenticationParameters {
+    /// 暴露主鉴权密钥明文。
+    ///
+    /// **注意**：调用后不要将返回值长期保存或克隆到非 zeroize 容器中。
+    pub fn secret_key(&self) -> Option<&str> {
+        self.secret_key.as_ref().map(ExposeSecret::expose_secret)
+    }
+
+    /// 暴露备鉴权密钥明文。
+    ///
+    /// **注意**：调用后不要将返回值长期保存或克隆到非 zeroize 容器中。
+    pub fn backup_secret_key(&self) -> Option<&str> {
+        self.backup_secret_key
+            .as_ref()
+            .map(ExposeSecret::expose_secret)
+    }
 }
 
 /// 流量防盗刷（仅适用中国大陆地区）的具体配置。
@@ -1865,9 +1905,10 @@ pub struct OriginPrivateParameters {
     /// 鉴权参数 Access Key ID。
     #[builder(into)]
     pub access_key_id: Option<String>,
-    /// 鉴权参数 Secret Access Key。
+    /// 鉴权参数 Secret Access Key。敏感字段，受 [`SecretString`] 保护。
+    #[serde(serialize_with = "serialize_option_secret")]
     #[builder(into)]
-    pub secret_access_key: Option<String>,
+    pub secret_access_key: Option<SecretString>,
     /// 鉴权版本。取值有： v2：v2版本； v4：v4版本。
     #[builder(into)]
     pub signature_version: Option<String>,

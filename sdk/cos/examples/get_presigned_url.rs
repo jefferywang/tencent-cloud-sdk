@@ -11,8 +11,7 @@
 use std::time::Duration;
 
 use anyhow::{Context, Result};
-use tencent_cloud_common::Credential;
-use tencent_cloud_cos::{BaseUrl, CosClient, Region};
+use tencent_cloud_cos::{BaseUrl, CosClient, Credential, Region};
 
 #[tokio::main]
 async fn main() -> Result<()> {

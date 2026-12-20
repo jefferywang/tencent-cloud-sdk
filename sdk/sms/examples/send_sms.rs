@@ -1,6 +1,5 @@
 use anyhow::Result;
-use tencent_cloud_common::{Credential, Region};
-use tencent_cloud_sms::{Client, SendSmsRequest};
+use tencent_cloud_sms::{Credential, Region, SendSmsRequest, SmsClient};
 
 /// 发送短信示例。
 ///
@@ -24,8 +23,8 @@ async fn main() -> Result<()> {
         .build();
 
     // SMS 资源不区分地域，Region 在创建客户端时一并传入，
-    // 并写入每次请求的 `X-TC-Region`。`Client::new` 默认走就近接入域名。
-    let client = Client::new(credential, Region::Guangzhou)?;
+    // 并写入每次请求的 `X-TC-Region`。`SmsClient::new` 默认走就近接入域名。
+    let client = SmsClient::new(credential, Region::Guangzhou)?;
 
     // 构造请求：发送验证码短信
     let request = SendSmsRequest::builder()

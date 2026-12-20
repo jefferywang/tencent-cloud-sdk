@@ -7,9 +7,10 @@
 ```toml
 [dependencies]
 tencent-cloud-captcha = { path = "sdk/captcha" }
-tencent-cloud-common = { path = "sdk/common" }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
+
+本 crate 重新导出 `Credential`、`Region`、`SdkError` 等公共类型，与 `tencent-cloud-common` 中的定义是同一类型。只使用本产品时无需再单独依赖 common。多产品项目仍可直接依赖 common，从那里统一引入这些类型。推荐使用 `CaptchaClient`；`Client` 是同一类型的原名称。
 
 ### Feature Flags
 
@@ -22,16 +23,15 @@ tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ## 快速开始
 
 ```rust,no_run
-use tencent_cloud_common::Credential;
-use tencent_cloud_captcha::{Client, DescribeCaptchaAppIdInfoRequest};
+use tencent_cloud_captcha::{CaptchaClient, Credential, DescribeCaptchaAppIdInfoRequest};
 
-# async fn example() -> tencent_cloud_common::SdkResult<()> {
+# async fn example() -> tencent_cloud_captcha::SdkResult<()> {
 let credential = Credential::builder()
     .secret_id("AKIDxxxxxxxx")
     .secret_key("xxxxxxxx")
     .build();
 
-let client = Client::new(credential)?;
+let client = CaptchaClient::new(credential)?;
 let req = DescribeCaptchaAppIdInfoRequest::builder()
     .captcha_app_id(196783454)
     .build();

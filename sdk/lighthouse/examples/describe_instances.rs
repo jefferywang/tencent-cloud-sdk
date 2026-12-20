@@ -1,6 +1,5 @@
 use anyhow::Result;
-use tencent_cloud_common::{Credential, Region};
-use tencent_cloud_lighthouse::{Client, DescribeInstancesRequest};
+use tencent_cloud_lighthouse::{Credential, DescribeInstancesRequest, LighthouseClient, Region};
 
 #[tokio::main]
 async fn main() -> Result<()> {
@@ -20,7 +19,7 @@ async fn main() -> Result<()> {
         .secret_key(secret_key)
         .build();
 
-    let client = Client::new(credential, Region::HongKong)?;
+    let client = LighthouseClient::new(credential, Region::HongKong)?;
     let resp = client
         .describe_instances(DescribeInstancesRequest::builder().limit(20u64).build())
         .await?;

@@ -22,27 +22,26 @@ use crate::domain::get_domain;
 ///
 /// | 构造器 | 业务 Region | 服务节点 endpoint |
 /// |---|---|---|
-/// | [`Client::new`] | 必填 | 就近节点（默认） |
-/// | [`Client::new_with_region`] | 必填 | 跟随业务 region |
-/// | [`Client::new_with_params`] | 必填 | 由参数显式控制 |
-/// | [`Client::new_with_endpoint`] | 必填 | 自定义域名（如内网） |
+/// | [`crate::KmsClient::new`] | 必填 | 就近节点（默认） |
+/// | [`crate::KmsClient::new_with_region`] | 必填 | 跟随业务 region |
+/// | [`crate::KmsClient::new_with_params`] | 必填 | 由参数显式控制 |
+/// | [`crate::KmsClient::new_with_endpoint`] | 必填 | 自定义域名（如内网） |
 ///
 /// 金融区（上海金融 / 深圳金融）与非金融区隔离，须使用
-/// [`Client::new_with_region`] 或 [`Client::new_with_params`] 指定金融区域名，
+/// [`crate::KmsClient::new_with_region`] 或 [`crate::KmsClient::new_with_params`] 指定金融区域名，
 /// 且与业务 `Region` 保持一致。
 ///
 /// # Examples
 ///
 /// ```no_run
-/// use tencent_cloud_common::{Credential, Region};
-/// use tencent_cloud_kms::{Client, GenerateRandomRequest};
+/// use tencent_cloud_kms::{KmsClient, Credential, GenerateRandomRequest, Region};
 ///
-/// # async fn demo() -> tencent_cloud_common::SdkResult<()> {
+/// # async fn demo() -> tencent_cloud_kms::SdkResult<()> {
 /// let credential = Credential::builder()
 ///     .secret_id("AKIDxxx")
 ///     .secret_key("xxx")
 ///     .build();
-/// let client = Client::new(credential, Region::Guangzhou)?;
+/// let client = KmsClient::new(credential, Region::Guangzhou)?;
 /// let resp = client
 ///     .generate_random(GenerateRandomRequest::builder().number_of_bytes(16).build())
 ///     .await?;
@@ -56,13 +55,12 @@ use crate::domain::get_domain;
 /// [`Clone`] 后的客户端共享同一凭证槽。跨客户端共享时，先取出 handle 再注入：
 ///
 /// ```
-/// use tencent_cloud_common::{Credential, Region};
-/// use tencent_cloud_kms::Client;
+/// use tencent_cloud_kms::{KmsClient, Credential, Region};
 ///
-/// # fn demo() -> tencent_cloud_common::SdkResult<()> {
-/// let client = Client::new(Credential::new("AKIDxxx", "xxx"), Region::Guangzhou)?;
+/// # fn demo() -> tencent_cloud_kms::SdkResult<()> {
+/// let client = KmsClient::new(Credential::new("AKIDxxx", "xxx"), Region::Guangzhou)?;
 /// let handle = client.credential_handle().expect("handle");
-/// let shared = Client::builder()
+/// let shared = KmsClient::builder()
 ///     .credential_handle(handle)
 ///     .region(Region::Shanghai)
 ///     .build()?;
@@ -74,6 +72,7 @@ use crate::domain::get_domain;
 /// ```
 ///
 /// 完整说明见 [`CredentialHandle`](tencent_cloud_common::CredentialHandle)。
+/// 推荐使用 [`crate::KmsClient`]；`Client` 是同一类型的原名称。
 #[derive(Debug, Clone)]
 pub struct Client {
     pub(crate) inner: SdkClient,
@@ -121,7 +120,7 @@ impl Client {
     /// 通过 AK/SK 和业务 `region` 创建客户端，**服务节点使用就近接入**
     /// （`kms.tencentcloudapi.com`）。
     ///
-    /// 金融区请使用 [`Client::new_with_region`]。
+    /// 金融区请使用 [`crate::KmsClient::new_with_region`]。
     pub fn new(credential: Credential, region: Region) -> SdkResult<Self> {
         Self::builder()
             .credential(credential)
@@ -132,7 +131,7 @@ impl Client {
     /// 通过 AK/SK 和业务 `region` 创建客户端，**服务节点跟随业务 region**。
     ///
     /// 例如 `region = Region::Guangzhou` 时连接 `kms.ap-guangzhou.tencentcloudapi.com`。
-    /// 金融区必须使用本方法（或 [`Client::builder`]）指定对应域名。
+    /// 金融区必须使用本方法（或 [`crate::KmsClient::builder`]）指定对应域名。
     pub fn new_with_region(credential: Credential, region: Region) -> SdkResult<Self> {
         Self::builder()
             .credential(credential)
@@ -144,7 +143,7 @@ impl Client {
     /// 创建客户端，可自定义服务节点和 [`ClientProfile`] / [`HttpProfile`]。
     ///
     /// `endpoint_region` 控制接入域名：
-    /// - `None`：就近接入 `kms.tencentcloudapi.com`（与 [`Client::new`] 一致）
+    /// - `None`：就近接入 `kms.tencentcloudapi.com`（与 [`crate::KmsClient::new`] 一致）
     /// - `Some(r)`：`kms.{r}.tencentcloudapi.com`，可与业务 `region` 不同
     pub fn new_with_params(
         credential: Credential,
@@ -184,7 +183,7 @@ impl Client {
 
     /// 热更新客户端凭证；共享同一 [`CredentialHandle`] 的客户端会同步生效。
     ///
-    /// 不需要 `&mut self`。适合刷新 STS 临时密钥。详见 [`Client`] 的凭证热更新说明。
+    /// 不需要 `&mut self`。适合刷新 STS 临时密钥。详见 [`crate::KmsClient`] 的凭证热更新说明。
     pub fn set_credential(&self, credential: Credential) -> SdkResult<()> {
         self.inner.set_credential(credential)
     }
@@ -230,7 +229,7 @@ impl<S: client_builder::State> ClientBuilder<S> {
     /// 注入已有 [`CredentialHandle`]，便于多个客户端共享热更新。
     ///
     /// 与 [`credential`](Self::credential) 写入同一个槽。传入 handle 后，
-    /// 对该客户端或其他共享方调用 [`Client::set_credential`]，所有共享方都会看到新凭证。
+    /// 对该客户端或其他共享方调用 [`crate::KmsClient::set_credential`]，所有共享方都会看到新凭证。
     pub fn credential_handle(
         self,
         handle: CredentialHandle,

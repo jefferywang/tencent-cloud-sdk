@@ -1068,7 +1068,20 @@ pub struct DescribeClusterKubeconfigRequest {
 #[non_exhaustive]
 pub struct DescribeClusterKubeconfigResponse {
     /// 子账户kubeconfig文件，可用于直接访问集群kube-apiserver（入参IsExtranet为false，返回内网访问的kubeconfig，没开内网的情况下server会是一个默认域名；入参IsExtranet为true，返回外网的kubeconfig，没开外网的情况下server会是一个默认域名。默认域名默认不可达，需要自行处理）
-    pub kubeconfig: Option<String>,
+    /// 敏感字段，受 [`SecretString`] 保护。
+    #[serde(serialize_with = "super::common::serialize_option_secret")]
+    pub kubeconfig: Option<SecretString>,
+}
+
+impl DescribeClusterKubeconfigResponse {
+    /// 暴露 kubeconfig 明文。
+    ///
+    /// **注意**：调用后不要将返回值长期保存或克隆到非 zeroize 容器中。
+    pub fn kubeconfig(&self) -> Option<&str> {
+        self.kubeconfig
+            .as_ref()
+            .map(secrecy::ExposeSecret::expose_secret)
+    }
 }
 
 /// `DescribeClusterLevelAttributeRequest` 请求参数
@@ -1196,8 +1209,9 @@ pub struct DescribeClusterSecurityRequest {
 pub struct DescribeClusterSecurityResponse {
     /// 集群的账号名称
     pub user_name: Option<String>,
-    /// 集群的访问密码
-    pub password: Option<String>,
+    /// 集群的访问密码。敏感字段，受 [`SecretString`] 保护。
+    #[serde(serialize_with = "super::common::serialize_option_secret")]
+    pub password: Option<SecretString>,
     /// 集群访问CA证书
     pub certification_authority: Option<String>,
     /// 集群访问的地址
@@ -1209,10 +1223,31 @@ pub struct DescribeClusterSecurityResponse {
     /// 集群访问策略组
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub security_policy: Vec<String>,
-    /// 集群Kubeconfig文件
-    pub kubeconfig: Option<String>,
+    /// 集群Kubeconfig文件。敏感字段，受 [`SecretString`] 保护。
+    #[serde(serialize_with = "super::common::serialize_option_secret")]
+    pub kubeconfig: Option<SecretString>,
     /// 集群JnsGw的访问地址
     pub jns_gw_endpoint: Option<String>,
+}
+
+impl DescribeClusterSecurityResponse {
+    /// 暴露集群访问密码明文。
+    ///
+    /// **注意**：调用后不要将返回值长期保存或克隆到非 zeroize 容器中。
+    pub fn password(&self) -> Option<&str> {
+        self.password
+            .as_ref()
+            .map(secrecy::ExposeSecret::expose_secret)
+    }
+
+    /// 暴露 kubeconfig 明文。
+    ///
+    /// **注意**：调用后不要将返回值长期保存或克隆到非 zeroize 容器中。
+    pub fn kubeconfig(&self) -> Option<&str> {
+        self.kubeconfig
+            .as_ref()
+            .map(secrecy::ExposeSecret::expose_secret)
+    }
 }
 
 /// `DescribeClusterStatusRequest` 请求参数

@@ -75,8 +75,7 @@
 //!
 //! ```no_run
 //! use tencent_cloud_cos::ci::{AuditTextInput, AuditTextRequest};
-//! use tencent_cloud_common::Credential;
-//! use tencent_cloud_cos::{BaseUrl, CosClient, Region};
+//! use tencent_cloud_cos::{BaseUrl, CosClient, Credential, Region};
 //!
 //! # async fn example() -> tencent_cloud_cos::CosResult<()> {
 //! let client = CosClient::builder()

@@ -7,9 +7,10 @@
 ```toml
 [dependencies]
 tencent-cloud-sms = { path = "sdk/sms" }
-tencent-cloud-common = { path = "sdk/common" }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
+
+本 crate 重新导出 `Credential`、`Region`、`SdkError` 等公共类型，与 `tencent-cloud-common` 中的定义是同一类型。只使用本产品时无需再单独依赖 common。多产品项目仍可直接依赖 common，从那里统一引入这些类型。推荐使用 `SmsClient`；`Client` 是同一类型的原名称。
 
 ### Feature Flags
 
@@ -21,26 +22,25 @@ tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 
 ## Region 说明
 
-短信资源本身不区分地域，但云 API 公共参数 `Region` 仍需提供。本 SDK 在创建 `Client` 时绑定业务 region，并自动写入每次请求的 `X-TC-Region`：
+短信资源本身不区分地域，但云 API 公共参数 `Region` 仍需提供。本 SDK 在创建 `SmsClient` 时绑定业务 region，并自动写入每次请求的 `X-TC-Region`：
 
 - 默认 endpoint：`sms.tencentcloudapi.com`（就近解析）
-- 锁定地域节点：使用 `Client::new_with_region`
-- 自定义域名：使用 `Client::new_with_endpoint`
+- 锁定地域节点：使用 `SmsClient::new_with_region`
+- 自定义域名：使用 `SmsClient::new_with_endpoint`
 - 调用 API 时无需再传 region
 
 ## 快速开始
 
 ```rust,no_run
-use tencent_cloud_common::{Credential, Region};
-use tencent_cloud_sms::{Client, SendSmsRequest};
+use tencent_cloud_sms::{SmsClient, Credential, Region, SendSmsRequest};
 
-# async fn example() -> tencent_cloud_common::SdkResult<()> {
+# async fn example() -> tencent_cloud_sms::SdkResult<()> {
 let credential = Credential::builder()
     .secret_id("AKIDxxxxxxxx")
     .secret_key("xxxxxxxx")
     .build();
 
-let client = Client::new(credential, Region::Guangzhou)?;
+let client = SmsClient::new(credential, Region::Guangzhou)?;
 
 let req = SendSmsRequest::builder()
     .phone_number_set(vec!["+8618501234444".to_string()])

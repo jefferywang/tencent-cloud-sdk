@@ -1,6 +1,5 @@
 use anyhow::Result;
-use tencent_cloud_common::{Credential, Region};
-use tencent_cloud_tke::{Client, DescribeClustersRequest};
+use tencent_cloud_tke::{Credential, DescribeClustersRequest, Region, TkeClient};
 
 #[tokio::main]
 async fn main() -> Result<()> {
@@ -20,7 +19,7 @@ async fn main() -> Result<()> {
         .secret_key(secret_key)
         .build();
 
-    let client = Client::new(credential, Region::Guangzhou)?;
+    let client = TkeClient::new(credential, Region::Guangzhou)?;
     let resp = client
         .describe_clusters(DescribeClustersRequest::builder().limit(20u64).build())
         .await?;

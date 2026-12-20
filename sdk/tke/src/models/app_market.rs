@@ -3,6 +3,7 @@
 #![allow(clippy::derivable_impls)]
 
 use bon::Builder;
+use secrecy::SecretString;
 use serde::{Deserialize, Serialize};
 
 #[allow(unused_imports)]
@@ -78,10 +79,13 @@ pub struct CreateClusterReleaseRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub username: Option<String>,
-    /// 制品访问密码
-    #[serde(skip_serializing_if = "Option::is_none")]
+    /// 制品访问密码。敏感字段，受 [`SecretString`] 保护。
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        serialize_with = "super::common::serialize_option_secret"
+    )]
     #[builder(into)]
-    pub password: Option<String>,
+    pub password: Option<SecretString>,
     /// 制品命名空间，ChartFrom为tke-market时ChartNamespace不为空，值为DescribeProducts接口反馈的Namespace
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
@@ -509,10 +513,13 @@ pub struct UpgradeClusterReleaseRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub username: Option<String>,
-    /// 制品访问密码
-    #[serde(skip_serializing_if = "Option::is_none")]
+    /// 制品访问密码。敏感字段，受 [`SecretString`] 保护。
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        serialize_with = "super::common::serialize_option_secret"
+    )]
     #[builder(into)]
-    pub password: Option<String>,
+    pub password: Option<SecretString>,
     /// 制品命名空间，ChartFrom为tke-market时ChartNamespace不为空，值为DescribeProducts接口反馈的Namespace
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]

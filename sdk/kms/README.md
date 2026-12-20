@@ -9,9 +9,10 @@
 ```toml
 [dependencies]
 tencent-cloud-kms = { path = "sdk/kms" }
-tencent-cloud-common = { path = "sdk/common" }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
+
+本 crate 重新导出 `Credential`、`Region`、`SdkError` 等公共类型，与 `tencent-cloud-common` 中的定义是同一类型。只使用本产品时无需再单独依赖 common。多产品项目仍可直接依赖 common，从那里统一引入这些类型。推荐使用 `KmsClient`；`Client` 是同一类型的原名称。
 
 ### Feature Flags
 
@@ -24,16 +25,15 @@ tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ## 快速开始
 
 ```rust,no_run
-use tencent_cloud_common::{Credential, Region};
-use tencent_cloud_kms::{Client, GenerateRandomRequest};
+use tencent_cloud_kms::{KmsClient, Credential, GenerateRandomRequest, Region};
 
-# async fn example() -> tencent_cloud_common::SdkResult<()> {
+# async fn example() -> tencent_cloud_kms::SdkResult<()> {
 let credential = Credential::builder()
     .secret_id("AKIDxxxxxxxx")
     .secret_key("xxxxxxxx")
     .build();
 
-let client = Client::new(credential, Region::Guangzhou)?;
+let client = KmsClient::new(credential, Region::Guangzhou)?;
 let resp = client
     .generate_random(GenerateRandomRequest::builder().number_of_bytes(16).build())
     .await?;
@@ -42,7 +42,7 @@ println!("{}", resp.plaintext);
 # }
 ```
 
-CMK 按地域隔离，创建客户端时必须传入 `Region`。默认接入 `kms.tencentcloudapi.com`（就近、非金融区）；金融区请用 `Client::new_with_region`。
+CMK 按地域隔离，创建客户端时必须传入 `Region`。默认接入 `kms.tencentcloudapi.com`（就近、非金融区）；金融区请用 `KmsClient::new_with_region`。
 
 ## 能力清单
 

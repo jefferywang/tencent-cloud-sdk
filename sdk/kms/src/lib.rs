@@ -7,9 +7,9 @@
 //!
 //! KMS 主密钥按地域隔离，公共参数 `Region` 为必填：
 //!
-//! - 创建 [`Client`] 时传入业务 [`Region`](tencent_cloud_common::Region)，SDK 会注入每次请求
+//! - 创建 [`KmsClient`] 时传入业务 [`Region`]，SDK 会注入每次请求
 //! - 默认接入就近域名 `kms.tencentcloudapi.com`（仅非金融区）
-//! - 锁定地域节点或访问金融区时使用 [`Client::new_with_region`]
+//! - 锁定地域节点或访问金融区时使用 [`KmsClient::new_with_region`]
 //!
 //! 请求结构见：<https://cloud.tencent.com/document/product/573/34405>
 //!
@@ -17,8 +17,7 @@
 //!
 //! ```no_run
 //! use anyhow::Result;
-//! use tencent_cloud_common::{Credential, Region};
-//! use tencent_cloud_kms::{Client, GenerateRandomRequest};
+//! use tencent_cloud_kms::{KmsClient, Credential, GenerateRandomRequest, Region};
 //!
 //! #[tokio::main]
 //! async fn main() -> Result<()> {
@@ -27,7 +26,7 @@
 //!         .secret_key("xxxxxxxxxxxxxxxx")
 //!         .build();
 //!
-//!     let client = Client::new(credential, Region::Guangzhou)?;
+//!     let client = KmsClient::new(credential, Region::Guangzhou)?;
 //!     let resp = client
 //!         .generate_random(GenerateRandomRequest::builder().number_of_bytes(16).build())
 //!         .await?;
@@ -38,56 +37,57 @@
 //!
 //! ## 进阶用法
 //!
-//! - **自定义构造**：通过 [`Client::builder`] 自定义 `endpoint`、注入自定义 `reqwest::Client`、配置重试/代理（`ClientProfile`）。
-//! - **凭证热更新**：[`Clone`] 后共享同一凭证槽。跨客户端共享时，用 [`Client::credential_handle`] 取出
-//!   [`CredentialHandle`](tencent_cloud_common::CredentialHandle)，再交给 [`Client::builder`] 的
-//!   `credential_handle(...)`。随后任意一方 [`Client::set_credential`]，共享方的后续请求都会使用新凭证。
-//!   详见 [`Client`] 的凭证热更新说明。
+//! - **自定义构造**：通过 [`KmsClient::builder`] 自定义 `endpoint`、注入自定义 `reqwest::Client`、配置重试/代理（`ClientProfile`）。
+//! - **凭证热更新**：[`Clone`] 后共享同一凭证槽。跨客户端共享时，用 [`KmsClient::credential_handle`] 取出
+//!   [`CredentialHandle`](tencent_cloud_common::CredentialHandle)，再交给 [`KmsClient::builder`] 的
+//!   `credential_handle(...)`。随后任意一方 [`KmsClient::set_credential`]，共享方的后续请求都会使用新凭证。
+//!   详见 [`KmsClient`] 的凭证热更新说明。
 //! - **响应元数据**：所有接口返回 `SdkResponse<T>`，可通过 `resp.request_id` 获取腾讯云 `RequestId`。
 //! - **TLS 切换**：默认启用 `rustls`；如需切换原生 TLS，请使用 `default-features = false, features = ["native-tls"]`。
 //! - **可选 tracing**：启用 feature `tracing` 后，在 Cloud API 请求发送链路输出脱敏后的 span 与事件。
 //! - **模型演进**：请求、响应及嵌套模型标了 `#[non_exhaustive]`。请用 `Builder` 或 `Default` 构造；后续官方 API 新增字段时，下游不必改结构体字面量。
+//! - **公共类型**：[`Credential`]、[`Region`]、[`SdkError`] 等由本 crate 重新导出，与 [`tencent_cloud_common`] 中的定义是同一类型。推荐使用 [`KmsClient`]。
 //!
 //! ## 已封装接口
 //!
-//! - [`Client::generate_random`]：随机数生成
-//! - [`Client::bind_cloud_resource`] / [`Client::unbind_cloud_resource`]：绑定 / 解绑 CMK 与云资源
-//! - DataKey：[`Client::import_data_key`]、[`Client::list_data_keys`]、[`Client::list_data_key_detail`]、
-//!   [`Client::describe_data_key`]、[`Client::describe_data_keys`]、[`Client::get_data_key_plaintext`]、
-//!   [`Client::get_data_key_ciphertext_blob`]、[`Client::enable_data_key`]、[`Client::enable_data_keys`]、
-//!   [`Client::disable_data_key`]、[`Client::disable_data_keys`]、[`Client::update_data_key_name`]、
-//!   [`Client::update_data_key_description`]、[`Client::schedule_data_key_deletion`]、
-//!   [`Client::cancel_data_key_deletion`]
-//! - CMK 材料：[`Client::get_parameters_for_import`]、[`Client::import_key_material`]、
-//!   [`Client::delete_imported_key_material`]
-//! - CMK：[`Client::create_key`]、[`Client::describe_key`]、[`Client::describe_keys`]、
-//!   [`Client::list_keys`]、[`Client::list_key_detail`]、[`Client::update_key_description`]、
-//!   [`Client::update_alias`]、[`Client::enable_key`]、[`Client::enable_keys`]、
-//!   [`Client::disable_key`]、[`Client::disable_keys`]、[`Client::archive_key`]、
-//!   [`Client::cancel_key_archive`]、[`Client::schedule_key_deletion`]、[`Client::cancel_key_deletion`]
-//! - 轮换：[`Client::enable_key_rotation`]、[`Client::disable_key_rotation`]、
-//!   [`Client::get_key_rotation_status`]、[`Client::rotate_key`]
-//! - 加解密：[`Client::encrypt`]、[`Client::decrypt`]、[`Client::generate_data_key`]、
-//!   [`Client::re_encrypt`]、[`Client::post_quantum_crypto_encrypt`]、
-//!   [`Client::post_quantum_crypto_decrypt`]
-//! - 非对称：[`Client::sign_by_asymmetric_key`]、[`Client::verify_by_asymmetric_key`]、
-//!   [`Client::get_public_key`]、[`Client::asymmetric_sm2_decrypt`]、
-//!   [`Client::asymmetric_rsa_decrypt`]、[`Client::post_quantum_crypto_sign`]、
-//!   [`Client::post_quantum_crypto_verify`]
-//! - 白盒：[`Client::create_white_box_key`]、[`Client::delete_white_box_key`]、
-//!   [`Client::enable_white_box_key`]、[`Client::enable_white_box_keys`]、
-//!   [`Client::disable_white_box_key`]、[`Client::disable_white_box_keys`]、
-//!   [`Client::encrypt_by_white_box`]、[`Client::describe_white_box_key`]、
-//!   [`Client::describe_white_box_key_details`]、[`Client::describe_white_box_decrypt_key`]、
-//!   [`Client::describe_white_box_service_status`]、
-//!   [`Client::overwrite_white_box_device_fingerprints`]、
-//!   [`Client::describe_white_box_device_fingerprints`]
-//! - 服务：[`Client::create_kms_instance`]、[`Client::get_service_status`]、
-//!   [`Client::list_algorithms`]、[`Client::get_regions`]
+//! - [`KmsClient::generate_random`]：随机数生成
+//! - [`KmsClient::bind_cloud_resource`] / [`KmsClient::unbind_cloud_resource`]：绑定 / 解绑 CMK 与云资源
+//! - DataKey：[`KmsClient::import_data_key`]、[`KmsClient::list_data_keys`]、[`KmsClient::list_data_key_detail`]、
+//!   [`KmsClient::describe_data_key`]、[`KmsClient::describe_data_keys`]、[`KmsClient::get_data_key_plaintext`]、
+//!   [`KmsClient::get_data_key_ciphertext_blob`]、[`KmsClient::enable_data_key`]、[`KmsClient::enable_data_keys`]、
+//!   [`KmsClient::disable_data_key`]、[`KmsClient::disable_data_keys`]、[`KmsClient::update_data_key_name`]、
+//!   [`KmsClient::update_data_key_description`]、[`KmsClient::schedule_data_key_deletion`]、
+//!   [`KmsClient::cancel_data_key_deletion`]
+//! - CMK 材料：[`KmsClient::get_parameters_for_import`]、[`KmsClient::import_key_material`]、
+//!   [`KmsClient::delete_imported_key_material`]
+//! - CMK：[`KmsClient::create_key`]、[`KmsClient::describe_key`]、[`KmsClient::describe_keys`]、
+//!   [`KmsClient::list_keys`]、[`KmsClient::list_key_detail`]、[`KmsClient::update_key_description`]、
+//!   [`KmsClient::update_alias`]、[`KmsClient::enable_key`]、[`KmsClient::enable_keys`]、
+//!   [`KmsClient::disable_key`]、[`KmsClient::disable_keys`]、[`KmsClient::archive_key`]、
+//!   [`KmsClient::cancel_key_archive`]、[`KmsClient::schedule_key_deletion`]、[`KmsClient::cancel_key_deletion`]
+//! - 轮换：[`KmsClient::enable_key_rotation`]、[`KmsClient::disable_key_rotation`]、
+//!   [`KmsClient::get_key_rotation_status`]、[`KmsClient::rotate_key`]
+//! - 加解密：[`KmsClient::encrypt`]、[`KmsClient::decrypt`]、[`KmsClient::generate_data_key`]、
+//!   [`KmsClient::re_encrypt`]、[`KmsClient::post_quantum_crypto_encrypt`]、
+//!   [`KmsClient::post_quantum_crypto_decrypt`]
+//! - 非对称：[`KmsClient::sign_by_asymmetric_key`]、[`KmsClient::verify_by_asymmetric_key`]、
+//!   [`KmsClient::get_public_key`]、[`KmsClient::asymmetric_sm2_decrypt`]、
+//!   [`KmsClient::asymmetric_rsa_decrypt`]、[`KmsClient::post_quantum_crypto_sign`]、
+//!   [`KmsClient::post_quantum_crypto_verify`]
+//! - 白盒：[`KmsClient::create_white_box_key`]、[`KmsClient::delete_white_box_key`]、
+//!   [`KmsClient::enable_white_box_key`]、[`KmsClient::enable_white_box_keys`]、
+//!   [`KmsClient::disable_white_box_key`]、[`KmsClient::disable_white_box_keys`]、
+//!   [`KmsClient::encrypt_by_white_box`]、[`KmsClient::describe_white_box_key`]、
+//!   [`KmsClient::describe_white_box_key_details`]、[`KmsClient::describe_white_box_decrypt_key`]、
+//!   [`KmsClient::describe_white_box_service_status`]、
+//!   [`KmsClient::overwrite_white_box_device_fingerprints`]、
+//!   [`KmsClient::describe_white_box_device_fingerprints`]
+//! - 服务：[`KmsClient::create_kms_instance`]、[`KmsClient::get_service_status`]、
+//!   [`KmsClient::list_algorithms`]、[`KmsClient::get_regions`]
 //!
 //! ## 错误处理
 //!
-//! 所有 API 返回 [`tencent_cloud_common::SdkResult`]。常见错误：
+//! 所有 API 返回 [`SdkResult`]。常见错误：
 //!
 //! | 错误变体 | 触发场景 |
 //! |---|---|
@@ -114,9 +114,18 @@ mod validate;
 
 pub use client::*;
 pub use models::*;
+/// 重新导出 common 公共类型。这些类型与 [`tencent_cloud_common`] 中的定义是同一类型。
+pub use tencent_cloud_common::{
+    ClientProfile, Credential, CredentialHandle, HttpProfile, Region, SdkError, SdkResponse,
+    SdkResult,
+};
+pub use util::{decode_standard, encode_standard};
+
+/// KMS 客户端。推荐使用此名称；[`Client`] 是同一类型的原名称。
+pub type KmsClient = Client;
+
 use serde::Serialize;
 use tencent_cloud_common::SdkRequest;
-pub use util::{decode_standard, encode_standard};
 
 /// KMS 接口版本，固定值 `"2019-01-18"`。
 pub(crate) const API_VERSION: &str = "2019-01-18";
@@ -126,7 +135,7 @@ pub(crate) const SERVICE_NAME: &str = "kms";
 
 /// 构造一个 kms 服务的 [`SdkRequest`]，自动填充 service/version。
 ///
-/// `region` 由 [`Client::execute`](crate::Client) 在发送前用客户端绑定的 region 注入。
+/// `region` 由 [`KmsClient::execute`](crate::KmsClient) 在发送前用客户端绑定的 region 注入。
 pub(crate) fn new_sdk_request<T: Serialize>(action: &str, payload: T) -> SdkRequest<T> {
     SdkRequest::builder()
         .action(action)
@@ -140,6 +149,39 @@ pub(crate) fn new_sdk_request<T: Serialize>(action: &str, payload: T) -> SdkRequ
 mod tests {
     use super::*;
     use tencent_cloud_common::Region;
+
+    #[test]
+    fn reexports_common_types_and_prefixed_client_alias() {
+        fn same_credential(credential: Credential) -> tencent_cloud_common::Credential {
+            credential
+        }
+        fn same_region(region: Region) -> tencent_cloud_common::Region {
+            region
+        }
+        fn same_error(error: SdkError) -> tencent_cloud_common::SdkError {
+            error
+        }
+
+        let _ = same_credential(Credential::new("id", "key"));
+        let _ = same_region(Region::Guangzhou);
+        let _ = same_error(SdkError::Unknown("x".into()));
+        assert_eq!(
+            std::any::TypeId::of::<KmsClient>(),
+            std::any::TypeId::of::<Client>()
+        );
+        assert_eq!(
+            std::any::TypeId::of::<Credential>(),
+            std::any::TypeId::of::<tencent_cloud_common::Credential>()
+        );
+        assert_eq!(
+            std::any::TypeId::of::<Region>(),
+            std::any::TypeId::of::<tencent_cloud_common::Region>()
+        );
+        assert_eq!(
+            std::any::TypeId::of::<SdkResult<()>>(),
+            std::any::TypeId::of::<tencent_cloud_common::SdkResult<()>>()
+        );
+    }
 
     /// api.rs 中所有 `new_sdk_request("…")` 的 Action，拼写错误时本表与源码对不上会失败。
     const API_ACTIONS: &[&str] = &[

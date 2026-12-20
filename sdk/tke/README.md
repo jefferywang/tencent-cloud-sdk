@@ -9,9 +9,10 @@
 ```toml
 [dependencies]
 tencent-cloud-tke = { path = "sdk/tke" }
-tencent-cloud-common = { path = "sdk/common" }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
+
+本 crate 重新导出 `Credential`、`Region`、`SdkError` 等公共类型，与 `tencent-cloud-common` 中的定义是同一类型。只使用本产品时无需再单独依赖 common。多产品项目仍可直接依赖 common，从那里统一引入这些类型。推荐使用 `TkeClient`；`Client` 是同一类型的原名称。
 
 ### Feature Flags
 
@@ -27,21 +28,20 @@ TKE 公共参数 `Region` 为必填。本 SDK：
 
 - 创建客户端时必须传入业务 `Region`，并自动写入每次请求的 `X-TC-Region`
 - 默认 endpoint：`tke.tencentcloudapi.com`（就近解析）
-- 锁定地域节点：使用 `Client::new_with_region`
+- 锁定地域节点：使用 `TkeClient::new_with_region`
 
 ## 快速开始
 
 ```rust,no_run
-use tencent_cloud_common::{Credential, Region};
-use tencent_cloud_tke::{Client, DescribeClustersRequest};
+use tencent_cloud_tke::{TkeClient, Credential, DescribeClustersRequest, Region};
 
-# async fn example() -> tencent_cloud_common::SdkResult<()> {
+# async fn example() -> tencent_cloud_tke::SdkResult<()> {
 let credential = Credential::builder()
     .secret_id("AKIDxxxxxxxx")
     .secret_key("xxxxxxxx")
     .build();
 
-let client = Client::new(credential, Region::Guangzhou)?;
+let client = TkeClient::new(credential, Region::Guangzhou)?;
 let resp = client
     .describe_clusters(DescribeClustersRequest::builder().limit(20u64).build())
     .await?;
@@ -54,7 +54,7 @@ println!("RequestId: {}, total={}", resp.request_id, resp.total_count);
 
 与 [官方 API 概览](https://cloud.tencent.com/document/product/457/31853) 分组一致，源码按分组拆分：
 
-- `src/api/`：各分组 Client 方法
+- `src/api/`：各分组 TkeClient 方法
 - `src/models/`：各分组请求/响应及数据类型（跨组共享类型在 `models/common.rs`）
 
 对外仍通过 `tencent_cloud_tke::*` 统一导出。
@@ -67,6 +67,8 @@ println!("RequestId: {}, total={}", resp.request_id, resp.total_count);
 | 节点 | `describe_cluster_instances` / `create_cluster_instances` |
 | 节点池 | `create_cluster_node_pool` / `describe_cluster_node_pools` |
 | Addon | `install_addon` / `describe_addon` / `update_addon` |
+
+`kubeconfig`、`password` 和集群 Token 使用 `SecretString`。`Debug` 不会输出明文；读取时调用响应上的暴露方法，或 `expose_secret()`。
 
 ## 错误处理
 

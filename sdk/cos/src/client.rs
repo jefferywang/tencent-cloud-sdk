@@ -31,8 +31,7 @@ pub use tencent_cloud_common::CredentialHandle;
 /// [`Clone`] 仅增加内部 `Arc` 引用计数；克隆后的客户端与原实例共享同一凭证槽。
 ///
 /// ```
-/// use tencent_cloud_common::Credential;
-/// use tencent_cloud_cos::CosClient;
+/// use tencent_cloud_cos::{CosClient, Credential};
 ///
 /// # fn demo() -> tencent_cloud_cos::CosResult<()> {
 /// let client = CosClient::builder()

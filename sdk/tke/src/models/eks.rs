@@ -3,6 +3,7 @@
 #![allow(clippy::derivable_impls)]
 
 use bon::Builder;
+use secrecy::SecretString;
 use serde::{Deserialize, Serialize};
 
 #[allow(unused_imports)]
@@ -175,8 +176,20 @@ pub struct DescribeEKSClusterCredentialResponse {
     pub internal_lb: Option<ClusterInternalLB>,
     /// 标记是否新的内外网功能
     pub proxy_lb: Option<bool>,
-    /// 连接用户集群k8s 的Config
-    pub kubeconfig: Option<String>,
+    /// 连接用户集群k8s 的Config。敏感字段，受 [`SecretString`] 保护。
+    #[serde(serialize_with = "super::common::serialize_option_secret")]
+    pub kubeconfig: Option<SecretString>,
+}
+
+impl DescribeEKSClusterCredentialResponse {
+    /// 暴露 kubeconfig 明文。
+    ///
+    /// **注意**：调用后不要将返回值长期保存或克隆到非 zeroize 容器中。
+    pub fn kubeconfig(&self) -> Option<&str> {
+        self.kubeconfig
+            .as_ref()
+            .map(secrecy::ExposeSecret::expose_secret)
+    }
 }
 
 /// `DescribeEKSClustersRequest` 请求参数

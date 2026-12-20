@@ -9,20 +9,19 @@ use crate::{CaptchaResponse, domain::get_domain};
 
 /// 验证码 API 客户端。
 ///
-/// 通过 [`Client::new`] / [`Client::new_with_region`] / [`Client::new_with_params`] /
-/// [`Client::new_with_endpoint`] 任一构造器创建后，可调用 `crate` 中其它接口方法。
+/// 通过 [`crate::CaptchaClient::new`] / [`crate::CaptchaClient::new_with_region`] / [`crate::CaptchaClient::new_with_params`] /
+/// [`crate::CaptchaClient::new_with_endpoint`] 任一构造器创建后，可调用 `crate` 中其它接口方法。
 ///
 /// # Examples
 ///
 /// ```no_run
-/// use tencent_cloud_common::Credential;
-/// use tencent_cloud_captcha::Client;
+/// use tencent_cloud_captcha::{CaptchaClient, Credential};
 ///
 /// let credential = Credential::builder()
 ///     .secret_id("AKIDxxx")
 ///     .secret_key("xxx")
 ///     .build();
-/// let client = Client::new(credential).expect("build client");
+/// let client = CaptchaClient::new(credential).expect("build client");
 /// ```
 ///
 /// # 凭证热更新
@@ -30,13 +29,12 @@ use crate::{CaptchaResponse, domain::get_domain};
 /// [`Clone`] 后的客户端共享同一凭证槽。跨客户端共享时，先取出 handle 再注入：
 ///
 /// ```
-/// use tencent_cloud_common::Credential;
-/// use tencent_cloud_captcha::Client;
+/// use tencent_cloud_captcha::{CaptchaClient, Credential};
 ///
-/// # fn demo() -> tencent_cloud_common::SdkResult<()> {
-/// let client = Client::new(Credential::new("AKIDxxx", "xxx"))?;
+/// # fn demo() -> tencent_cloud_captcha::SdkResult<()> {
+/// let client = CaptchaClient::new(Credential::new("AKIDxxx", "xxx"))?;
 /// let handle = client.credential_handle().expect("handle");
-/// let shared = Client::builder().credential_handle(handle).build()?;
+/// let shared = CaptchaClient::builder().credential_handle(handle).build()?;
 /// client.set_credential(Credential::new("AKIDnew", "new"))?;
 /// // `shared` 的后续请求也会使用新凭证
 /// # let _ = shared;
@@ -45,6 +43,7 @@ use crate::{CaptchaResponse, domain::get_domain};
 /// ```
 ///
 /// 完整说明见 [`CredentialHandle`](tencent_cloud_common::CredentialHandle)。
+/// 推荐使用 [`crate::CaptchaClient`]；`Client` 是同一类型的原名称。
 #[derive(Debug, Clone)]
 pub struct Client {
     pub(crate) inner: SdkClient,
@@ -86,7 +85,7 @@ impl Client {
     /// 通过 AK/SK 创建客户端。
     ///
     /// 默认使用就近节点（`captcha.tencentcloudapi.com`）。
-    /// 如果是金融区域，请使用 [`Client::new_with_region`] 显式指定。
+    /// 如果是金融区域，请使用 [`crate::CaptchaClient::new_with_region`] 显式指定。
     pub fn new(credential: Credential) -> SdkResult<Self> {
         Self::builder().credential(credential).build()
     }
@@ -122,7 +121,7 @@ impl Client {
 
     /// 使用自定义接入域名创建客户端（如内网域名）。
     ///
-    /// 默认不指定 Region；金融区请同时通过 [`Client::builder`] 设置 `region`。
+    /// 默认不指定 Region；金融区请同时通过 [`crate::CaptchaClient::builder`] 设置 `region`。
     pub fn new_with_endpoint(
         credential: Credential,
         endpoint: impl Into<String>,
@@ -135,7 +134,7 @@ impl Client {
 
     /// 热更新客户端凭证；共享同一 [`CredentialHandle`] 的客户端会同步生效。
     ///
-    /// 不需要 `&mut self`。适合刷新 STS 临时密钥。详见 [`Client`] 的凭证热更新说明。
+    /// 不需要 `&mut self`。适合刷新 STS 临时密钥。详见 [`crate::CaptchaClient`] 的凭证热更新说明。
     pub fn set_credential(&self, credential: Credential) -> SdkResult<()> {
         self.inner.set_credential(credential)
     }
@@ -204,7 +203,7 @@ impl<S: client_builder::State> ClientBuilder<S> {
     /// 注入已有 [`CredentialHandle`]，便于多个客户端共享热更新。
     ///
     /// 与 [`credential`](Self::credential) 写入同一个槽。传入 handle 后，
-    /// 对该客户端或其他共享方调用 [`Client::set_credential`]，所有共享方都会看到新凭证。
+    /// 对该客户端或其他共享方调用 [`crate::CaptchaClient::set_credential`]，所有共享方都会看到新凭证。
     pub fn credential_handle(
         self,
         handle: CredentialHandle,

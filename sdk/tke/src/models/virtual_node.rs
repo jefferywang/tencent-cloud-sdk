@@ -3,6 +3,7 @@
 #![allow(clippy::derivable_impls)]
 
 use bon::Builder;
+use secrecy::SecretString;
 use serde::{Deserialize, Serialize};
 
 #[allow(unused_imports)]
@@ -19,9 +20,10 @@ pub struct AgentPluginConfig {
     /// 外部 PostgreSQL 内网地址；配置后跳过内置 PostgreSQL
     #[builder(into)]
     pub host: Option<String>,
-    /// 外部 PostgreSQL 密码，配置 Host 时必填
+    /// 外部 PostgreSQL 密码，配置 Host 时必填。敏感字段，受 [`SecretString`] 保护。
+    #[serde(serialize_with = "super::common::serialize_option_secret")]
     #[builder(into)]
-    pub password: Option<String>,
+    pub password: Option<SecretString>,
     /// 外部 PostgreSQL 端口
     #[builder(into)]
     pub port: Option<i64>,

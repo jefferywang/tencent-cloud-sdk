@@ -8,20 +8,19 @@
 //! 腾讯云 STS 所有接口都要求公共参数 `Region`，实现上写入 `X-TC-Region` 请求头，但**凭证服务资源本身不区分地域**。
 //! 因此本 SDK 把 region 收敛到客户端：
 //!
-//! - 创建 [`Client`] 时**强制**传入一个 [`Region`](tencent_cloud_common::Region) 作为
+//! - 创建 [`StsClient`] 时**强制**传入一个 [`Region`] 作为
 //!   **业务 region**，会自动写入每次请求的 `X-TC-Region`
 //! - 默认服务节点 endpoint 使用**就近节点**（`sts.tencentcloudapi.com`，
 //!   由腾讯云 DNS 智能解析到延迟最低的集群）
 //! - 如需把流量锁定到具体地域节点（金融区合规、专线、灰度等），可使用
-//!   [`Client::new_with_region`] 让 endpoint 跟随业务 region
+//!   [`StsClient::new_with_region`] 让 endpoint 跟随业务 region
 //! - API 方法调用时**无需再传** region
 //!
 //! ## 快速开始
 //!
 //! ```no_run
 //! use anyhow::Result;
-//! use tencent_cloud_common::{Credential, Region};
-//! use tencent_cloud_sts::Client;
+//! use tencent_cloud_sts::{StsClient, Credential, Region};
 //!
 //! #[tokio::main]
 //! async fn main() -> Result<()> {
@@ -30,7 +29,7 @@
 //!         .secret_key("xxxxxxxxxxxxxxxx")
 //!         .build();
 //!
-//!     let client = Client::new(credential, Region::Guangzhou)?;
+//!     let client = StsClient::new(credential, Region::Guangzhou)?;
 //!
 //!     let resp = client.get_caller_identity().await?;
 //!     println!(
@@ -43,49 +42,50 @@
 //!
 //! ## 进阶用法
 //!
-//! - **自定义构造**：通过 [`Client::builder`] 自定义 `endpoint`、注入自定义 `reqwest::Client`、配置重试/代理（`ClientProfile`）。
-//! - **凭证热更新**：带凭证的客户端在 [`Clone`] 后共享同一凭证槽。跨客户端共享时，用 [`Client::credential_handle`] 取出
-//!   [`CredentialHandle`](tencent_cloud_common::CredentialHandle)，再交给 [`Client::builder`] 的
-//!   `credential_handle(...)`。随后任意一方 [`Client::set_credential`]，共享方的后续请求都会使用新凭证。
-//!   匿名客户端没有凭证槽。详见 [`Client`] 的凭证热更新说明。
-//! - **免签名匿名客户端**：调用 [`Client::assume_role_with_saml`] / [`Client::assume_role_with_web_identity`] 时，可使用 [`Client::new_anonymous`]，无需传入长期 `Credential`。
+//! - **自定义构造**：通过 [`StsClient::builder`] 自定义 `endpoint`、注入自定义 `reqwest::Client`、配置重试/代理（`ClientProfile`）。
+//! - **凭证热更新**：带凭证的客户端在 [`Clone`] 后共享同一凭证槽。跨客户端共享时，用 [`StsClient::credential_handle`] 取出
+//!   [`CredentialHandle`](tencent_cloud_common::CredentialHandle)，再交给 [`StsClient::builder`] 的
+//!   `credential_handle(...)`。随后任意一方 [`StsClient::set_credential`]，共享方的后续请求都会使用新凭证。
+//!   匿名客户端没有凭证槽。详见 [`StsClient`] 的凭证热更新说明。
+//! - **免签名匿名客户端**：调用 [`StsClient::assume_role_with_saml`] / [`StsClient::assume_role_with_web_identity`] 时，可使用 [`StsClient::new_anonymous`]，无需传入长期 `Credential`。
 //! - **临时凭证转换**：接口返回的 [`Credentials`] 实现了 `Into<tencent_cloud_common::Credential>`，可直接用于构造 COS、KMS 等其他产品客户端，也可交给已有客户端的 `set_credential` 做热更新。
-//! - **自动刷新**：[`Client::assume_role_refreshing`] / [`Client::get_federation_token_refreshing`] 会在临时凭证到期前自动重新申请，并把新密钥写入共享 [`RefreshingCredential::handle`]。
+//! - **自动刷新**：[`StsClient::assume_role_refreshing`] / [`StsClient::get_federation_token_refreshing`] 会在临时凭证到期前自动重新申请，并把新密钥写入共享 [`RefreshingCredential::handle`]。
 //! - **响应元数据**：所有接口返回 `SdkResponse<T>`，除通过 `Deref` 直接访问业务字段外，还可通过 `resp.request_id` 获取腾讯云 `RequestId`。
 //! - **TLS 切换**：默认启用 `rustls`；如需切换原生 TLS，请使用 `default-features = false, features = ["native-tls"]`。
 //! - **可选 tracing**：启用 feature `tracing` 后，在 Cloud API 请求发送链路输出脱敏后的 span 与事件。
 //! - **模型演进**：请求、响应及嵌套模型标了 `#[non_exhaustive]`。请用 `Builder` 或 `Default` 构造；后续官方 API 新增字段时，下游不必改结构体字面量。
+//! - **公共类型**：[`Credential`]、[`Region`]、[`SdkError`] 等由本 crate 重新导出，与 [`tencent_cloud_common`] 中的定义是同一类型。推荐使用 [`StsClient`]。
 //!
 //! ## 接口分类
 //!
 //! ### 身份信息
-//! - [`Client::get_caller_identity`]：获取当前调用者的身份信息
-//! - [`Client::query_api_key`]：拉取 API 密钥列表
+//! - [`StsClient::get_caller_identity`]：获取当前调用者的身份信息
+//! - [`StsClient::query_api_key`]：拉取 API 密钥列表
 //!
 //! ### 临时访问凭证
-//! - [`Client::get_federation_token`]：获取联合身份临时访问凭证
-//! - [`Client::get_session_token`]：获取 MFA 临时证书
+//! - [`StsClient::get_federation_token`]：获取联合身份临时访问凭证
+//! - [`StsClient::get_session_token`]：获取 MFA 临时证书
 //!
 //! ### 扮演角色
-//! - [`Client::assume_role`]：申请扮演角色临时访问凭证
-//! - [`Client::assume_role_with_saml`]：根据 SAML 断言申请角色临时访问凭证
-//! - [`Client::assume_role_with_web_identity`]：申请 OIDC 角色临时访问凭证
+//! - [`StsClient::assume_role`]：申请扮演角色临时访问凭证
+//! - [`StsClient::assume_role_with_saml`]：根据 SAML 断言申请角色临时访问凭证
+//! - [`StsClient::assume_role_with_web_identity`]：申请 OIDC 角色临时访问凭证
 //!
 //! ## 联合身份接口的特殊签名方式
 //!
-//! [`Client::assume_role_with_saml`] 与 [`Client::assume_role_with_web_identity`] 属于
+//! [`StsClient::assume_role_with_saml`] 与 [`StsClient::assume_role_with_web_identity`] 属于
 //! **联合身份（SSO）**接口，其鉴权不依赖腾讯云长期密钥，而是通过请求体里的 SAML 断言 /
 //! OIDC 令牌完成。因此这两个接口发送请求时会使用 `Authorization: SKIP` 跳过标准 TC3 签名，
 //! 且**不会**携带 `X-TC-Token`（文档要求，详见
 //! [根据 SAML 断言申请角色临时访问凭证](https://cloud.tencent.com/document/product/1312/48196)）。
 //!
-//! 推荐直接使用 [`Client::new_anonymous`]（或 [`Client::builder`] 不传 `credential`）构造匿名客户端来调用这两个接口，
-//! 无需构造占位 [`Credential`](tencent_cloud_common::Credential)；若通过匿名客户端调用其他需要签名的接口，
+//! 推荐直接使用 [`StsClient::new_anonymous`]（或 [`StsClient::builder`] 不传 `credential`）构造匿名客户端来调用这两个接口，
+//! 无需构造占位 [`Credential`]；若通过匿名客户端调用其他需要签名的接口，
 //! 会返回 [`SdkError::MissingCredential`](tencent_cloud_common::SdkError::MissingCredential)。
 //!
 //! ## 错误处理
 //!
-//! 所有 API 返回 [`tencent_cloud_common::SdkResult`]。常见错误：
+//! 所有 API 返回 [`SdkResult`]。常见错误：
 //!
 //! | 错误变体 | 触发场景 |
 //! |---|---|
@@ -109,6 +109,15 @@ mod refresh;
 pub use client::*;
 pub use models::*;
 pub use refresh::RefreshingCredential;
+/// 重新导出 common 公共类型。这些类型与 [`tencent_cloud_common`] 中的定义是同一类型。
+pub use tencent_cloud_common::{
+    ClientProfile, Credential, CredentialHandle, HttpProfile, Region, SdkError, SdkResponse,
+    SdkResult,
+};
+
+/// STS 客户端。推荐使用此名称；[`Client`] 是同一类型的原名称。
+pub type StsClient = Client;
+
 use serde::Serialize;
 use tencent_cloud_common::SdkRequest;
 
@@ -120,7 +129,7 @@ const SERVICE_NAME: &str = "sts";
 
 /// 构造一个 sts 服务的 [`SdkRequest`]，自动填充 service/version。
 ///
-/// 注意：`region` 不在此处填写，由 [`Client::execute`](crate::Client) 在发送前
+/// 注意：`region` 不在此处填写，由 [`StsClient::execute`](crate::StsClient) 在发送前
 /// 用客户端自身绑定的 region 统一注入。
 pub(crate) fn new_sdk_request<T: Serialize>(action: &str, payload: T) -> SdkRequest<T> {
     SdkRequest::builder()
@@ -134,6 +143,39 @@ pub(crate) fn new_sdk_request<T: Serialize>(action: &str, payload: T) -> SdkRequ
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn reexports_common_types_and_prefixed_client_alias() {
+        fn same_credential(credential: Credential) -> tencent_cloud_common::Credential {
+            credential
+        }
+        fn same_region(region: Region) -> tencent_cloud_common::Region {
+            region
+        }
+        fn same_error(error: SdkError) -> tencent_cloud_common::SdkError {
+            error
+        }
+
+        let _ = same_credential(Credential::new("id", "key"));
+        let _ = same_region(Region::Guangzhou);
+        let _ = same_error(SdkError::Unknown("x".into()));
+        assert_eq!(
+            std::any::TypeId::of::<StsClient>(),
+            std::any::TypeId::of::<Client>()
+        );
+        assert_eq!(
+            std::any::TypeId::of::<Credential>(),
+            std::any::TypeId::of::<tencent_cloud_common::Credential>()
+        );
+        assert_eq!(
+            std::any::TypeId::of::<Region>(),
+            std::any::TypeId::of::<tencent_cloud_common::Region>()
+        );
+        assert_eq!(
+            std::any::TypeId::of::<SdkResult<()>>(),
+            std::any::TypeId::of::<tencent_cloud_common::SdkResult<()>>()
+        );
+    }
 
     /// api.rs 中所有 `new_sdk_request("…")` 的 Action，拼写错误时本表与源码对不上会失败。
     const API_ACTIONS: &[&str] = &[

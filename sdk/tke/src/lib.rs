@@ -9,16 +9,15 @@
 //!
 //! TKE 资源按地域隔离，公共参数 `Region` 为必填：
 //!
-//! - 创建 [`Client`] 时传入业务 [`Region`](tencent_cloud_common::Region)，SDK 会注入每次请求
+//! - 创建 [`TkeClient`] 时传入业务 [`Region`]，SDK 会注入每次请求
 //! - 默认接入就近域名 `tke.tencentcloudapi.com`
-//! - 锁定地域节点时使用 [`Client::new_with_region`]
+//! - 锁定地域节点时使用 [`TkeClient::new_with_region`]
 //!
 //! ## 快速开始
 //!
 //! ```no_run
 //! use anyhow::Result;
-//! use tencent_cloud_common::{Credential, Region};
-//! use tencent_cloud_tke::{Client, DescribeClustersRequest};
+//! use tencent_cloud_tke::{TkeClient, Credential, DescribeClustersRequest, Region};
 //!
 //! #[tokio::main]
 //! async fn main() -> Result<()> {
@@ -27,7 +26,7 @@
 //!         .secret_key("xxxxxxxxxxxxxxxx")
 //!         .build();
 //!
-//!     let client = Client::new(credential, Region::Guangzhou)?;
+//!     let client = TkeClient::new(credential, Region::Guangzhou)?;
 //!     let resp = client
 //!         .describe_clusters(DescribeClustersRequest::builder().limit(20u64).build())
 //!         .await?;
@@ -48,21 +47,23 @@
 //! - `rustls`（默认）/ `native-tls`：TLS 后端切换。
 //! - `tracing`：透传 `tencent-cloud-common`，在 Cloud API 请求发送链路输出脱敏后的 span 与事件。
 //! - **模型演进**：请求、响应及嵌套模型标了 `#[non_exhaustive]`。请用 `Builder` 或 `Default` 构造；后续官方 API 新增字段时，下游不必改结构体字面量。
+//! - **敏感字段**：`kubeconfig`、`password`、集群 Token 使用 [`secrecy::SecretString`]，`Debug` 不会输出明文。读取明文时调用对应的暴露方法，或 [`secrecy::ExposeSecret::expose_secret`]。
+//! - **公共类型**：[`Credential`]、[`Region`]、[`SdkError`] 等由本 crate 重新导出，与 [`tencent_cloud_common`] 中的定义是同一类型。推荐使用 [`TkeClient`]。
 //!
 //! ## 进阶用法
 //!
-//! - **自定义构造**：通过 [`Client::builder`] 自定义 `endpoint`、注入自定义 `reqwest::Client`、配置重试/代理（`ClientProfile`）。
-//! - **凭证热更新**：[`Clone`] 后共享同一凭证槽。跨客户端共享时，用 [`Client::credential_handle`] 取出
-//!   [`CredentialHandle`](tencent_cloud_common::CredentialHandle)，再交给 [`Client::builder`] 的
-//!   `credential_handle(...)`。随后任意一方 [`Client::set_credential`]，共享方的后续请求都会使用新凭证。
-//!   详见 [`Client`] 的凭证热更新说明。
+//! - **自定义构造**：通过 [`TkeClient::builder`] 自定义 `endpoint`、注入自定义 `reqwest::Client`、配置重试/代理（`ClientProfile`）。
+//! - **凭证热更新**：[`Clone`] 后共享同一凭证槽。跨客户端共享时，用 [`TkeClient::credential_handle`] 取出
+//!   [`CredentialHandle`](tencent_cloud_common::CredentialHandle)，再交给 [`TkeClient::builder`] 的
+//!   `credential_handle(...)`。随后任意一方 [`TkeClient::set_credential`]，共享方的后续请求都会使用新凭证。
+//!   详见 [`TkeClient`] 的凭证热更新说明。
 //! - **响应元数据**：所有接口返回 `SdkResponse<T>`，可通过 `resp.request_id` 获取腾讯云 `RequestId`。
 //! - **TLS 切换**：默认启用 `rustls`；如需切换原生 TLS，请使用 `default-features = false, features = ["native-tls"]`。
 //! - **可选 tracing**：启用 feature `tracing` 后，在 Cloud API 请求发送链路输出脱敏后的 span 与事件。
 //!
 //! ## 错误处理
 //!
-//! 所有 API 返回 [`tencent_cloud_common::SdkResult`]。常见错误：
+//! 所有 API 返回 [`SdkResult`]。常见错误：
 //!
 //! | 错误变体 | 触发场景 |
 //! |---|---|
@@ -84,6 +85,15 @@ mod paginate;
 
 pub use client::*;
 pub use models::*;
+/// 重新导出 common 公共类型。这些类型与 [`tencent_cloud_common`] 中的定义是同一类型。
+pub use tencent_cloud_common::{
+    ClientProfile, Credential, CredentialHandle, HttpProfile, Region, SdkError, SdkResponse,
+    SdkResult,
+};
+
+/// TKE 客户端。推荐使用此名称；[`Client`] 是同一类型的原名称。
+pub type TkeClient = Client;
+
 use serde::Serialize;
 use tencent_cloud_common::SdkRequest;
 
@@ -107,6 +117,39 @@ pub(crate) fn new_sdk_request<T: Serialize>(action: &str, payload: T) -> SdkRequ
 mod tests {
     use super::*;
     use tencent_cloud_common::Region;
+
+    #[test]
+    fn reexports_common_types_and_prefixed_client_alias() {
+        fn same_credential(credential: Credential) -> tencent_cloud_common::Credential {
+            credential
+        }
+        fn same_region(region: Region) -> tencent_cloud_common::Region {
+            region
+        }
+        fn same_error(error: SdkError) -> tencent_cloud_common::SdkError {
+            error
+        }
+
+        let _ = same_credential(Credential::new("id", "key"));
+        let _ = same_region(Region::Guangzhou);
+        let _ = same_error(SdkError::Unknown("x".into()));
+        assert_eq!(
+            std::any::TypeId::of::<TkeClient>(),
+            std::any::TypeId::of::<Client>()
+        );
+        assert_eq!(
+            std::any::TypeId::of::<Credential>(),
+            std::any::TypeId::of::<tencent_cloud_common::Credential>()
+        );
+        assert_eq!(
+            std::any::TypeId::of::<Region>(),
+            std::any::TypeId::of::<tencent_cloud_common::Region>()
+        );
+        assert_eq!(
+            std::any::TypeId::of::<SdkResult<()>>(),
+            std::any::TypeId::of::<tencent_cloud_common::SdkResult<()>>()
+        );
+    }
 
     #[test]
     fn new_sdk_request_fills_service_version_action() {
@@ -612,6 +655,34 @@ mod tests {
         .unwrap();
         assert_eq!(resp.page_total_count(), Some(2));
         assert_eq!(resp.page_item_count(), 2);
+    }
+
+    #[test]
+    fn secret_fields_redact_debug_and_keep_official_json() {
+        let login = LoginSettings::builder()
+            .password("TkeLoginPassword!")
+            .build();
+        let login_json = serde_json::to_value(&login).unwrap();
+        assert_eq!(login_json["Password"], "TkeLoginPassword!");
+        let login_debug = format!("{login:?}");
+        assert!(!login_debug.contains("TkeLoginPassword!"));
+
+        let kube: DescribeClusterKubeconfigResponse =
+            serde_json::from_str(r#"{"Kubeconfig":"apiVersion: v1\nkind: Config"}"#).unwrap();
+        assert_eq!(kube.kubeconfig(), Some("apiVersion: v1\nkind: Config"));
+        let kube_debug = format!("{kube:?}");
+        assert!(!kube_debug.contains("apiVersion: v1"));
+        let kube_json = serde_json::to_value(&kube).unwrap();
+        assert_eq!(kube_json["Kubeconfig"], "apiVersion: v1\nkind: Config");
+
+        let security: DescribeClusterSecurityResponse =
+            serde_json::from_str(r#"{"Password":"cluster-secret","Kubeconfig":"kind: Config"}"#)
+                .unwrap();
+        assert_eq!(security.password(), Some("cluster-secret"));
+        assert_eq!(security.kubeconfig(), Some("kind: Config"));
+        let security_debug = format!("{security:?}");
+        assert!(!security_debug.contains("cluster-secret"));
+        assert!(!security_debug.contains("kind: Config"));
     }
 
     #[test]

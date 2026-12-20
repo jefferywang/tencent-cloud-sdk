@@ -3,6 +3,7 @@
 #![allow(clippy::derivable_impls)]
 
 use bon::Builder;
+use secrecy::SecretString;
 use serde::{Deserialize, Serialize};
 
 #[allow(unused_imports)]
@@ -220,8 +221,10 @@ pub struct CustomEndpoint {
     #[builder(into)]
     pub access_id: Option<String>,
     /// 填写自定义的 SecretKey 用于生成加密签名，如果源站需要鉴权此参数必填。
+    /// 敏感字段，受 [`SecretString`] 保护。
+    #[serde(serialize_with = "super::common::serialize_option_secret")]
     #[builder(into)]
-    pub access_key: Option<String>,
+    pub access_key: Option<SecretString>,
     /// 数据压缩类型，取值有: gzip：使用 gzip 方式压缩。 不填表示不启用压缩。
     #[builder(into)]
     pub compress_type: Option<String>,
@@ -864,9 +867,10 @@ pub struct S3 {
     /// 访问存储桶使用的 Access Key ID。
     #[builder(into)]
     pub access_id: Option<String>,
-    /// 访问存储桶使用的 secret key。
+    /// 访问存储桶使用的 secret key。敏感字段，受 [`SecretString`] 保护。
+    #[serde(serialize_with = "super::common::serialize_option_secret")]
     #[builder(into)]
-    pub access_key: Option<String>,
+    pub access_key: Option<SecretString>,
     /// 数据压缩类型，取值有: gzip：gzip压缩。 不填表示不启用压缩。
     #[builder(into)]
     pub compress_type: Option<String>,
