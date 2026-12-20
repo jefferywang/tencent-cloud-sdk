@@ -11,6 +11,7 @@ use super::common::*;
 /// 组件被引用的实例信息，用于展示该组件与边缘函数等资源的绑定关系。当边缘函数需要访问组件（如 KV 命名空间）时，会建立引用关系，通过此结构体可查看引用的具体实例详情及所属站点信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ComponentReference {
     /// 引用的实例类型。取值有： edge-function：边缘函数。
     pub reference_type: Option<String>,
@@ -32,6 +33,7 @@ pub struct ComponentReference {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/130189>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateEdgeKVNamespaceRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -50,6 +52,7 @@ pub struct CreateEdgeKVNamespaceRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/130188>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteEdgeKVNamespaceRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -64,6 +67,7 @@ pub struct DeleteEdgeKVNamespaceRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/130187>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeEdgeKVNamespacesRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -96,6 +100,7 @@ pub struct DescribeEdgeKVNamespacesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/130187>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeEdgeKVNamespacesResponse {
     /// 符合条件的命名空间总数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -110,6 +115,7 @@ pub struct DescribeEdgeKVNamespacesResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/130186>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct EdgeKVDeleteRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -127,6 +133,7 @@ pub struct EdgeKVDeleteRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/130185>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct EdgeKVGetRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -144,6 +151,7 @@ pub struct EdgeKVGetRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/130185>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct EdgeKVGetResponse {
     /// 键值对数据列表。按入参 Keys 的顺序依次返回结果，若某键不存在，则对应项的 Value 字段返回空字符串。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -155,6 +163,7 @@ pub struct EdgeKVGetResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/130184>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct EdgeKVListRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -181,6 +190,7 @@ pub struct EdgeKVListRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/130184>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct EdgeKVListResponse {
     /// 键名列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -194,6 +204,7 @@ pub struct EdgeKVListResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/130183>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct EdgeKVPutRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -222,6 +233,7 @@ pub struct EdgeKVPutRequest {
 /// KV 命名空间信息，包含命名空间的基本属性、存储容量使用情况以及被引用关系。KV 命名空间是边缘函数存储键值对数据的容器，可在边缘函数中通过绑定方式进行读写操作。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct KVNamespace {
     /// 命名空间名称。在同站点下具有唯一性。
     pub namespace: Option<String>,
@@ -243,6 +255,7 @@ pub struct KVNamespace {
 /// KV 键值对数据，包含键名、键值和过期时间信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct KeyValuePair {
     /// 键名。每个键名不能为空，长度为 1-512 个字符，支持合法 UTF-8 字符。
     pub key: Option<String>,
@@ -257,6 +270,7 @@ pub struct KeyValuePair {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/130182>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyEdgeKVNamespaceRequest {
     /// 站点 ID。
     #[builder(into)]

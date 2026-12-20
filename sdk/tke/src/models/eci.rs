@@ -11,6 +11,7 @@ use super::common::*;
 /// cloudrun安全特性能力
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct Capabilities {
     /// 启用安全能力项列表
     #[builder(into, name = adds)]
@@ -23,6 +24,7 @@ pub struct Capabilities {
 /// EKS Instance CBS volume
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CbsVolume {
     /// 腾讯云cbs盘Id
     #[builder(into)]
@@ -35,6 +37,7 @@ pub struct CbsVolume {
 /// EKS Instance Container容器
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct Container {
     /// 镜像
     #[builder(into)]
@@ -86,6 +89,7 @@ pub struct Container {
 /// 容器状态
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ContainerState {
     /// 容器运行退出码
     #[builder(into)]
@@ -115,6 +119,7 @@ pub struct ContainerState {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/61665>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateEKSContainerInstancesRequest {
     /// 容器组
     #[builder(into)]
@@ -197,6 +202,7 @@ pub struct CreateEKSContainerInstancesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/61665>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreateEKSContainerInstancesResponse {
     /// EKS Container Instance Id集合，格式为eksci-xxx，是容器实例的唯一标识。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -208,6 +214,7 @@ pub struct CreateEKSContainerInstancesResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/70861>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateImageCacheRequest {
     /// 用于制作镜像缓存的容器镜像列表
     #[builder(into)]
@@ -273,6 +280,7 @@ pub struct CreateImageCacheRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/70861>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreateImageCacheResponse {
     /// 镜像缓存Id
     pub image_cache_id: Option<String>,
@@ -281,6 +289,7 @@ pub struct CreateImageCacheResponse {
 /// 自定义DNS配置
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DNSConfig {
     /// DNS 服务器IP地址列表
     #[builder(into)]
@@ -296,6 +305,7 @@ pub struct DNSConfig {
 /// DNS配置选项
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DNSConfigOption {
     /// 配置项名称
     #[builder(into)]
@@ -310,6 +320,7 @@ pub struct DNSConfigOption {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/61664>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteEKSContainerInstancesRequest {
     /// 需要删除的EksCi的Id。 最大数量不超过20
     #[builder(into)]
@@ -325,6 +336,7 @@ pub struct DeleteEKSContainerInstancesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/70860>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteImageCachesRequest {
     /// 镜像缓存ID数组
     #[builder(into)]
@@ -336,6 +348,7 @@ pub struct DeleteImageCachesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/61663>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeEKSContainerInstanceEventRequest {
     /// 容器实例id
     #[builder(into)]
@@ -351,6 +364,7 @@ pub struct DescribeEKSContainerInstanceEventRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/61663>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeEKSContainerInstanceEventResponse {
     /// 事件集合
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -364,6 +378,7 @@ pub struct DescribeEKSContainerInstanceEventResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/61419>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeEKSContainerInstanceRegionsRequest {}
 
 /// `DescribeEKSContainerInstanceRegionsResponse` 返回参数
@@ -371,6 +386,7 @@ pub struct DescribeEKSContainerInstanceRegionsRequest {}
 /// 官方文档：<https://cloud.tencent.com/document/product/457/61419>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeEKSContainerInstanceRegionsResponse {
     /// EKS Container Instance支持的地域信息
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -385,6 +401,7 @@ pub struct DescribeEKSContainerInstanceRegionsResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/61662>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeEKSContainerInstancesRequest {
     /// 限定此次返回资源的数量。如果不设定，默认返回20，最大不能超过100
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -411,6 +428,7 @@ pub struct DescribeEKSContainerInstancesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/61662>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeEKSContainerInstancesResponse {
     /// 容器组总数
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -425,6 +443,7 @@ pub struct DescribeEKSContainerInstancesResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/61661>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeEksContainerInstanceLogRequest {
     /// Eks Container Instance Id，即容器实例Id
     #[builder(into)]
@@ -460,6 +479,7 @@ pub struct DescribeEksContainerInstanceLogRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/61661>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeEksContainerInstanceLogResponse {
     /// 容器名称
     pub container_name: Option<String>,
@@ -472,6 +492,7 @@ pub struct DescribeEksContainerInstanceLogResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/70859>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeImageCachesRequest {
     /// 镜像缓存Id数组
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -500,6 +521,7 @@ pub struct DescribeImageCachesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/70859>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeImageCachesResponse {
     /// 镜像缓存总数
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -512,6 +534,7 @@ pub struct DescribeImageCachesResponse {
 /// 用以帮助用户自动创建EIP的配置
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct EipAttribute {
     /// 容器实例删除后，EIP是否释放。 Never表示不释放，其他任意值（包括空字符串）表示释放。
     #[builder(into)]
@@ -527,6 +550,7 @@ pub struct EipAttribute {
 /// EksContainerInstance实例类型
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct EksCi {
     /// 自动为用户创建的EipId
     pub auto_created_eip_id: Option<String>,
@@ -585,6 +609,7 @@ pub struct EksCi {
 /// EksCi地域信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct EksCiRegionInfo {
     /// 地域别名，形如gz
     pub alias: Option<String>,
@@ -597,6 +622,7 @@ pub struct EksCiRegionInfo {
 /// EKS Instance Volume, 可选包括CbsVolume和NfsVolume
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct EksCiVolume {
     /// Cbs Volume
     #[builder(into)]
@@ -609,6 +635,7 @@ pub struct EksCiVolume {
 /// EnvironmentVariable
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct EnvironmentVariable {
     /// key
     #[builder(into)]
@@ -621,6 +648,7 @@ pub struct EnvironmentVariable {
 /// 服务事件
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct Event {
     /// pod名称
     pub pod_name: Option<String>,
@@ -641,6 +669,7 @@ pub struct Event {
 /// 探针在容器内执行检测命令参数类型
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct Exec {
     /// 容器内检测的命令
     #[builder(into)]
@@ -652,6 +681,7 @@ pub struct Exec {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/70858>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct GetMostSuitableImageCacheRequest {
     /// 容器镜像列表
     #[builder(into)]
@@ -667,6 +697,7 @@ pub struct GetMostSuitableImageCacheRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/70858>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct GetMostSuitableImageCacheResponse {
     /// 是否有匹配的镜像缓存
     pub found: Option<bool>,
@@ -677,6 +708,7 @@ pub struct GetMostSuitableImageCacheResponse {
 /// Probe中的HttpGet
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct HttpGet {
     /// HttpGet检测的路径
     #[builder(into)]
@@ -692,6 +724,7 @@ pub struct HttpGet {
 /// 镜像缓存的信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ImageCache {
     /// 镜像缓存Id
     pub image_cache_id: Option<String>,
@@ -733,6 +766,7 @@ pub struct ImageCache {
 /// 镜像缓存的事件
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ImageCacheEvent {
     /// 镜像缓存Id
     pub image_cache_id: Option<String>,
@@ -751,6 +785,7 @@ pub struct ImageCacheEvent {
 /// 从镜像仓库拉取镜像的凭据
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ImageRegistryCredential {
     /// 镜像仓库地址
     #[builder(into)]
@@ -769,6 +804,7 @@ pub struct ImageRegistryCredential {
 /// 健康探针
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct LivenessOrReadinessProbe {
     /// 探针参数
     #[builder(into)]
@@ -787,6 +823,7 @@ pub struct LivenessOrReadinessProbe {
 /// EKS Instance Nfs Volume
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct NfsVolume {
     /// nfs volume 数据卷名称
     #[builder(into)]
@@ -805,6 +842,7 @@ pub struct NfsVolume {
 /// 健康检查探测参数
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct Probe {
     /// Minimum consecutive failures for the probe to be considered failed after having
     /// succeeded.Defaults to 3. Minimum value is 1.
@@ -830,6 +868,7 @@ pub struct Probe {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/61660>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct RestartEKSContainerInstancesRequest {
     /// EKS instance ids
     #[builder(into)]
@@ -839,6 +878,7 @@ pub struct RestartEKSContainerInstancesRequest {
 /// cloudrun安全特性
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct SecurityContext {
     /// 安全能力清单
     #[builder(into)]
@@ -848,6 +888,7 @@ pub struct SecurityContext {
 /// 探针使用TcpSocket检测容器
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct TcpSocket {
     /// TcpSocket检测的端口
     #[builder(into)]
@@ -859,6 +900,7 @@ pub struct TcpSocket {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/61659>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct UpdateEKSContainerInstanceRequest {
     /// 容器实例 ID
     #[builder(into)]
@@ -894,6 +936,7 @@ pub struct UpdateEKSContainerInstanceRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/61659>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct UpdateEKSContainerInstanceResponse {
     /// 容器实例 ID
     pub eks_ci_id: Option<String>,
@@ -904,6 +947,7 @@ pub struct UpdateEKSContainerInstanceResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/70857>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct UpdateImageCacheRequest {
     /// 镜像缓存ID
     #[builder(into)]
@@ -941,6 +985,7 @@ pub struct UpdateImageCacheRequest {
 /// 数据卷挂载路径信息
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct VolumeMount {
     /// 挂载路径
     #[builder(into)]

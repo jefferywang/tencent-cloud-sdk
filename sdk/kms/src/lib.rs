@@ -46,6 +46,7 @@
 //! - **响应元数据**：所有接口返回 `SdkResponse<T>`，可通过 `resp.request_id` 获取腾讯云 `RequestId`。
 //! - **TLS 切换**：默认启用 `rustls`；如需切换原生 TLS，请使用 `default-features = false, features = ["native-tls"]`。
 //! - **可选 tracing**：启用 feature `tracing` 后，在 Cloud API 请求发送链路输出脱敏后的 span 与事件。
+//! - **模型演进**：请求、响应及嵌套模型标了 `#[non_exhaustive]`。请用 `Builder` 或 `Default` 构造；后续官方 API 新增字段时，下游不必改结构体字面量。
 //!
 //! ## 已封装接口
 //!
@@ -295,5 +296,46 @@ mod tests {
         assert_eq!(body["KeyId"], "93866e69-9755-11ef-8e65-52540089bc41");
         assert_eq!(body["Plaintext"], "dGVzdAo=");
         assert_eq!(body["EncryptionContext"], r#"{"key1":"value1"}"#);
+    }
+
+    #[test]
+    fn public_models_are_non_exhaustive() {
+        let sources: &[(&str, &str)] = &[
+            ("models.rs", include_str!("models.rs")),
+            ("types.rs", include_str!("types.rs")),
+        ];
+        for (name, src) in sources {
+            assert_public_models_are_non_exhaustive(src);
+            let _ = name;
+        }
+    }
+
+    fn assert_public_models_are_non_exhaustive(src: &str) {
+        let lines: Vec<&str> = src.lines().collect();
+        for (i, line) in lines.iter().enumerate() {
+            let trimmed = line.trim();
+            let Some(rest) = trimmed.strip_prefix("pub struct ") else {
+                continue;
+            };
+            let name = rest
+                .split([' ', '<', '{', '('])
+                .next()
+                .expect("struct name");
+            let mut found = false;
+            let mut j = i;
+            while j > 0 {
+                j -= 1;
+                let attr = lines[j].trim();
+                if attr.is_empty() || attr.starts_with("///") || attr.starts_with("#[") {
+                    if attr == "#[non_exhaustive]" {
+                        found = true;
+                        break;
+                    }
+                    continue;
+                }
+                break;
+            }
+            assert!(found, "{name} 缺少 #[non_exhaustive]");
+        }
     }
 }

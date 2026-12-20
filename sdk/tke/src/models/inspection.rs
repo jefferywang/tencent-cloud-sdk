@@ -13,6 +13,7 @@ use super::common::*;
 /// 官方文档：<https://cloud.tencent.com/document/product/457/91059>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeClusterInspectionResultsOverviewRequest {
     /// Array of String 目标集群列表，为空查询用户所有集群
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -29,6 +30,7 @@ pub struct DescribeClusterInspectionResultsOverviewRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/91059>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeClusterInspectionResultsOverviewResponse {
     /// 诊断结果统计
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -44,6 +46,7 @@ pub struct DescribeClusterInspectionResultsOverviewResponse {
 /// 集群巡检诊断的默认目录类型
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct KubeJarvisStateCatalogue {
     /// 目录级别，支持参数： first：一级目录 second：二级目录
     pub catalogue_level: Option<String>,
@@ -54,6 +57,7 @@ pub struct KubeJarvisStateCatalogue {
 /// 集群巡检诊断结果
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct KubeJarvisStateDiagnostic {
     /// 诊断开始时间
     pub start_time: Option<String>,
@@ -79,6 +83,7 @@ pub struct KubeJarvisStateDiagnostic {
 /// 集群巡检诊断概览
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct KubeJarvisStateDiagnosticOverview {
     /// 诊断目录
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -91,6 +96,7 @@ pub struct KubeJarvisStateDiagnosticOverview {
 /// 集群巡检检查结果概览
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct KubeJarvisStateInspectionOverview {
     /// 集群ID
     pub cluster_id: Option<String>,
@@ -105,6 +111,7 @@ pub struct KubeJarvisStateInspectionOverview {
 /// 集群巡检检查结果
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct KubeJarvisStateInspectionResult {
     /// 集群ID
     pub cluster_id: Option<String>,
@@ -125,6 +132,7 @@ pub struct KubeJarvisStateInspectionResult {
 /// 集群巡检结果历史列表
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct KubeJarvisStateInspectionResultsItem {
     /// 巡检结果名称
     pub name: Option<String>,
@@ -140,6 +148,7 @@ pub struct KubeJarvisStateInspectionResultsItem {
 /// 集群巡检诊断对象信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct KubeJarvisStateResultObjInfo {
     /// 对象属性名称
     pub property_name: Option<String>,
@@ -150,6 +159,7 @@ pub struct KubeJarvisStateResultObjInfo {
 /// 集群巡检诊断结果详情信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct KubeJarvisStateResultsItem {
     /// 诊断结果级别
     pub level: Option<String>,
@@ -173,6 +183,7 @@ pub struct KubeJarvisStateResultsItem {
 /// 集群巡检统计结果
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct KubeJarvisStateStatistic {
     /// 诊断结果的健康水平，健康水平取值： serious：高风险 risk：中风险 warn：低风险 good：健康 failed：诊断流程异常
     pub healthy_level: Option<String>,
@@ -185,6 +196,7 @@ pub struct KubeJarvisStateStatistic {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/91057>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ListClusterInspectionResultsItemsRequest {
     /// 目标集群ID 取值可参考： [查询TKE集群列表](https://cloud.tencent.com/document/api/457/31862)
     #[builder(into)]
@@ -204,6 +216,7 @@ pub struct ListClusterInspectionResultsItemsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/91057>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ListClusterInspectionResultsItemsResponse {
     /// 巡检结果历史列表
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -215,6 +228,7 @@ pub struct ListClusterInspectionResultsItemsResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/91058>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ListClusterInspectionResultsRequest {
     /// 目标集群列表，为空查询用户所有集群
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -235,6 +249,7 @@ pub struct ListClusterInspectionResultsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/91058>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ListClusterInspectionResultsResponse {
     /// 集群诊断结果列表
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]

@@ -54,6 +54,7 @@
 //! - **响应元数据**：所有接口返回 `SdkResponse<T>`，除通过 `Deref` 直接访问业务字段外，还可通过 `resp.request_id` 获取腾讯云 `RequestId`。
 //! - **TLS 切换**：默认启用 `rustls`；如需切换原生 TLS，请使用 `default-features = false, features = ["native-tls"]`。
 //! - **可选 tracing**：启用 feature `tracing` 后，在 Cloud API 请求发送链路输出脱敏后的 span 与事件。
+//! - **模型演进**：请求、响应及嵌套模型标了 `#[non_exhaustive]`。请用 `Builder` 或 `Default` 构造；后续官方 API 新增字段时，下游不必改结构体字面量。
 //!
 //! ## 接口分类
 //!
@@ -128,4 +129,112 @@ pub(crate) fn new_sdk_request<T: Serialize>(action: &str, payload: T) -> SdkRequ
         .version(API_VERSION)
         .payload(payload)
         .build()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// api.rs 中所有 `new_sdk_request("…")` 的 Action，拼写错误时本表与源码对不上会失败。
+    const API_ACTIONS: &[&str] = &[
+        "GetCallerIdentity",
+        "QueryApiKey",
+        "GetFederationToken",
+        "AssumeRoleWithSAML",
+        "AssumeRole",
+        "GetSessionToken",
+        "AssumeRoleWithWebIdentity",
+    ];
+
+    #[test]
+    fn new_sdk_request_fills_service_version_action() {
+        let req = new_sdk_request("GetCallerIdentity", serde_json::json!({}));
+        assert_eq!(req.action, "GetCallerIdentity");
+        assert_eq!(req.service, "sts");
+        assert_eq!(req.version, "2018-08-13");
+        assert!(req.region.is_none());
+        assert!(req.payload.is_some());
+    }
+
+    #[test]
+    fn all_api_actions_build_sts_envelope() {
+        assert_eq!(API_ACTIONS.len(), 7);
+        for action in API_ACTIONS {
+            let req = new_sdk_request(action, serde_json::json!({}));
+            assert_eq!(&req.action, action);
+            assert_eq!(req.service, SERVICE_NAME);
+            assert_eq!(req.version, API_VERSION);
+            assert!(req.region.is_none());
+        }
+    }
+
+    #[test]
+    fn api_rs_action_literals_match_registry() {
+        let api_src = include_str!("api.rs");
+        let mut from_source = Vec::new();
+        for line in api_src.lines() {
+            let Some(idx) = line.find("new_sdk_request(\"") else {
+                continue;
+            };
+            let rest = &line[idx + "new_sdk_request(\"".len()..];
+            let action = rest
+                .split('"')
+                .next()
+                .expect("action string after new_sdk_request(\"");
+            from_source.push(action);
+        }
+        assert_eq!(
+            from_source, API_ACTIONS,
+            "api.rs Action 字面量与 tests::API_ACTIONS 不一致，请同步更新"
+        );
+    }
+
+    #[test]
+    fn get_caller_identity_response_keeps_official_json_names() {
+        let resp: GetCallerIdentityResponse = serde_json::from_str(
+            r#"{"Arn":"qcs::cam::uin/10001:uin/10001","AccountId":"10001","UserId":"10001"}"#,
+        )
+        .unwrap();
+        assert_eq!(resp.account_id, "10001");
+        assert_eq!(resp.user_id, "10001");
+        assert!(resp.arn.contains("10001"));
+    }
+
+    #[test]
+    fn public_models_are_non_exhaustive() {
+        let sources: &[(&str, &str)] = &[("models.rs", include_str!("models.rs"))];
+        for (name, src) in sources {
+            assert_public_models_are_non_exhaustive(src);
+            let _ = name;
+        }
+    }
+
+    fn assert_public_models_are_non_exhaustive(src: &str) {
+        let lines: Vec<&str> = src.lines().collect();
+        for (i, line) in lines.iter().enumerate() {
+            let trimmed = line.trim();
+            let Some(rest) = trimmed.strip_prefix("pub struct ") else {
+                continue;
+            };
+            let name = rest
+                .split([' ', '<', '{', '('])
+                .next()
+                .expect("struct name");
+            let mut found = false;
+            let mut j = i;
+            while j > 0 {
+                j -= 1;
+                let attr = lines[j].trim();
+                if attr.is_empty() || attr.starts_with("///") || attr.starts_with("#[") {
+                    if attr == "#[non_exhaustive]" {
+                        found = true;
+                        break;
+                    }
+                    continue;
+                }
+                break;
+            }
+            assert!(found, "{name} 缺少 #[non_exhaustive]");
+        }
+    }
 }

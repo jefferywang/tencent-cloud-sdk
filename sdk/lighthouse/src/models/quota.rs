@@ -13,6 +13,7 @@ use super::common::*;
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/55534>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeGeneralResourceQuotasRequest {
     /// 资源名列表，可取值: – GENERAL_BUNDLE_INSTANCE 通用型套餐实例 – STORAGE_BUNDLE_INSTANCE 存储型套餐实例 –
     /// ENTERPRISE_BUNDLE_INSTANCE 企业型套餐实例 – EXCLUSIVE_BUNDLE_INSTANCE 专属型套餐实例 – BEFAST_BUNDLE_INSTANCE
@@ -31,6 +32,7 @@ pub struct DescribeGeneralResourceQuotasRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/55534>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeGeneralResourceQuotasResponse {
     /// 通用资源配额详细信息列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -40,6 +42,7 @@ pub struct DescribeGeneralResourceQuotasResponse {
 /// 描述通用资源配额信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct GeneralResourceQuota {
     /// 资源名称。
     pub resource_name: Option<String>,

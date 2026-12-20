@@ -19,6 +19,7 @@ pub(crate) fn serialize_option_secret<S: Serializer>(
 /// cuDNN的版本信息
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CUDNN {
     /// cuDNN的名字
     #[builder(into)]
@@ -37,6 +38,7 @@ pub struct CUDNN {
 /// 接入k8s 的认证信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ClusterCredential {
     /// CA 根证书
     pub ca_cert: Option<String>,
@@ -57,6 +59,7 @@ impl ClusterCredential {
 /// 自定义驱动信息
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CustomDriver {
     /// 自定义GPU驱动地址链接
     #[builder(into)]
@@ -66,6 +69,7 @@ pub struct CustomDriver {
 /// 描述了k8s节点数据盘相关配置与信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DataDisk {
     /// 云盘类型
     #[builder(into)]
@@ -90,6 +94,7 @@ pub struct DataDisk {
 /// GPU驱动和CUDA的版本信息
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DriverVersion {
     /// GPU驱动或者CUDA的名字
     #[builder(into)]
@@ -102,6 +107,7 @@ pub struct DriverVersion {
 /// 边缘容器集群master自定义参数
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct EdgeClusterExtraArgs {
     /// kube-apiserver自定义参数，参数格式为\["k1=v1", "k1=v2"\]，
     /// 例如\["max-requests-inflight=500","feature-gates=PodShareProcessNamespace=true,DynamicKubeletConfig=true"\]
@@ -118,6 +124,7 @@ pub struct EdgeClusterExtraArgs {
 /// 描述了实例的增强服务启用情况与其设置，如云安全，云监控等实例 Agent
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct EnhancedService {
     /// 开启云安全服务。若不指定该参数，则默认开启云安全服务。
     #[builder(into)]
@@ -132,6 +139,7 @@ pub struct EnhancedService {
 
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct Filter {
     /// 属性名称, 若存在多个Filter时，Filter间的关系为逻辑与（AND）关系。
     #[builder(into)]
@@ -144,6 +152,7 @@ pub struct Filter {
 /// GPU相关的参数，包括驱动版本，CUDA版本，cuDNN版本以及是否开启MIG
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct GPUArgs {
     /// CUDA版本信息
     #[builder(into)]
@@ -165,6 +174,7 @@ pub struct GPUArgs {
 /// IP 地址
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct IPAddress {
     /// Ip 地址的类型。可为 advertise, public 等
     pub r#type: Option<String>,
@@ -177,6 +187,7 @@ pub struct IPAddress {
 /// 描述了k8s集群相关配置与信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct InstanceAdvancedSettings {
     /// 该节点属于podCIDR大小自定义模式时，可指定节点上运行的pod数量上限
     #[builder(into)]
@@ -222,6 +233,7 @@ pub struct InstanceAdvancedSettings {
 /// 节点自定义参数
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct InstanceExtraArgs {
     /// kubelet自定义参数，参数格式为\["k1=v1", "k1=v2"\]，
     /// 例如\["root-dir=/var/lib/kubelet","feature-gates=PodShareProcessNamespace=true,DynamicKubeletConfig=true"\]
@@ -232,6 +244,7 @@ pub struct InstanceExtraArgs {
 /// k8s中标签，一般以数组的方式存在
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct Label {
     /// map表中的Name
     #[builder(into)]
@@ -244,6 +257,7 @@ pub struct Label {
 /// 描述了实例登录相关配置与信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct LoginSettings {
     /// 实例登录密码。不同操作系统类型密码复杂度限制不一样，具体如下： Linux实例密码必须8到30位，至少包括两项\[a-z\]，\[A-Z\]、\[0-9\] 和 \[( ) \` ~
     /// ! @ # $ % ^ & – = | { } \[ \] : ; ' , . ? / \]中的特殊符号。
@@ -263,6 +277,7 @@ pub struct LoginSettings {
 /// 资源删除选项
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ResourceDeleteOption {
     /// 资源类型，例如CBS、CLB、CVM
     #[builder(into)]
@@ -278,6 +293,7 @@ pub struct ResourceDeleteOption {
 /// 描述了 “云自动化助手” 服务相关的信息
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct RunAutomationServiceEnabled {
     /// 是否开启云自动化助手。取值范围： true：表示开启云自动化助手服务 false：表示不开启云自动化助手服务 默认取值：false。
     #[builder(into)]
@@ -287,6 +303,7 @@ pub struct RunAutomationServiceEnabled {
 /// 描述了 “云监控” 服务相关的信息
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct RunMonitorServiceEnabled {
     /// 是否开启[云监控](/document/product/248)服务。取值范围： true：表示开启云监控服务 false：表示不开启云监控服务 默认取值：true。
     #[builder(into)]
@@ -296,6 +313,7 @@ pub struct RunMonitorServiceEnabled {
 /// 描述了 “云安全” 服务相关的信息
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct RunSecurityServiceEnabled {
     /// 是否开启[云安全](/document/product/296)服务。取值范围： true：表示开启云安全服务 false：表示不开启云安全服务 默认取值：true。
     #[builder(into)]
@@ -305,6 +323,7 @@ pub struct RunSecurityServiceEnabled {
 /// 运行时配置
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct RuntimeConfig {
     /// 运行时类型，支持的类型有 docker、containerd
     #[builder(into)]
@@ -317,6 +336,7 @@ pub struct RuntimeConfig {
 /// 超级节点上的资源统计
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct SuperNodeResource {
     /// 节点名称，此字段在出参中有效。
     #[builder(into)]
@@ -353,6 +373,7 @@ pub struct SuperNodeResource {
 /// 标签绑定的资源类型，当前支持类型："cluster"
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct Tag {
     /// 标签键
     #[builder(into)]
@@ -365,6 +386,7 @@ pub struct Tag {
 /// 标签描述列表。通过指定该参数可以同时绑定标签到相应的资源实例，当前仅支持绑定标签到云主机实例。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct TagSpecification {
     /// 标签绑定的资源类型，当前支持类型："cluster"
     #[builder(into)]
@@ -377,6 +399,7 @@ pub struct TagSpecification {
 /// kubernetes Taint
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct Taint {
     /// Key
     #[builder(into)]
@@ -391,6 +414,7 @@ pub struct Taint {
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct TaskStepInfo {
     /// 步骤名称
     pub step: Option<String>,

@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 /// AI 爬虫检测的具体配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct AICrawlerDetection {
     /// AI 爬虫检测是否开启。取值有： on：开启； off：关闭。
     #[builder(into)]
@@ -21,6 +22,7 @@ pub struct AICrawlerDetection {
 /// 中国大陆加速优化配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct AccelerateMainlandParameters {
     /// 中国大陆加速优化配置开关，取值有： on：开启； off：关闭。
     #[builder(into)]
@@ -30,6 +32,7 @@ pub struct AccelerateMainlandParameters {
 /// 访问 URL 重定向 配置参数。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct AccessURLRedirectParameters {
     /// 状态码，取值为 301、302、303、307、308 之一。
     #[builder(into)]
@@ -54,6 +57,7 @@ pub struct AccessURLRedirectParameters {
 /// 访问 URL 重定向目标端口配置参数。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct AccessURLRedirectPort {
     /// 目标端口配置 枚举值： FollowProtocol： 使用目标协议的默认端口。重定向地址中不显式指定端口，由目标协议使用默认端口，HTTP 使用 80，HTTPS 使用 443。
     /// FollowRequest： 跟随客户端请求的目标端口。请求地址显式携带端口时沿用该端口；未显式携带时，重定向地址中不携带端口。 Custom： 使用指定的自定义端口。
@@ -68,6 +72,7 @@ pub struct AccessURLRedirectPort {
 /// 访问 URL 重定向 配置参数。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct AccessURLRedirectQueryString {
     /// 执行动作，取值有： full：全部保留； ignore：全部忽略。
     #[builder(into)]
@@ -77,6 +82,7 @@ pub struct AccessURLRedirectQueryString {
 /// 账号保护配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct AccountProtectionSettings {
     /// 账号保护功能开关。 枚举值： on： 开启； off： 关闭。 默认值：off。
     #[builder(into)]
@@ -104,6 +110,7 @@ pub struct AccountProtectionSettings {
 /// 自适应频控
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct AdaptiveFrequencyControl {
     /// 自适应频控是否开启。取值有： on：开启； off：关闭。
     #[builder(into)]
@@ -123,6 +130,7 @@ pub struct AdaptiveFrequencyControl {
 /// IP 网段详情。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct Addresses {
     /// IPv4 网段列表。
     #[serde(
@@ -144,6 +152,7 @@ pub struct Addresses {
 /// 若同一个Filter存在多个Values，同一Filter下Values间的关系为逻辑或（OR）关系。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct AdvancedFilter {
     /// 需要过滤的字段。
     #[builder(into)]
@@ -159,6 +168,7 @@ pub struct AdvancedFilter {
 /// 高级回源优化配置参数。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct AdvancedOriginRoutingParameters {
     /// 回源优化方向，取值有：
     /// MainlandChinaAndGlobalAdaptive：自适应。域名需同时开启「智能加速」后生效，EdgeOne将根据客户端与源站的实际地理位置，自动匹配最优回源优化方向，无需手动指定。例如
@@ -174,6 +184,7 @@ pub struct AdvancedOriginRoutingParameters {
 /// 延迟放行：对请求增加响应延迟，并继续匹配当前模块的剩余规则。对应参数 MinDelayTime、MaxDelayTime。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct AllowActionParameters {
     /// 最小延迟响应时间，当配置为 0s 时，表示不延迟直接响应。支持的单位有： s：秒，取值范围 0～5。
     #[builder(into)]
@@ -186,6 +197,7 @@ pub struct AllowActionParameters {
 /// Token 鉴权 配置参数。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct AuthenticationParameters {
     /// 鉴权类型。取值有： TypeA：鉴权方式 A 类型，具体含义请参考 [鉴权方式 A](https://cloud.tencent.com/document/product/1552/109329)； TypeB：鉴权方式 B 类型，具体含义请参考 [鉴权方式 B](https://cloud.tencent.com/document/product/1552/109330)； TypeC：鉴权方式 C 类型，具体含义请参考 [鉴权方式 C](https://cloud.tencent.com/document/product/1552/109331)；
     /// TypeD：鉴权方式 D 类型，具体含义请参考 [鉴权方式 D](https://cloud.tencent.com/document/product/1552/109332)； TypeVOD：鉴权方式 V 类型，具体含义请参考 [鉴权方式 V](https://cloud.tencent.com/document/product/1552/109333)。
@@ -216,6 +228,7 @@ pub struct AuthenticationParameters {
 /// 流量防盗刷（仅适用中国大陆地区）的具体配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct BandwidthAbuseDefense {
     /// 流量防盗刷（仅适用中国大陆地区）是否开启。取值有： on：开启； off：关闭。
     #[builder(into)]
@@ -232,6 +245,7 @@ pub struct BandwidthAbuseDefense {
 /// Bot 管理的基础配置，对策略关联的所有域名生效。可以通过 CustomRules 进行精细化定制。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct BasicBotSettings {
     /// 客户端 IP 的来源 IDC 配置，用于处置来自 IDC（数据中心） 的客户端 IP 的访问请求。此类来源请求不是由移动端或浏览器端直接访问。
     #[builder(into)]
@@ -253,6 +267,7 @@ pub struct BasicBotSettings {
 /// Bot 智能分析的具体配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct BotIntelligence {
     /// Bot 智能分析的具体配置开关。取值有： on：开启； off：关闭。
     #[builder(into)]
@@ -268,6 +283,7 @@ pub struct BotIntelligence {
 /// Web 安全的 BOT 规则结构。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct BotManagement {
     /// Bot 管理是否开启。取值有： on：开启； off：关闭。
     #[builder(into)]
@@ -289,6 +305,7 @@ pub struct BotManagement {
 /// Bot 规则项的具体配置，用于覆盖上层的默认配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct BotManagementActionOverrides {
     /// Bot 规则组下的具体项，用于改写此单条规则项配置的内容，Ids 所对应的具体信息请参考 DescribeBotManagedRules 接口返回的信息。
     #[builder(into)]
@@ -303,6 +320,7 @@ pub struct BotManagementActionOverrides {
 /// Web 安全的 Bot 自定义规则。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct BotManagementCustomRule {
     /// Bot 自定义规则的 ID。 通过规则 ID 可支持不同的规则配置操作： 增加 新规则：ID 为空或不指定 ID 参数； 修改 已有规则：指定需要更新/修改的规则 ID； 删除
     /// 已有规则：BotManagementCustomRules 参数中，Rules 列表中未包含的已有规则将被删除。
@@ -328,6 +346,7 @@ pub struct BotManagementCustomRule {
 /// Bot 自定义规则的配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct BotManagementCustomRules {
     /// Bot 自定义规则的列表。使用 ModifySecurityPolicy 修改 Web 防护配置时： 若未指定 SecurityPolicy.BotManagement.CustomRules
     /// 中的 Rules 参数，或 Rules 参数长度为零：清空所有 Bot 自定义规则配置。 若 SecurityPolicy.BotManagement 参数中，未指定 CustomRules
@@ -339,6 +358,7 @@ pub struct BotManagementCustomRules {
 /// Web 安全的基础 BOT 规则结构。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct BotManagementLite {
     /// 人机校验页的具体配置。
     #[builder(into)]
@@ -351,6 +371,7 @@ pub struct BotManagementLite {
 /// 基于客户端和请求特征，将请求来源分为人类来源请求、合法 Bot 请求、疑似 Bot 请求和高风险 Bot 请求，并提供请求处置选项。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct BotRatings {
     /// 恶意 Bot 请求的执行动作。 SecurityAction 的 Name 取值支持： Deny：拦截； Monitor：观察； Allow：放行； Challenge：挑战，其中
     /// ChallengeActionParameters 中的 ChallengeOption 支持 JSChallenge 和 ManagedChallenge。
@@ -372,6 +393,7 @@ pub struct BotRatings {
 /// Cookie 校验和会话跟踪行为具体配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct BotSessionValidation {
     /// 是否更新 Cookie 并校验。取值有： on：更新 Cookie 并校验； off：仅校验。
     #[builder(into)]
@@ -395,6 +417,7 @@ pub struct BotSessionValidation {
 /// 浏览器伪造识别规则（原主动特征识别规则）的配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct BrowserImpersonationDetection {
     /// 浏览器伪造识别规则的列表。使用 ModifySecurityPolicy 修改 Web 防护配置时： 若未指定
     /// SecurityPolicy.BotManagement.BrowserImpersonationDetection 中的 Rules 参数，或 Rules 参数长度为零：
@@ -407,6 +430,7 @@ pub struct BrowserImpersonationDetection {
 /// Bot 浏览器校验规则（原主动特征识别规则）的 Action。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct BrowserImpersonationDetectionAction {
     /// Cookie 校验和会话跟踪配置。
     #[builder(into)]
@@ -419,6 +443,7 @@ pub struct BrowserImpersonationDetectionAction {
 /// 浏览器伪造识别规则（原主动特征识别规则）。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct BrowserImpersonationDetectionRule {
     /// 浏览器伪造识别规则的 ID。 通过规则 ID 可支持不同的规则配置操作： 增加 新规则：ID 为空或不指定 ID 参数； 修改 已有规则：指定需要更新/修改的规则 ID； 删除
     /// 已有规则：BrowserImpersonationDetection 参数中，Rules 列表中未包含的已有规则将被删除。
@@ -441,6 +466,7 @@ pub struct BrowserImpersonationDetectionRule {
 /// 人机校验页的具体配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CAPTCHAPageChallenge {
     /// 人机校验页是否开启，取值有： on：开启； off：关闭。
     #[builder(into)]
@@ -450,6 +476,7 @@ pub struct CAPTCHAPageChallenge {
 /// 节点缓存 TTL 自定义缓存时间配置参数。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CacheConfigCustomTime {
     /// 自定义缓存时间开关，取值有： on：开启； off：关闭。
     #[builder(into)]
@@ -462,6 +489,7 @@ pub struct CacheConfigCustomTime {
 /// 节点缓存 TTL 配置参数。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CacheConfigParameters {
     /// 遵循源站缓存配置。FollowOrigin、NoCache、CustomTime 最多只能配置一个 Switch 为 on。
     #[builder(into)]
@@ -477,6 +505,7 @@ pub struct CacheConfigParameters {
 /// 缓存键配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CacheKeyConfigParameters {
     /// 是否开启全路径缓存，取值有： on：开启全路径缓存（即关闭参数忽略）； off：关闭全路径缓存（即开启参数忽略）。
     #[builder(into)]
@@ -492,6 +521,7 @@ pub struct CacheKeyConfigParameters {
 /// 自定义 Cache Key Cookie 配置参数。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CacheKeyCookie {
     /// 功能开关，取值有： on：开启； off：关闭。
     #[builder(into)]
@@ -509,6 +539,7 @@ pub struct CacheKeyCookie {
 /// 自定义 Cache Key HTTP 请求头配置参数。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CacheKeyHeader {
     /// 功能开关，取值有： on：开启； off：关闭。
     #[builder(into)]
@@ -521,6 +552,7 @@ pub struct CacheKeyHeader {
 /// 自定义 Cache Key 配置参数。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CacheKeyParameters {
     /// 查询字符串全部保留开关，取值有： on：开启； off：关闭。 注意：FullURLCache、IgnoreCase、Header、Scheme、Cookie 至少设置一个配置。此字段和
     /// QueryString.Switch 必须同时设置，但不能同为 on。
@@ -546,6 +578,7 @@ pub struct CacheKeyParameters {
 /// 自定义 Cache Key 查询字符串配置参数。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CacheKeyQueryString {
     /// 查询字符串保留/忽略指定参数开关，取值有： on：开启； off：关闭。
     #[builder(into)]
@@ -562,6 +595,7 @@ pub struct CacheKeyQueryString {
 /// 节点缓存 TTL 配置参数。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CacheParameters {
     /// 缓存遵循源站。不填表示不设置该配置，FollowOrigin、NoCache、CustomTime 最多只能配置一个 Switch 为 on。
     #[builder(into)]
@@ -577,6 +611,7 @@ pub struct CacheParameters {
 /// 缓存预刷新 配置参数。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CachePrefreshParameters {
     /// 缓存预刷新开关，取值有： on：开启； off：关闭。
     #[builder(into)]
@@ -589,6 +624,7 @@ pub struct CachePrefreshParameters {
 /// https 证书配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CertificateInfo {
     /// 证书 ID。来源于 SSL 侧，您可以前往 [SSL 证书列表](https://console.cloud.tencent.com/ssl) 查看 CertId。
     #[builder(into)]
@@ -619,6 +655,7 @@ pub struct CertificateInfo {
 /// JSChallenge。 托管挑战：响应包含 JavaScript 程序的重定向页面，用于校验浏览器运行环境。对应 ChallengeOption 取值 ManagedChallenge。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ChallengeActionParameters {
     /// 安全执行的具体挑战动作。 枚举值： InterstitialChallenge： 插页式挑战； InlineChallenge： 内嵌式挑战（SDK 挑战）；
     /// ManagedChallenge： 托管挑战。仅适用于用户通过浏览器直接访问的 HTML 网页。API 接口、网页内 XHR/AJAX 异步请求、移动
@@ -638,6 +675,7 @@ pub struct ChallengeActionParameters {
 /// 客户端认证规则
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ClientAttestationRule {
     /// 客户端认证规则的 ID。 通过规则 ID 可支持不同的规则配置操作： 增加 新规则：ID 为空或不指定 ID 参数； 修改 已有规则：指定需要更新/修改的规则 ID； 删除
     /// 已有规则：BotManagement 参数中，ClientAttestationRule 列表中未包含的已有规则将被删除。
@@ -675,6 +713,7 @@ pub struct ClientAttestationRule {
 /// 客户端认证的配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ClientAttestationRules {
     /// 客户端认证的列表。使用 ModifySecurityPolicy 修改 Web 防护配置时： 若未指定
     /// SecurityPolicy.BotManagement.ClientAttestationRules 中的 Rules 参数，或 Rules 参数长度为零：清空所有客户端认证规则配置。 若
@@ -686,6 +725,7 @@ pub struct ClientAttestationRules {
 /// 客户端行为校验
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ClientBehaviorDetection {
     /// 工作量证明校验强度。取值有： low：低； medium：中； high：高。
     #[builder(into)]
@@ -719,6 +759,7 @@ pub struct ClientBehaviorDetection {
 /// 智能客户端过滤
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ClientFiltering {
     /// 智能客户端过滤是否开启。取值有： on：开启； off：关闭。
     #[builder(into)]
@@ -735,6 +776,7 @@ pub struct ClientFiltering {
 /// 回源时携带客户端 IP 所属地域信息，值的格式为 ISO-3166-1 两位字母代码。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ClientIPCountryParameters {
     /// 配置开关，取值有： on：开启； off：关闭。
     #[builder(into)]
@@ -747,6 +789,7 @@ pub struct ClientIPCountryParameters {
 /// 存储客户端请求IP的头部信息配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ClientIPHeaderParameters {
     /// 配置开关，取值有： on：开启； off：关闭。
     #[builder(into)]
@@ -759,6 +802,7 @@ pub struct ClientIPHeaderParameters {
 /// 因政府法律法规、用户协议等规定，对资源进行地区访问限制信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ComplianceRestriction {
     /// 下发访问限制的原因。 枚举值： ICP_RECORD_REQUIRED： 未备案； GOVERNMENT_ORDER： 政府指令。
     pub reason: Option<String>,
@@ -769,6 +813,7 @@ pub struct ComplianceRestriction {
 /// 智能压缩配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CompressionParameters {
     /// 智能压缩配置开关，取值有： on：开启； off：关闭。
     #[builder(into)]
@@ -781,6 +826,7 @@ pub struct CompressionParameters {
 /// 版本管理配置组工作模式信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ConfigGroupWorkModeInfo {
     /// 配置组类型，可选项如下： l7_acceleration: 七层加速配置组； edge_functions: 边缘函数配置组。 web_security: Web 防护配置组。
     #[builder(into)]
@@ -793,6 +839,7 @@ pub struct ConfigGroupWorkModeInfo {
 /// 内容压缩配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ContentCompressionParameters {
     /// 内容压缩配置开关，取值有： on：开启； off：关闭。 当 Switch 为 on 时，将同时支持 brotli 和 gzip 压缩算法。
     #[builder(into)]
@@ -802,6 +849,7 @@ pub struct ContentCompressionParameters {
 /// 定制配置
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CustomAction {
     /// 定制配置的配置项 Id。 您可以通过 DescribeAvailableCustomActionsForRuleEngine 接口的返回值
     /// CustomActionSet\[\].ActionId 获取。
@@ -816,6 +864,7 @@ pub struct CustomAction {
 /// 定制配置的单个字段参数内容。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CustomActionParameter {
     /// 定制配置项下各参数字段名称。 您可以通过 DescribeAvailableCustomActionsForRuleEngine 接口返回值
     /// CustomActionSet\[\].Parameters\[\].Name 获取，如 "Seconds"、"Ports"、"StatusCode"。
@@ -861,6 +910,7 @@ pub struct CustomActionParameter {
 /// 定制配置操作参数。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CustomActionParameters {
     /// 需要配置的定制配置列表。
     #[builder(into)]
@@ -870,6 +920,7 @@ pub struct CustomActionParameters {
 /// Web 防护功能下的自定义规则。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CustomRule {
     /// 自定义规则的名称。
     #[builder(into)]
@@ -902,6 +953,7 @@ pub struct CustomRule {
 /// Web安全的自定义规则结构
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CustomRules {
     /// 自定义规则的定义列表。 使用 ModifySecurityPolicy 修改 Web 防护配置时: – 若未指定 Rules 参数，或 Rules 参数长度为零：清空所有自定义规则配置。 –
     /// 若 SecurityPolicy 参数中，未指定 CustomRules 参数值：保持已有自定义规则配置，不做修改。
@@ -912,6 +964,7 @@ pub struct CustomRules {
 /// 节点缓存 TTL 自定义缓存时间参数配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CustomTime {
     /// 自定义缓存时间开关，取值有： on：开启； off：关闭。
     #[builder(into)]
@@ -928,6 +981,7 @@ pub struct CustomTime {
 /// 自定义变量详情。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CustomVariable {
     /// 变量名称。需填写完整前缀：user.zone.* 表示站点级自定义变量，user.rule.*
     /// 表示规则级自定义变量。前缀后的自定义部分仅支持大小写字母、数字和下划线。变量名称区分大小写，长度不能超过 50 个字符。变量创建成功后，名称不可修改。
@@ -944,6 +998,7 @@ pub struct CustomVariable {
 /// 自定义变量运算详情。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CustomVariableOperation {
     /// 子规则分支。此列表当前只支持填写一项规则，多填无效。
     #[builder(into)]
@@ -956,6 +1011,7 @@ pub struct CustomVariableOperation {
 /// 自定义变量规则操作。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CustomVariableOperationRuleAction {
     /// 操作名称。名称需要与参数结构体对应，例如 Name=Set，则 SetParameters 必填。当前仅支持填写 Set。 Set：自定义变量设置；
     #[builder(into)]
@@ -968,6 +1024,7 @@ pub struct CustomVariableOperationRuleAction {
 /// 自定义变量运算子规则分支。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CustomVariableOperationRuleBranch {
     /// 匹配条件 。
     #[builder(into)]
@@ -983,6 +1040,7 @@ pub struct CustomVariableOperationRuleBranch {
 /// 自定义变量运算子规则。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CustomVariableOperationSubRule {
     /// 子规则分支
     #[builder(into)]
@@ -997,6 +1055,7 @@ pub struct CustomVariableOperationSubRule {
 /// 除托管规则外的安全防护规则（自定义规则、速率限制 和 Bot 管理功能）默认拦截处置动作配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DefaultDenySecurityActionParameters {
     /// 托管规则默认拦截处置动作配置。 DenyActionParameters 支持的配置参数： ReturnCustomPage：是否使用自定义页面。
     /// ResponseCode：自定义页面的状态码。 ErrorPageId：自定义页面的 PageId。
@@ -1016,6 +1075,7 @@ pub struct DefaultDenySecurityActionParameters {
 /// ReturnCustomPage、ResponseCode、ErrorPageId。 静默：接受客户端请求但不返回。对应参数 Stall。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DenyActionParameters {
     /// 是否对来源 IP 延长封禁。取值有： on：开启； off：关闭。 启用后，对触发规则的客户端 IP 持续拦截。当启用该选项时，必须同时指定 BlockIpDuration 参数。
     /// 注意：该选项不可与 ReturnCustomPage 或 Stall 选项同时启用。
@@ -1043,6 +1103,7 @@ pub struct DenyActionParameters {
 /// 客户端设备配置
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DeviceProfile {
     /// 客户端设备类型。取值有： iOS； Android； WebView； WeChatMiniProgram。
     #[builder(into)]
@@ -1066,6 +1127,7 @@ pub struct DeviceProfile {
 /// 站点 CNAME 模式接入验证归属权或域名申请免费证书时，使用 DNS 解析验证时所需的信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DnsVerification {
     /// 主机记录。
     pub subdomain: Option<String>,
@@ -1078,6 +1140,7 @@ pub struct DnsVerification {
 /// 自定义错误页面。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ErrorPage {
     /// 状态码。支持范围为 400、403、404、405、414、416、451、500、501、502、503、504。
     #[builder(into)]
@@ -1090,6 +1153,7 @@ pub struct ErrorPage {
 /// 自定义错误页面配置参数。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ErrorPageParameters {
     /// 自定义错误页面配置列表。
     #[builder(into)]
@@ -1099,6 +1163,7 @@ pub struct ErrorPageParameters {
 /// Web安全的例外规则
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ExceptionRule {
     /// 例外规则的 ID。 通过规则 ID 可支持不同的规则配置操作： 增加 新规则：ID 为空或不指定 ID 参数； 修改 已有规则：指定需要更新/修改的规则 ID； 删除
     /// 已有规则：ExceptionRules 参数中，Rules 列表中未包含的已有规则将被删除。
@@ -1161,6 +1226,7 @@ pub struct ExceptionRule {
 /// Web安全的例外规则
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ExceptionRules {
     /// 例外规则的定义列表。使用 ModifySecurityPolicy 修改 Web 防护配置时: 若未指定 Rules 参数，或 Rules 参数长度为零：清空所有例外规则配置。 若
     /// SecurityPolicy 参数中，未指定 ExceptionRules 参数值：保持已有例外规则配置，不做修改。
@@ -1171,6 +1237,7 @@ pub struct ExceptionRules {
 /// 站点 CNAME 模式接入验证归属权或域名申请免费证书时，使用 HTTP 访问验证文件时所需的信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct FileVerification {
     /// EdgeOne 后台服务器将通过 <http://{Host}{URL> Path} 的格式（例如 <http://www.example.com/.well-known/teo-verification/z12h416twn.txt）获取文件验证信息。其中，本字段为您需要创建的> URL Path 部分，Host 为当前加速域名。
     pub path: Option<String>,
@@ -1182,6 +1249,7 @@ pub struct FileVerification {
 /// 若同一个Filter存在多个Values，同一Filter下Values间的关系为逻辑或（OR）关系。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct Filter {
     /// 需要过滤的字段。
     #[builder(into)]
@@ -1194,6 +1262,7 @@ pub struct Filter {
 /// 缓存遵循源站配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct FollowOrigin {
     /// 遵循源站配置开关，取值有： on：开启； off：关闭。
     #[builder(into)]
@@ -1215,6 +1284,7 @@ pub struct FollowOrigin {
 /// 访问协议强制 HTTPS 跳转配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ForceRedirectHTTPSParameters {
     /// 访问强制跳转配置开关，取值有： on：开启； off：关闭。
     #[builder(into)]
@@ -1227,6 +1297,7 @@ pub struct ForceRedirectHTTPSParameters {
 /// 高频扫描防护配置选项，当某一访客的请求频繁命中「配置为拦截」的托管规则时，在一段时间内封禁该访客所有请求。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct FrequentScanningProtection {
     /// 高频扫描防护规则是否开启。取值有： on：开启，高频扫描防护规则生效； off：关闭，高频扫描防护规则不生效。
     #[builder(into)]
@@ -1258,6 +1329,7 @@ pub struct FrequentScanningProtection {
 /// gRPC 配置项。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct GrpcParameters {
     /// gRPC 配置开关，取值有： on：开启； off：关闭。
     #[builder(into)]
@@ -1267,6 +1339,7 @@ pub struct GrpcParameters {
 /// HSTS 配置参数。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct HSTSParameters {
     /// HSTS 配置开关，取值有： on：开启； off：关闭。
     #[builder(into)]
@@ -1287,6 +1360,7 @@ pub struct HSTSParameters {
 /// HTTP2 接入配置参数。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct HTTP2Parameters {
     /// HTTP2 接入配置开关，取值有： on：开启； off：关闭。
     #[builder(into)]
@@ -1296,6 +1370,7 @@ pub struct HTTP2Parameters {
 /// HTTP 应答配置参数。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct HTTPResponseParameters {
     /// 响应状态码。支持 2XX、4XX、5XX，不包括 499、514、101、301、302、303、509、520-599。
     #[builder(into)]
@@ -1308,6 +1383,7 @@ pub struct HTTPResponseParameters {
 /// 七层回源超时配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct HTTPUpstreamTimeoutParameters {
     /// HTTP 应答超时时间。 取值范围：\[5, 600\] 单位：秒 默认值：15
     /// 节点把请求发给源站后开始计时，在设定时间内没有收到源站返回的任何数据即判定超时；开始收到响应后，相邻两次收到数据的间隔超过设定值同样判定超时。节点向源站上传请求体时，相邻两次发送数据的间隔也受该值限制。该值不限制整个响应的总耗时，只要源站持续返回数据，大文件下载不会因此中断。
@@ -1329,6 +1405,7 @@ pub struct HTTPUpstreamTimeoutParameters {
 /// 刷新预热附带的头部信息
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct Header {
     /// HTTP头部名称。
     #[builder(into)]
@@ -1341,6 +1418,7 @@ pub struct Header {
 /// HTTP 头部设置规则。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct HeaderAction {
     /// HTTP 头部设置方式。取值有： set：设置。变更指定头部参数的取值为设置后的值； del：删除。删除指定的头部参数； add：增加。增加指定的头部参数。
     #[builder(into)]
@@ -1356,6 +1434,7 @@ pub struct HeaderAction {
 /// Host Header 重写配置参数。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct HostHeaderParameters {
     /// 执行动作，取值有： followOrigin：跟随源站域名； custom：自定义。
     #[builder(into)]
@@ -1368,6 +1447,7 @@ pub struct HostHeaderParameters {
 /// 访问 URL 重定向 HostName 配置参数。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct HostName {
     /// 目标 HostName 配置，取值有： follow：跟随请求； custom：自定义。
     #[builder(into)]
@@ -1380,6 +1460,7 @@ pub struct HostName {
 /// HTTP DDOS防护配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct HttpDDoSProtection {
     /// 自适应频控的具体配置。
     #[builder(into)]
@@ -1398,6 +1479,7 @@ pub struct HttpDDoSProtection {
 /// IP 情报库（原客户端画像分析）配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct IPReputation {
     /// IP 情报库（原客户端画像分析）。取值有： on：开启； off：关闭。
     #[builder(into)]
@@ -1410,6 +1492,7 @@ pub struct IPReputation {
 /// IP 情报库（原客户端画像分析）的具体配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct IPReputationGroup {
     /// IP 情报库（原客户端画像分析）的执行动作。SecurityAction 的 Name 取值支持： Deny：拦截； Monitor：观察； Disabled：未启用，不启用指定规则；
     /// Challenge：挑战，其中 ChallengeActionParameters 中的 ChallengeOption 支持 JSChallenge 和 ManagedChallenge。
@@ -1432,6 +1515,7 @@ pub struct IPReputationGroup {
 /// IPv6 访问配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct IPv6Parameters {
     /// IPv6 访问功能配置，取值有： on：开启 IPv6 访问功能； off：关闭 IPv6 访问功能。
     #[builder(into)]
@@ -1441,6 +1525,7 @@ pub struct IPv6Parameters {
 /// 商业或开源工具 UA 特征配置（原 UA 特征规则）。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct KnownBotCategories {
     /// 来自已知商业工具或开源工具的访问请求的处置方式。 SecurityAction 的 Name 取值支持： Deny：拦截； Monitor：观察； Disabled：未启用，不启用指定规则；
     /// Challenge：挑战，其中 ChallengeActionParameters 中的 ChallengeOption 支持 JSChallenge 和 ManagedChallenge；
@@ -1455,6 +1540,7 @@ pub struct KnownBotCategories {
 /// 托管规则的项配置
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ManagedRuleAction {
     /// 托管规则组下的具体项，用于改写此单条规则项配置的内容，具体参考产品文档。
     #[builder(into)]
@@ -1468,6 +1554,7 @@ pub struct ManagedRuleAction {
 /// 托管规则自动更新选项
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ManagedRuleAutoUpdate {
     /// 是否开启自动更新至最新版本。取值有： on：开启 off：关闭
     #[builder(into)]
@@ -1480,6 +1567,7 @@ pub struct ManagedRuleAutoUpdate {
 /// 托管规则详情
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ManagedRuleDetail {
     /// 托管规则Id。
     #[builder(into)]
@@ -1503,6 +1591,7 @@ pub struct ManagedRuleDetail {
 /// 托管规则组配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ManagedRuleGroup {
     /// 托管规则的组名称，未指定配置的规则分组将按照默认配置处理，GroupId 的具体取值参考产品文档。
     #[builder(into)]
@@ -1529,6 +1618,7 @@ pub struct ManagedRuleGroup {
 /// 托管规则组信息
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ManagedRuleGroupMeta {
     /// 托管规则组描述，仅出参。
     #[builder(into)]
@@ -1544,6 +1634,7 @@ pub struct ManagedRuleGroupMeta {
 /// Web安全的托管规则
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ManagedRules {
     /// 托管规则是否开启。取值有： on：开启，所有托管规则按配置生效； off：关闭，所有托管规则不生效。
     #[builder(into)]
@@ -1568,6 +1659,7 @@ pub struct ManagedRules {
 /// 浏览器缓存 TTL 配置参数。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct MaxAgeParameters {
     /// 遵循源站 Cache-Control 开关，取值有： on：遵循源站，忽略 CacheTime 时间设置； off：不遵循源站，使用 CacheTime 时间设置。
     #[builder(into)]
@@ -1580,6 +1672,7 @@ pub struct MaxAgeParameters {
 /// Bot 管理中校验的触发阈值。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct MaxNewSessionTriggerConfig {
     /// 触发阈值统计的时间窗口，取值有： 5s：5 秒内； 10s：10 秒内； 15s：15 秒内； 30s：30 秒内； 60s：60 秒内； 5m：5 分钟内； 10m：10 分钟内；
     /// 30m：30 分钟内； 60m：60 分钟内。
@@ -1593,6 +1686,7 @@ pub struct MaxNewSessionTriggerConfig {
 /// 正文传输最小速率阈值的具体配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct MinimalRequestBodyTransferRate {
     /// 正文传输最小速率阈值，单位仅支持bps。
     #[builder(into)]
@@ -1608,6 +1702,7 @@ pub struct MinimalRequestBodyTransferRate {
 /// 修改源站配置参数。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ModifyOriginParameters {
     /// 源站类型。取值有： IPDomain：IPV4、IPV6 或域名类型源站； OriginGroup：源站组类型源站； LoadBalance：负载均衡，该功能内测中，如需使用，请提工单；
     /// COS：腾讯云 COS 对象存储源站； AWSS3：支持 AWS S3 协议的所有对象存储源站。
@@ -1641,6 +1736,7 @@ pub struct ModifyOriginParameters {
 /// 修改 HTTP 回源请求头配置参数。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ModifyRequestHeaderParameters {
     /// HTTP 头部设置规则列表。
     #[builder(into)]
@@ -1650,6 +1746,7 @@ pub struct ModifyRequestHeaderParameters {
 /// 修改 HTTP 节点响应头配置参数。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ModifyResponseHeaderParameters {
     /// HTTP 回源头部规则列表。
     #[builder(into)]
@@ -1659,6 +1756,7 @@ pub struct ModifyResponseHeaderParameters {
 /// HTTPS 双向认证。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct MutualTLS {
     /// 双向认证配置开关，取值有： on：开启； off：关闭。
     #[builder(into)]
@@ -1672,6 +1770,7 @@ pub struct MutualTLS {
 /// 网络错误日志记录配置项。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct NetworkErrorLoggingParameters {
     /// 网络错误日志记录配置开关，取值有： on：开启； off：关闭。
     #[builder(into)]
@@ -1681,6 +1780,7 @@ pub struct NetworkErrorLoggingParameters {
 /// 不缓存配置
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct NoCache {
     /// 不缓存配置开关，取值有： on：开启； off：关闭。
     #[builder(into)]
@@ -1690,6 +1790,7 @@ pub struct NoCache {
 /// NS 接入，切换 DNS 服务器所需的信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct NsVerification {
     /// NS 接入时，分配给用户的 DNS 服务器地址，需要将域名的 NameServer 切换至该地址。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -1699,6 +1800,7 @@ pub struct NsVerification {
 /// OCSP 装订配置参数。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct OCSPStaplingParameters {
     /// OCSP 装订配置开关，取值有： on：开启； off：关闭。
     #[builder(into)]
@@ -1708,6 +1810,7 @@ pub struct OCSPStaplingParameters {
 /// 离线缓存是否开启。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct OfflineCacheParameters {
     /// 离线缓存开关，取值有： on：开启； off：关闭。
     #[builder(into)]
@@ -1717,6 +1820,7 @@ pub struct OfflineCacheParameters {
 /// 回源鉴权参数。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct OriginAuthenticationParameters {
     /// 回源鉴权请求属性。
     #[builder(into)]
@@ -1726,6 +1830,7 @@ pub struct OriginAuthenticationParameters {
 /// 回源鉴权请求属性。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct OriginAuthenticationRequestProperties {
     /// 设置回源鉴权参数类型，取值有： QueryString：表示设置回源鉴权参数类型为查询字符串； Header：表示设置回源鉴权参数类型为请求头。
     pub r#type: Option<String>,
@@ -1740,6 +1845,7 @@ pub struct OriginAuthenticationRequestProperties {
 /// HTTPS 源站证书校验的模式。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct OriginCertificateVerify {
     /// 源站证书校验模式。取值有： disable:禁用源站证书校验。 custom_ca:使用指定受信任 CA 证书校验。
     #[builder(into)]
@@ -1754,6 +1860,7 @@ pub struct OriginCertificateVerify {
 /// 对象存储源站私有鉴权参数。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct OriginPrivateParameters {
     /// 鉴权参数 Access Key ID。
     #[builder(into)]
@@ -1772,6 +1879,7 @@ pub struct OriginPrivateParameters {
 /// 回源 HTTPS 配置参数。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct OriginPullProtocolParameters {
     /// 回源协议配置，取值有： http：使用 HTTP 协议回源； https：使用 HTTPS 协议回源； follow：协议跟随。
     #[builder(into)]
@@ -1781,6 +1889,7 @@ pub struct OriginPullProtocolParameters {
 /// 该结构体表示各种场景、模式下，用于验证用户对站点域名的归属权内容。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct OwnershipVerification {
     /// CNAME 、无域名接入时，使用 DNS 解析验证时所需的信息。详情参考 [站点/域名归属权验证 ](https://cloud.tencent.com/document/product/1552/70789#7af6ecf8-afca-4e35-8811-b5797ed1bde5)。
     pub dns_verification: Option<DnsVerification>,
@@ -1793,6 +1902,7 @@ pub struct OwnershipVerification {
 /// POST 请求上传文件流式传输最大限制。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct PostMaxSizeParameters {
     /// 是否开启 POST 请求上传文件限制，单位为 Byte，平台默认为限制为 32 2 20 Byte，取值有： on：开启限制； off：关闭限制。
     #[builder(into)]
@@ -1805,6 +1915,7 @@ pub struct PostMaxSizeParameters {
 /// 对象存储源站私有鉴权参数
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct PrivateParameter {
     /// 私有鉴权参数名称，取值有： AccessKeyId：鉴权参数 Access Key ID； SecretAccessKey：鉴权参数 Secret Access Key；
     /// SignatureVersion：鉴权版本，v2 或者 v4； Region：存储桶地域。
@@ -1818,6 +1929,7 @@ pub struct PrivateParameter {
 /// QUIC 配置项。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct QUICParameters {
     /// QUIC 配置开关，取值有： on：开启； off：关闭。
     #[builder(into)]
@@ -1827,6 +1939,7 @@ pub struct QUICParameters {
 /// 查询条件
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct QueryCondition {
     /// 筛选条件的key。
     #[builder(into)]
@@ -1843,6 +1956,7 @@ pub struct QueryCondition {
 /// 分片回源配置参数。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct RangeOriginPullParameters {
     /// 分片回源开关，取值有： on：开启； off：关闭。
     #[builder(into)]
@@ -1852,6 +1966,7 @@ pub struct RangeOriginPullParameters {
 /// 速率限制的具体配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct RateLimitingRule {
     /// 精准速率限制的 ID。 通过规则 ID 可支持不同的规则配置操作： 增加 新规则：ID 为空或不指定 ID 参数； 修改 已有规则：指定需要更新/修改的规则 ID； 删除
     /// 已有规则：RateLimitingRules 参数中，Rules 列表中未包含的已有规则将被删除。
@@ -1904,6 +2019,7 @@ pub struct RateLimitingRule {
 /// 精准速率限制的配置
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct RateLimitingRules {
     /// 精准速率限制的定义列表。使用 ModifySecurityPolicy 修改 Web 防护配置时: 若未指定 Rules 参数，或 Rules 参数长度为零：清空所有精准速率限制配置。 若
     /// SecurityPolicy 参数中，未指定 RateLimitingRules 参数值：保持已有自定义规则配置，不做修改。
@@ -1917,6 +2033,7 @@ pub struct RateLimitingRules {
 /// 重定向：将客户端请求重定向至指的目标 URL 。对应参数 URL。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct RedirectActionParameters {
     /// 重定向的URL。
     #[builder(into)]
@@ -1926,6 +2043,7 @@ pub struct RedirectActionParameters {
 /// 正文传输超时时长的具体配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct RequestBodyTransferTimeout {
     /// 正文传输超时时长，取值 5 ~ 120，单位仅支持秒（s）。
     #[builder(into)]
@@ -1938,6 +2056,7 @@ pub struct RequestBodyTransferTimeout {
 /// 例外规则中的跳过字段配置
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct RequestFieldsForException {
     /// 跳过的具体字段。取值支持： body.json：JSON 请求内容；此时 Condition 支持 key、value, TargetField 支持 key、value，例如 {
     /// "Scope": "body.json", "Condition": "", "TargetField": "key" }，表示 JSON 请求内容所有参数跳过 WAF 扫描；
@@ -1969,6 +2088,7 @@ pub struct RequestFieldsForException {
 /// 单连接下载限速配置参数。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ResponseSpeedLimitParameters {
     /// 下载限速模式，取值有： LimitUponDownload：全过程下载限速； LimitAfterSpecificBytesDownloaded：全速下载特定字节后开始限速；
     /// LimitAfterSpecificSecondsDownloaded：全速下载特定时间后开始限速。
@@ -1986,6 +2106,7 @@ pub struct ResponseSpeedLimitParameters {
 /// 子规则分支。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct RuleBranch {
     /// [匹配条件](https://cloud.tencent.com/document/product/1552/90438#33f65828-c6c6-4b66-a011-25a20b548d5d)。
     #[builder(into)]
@@ -2001,6 +2122,7 @@ pub struct RuleBranch {
 /// 规则引擎条件参数
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct RuleCondition {
     /// 运算符，取值有： equal: 等于； notequal: 不等于； exist: 存在； notexist: 不存在。
     #[builder(into)]
@@ -2033,6 +2155,7 @@ pub struct RuleCondition {
 /// 规则引擎操作。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct RuleEngineAction {
     /// 操作名称。名称需要与参数结构体对应，例如 Name=Cache，则 CacheParameters 必填。 Cache：节点缓存 TTL； CacheKey：自定义 Cache Key；
     /// CachePrefresh：缓存预刷新； AccessURLRedirect：访问 URL 重定向； UpstreamURLRewrite：回源 URL 重写； QUIC：QUIC；
@@ -2181,6 +2304,7 @@ pub struct RuleEngineAction {
 /// 子规则。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct RuleEngineSubRule {
     /// 子规则分支
     #[builder(into)]
@@ -2193,6 +2317,7 @@ pub struct RuleEngineSubRule {
 /// 搜索引擎规则配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct SearchEngineBots {
     /// 来自搜索引擎爬虫的请求的执行动作。 SecurityAction 的 Name 取值支持： Deny：拦截； Monitor：观察； Disabled：未启用，不启用指定规则；
     /// Challenge：挑战，其中 ChallengeActionParameters 中的 ChallengeOption 支持 JSChallenge 和 ManagedChallenge；
@@ -2207,6 +2332,7 @@ pub struct SearchEngineBots {
 /// 安全的执行动作
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct SecurityAction {
     /// 安全执行的具体动作。取值有： Deny：拦截，阻止请求访问站点资源； Monitor：观察，仅记录日志； Redirect：重定向至 URL； Disabled：未启用，不启用指定规则；
     /// Allow：放行， 跳过当前安全模块剩余规则。当配置 AllowActionParameters 参数时延迟响应； Challenge：挑战，响应挑战内容； BlockIP：待废弃，IP
@@ -2230,6 +2356,7 @@ pub struct SecurityAction {
 /// 回源请求携带安全头部配置，配置生效后将携带对应 keyname 的请求头部回源。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct SecurityHeadersToOrigin {
     /// Bot 标识信息回源头部配置。 枚举值： EO-Bot-Botnet-ID： 基于 Bot 请求特征生成的识别标识。
     #[builder(into)]
@@ -2249,6 +2376,7 @@ pub struct SecurityHeadersToOrigin {
 /// 安全策略配置
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct SecurityPolicy {
     /// 自定义规则配置。
     #[builder(into)]
@@ -2283,6 +2411,7 @@ pub struct SecurityPolicy {
 /// 按权重分配的 SecurityAction。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct SecurityWeightedAction {
     /// Bot 自定义规则的处置方式。取值有： Allow：放行，其中 AllowActionParameters 支持 MinDelayTime 和 MaxDelayTime 配置；
     /// Deny：拦截，其中 DenyActionParameters 中支持 BlockIp、ReturnCustomPage 和 Stall 配置； Monitor：观察；
@@ -2298,6 +2427,7 @@ pub struct SecurityWeightedAction {
 /// 深度分析配置选项。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct SemanticAnalysisRules {
     /// 深度分析规则是否开启。取值有： on：开启，深度分析规则生效； off：关闭，深度分析规则不生效。
     #[builder(into)]
@@ -2313,6 +2443,7 @@ pub struct SemanticAnalysisRules {
 /// https 服务端证书配置
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ServerCertInfo {
     /// 服务器证书 ID。来源于 SSL 侧，您可以前往 [SSL 证书列表](https://console.cloud.tencent.com/ssl) 查看 CertId。
     #[builder(into)]
@@ -2339,6 +2470,7 @@ pub struct ServerCertInfo {
 /// 会话速率和周期特征校验配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct SessionRateControl {
     /// 会话速率和周期特征校验配置是否开启。取值有： on：启用 off：关闭
     #[builder(into)]
@@ -2360,6 +2492,7 @@ pub struct SessionRateControl {
 /// 内容标识配置参数。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct SetContentIdentifierParameters {
     /// 内容标识id
     #[builder(into)]
@@ -2369,6 +2502,7 @@ pub struct SetContentIdentifierParameters {
 /// 自定义变量设置参数。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct SetParameters {
     /// 自定义变量名称。自定义变量必须先被定义才可进行运算。
     #[builder(into)]
@@ -2381,6 +2515,7 @@ pub struct SetParameters {
 /// 源站卸载配置参数。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ShieldParameters {
     /// 源站卸载空间 ID。
     #[builder(into)]
@@ -2390,6 +2525,7 @@ pub struct ShieldParameters {
 /// 源站故障转移 配置参数内部结构。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct SiteFailover {
     /// 源站故障转移类型。取值有： FailoverToHost:回源到指定 IP/域名； FailoverToCOS:回源到腾讯云 COS；
     /// FailoverToS3CompatibleObjectStorage:回源到 S3 兼容； FailoverRedirectToURL :重定向至指定 URL；
@@ -2444,6 +2580,7 @@ pub struct SiteFailover {
 /// 源站故障转移配置参数。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct SiteFailoverParameters {
     /// 源站故障转移条件状态码。当源站返回的响应状态码命中本字段返回时，才会按照SiteFailoverParams执行源站转移。该参数取值为 4xx、5xx 之一。
     #[builder(into)]
@@ -2456,6 +2593,7 @@ pub struct SiteFailoverParameters {
 /// 慢速攻击防护的具体配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct SlowAttackDefense {
     /// 慢速攻击防护是否开启。取值有： on：开启； off：关闭。
     #[builder(into)]
@@ -2477,6 +2615,7 @@ pub struct SlowAttackDefense {
 /// 智能加速配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct SmartRoutingParameters {
     /// 智能加速配置开关，取值有： on：开启； off：关闭。
     #[builder(into)]
@@ -2486,6 +2625,7 @@ pub struct SmartRoutingParameters {
 /// IDC 规则配置的具体内容。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct SourceIDC {
     /// 来自指定 IDC 请求的处置方式。 SecurityAction 的 Name 取值支持： Deny：拦截； Monitor：观察； Disabled：未启用，不启用指定规则；
     /// Challenge：挑战，其中 ChallengeActionParameters 中的 ChallengeOption 支持 JSChallenge 和 ManagedChallenge；
@@ -2500,6 +2640,7 @@ pub struct SourceIDC {
 /// Debug 调试结构体。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct StandardDebugParameters {
     /// Debug 功能开关，取值有： on：开启； off：关闭。
     #[builder(into)]
@@ -2516,6 +2657,7 @@ pub struct StandardDebugParameters {
 /// 状态码缓存 TTL 配置参数内部结构。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct StatusCodeCacheParam {
     /// 状态码，取值为 400、 401、403、 404、 405、 407、 414、 500、 501、 502、 503、 504、 509、 514 之一。
     #[builder(into)]
@@ -2528,6 +2670,7 @@ pub struct StatusCodeCacheParam {
 /// 状态码缓存 TTL 配置参数。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct StatusCodeCacheParameters {
     /// 状态码缓存 TTL 。
     #[builder(into)]
@@ -2537,6 +2680,7 @@ pub struct StatusCodeCacheParameters {
 /// SSL/TLS 安全配置参数。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct TLSConfigParameters {
     /// TLS 版本。至少填写一个，如果是多个时，需要为连续版本号，例如：开启 TLS1、1.1、1.2 和 1.3，不可仅开启 1 和 1.2 而关闭 1.1。取值有： TLSv1：TLSv1
     /// 版本； TLSv1.1：TLSv1.1 版本； TLSv1.2：TLSv1.2 版本； TLSv1.3：TLSv1.3 版本。
@@ -2551,6 +2695,7 @@ pub struct TLSConfigParameters {
 /// 标签配置
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct Tag {
     /// 标签键。
     #[builder(into)]
@@ -2563,6 +2708,7 @@ pub struct Tag {
 /// URL 规范化配置参数。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct URLNormalizationParameters {
     /// 是否开启 URL 规范化。 枚举值： on： 开启 URL 规范化。 off： 关闭 URL 规范化。 开启后，客户端请求到达边缘节点时按 RFC-3986
     /// 规范化；规则引擎、缓存刷新预热、安全防护等均基于规范化后的 URL。对客户端接入与回源请求双向生效。Token 鉴权计算仍使用规范化前的 URL。当 Switch 取值为 on 时，需要设置
@@ -2587,6 +2733,7 @@ pub struct URLNormalizationParameters {
 /// 访问 URL 重定向路径配置参数。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct URLPath {
     /// 执行动作，取值有： follow：跟随请求； custom：自定义； regex：正则匹配。
     #[builder(into)]
@@ -2604,6 +2751,7 @@ pub struct URLPath {
 /// 节点校验源站证书是否可信。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct UpstreamCertInfo {
     /// 在回源双向认证场景下，该字段为 EO 节点回源时携带的证书（包含公钥、私钥即可），部署在 EO 节点，用于源站对 EO 节点进行认证。在作为入参使用时，不填写表示保持原有配置。
     #[builder(into)]
@@ -2616,6 +2764,7 @@ pub struct UpstreamCertInfo {
 /// 回源跟随重定向参数配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct UpstreamFollowRedirectParameters {
     /// 回源跟随重定向配置开关，取值有： on：开启； off：关闭。
     #[builder(into)]
@@ -2628,6 +2777,7 @@ pub struct UpstreamFollowRedirectParameters {
 /// HTTP2 回源配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct UpstreamHTTP2Parameters {
     /// HTTP2 回源配置开关，取值有： on：开启； off：关闭。
     #[builder(into)]
@@ -2637,6 +2787,7 @@ pub struct UpstreamHTTP2Parameters {
 /// 回源请求参数 Cookie 配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct UpstreamRequestCookie {
     /// 回源请求参数 Cookie 配置开关，取值有： on：开启； off：关闭。
     #[builder(into)]
@@ -2653,6 +2804,7 @@ pub struct UpstreamRequestCookie {
 /// 回源请求参数配置参数。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct UpstreamRequestParameters {
     /// 查询字符串配置。可选配置项，不填表示不配置。
     #[builder(into)]
@@ -2665,6 +2817,7 @@ pub struct UpstreamRequestParameters {
 /// 回源请求参数查询字符串配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct UpstreamRequestQueryString {
     /// 回源请求参数查询字符串配置开关，取值有： on：开启； off：关闭。
     #[builder(into)]
@@ -2681,6 +2834,7 @@ pub struct UpstreamRequestQueryString {
 /// 回源 URL 重写 配置参数。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct UpstreamURLRewriteParameters {
     /// 回源 URL 重写类型。仅支持填写 Path。
     pub r#type: Option<String>,
@@ -2703,6 +2857,7 @@ pub struct UpstreamURLRewriteParameters {
 /// 用户风险等级配置。风险分数范围为 0～100，分数越高表示风险越高。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct UserRiskProfile {
     /// 高风险请求的最低风险分数。分数大于等于该值时，判定为高风险。 取值范围：\[2, 99\] 默认值：50
     #[builder(into)]
@@ -2723,6 +2878,7 @@ pub struct UserRiskProfile {
 /// Vary 特性 配置参数。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct VaryParameters {
     /// Vary 特性配置开关，取值有： on：开启； off：关闭。
     #[builder(into)]
@@ -2732,6 +2888,7 @@ pub struct VaryParameters {
 /// WebSocket 配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct WebSocketParameters {
     /// WebSocket 超时时间配置开关，取值有： on：使用 Timeout 作为 WebSocket 超时时间； off：平台仍支持 WebSocket 连接，此时使用系统默认的 15
     /// 秒为超时时间。
@@ -2745,6 +2902,7 @@ pub struct WebSocketParameters {
 /// 站点加速配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ZoneConfig {
     /// 智能加速配置。
     #[builder(into)]

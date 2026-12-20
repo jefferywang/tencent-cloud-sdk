@@ -13,6 +13,7 @@ use super::common::*;
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/132393>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateFunctionReplicaRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -37,6 +38,7 @@ pub struct CreateFunctionReplicaRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/111389>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateFunctionRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -58,6 +60,7 @@ pub struct CreateFunctionRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/111389>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreateFunctionResponse {
     /// 函数 ID。
     pub function_id: Option<String>,
@@ -68,6 +71,7 @@ pub struct CreateFunctionResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/111388>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateFunctionRuleRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -103,6 +107,7 @@ pub struct CreateFunctionRuleRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/111388>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreateFunctionRuleResponse {
     /// 规则 ID。
     pub rule_id: Option<String>,
@@ -113,6 +118,7 @@ pub struct CreateFunctionRuleResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/132392>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteFunctionReplicaRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -130,6 +136,7 @@ pub struct DeleteFunctionReplicaRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/111387>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteFunctionRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -144,6 +151,7 @@ pub struct DeleteFunctionRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/111386>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteFunctionRulesRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -158,6 +166,7 @@ pub struct DeleteFunctionRulesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/130180>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeFunctionComponentBindingsRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -184,6 +193,7 @@ pub struct DescribeFunctionComponentBindingsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/130180>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeFunctionComponentBindingsResponse {
     /// 符合条件的函数绑定总数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -198,6 +208,7 @@ pub struct DescribeFunctionComponentBindingsResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/132391>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeFunctionReplicasRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -232,6 +243,7 @@ pub struct DescribeFunctionReplicasRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/132391>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeFunctionReplicasResponse {
     /// 边缘函数副本总数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -246,6 +258,7 @@ pub struct DescribeFunctionReplicasResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/111385>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeFunctionRulesRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -262,6 +275,7 @@ pub struct DescribeFunctionRulesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/111385>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeFunctionRulesResponse {
     /// 规则详情列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -273,6 +287,7 @@ pub struct DescribeFunctionRulesResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/111384>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeFunctionRuntimeEnvironmentRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -287,6 +302,7 @@ pub struct DescribeFunctionRuntimeEnvironmentRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/111384>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeFunctionRuntimeEnvironmentResponse {
     /// 环境变量列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -298,6 +314,7 @@ pub struct DescribeFunctionRuntimeEnvironmentResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/111383>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeFunctionsRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -325,6 +342,7 @@ pub struct DescribeFunctionsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/111383>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeFunctionsResponse {
     /// 符合查询条件的函数总数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -337,6 +355,7 @@ pub struct DescribeFunctionsResponse {
 /// 边缘函数详情
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct Function {
     /// 函数 ID。
     pub function_id: Option<String>,
@@ -362,6 +381,7 @@ pub struct Function {
 /// 边缘函数组件绑定配置，用于建立边缘函数与组件（如 KV 命名空间）的关联关系。通过绑定配置，边缘函数代码可在运行时通过指定的变量名访问绑定的资源。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct FunctionComponentBinding {
     /// 绑定的组件类型。取值有： kv_namespace：KV 命名空间。
     pub r#type: Option<String>,
@@ -377,6 +397,7 @@ pub struct FunctionComponentBinding {
 /// 边缘函数环境变量
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct FunctionEnvironmentVariable {
     /// 变量的名称，限制只能包含大小写字母、数字，特殊字符仅支持 @ . – _ ，最大 64 个字节，不支持重复。
     #[builder(into)]
@@ -391,6 +412,7 @@ pub struct FunctionEnvironmentVariable {
 /// 地区策略配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct FunctionRegionSelection {
     /// 函数 ID 。
     #[builder(into)]
@@ -403,6 +425,7 @@ pub struct FunctionRegionSelection {
 /// 边缘函数副本。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct FunctionReplica {
     /// 函数 ID。
     pub function_id: Option<String>,
@@ -421,6 +444,7 @@ pub struct FunctionReplica {
 /// 边缘函数触发规则。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct FunctionRule {
     /// 规则ID。
     pub rule_id: Option<String>,
@@ -452,6 +476,7 @@ pub struct FunctionRule {
 /// 边缘函数触发规则条件。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct FunctionRuleCondition {
     /// 边缘函数触发规则条件，该列表内所有项全部满足即判断该条件满足。
     #[builder(into)]
@@ -461,6 +486,7 @@ pub struct FunctionRuleCondition {
 /// 权重策略配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct FunctionWeightedSelection {
     /// 函数 ID 。
     #[builder(into)]
@@ -476,6 +502,7 @@ pub struct FunctionWeightedSelection {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/111382>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct HandleFunctionRuntimeEnvironmentRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -498,6 +525,7 @@ pub struct HandleFunctionRuntimeEnvironmentRequest {
 /// 边缘函数绑定 KV 命名空间时所需的详细配置参数，用于指定绑定的命名空间来源。通过此配置，边缘函数可操作指定站点下的 KV 命名空间。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct KVNamespaceParameters {
     /// KV 命名空间所属的站点 ID。指定要绑定的 KV 命名空间所在的站点，支持跨站点绑定。
     #[builder(into)]
@@ -512,6 +540,7 @@ pub struct KVNamespaceParameters {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/130179>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyFunctionComponentBindingsRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -533,6 +562,7 @@ pub struct ModifyFunctionComponentBindingsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/132390>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyFunctionReplicaRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -558,6 +588,7 @@ pub struct ModifyFunctionReplicaRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/111381>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyFunctionRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -580,6 +611,7 @@ pub struct ModifyFunctionRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/111379>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyFunctionRulePriorityRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -594,6 +626,7 @@ pub struct ModifyFunctionRulePriorityRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/111380>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyFunctionRuleRequest {
     /// 站点 ID。
     #[builder(into)]

@@ -47,6 +47,7 @@
 //!
 //! - `rustls`（默认）/ `native-tls`：TLS 后端切换。
 //! - `tracing`：透传 `tencent-cloud-common`，在 Cloud API 请求发送链路输出脱敏后的 span 与事件。
+//! - **模型演进**：请求、响应及嵌套模型标了 `#[non_exhaustive]`。请用 `Builder` 或 `Default` 构造；后续官方 API 新增字段时，下游不必改结构体字面量。
 //!
 //! ## 进阶用法
 //!
@@ -197,5 +198,483 @@ mod tests {
             filter.values.as_deref(),
             Some(["demo".to_string()].as_slice())
         );
+    }
+
+    fn collect_actions_from_sources(sources: &[&str]) -> Vec<String> {
+        let mut from_source = Vec::new();
+        for src in sources {
+            for line in src.lines() {
+                let Some(idx) = line.find("new_sdk_request(\"") else {
+                    continue;
+                };
+                let rest = &line[idx + "new_sdk_request(\"".len()..];
+                let action = rest
+                    .split('"')
+                    .next()
+                    .expect("action string after new_sdk_request(\"");
+                from_source.push(action.to_string());
+            }
+        }
+        from_source
+    }
+
+    fn offset_limit_page_impls(src: &str) -> Vec<String> {
+        let mut impls = Vec::new();
+        let mut lines = src.lines().peekable();
+        while let Some(line) = lines.next() {
+            if !line.contains("OffsetLimitPage") {
+                continue;
+            }
+            let mut header = line.to_string();
+            while !header.contains('{') {
+                let Some(next) = lines.next() else { break };
+                header.push(' ');
+                header.push_str(next.trim());
+            }
+            let mut body = String::new();
+            let mut depth = header.chars().filter(|c| *c == '{').count() as i32
+                - header.chars().filter(|c| *c == '}').count() as i32;
+            while depth > 0 {
+                let Some(next) = lines.next() else { break };
+                body.push_str(next);
+                body.push('\n');
+                depth += next.chars().filter(|c| *c == '{').count() as i32;
+                depth -= next.chars().filter(|c| *c == '}').count() as i32;
+            }
+            impls.push(body);
+        }
+        impls
+    }
+
+    /// api/*.rs 中所有 `new_sdk_request("…")` 的 Action，拼写错误时本表与源码对不上会失败。
+    const API_ACTIONS: &[&str] = &[
+        "DeleteAddon",
+        "DescribeAddon",
+        "DescribeAddonValues",
+        "GetTkeAppChartList",
+        "InstallAddon",
+        "UpdateAddon",
+        "CancelClusterRelease",
+        "CreateClusterRelease",
+        "DescribeClusterPendingReleases",
+        "DescribeClusterReleaseDetails",
+        "DescribeClusterReleaseHistory",
+        "DescribeClusterReleases",
+        "RollbackClusterRelease",
+        "UninstallClusterRelease",
+        "UpgradeClusterRelease",
+        "DeleteClusterAsGroups",
+        "DescribeClusterAsGroups",
+        "ModifyClusterAsGroupAttribute",
+        "AcquireClusterAdminRole",
+        "CreateBackupStorageLocation",
+        "CreateCluster",
+        "CreateClusterEndpoint",
+        "CreateClusterEndpointVip",
+        "DeleteBackupStorageLocation",
+        "DeleteCluster",
+        "DeleteClusterEndpoint",
+        "DeleteClusterEndpointVip",
+        "DescribeAvailableClusterVersion",
+        "DescribeBackupStorageLocations",
+        "DescribeBatchModifyTagsStatus",
+        "DescribeClusterAuthenticationOptions",
+        "DescribeClusterAvailableExtraArgs",
+        "DescribeClusterCommonNames",
+        "DescribeClusterControllers",
+        "DescribeClusterEndpointStatus",
+        "DescribeClusterEndpointVipStatus",
+        "DescribeClusterEndpoints",
+        "DescribeClusterExtraArgs",
+        "DescribeClusterKubeconfig",
+        "DescribeClusterLevelAttribute",
+        "DescribeClusterLevelChangeRecords",
+        "DescribeClusterSchedulerPolicy",
+        "DescribeClusterSecurity",
+        "DescribeClusterStatus",
+        "DescribeClusters",
+        "DescribeEdgeAvailableExtraArgs",
+        "DescribeEdgeClusterExtraArgs",
+        "DescribeEncryptionStatus",
+        "DescribeOpenPolicyList",
+        "DescribeResourceUsage",
+        "DescribeSupportedRuntime",
+        "DescribeTasks",
+        "DisableClusterAudit",
+        "DisableClusterDeletionProtection",
+        "DisableEncryptionProtection",
+        "EnableClusterAudit",
+        "EnableClusterDeletionProtection",
+        "EnableEncryptionProtection",
+        "GetClusterLevelPrice",
+        "GetUpgradeInstanceProgress",
+        "ModifyClusterAttribute",
+        "ModifyClusterAuthenticationOptions",
+        "ModifyClusterEndpointSP",
+        "ModifyClusterExtraArgs",
+        "ModifyClusterExtraArgsTaskState",
+        "ModifyClusterImage",
+        "ModifyClusterRuntimeConfig",
+        "ModifyClusterSchedulerPolicy",
+        "ModifyClusterTags",
+        "ModifyOpenPolicyList",
+        "RotateClusterToken",
+        "ScaleInClusterMaster",
+        "ScaleOutClusterMaster",
+        "SwitchClusterEndpoint",
+        "UpdateClusterKubeconfig",
+        "UpdateClusterVersion",
+        "UpgradeClusterInstances",
+        "CreateEKSContainerInstances",
+        "CreateImageCache",
+        "DeleteEKSContainerInstances",
+        "DeleteImageCaches",
+        "DescribeEKSContainerInstanceEvent",
+        "DescribeEKSContainerInstanceRegions",
+        "DescribeEKSContainerInstances",
+        "DescribeEksContainerInstanceLog",
+        "DescribeImageCaches",
+        "GetMostSuitableImageCache",
+        "RestartEKSContainerInstances",
+        "UpdateEKSContainerInstance",
+        "UpdateImageCache",
+        "CheckEdgeClusterCIDR",
+        "CreateECMInstances",
+        "CreateEdgeCVMInstances",
+        "CreateEdgeLogConfig",
+        "CreateTKEEdgeCluster",
+        "DeleteECMInstances",
+        "DeleteEdgeCVMInstances",
+        "DeleteEdgeClusterInstances",
+        "DeleteTKEEdgeCluster",
+        "DescribeAvailableTKEEdgeVersion",
+        "DescribeECMInstances",
+        "DescribeEdgeCVMInstances",
+        "DescribeEdgeClusterInstances",
+        "DescribeEdgeClusterUpgradeInfo",
+        "DescribeEdgeLogSwitches",
+        "DescribeTKEEdgeClusterCredential",
+        "DescribeTKEEdgeClusterStatus",
+        "DescribeTKEEdgeClusters",
+        "DescribeTKEEdgeExternalKubeconfig",
+        "DescribeTKEEdgeScript",
+        "ForwardTKEEdgeApplicationRequestV3",
+        "InstallEdgeLogAgent",
+        "UninstallEdgeLogAgent",
+        "UpdateEdgeClusterVersion",
+        "UpdateTKEEdgeCluster",
+        "CreateEKSCluster",
+        "CreateEksLogConfig",
+        "DeleteEKSCluster",
+        "DescribeEKSClusterCredential",
+        "DescribeEKSClusters",
+        "DescribePostNodeResources",
+        "EnableEksEventPersistence",
+        "UpdateEKSCluster",
+        "CreateExternalNodePool",
+        "DeleteExternalNode",
+        "DeleteExternalNodePool",
+        "DescribeExternalNode",
+        "DescribeExternalNodePools",
+        "DescribeExternalNodeScript",
+        "DescribeExternalNodeSupportConfig",
+        "DrainExternalNode",
+        "EnableExternalNodeSupport",
+        "ModifyExternalNodePool",
+        "DescribeClusterInspectionResultsOverview",
+        "ListClusterInspectionResults",
+        "ListClusterInspectionResultsItems",
+        "AddClusterCIDR",
+        "AddVpcCniSubnets",
+        "CreateClusterRoute",
+        "CreateClusterRouteTable",
+        "DeleteClusterRoute",
+        "DeleteClusterRouteTable",
+        "DescribeClusterRouteTables",
+        "DescribeClusterRoutes",
+        "DescribeEnableVpcCniProgress",
+        "DescribeIPAMD",
+        "DescribeRouteTableConflicts",
+        "DescribeVpcCniPodLimits",
+        "DisableVpcCniNetworkType",
+        "EnableVpcCniNetworkType",
+        "AddExistedInstances",
+        "CheckInstancesUpgradeAble",
+        "CreateClusterInstances",
+        "DeleteClusterInstances",
+        "DescribeClusterInstances",
+        "DescribeExistedInstances",
+        "AddNodeToNodePool",
+        "CreateClusterNodePool",
+        "DeleteClusterNodePool",
+        "DescribeClusterAsGroupOption",
+        "DescribeClusterNodePoolDetail",
+        "DescribeClusterNodePools",
+        "ModifyClusterAsGroupOptionAttribute",
+        "ModifyClusterNodePool",
+        "ModifyNodePoolDesiredCapacityAboutAsg",
+        "ModifyNodePoolInstanceTypes",
+        "RemoveNodeFromNodePool",
+        "SetNodePoolNodeProtection",
+        "CreateCLSLogConfig",
+        "DeleteLogConfigs",
+        "DescribeControlPlaneLogs",
+        "DescribeImages",
+        "DescribeLogConfigs",
+        "DescribeLogSwitches",
+        "DescribeMasterComponent",
+        "DescribeOSImages",
+        "DescribeRegions",
+        "DescribeVersions",
+        "DisableControlPlaneLogs",
+        "DisableEventPersistence",
+        "EnableControlPlaneLogs",
+        "EnableEventPersistence",
+        "InstallLogAgent",
+        "ModifyLogConfig",
+        "ModifyMasterComponent",
+        "UninstallLogAgent",
+        "CreatePrometheusAlertPolicy",
+        "CreatePrometheusAlertRule",
+        "CreatePrometheusClusterAgent",
+        "CreatePrometheusConfig",
+        "CreatePrometheusDashboard",
+        "CreatePrometheusGlobalNotification",
+        "CreatePrometheusRecordRuleYaml",
+        "CreatePrometheusTemp",
+        "CreatePrometheusTemplate",
+        "DeletePrometheusAlertPolicy",
+        "DeletePrometheusAlertRule",
+        "DeletePrometheusClusterAgent",
+        "DeletePrometheusConfig",
+        "DeletePrometheusRecordRuleYaml",
+        "DeletePrometheusTemp",
+        "DeletePrometheusTempSync",
+        "DeletePrometheusTemplate",
+        "DeletePrometheusTemplateSync",
+        "DescribePrometheusAgentInstances",
+        "DescribePrometheusAgents",
+        "DescribePrometheusAlertHistory",
+        "DescribePrometheusAlertPolicy",
+        "DescribePrometheusAlertRule",
+        "DescribePrometheusClusterAgents",
+        "DescribePrometheusConfig",
+        "DescribePrometheusGlobalConfig",
+        "DescribePrometheusGlobalNotification",
+        "DescribePrometheusInstance",
+        "DescribePrometheusInstanceInitStatus",
+        "DescribePrometheusInstancesOverview",
+        "DescribePrometheusOverviews",
+        "DescribePrometheusRecordRules",
+        "DescribePrometheusTargets",
+        "DescribePrometheusTemp",
+        "DescribePrometheusTempSync",
+        "DescribePrometheusTemplateSync",
+        "DescribePrometheusTemplates",
+        "ModifyPrometheusAgentExternalLabels",
+        "ModifyPrometheusAlertPolicy",
+        "ModifyPrometheusAlertRule",
+        "ModifyPrometheusConfig",
+        "ModifyPrometheusGlobalNotification",
+        "ModifyPrometheusRecordRuleYaml",
+        "ModifyPrometheusTemp",
+        "ModifyPrometheusTemplate",
+        "RunPrometheusInstance",
+        "SyncPrometheusTemp",
+        "SyncPrometheusTemplate",
+        "DeleteUserPermissions",
+        "DescribeUserPermissions",
+        "GrantUserPermissions",
+        "CreateReservedInstances",
+        "DeleteReservedInstances",
+        "DescribePodDeductionRate",
+        "DescribePodsBySpec",
+        "DescribeRIUtilizationDetail",
+        "DescribeReservedInstanceUtilizationRate",
+        "DescribeReservedInstances",
+        "ModifyReservedInstanceScope",
+        "RenewReservedInstances",
+        "CancelUpgradePlan",
+        "CreateClusterMaintenanceWindowAndExclusions",
+        "CreateGlobalMaintenanceWindowAndExclusions",
+        "CreateRollOutSequence",
+        "DeleteClusterMaintenanceWindowAndExclusion",
+        "DeleteGlobalMaintenanceWindowAndExclusion",
+        "DeleteRollOutSequence",
+        "DescribeClusterMaintenanceWindowAndExclusions",
+        "DescribeClusterRollOutSequenceTags",
+        "DescribeGlobalMaintenanceWindowAndExclusions",
+        "DescribeRollOutSequences",
+        "DescribeUpgradeTaskDetail",
+        "DescribeUpgradeTasks",
+        "ModifyClusterMaintenanceWindowAndExclusions",
+        "ModifyClusterRollOutSequenceTags",
+        "ModifyGlobalMaintenanceWindowAndExclusions",
+        "ModifyRollOutSequence",
+        "CreateClusterVirtualNode",
+        "CreateClusterVirtualNodePool",
+        "DeleteClusterVirtualNode",
+        "DeleteClusterVirtualNodePool",
+        "DescribeClusterVirtualNode",
+        "DescribeClusterVirtualNodePools",
+        "DescribePodChargeInfo",
+        "DrainClusterVirtualNode",
+        "ModifyClusterVirtualNodePool",
+    ];
+
+    const API_SOURCES: &[&str] = &[
+        include_str!("api/addon.rs"),
+        include_str!("api/app_market.rs"),
+        include_str!("api/asg.rs"),
+        include_str!("api/cluster.rs"),
+        include_str!("api/eci.rs"),
+        include_str!("api/edge.rs"),
+        include_str!("api/eks.rs"),
+        include_str!("api/external_node.rs"),
+        include_str!("api/inspection.rs"),
+        include_str!("api/network.rs"),
+        include_str!("api/node.rs"),
+        include_str!("api/node_pool.rs"),
+        include_str!("api/other.rs"),
+        include_str!("api/prometheus.rs"),
+        include_str!("api/rbac.rs"),
+        include_str!("api/reserved.rs"),
+        include_str!("api/upgrade.rs"),
+        include_str!("api/virtual_node.rs"),
+    ];
+
+    #[test]
+    fn all_api_actions_build_envelope() {
+        assert_eq!(API_ACTIONS.len(), 272);
+        for action in API_ACTIONS {
+            let req = new_sdk_request(action, serde_json::json!({}));
+            assert_eq!(&req.action, action);
+            assert_eq!(req.service, SERVICE_NAME);
+            assert_eq!(req.version, API_VERSION);
+            assert!(
+                req.region.is_none(),
+                "{action}: region must stay unset until Client::execute"
+            );
+        }
+        assert_eq!(SERVICE_NAME, "tke");
+        assert_eq!(API_VERSION, "2018-05-25");
+    }
+
+    #[test]
+    fn api_action_literals_match_registry() {
+        let from_source = collect_actions_from_sources(API_SOURCES);
+        let expected: Vec<String> = API_ACTIONS.iter().map(|s| (*s).to_string()).collect();
+        assert_eq!(
+            from_source, expected,
+            "api Action 字面量与 API_ACTIONS 不一致，请同步更新"
+        );
+    }
+
+    #[test]
+    fn offset_limit_page_impls_bind_total_count_and_list_len() {
+        let src = include_str!("paginate.rs");
+        let impls = offset_limit_page_impls(src);
+        assert!(!impls.is_empty(), "paginate.rs 应包含 OffsetLimitPage 实现");
+        for (idx, body) in impls.iter().enumerate() {
+            assert!(
+                body.contains("self.total")
+                    || body.contains("total_count")
+                    || body.contains("total_number")
+                    || body.contains("None"),
+                "第 {idx} 个 OffsetLimitPage 应读取总数，或在总数未知时返回 None"
+            );
+            assert!(
+                body.contains(".len()"),
+                "第 {idx} 个 OffsetLimitPage 的 page_item_count 应统计列表长度"
+            );
+        }
+    }
+
+    #[test]
+    fn describe_clusters_pagination_uses_official_fields() {
+        use tencent_cloud_common::{OffsetLimitPage, OffsetLimitRequest};
+
+        let mut req = DescribeClustersRequest::builder()
+            .offset(10u64)
+            .limit(20u64)
+            .build();
+        assert_eq!(req.pagination_offset(), 10);
+        assert_eq!(req.pagination_limit(), Some(20));
+        req.set_pagination_offset(30);
+        req.set_pagination_limit(40);
+        let body = serde_json::to_value(&req).unwrap();
+        assert_eq!(body["Offset"], 30);
+        assert_eq!(body["Limit"], 40);
+
+        let resp: DescribeClustersResponse = serde_json::from_str(
+            r#"{"TotalCount":2,"Clusters":[{"ClusterId":"cls-1"},{"ClusterId":"cls-2"}]}"#,
+        )
+        .unwrap();
+        assert_eq!(resp.page_total_count(), Some(2));
+        assert_eq!(resp.page_item_count(), 2);
+    }
+
+    #[test]
+    fn public_models_are_non_exhaustive() {
+        let sources: &[(&str, &str)] = &[
+            ("models/addon.rs", include_str!("models/addon.rs")),
+            ("models/app_market.rs", include_str!("models/app_market.rs")),
+            ("models/asg.rs", include_str!("models/asg.rs")),
+            ("models/cluster.rs", include_str!("models/cluster.rs")),
+            ("models/common.rs", include_str!("models/common.rs")),
+            ("models/eci.rs", include_str!("models/eci.rs")),
+            ("models/edge.rs", include_str!("models/edge.rs")),
+            ("models/eks.rs", include_str!("models/eks.rs")),
+            (
+                "models/external_node.rs",
+                include_str!("models/external_node.rs"),
+            ),
+            ("models/inspection.rs", include_str!("models/inspection.rs")),
+            ("models/network.rs", include_str!("models/network.rs")),
+            ("models/node.rs", include_str!("models/node.rs")),
+            ("models/node_pool.rs", include_str!("models/node_pool.rs")),
+            ("models/other.rs", include_str!("models/other.rs")),
+            ("models/prometheus.rs", include_str!("models/prometheus.rs")),
+            ("models/rbac.rs", include_str!("models/rbac.rs")),
+            ("models/reserved.rs", include_str!("models/reserved.rs")),
+            ("models/upgrade.rs", include_str!("models/upgrade.rs")),
+            (
+                "models/virtual_node.rs",
+                include_str!("models/virtual_node.rs"),
+            ),
+        ];
+        for (name, src) in sources {
+            assert_public_models_are_non_exhaustive(src);
+            let _ = name;
+        }
+    }
+
+    fn assert_public_models_are_non_exhaustive(src: &str) {
+        let lines: Vec<&str> = src.lines().collect();
+        for (i, line) in lines.iter().enumerate() {
+            let trimmed = line.trim();
+            let Some(rest) = trimmed.strip_prefix("pub struct ") else {
+                continue;
+            };
+            let name = rest
+                .split([' ', '<', '{', '('])
+                .next()
+                .expect("struct name");
+            let mut found = false;
+            let mut j = i;
+            while j > 0 {
+                j -= 1;
+                let attr = lines[j].trim();
+                if attr.is_empty() || attr.starts_with("///") || attr.starts_with("#[") {
+                    if attr == "#[non_exhaustive]" {
+                        found = true;
+                        break;
+                    }
+                    continue;
+                }
+                break;
+            }
+            assert!(found, "{name} 缺少 #[non_exhaustive]");
+        }
     }
 }

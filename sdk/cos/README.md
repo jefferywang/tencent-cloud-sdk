@@ -48,6 +48,9 @@ let client = CosClient::builder()
     .base_url(base_url)
     .build()?;
 
+// 可选：`.proxy("http://127.0.0.1:8080")` 或 `.http_client(custom)`。
+// 二者不能同时设置；注入自定义客户端后，超时和 User-Agent 由该客户端自己负责。
+
 client
     .object()
     .put("hello.txt", b"hello cos".as_slice(), None)

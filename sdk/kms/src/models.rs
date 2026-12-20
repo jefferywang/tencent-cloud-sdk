@@ -24,6 +24,7 @@ fn serialize_secret<S: Serializer>(
 /// 官方文档：<https://cloud.tencent.com/document/product/573/38693>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct GenerateRandomRequest {
     /// 生成的随机数长度，取值范围 1–1024。示例值：`16`
     pub number_of_bytes: i64,
@@ -34,6 +35,7 @@ pub struct GenerateRandomRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/38693>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct GenerateRandomResponse {
     /// 随机数明文（Base64）。可用 [`GenerateRandomResponse::plaintext_bytes`] 解码。
     #[serde(serialize_with = "serialize_secret")]
@@ -49,6 +51,7 @@ pub struct GenerateRandomResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/46917>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct UnbindCloudResourceRequest {
     /// CMK ID。示例值：`"23e80852-1e38-11e9-b129-5cb9019b4b01"`
     #[builder(into)]
@@ -66,6 +69,7 @@ pub struct UnbindCloudResourceRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/46918>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct BindCloudResourceRequest {
     /// CMK ID
     #[builder(into)]
@@ -87,6 +91,7 @@ pub struct BindCloudResourceRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/120148>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct UpdateDataKeyNameRequest {
     /// 数据密钥 ID
     #[builder(into)]
@@ -104,6 +109,7 @@ pub struct UpdateDataKeyNameRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/120149>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct UpdateDataKeyDescriptionRequest {
     /// 数据密钥 ID
     #[builder(into)]
@@ -121,6 +127,7 @@ pub struct UpdateDataKeyDescriptionRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/120150>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ScheduleDataKeyDeletionRequest {
     /// 数据密钥 ID
     #[builder(into)]
@@ -137,6 +144,7 @@ pub struct ScheduleDataKeyDeletionRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/120150>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ScheduleDataKeyDeletionResponse {
     /// 计划删除执行时间（Unix 时间戳）
     pub deletion_date: i64,
@@ -149,6 +157,7 @@ pub struct ScheduleDataKeyDeletionResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/120162>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CancelDataKeyDeletionRequest {
     /// 数据密钥 ID
     #[builder(into)]
@@ -163,6 +172,7 @@ pub struct CancelDataKeyDeletionRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/120162>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CancelDataKeyDeletionResponse {
     /// 数据密钥 ID
     pub data_key_id: String,
@@ -177,6 +187,7 @@ pub struct CancelDataKeyDeletionResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/120151>
 #[derive(Debug, Clone, Default, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ListDataKeysRequest {
     /// 偏移量，缺省 `0`
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -198,6 +209,7 @@ pub struct ListDataKeysRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/120151>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ListDataKeysResponse {
     /// 数据密钥 ID 列表
     pub data_keys: Vec<DataKey>,
@@ -210,6 +222,7 @@ pub struct ListDataKeysResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/120152>
 #[derive(Debug, Clone, Default, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ListDataKeyDetailRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub offset: Option<u64>,
@@ -254,6 +267,7 @@ pub struct ListDataKeyDetailRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/120152>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ListDataKeyDetailResponse {
     /// 属性列表
     pub data_key_metadatas: Vec<DataKeyMetadata>,
@@ -266,6 +280,7 @@ pub struct ListDataKeyDetailResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/120153>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ImportDataKeyRequest {
     /// 数据密钥名称
     #[builder(into)]
@@ -295,6 +310,7 @@ pub struct ImportDataKeyRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/120153>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ImportDataKeyResponse {
     /// CMK ID
     pub key_id: String,
@@ -311,6 +327,7 @@ pub struct ImportDataKeyResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/120154>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct GetDataKeyPlaintextRequest {
     /// 数据密钥 ID
     #[builder(into)]
@@ -330,6 +347,7 @@ pub struct GetDataKeyPlaintextRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/120154>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct GetDataKeyPlaintextResponse {
     /// Base64 明文，或用公钥加密后的 Base64 密文
     #[serde(serialize_with = "serialize_secret")]
@@ -341,6 +359,7 @@ pub struct GetDataKeyPlaintextResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/120155>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct GetDataKeyCiphertextBlobRequest {
     /// 数据密钥 ID
     #[builder(into)]
@@ -354,6 +373,7 @@ pub struct GetDataKeyCiphertextBlobRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/120155>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct GetDataKeyCiphertextBlobResponse {
     /// 数据密钥密文
     #[serde(serialize_with = "serialize_secret")]
@@ -365,6 +385,7 @@ pub struct GetDataKeyCiphertextBlobResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/120156>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct EnableDataKeysRequest {
     /// DataKey ID 列表，最多 100
     pub data_key_ids: Vec<String>,
@@ -377,6 +398,7 @@ pub struct EnableDataKeysRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/120157>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct EnableDataKeyRequest {
     /// 数据密钥 ID
     #[builder(into)]
@@ -390,6 +412,7 @@ pub struct EnableDataKeyRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/120158>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DisableDataKeysRequest {
     /// DataKey ID 列表，最多 100
     pub data_key_ids: Vec<String>,
@@ -402,6 +425,7 @@ pub struct DisableDataKeysRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/120159>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DisableDataKeyRequest {
     /// 数据密钥 ID
     #[builder(into)]
@@ -415,6 +439,7 @@ pub struct DisableDataKeyRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/120160>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeDataKeysRequest {
     /// DataKey ID 列表，最多 100
     pub data_key_ids: Vec<String>,
@@ -427,6 +452,7 @@ pub struct DescribeDataKeysRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/120160>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeDataKeysResponse {
     /// 属性列表
     pub data_key_metadatas: Vec<DataKeyMetadata>,
@@ -437,6 +463,7 @@ pub struct DescribeDataKeysResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/120161>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeDataKeyRequest {
     /// 数据密钥 ID
     #[builder(into)]
@@ -450,6 +477,7 @@ pub struct DescribeDataKeyRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/120161>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeDataKeyResponse {
     /// 数据密钥属性
     pub data_key_metadata: DataKeyMetadata,
@@ -464,6 +492,7 @@ pub struct DescribeDataKeyResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/38496>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ImportKeyMaterialRequest {
     /// `GetParametersForImport` 返回的公钥加密后的密钥材料（Base64）
     #[builder(into)]
@@ -486,6 +515,7 @@ pub struct ImportKeyMaterialRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/38497>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct GetParametersForImportRequest {
     /// EXTERNAL 类型 CMK ID
     #[builder(into)]
@@ -503,6 +533,7 @@ pub struct GetParametersForImportRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/38497>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct GetParametersForImportResponse {
     /// CMK ID
     pub key_id: String,
@@ -520,6 +551,7 @@ pub struct GetParametersForImportResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/38498>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteImportedKeyMaterialRequest {
     /// EXTERNAL CMK ID
     #[builder(into)]
@@ -535,6 +567,7 @@ pub struct DeleteImportedKeyMaterialRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/135527>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct RotateKeyRequest {
     /// CMK ID
     #[builder(into)]
@@ -548,6 +581,7 @@ pub struct RotateKeyRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/135527>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct RotateKeyResponse {
     /// 轮转任务 ID
     pub task_id: String,
@@ -558,6 +592,7 @@ pub struct RotateKeyResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/34412>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct UpdateKeyDescriptionRequest {
     /// 新描述，最大 1024 字节
     #[builder(into)]
@@ -574,6 +609,7 @@ pub struct UpdateKeyDescriptionRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/34413>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct UpdateAliasRequest {
     /// 新别名，1–60 个字符或数字
     #[builder(into)]
@@ -590,6 +626,7 @@ pub struct UpdateAliasRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/34414>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ReEncryptRequest {
     /// 需要重新加密的密文
     #[builder(into)]
@@ -614,6 +651,7 @@ pub struct ReEncryptRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/34414>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ReEncryptResponse {
     /// 重新加密后的密文
     #[serde(serialize_with = "serialize_secret")]
@@ -631,6 +669,7 @@ pub struct ReEncryptResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/34415>
 #[derive(Debug, Clone, Default, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ListKeysRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub offset: Option<u64>,
@@ -648,6 +687,7 @@ pub struct ListKeysRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/34415>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ListKeysResponse {
     /// CMK ID 列表
     pub keys: Vec<Key>,
@@ -660,6 +700,7 @@ pub struct ListKeysResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/34416>
 #[derive(Debug, Clone, Default, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ListKeyDetailRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub offset: Option<u64>,
@@ -697,6 +738,7 @@ pub struct ListKeyDetailRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/34416>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ListKeyDetailResponse {
     /// 总数
     pub total_count: u64,
@@ -713,6 +755,7 @@ pub struct ListKeyDetailResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/47984>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CancelKeyArchiveRequest {
     /// CMK ID
     #[builder(into)]
@@ -726,6 +769,7 @@ pub struct CancelKeyArchiveRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/47985>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ArchiveKeyRequest {
     /// CMK ID
     #[builder(into)]
@@ -739,6 +783,7 @@ pub struct ArchiveKeyRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/34417>
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct GetServiceStatusRequest {}
 
 /// 查询服务状态返回
@@ -746,6 +791,7 @@ pub struct GetServiceStatusRequest {}
 /// 官方文档：<https://cloud.tencent.com/document/product/573/34417>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct GetServiceStatusResponse {
     /// KMS 是否已开通
     pub service_enabled: bool,
@@ -809,6 +855,7 @@ pub struct GetServiceStatusResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/34418>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct GetKeyRotationStatusRequest {
     /// CMK ID
     #[builder(into)]
@@ -822,6 +869,7 @@ pub struct GetKeyRotationStatusRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/34418>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct GetKeyRotationStatusResponse {
     /// 是否已开启密钥轮换
     pub key_rotation_enabled: bool,
@@ -836,6 +884,7 @@ pub struct GetKeyRotationStatusResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/34419>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct GenerateDataKeyRequest {
     /// CMK ID
     #[builder(into)]
@@ -882,6 +931,7 @@ pub struct GenerateDataKeyRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/34419>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct GenerateDataKeyResponse {
     /// CMK ID
     pub key_id: String,
@@ -904,6 +954,7 @@ pub struct GenerateDataKeyResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/34420>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct EncryptRequest {
     /// CMK ID
     #[builder(into)]
@@ -922,6 +973,7 @@ pub struct EncryptRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/34420>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct EncryptResponse {
     /// 打包了密钥信息的密文（Base64）
     #[serde(serialize_with = "serialize_secret")]
@@ -935,6 +987,7 @@ pub struct EncryptResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/90741>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct PostQuantumCryptoEncryptRequest {
     /// CMK ID
     #[builder(into)]
@@ -950,6 +1003,7 @@ pub struct PostQuantumCryptoEncryptRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/90741>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct PostQuantumCryptoEncryptResponse {
     /// 密文（Base64）
     #[serde(serialize_with = "serialize_secret")]
@@ -963,6 +1017,7 @@ pub struct PostQuantumCryptoEncryptResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/90742>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct PostQuantumCryptoDecryptRequest {
     /// 待解密密文
     #[builder(into)]
@@ -981,6 +1036,7 @@ pub struct PostQuantumCryptoDecryptRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/90742>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct PostQuantumCryptoDecryptResponse {
     /// CMK ID
     pub key_id: String,
@@ -994,6 +1050,7 @@ pub struct PostQuantumCryptoDecryptResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/34429>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DecryptRequest {
     /// 待解密密文
     #[builder(into)]
@@ -1015,6 +1072,7 @@ pub struct DecryptRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/34429>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DecryptResponse {
     /// CMK ID
     pub key_id: String,
@@ -1032,6 +1090,7 @@ pub struct DecryptResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/34421>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct EnableKeysRequest {
     /// CMK ID 列表，最多 100
     pub key_ids: Vec<String>,
@@ -1044,6 +1103,7 @@ pub struct EnableKeysRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/34423>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct EnableKeyRequest {
     /// CMK ID
     #[builder(into)]
@@ -1057,6 +1117,7 @@ pub struct EnableKeyRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/34422>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct EnableKeyRotationRequest {
     /// CMK ID
     #[builder(into)]
@@ -1073,6 +1134,7 @@ pub struct EnableKeyRotationRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/34424>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DisableKeysRequest {
     /// CMK ID 列表，最多 100
     pub key_ids: Vec<String>,
@@ -1085,6 +1147,7 @@ pub struct DisableKeysRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/34426>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DisableKeyRequest {
     /// CMK ID
     #[builder(into)]
@@ -1098,6 +1161,7 @@ pub struct DisableKeyRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/34425>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DisableKeyRotationRequest {
     /// CMK ID
     #[builder(into)]
@@ -1115,6 +1179,7 @@ pub struct DisableKeyRotationRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/34427>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeKeysRequest {
     /// CMK ID 列表，最多 100
     pub key_ids: Vec<String>,
@@ -1127,6 +1192,7 @@ pub struct DescribeKeysRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/34427>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeKeysResponse {
     /// 属性列表
     pub key_metadatas: Vec<KeyMetadata>,
@@ -1137,6 +1203,7 @@ pub struct DescribeKeysResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/34428>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeKeyRequest {
     /// CMK ID
     #[builder(into)]
@@ -1150,6 +1217,7 @@ pub struct DescribeKeyRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/34428>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeKeyResponse {
     /// 密钥属性
     pub key_metadata: KeyMetadata,
@@ -1160,6 +1228,7 @@ pub struct DescribeKeyResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/34430>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateKeyRequest {
     /// 别名，1–60 个字母数字 `-` `_`，不可重复
     #[builder(into)]
@@ -1187,6 +1256,7 @@ pub struct CreateKeyRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/34430>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreateKeyResponse {
     /// CMK ID
     pub key_id: String,
@@ -1213,6 +1283,7 @@ pub struct CreateKeyResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/35985>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ScheduleKeyDeletionRequest {
     /// CMK ID
     #[builder(into)]
@@ -1228,6 +1299,7 @@ pub struct ScheduleKeyDeletionRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/35985>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ScheduleKeyDeletionResponse {
     /// 计划删除执行时间（Unix 时间戳）
     pub deletion_date: i64,
@@ -1240,6 +1312,7 @@ pub struct ScheduleKeyDeletionResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/35986>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CancelKeyDeletionRequest {
     /// CMK ID
     #[builder(into)]
@@ -1253,6 +1326,7 @@ pub struct CancelKeyDeletionRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/35986>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CancelKeyDeletionResponse {
     /// 被取消删除的 CMK ID
     pub key_id: String,
@@ -1263,6 +1337,7 @@ pub struct CancelKeyDeletionResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/42143>
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ListAlgorithmsRequest {}
 
 /// 列出当前地域支持的加密方式返回
@@ -1270,6 +1345,7 @@ pub struct ListAlgorithmsRequest {}
 /// 官方文档：<https://cloud.tencent.com/document/product/573/42143>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ListAlgorithmsResponse {
     /// 对称加密算法
     pub symmetric_algorithms: Vec<AlgorithmInfo>,
@@ -1284,6 +1360,7 @@ pub struct ListAlgorithmsResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/47795>
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct GetRegionsRequest {}
 
 /// 获取可提供 KMS 服务的地域列表返回
@@ -1291,6 +1368,7 @@ pub struct GetRegionsRequest {}
 /// 官方文档：<https://cloud.tencent.com/document/product/573/47795>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct GetRegionsResponse {
     /// 可用地域，如 `ap-guangzhou`
     pub regions: Vec<String>,
@@ -1305,6 +1383,7 @@ pub struct GetRegionsResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/52064>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct VerifyByAsymmetricKeyRequest {
     /// CMK ID
     #[builder(into)]
@@ -1329,6 +1408,7 @@ pub struct VerifyByAsymmetricKeyRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/52064>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct VerifyByAsymmetricKeyResponse {
     /// 签名是否有效
     pub signature_valid: bool,
@@ -1339,6 +1419,7 @@ pub struct VerifyByAsymmetricKeyResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/52065>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct SignByAsymmetricKeyRequest {
     /// 签名算法，如 `SM2DSA`
     #[builder(into)]
@@ -1360,6 +1441,7 @@ pub struct SignByAsymmetricKeyRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/52065>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct SignByAsymmetricKeyResponse {
     /// 签名（Base64）
     pub signature: String,
@@ -1370,6 +1452,7 @@ pub struct SignByAsymmetricKeyResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/90739>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct PostQuantumCryptoVerifyRequest {
     /// CMK ID
     #[builder(into)]
@@ -1387,6 +1470,7 @@ pub struct PostQuantumCryptoVerifyRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/90739>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct PostQuantumCryptoVerifyResponse {
     /// 签名是否有效
     pub signature_valid: bool,
@@ -1397,6 +1481,7 @@ pub struct PostQuantumCryptoVerifyResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/90740>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct PostQuantumCryptoSignRequest {
     /// Base64 消息原文
     #[builder(into)]
@@ -1411,6 +1496,7 @@ pub struct PostQuantumCryptoSignRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/90740>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct PostQuantumCryptoSignResponse {
     /// 签名值（Base64）
     pub signature: String,
@@ -1421,6 +1507,7 @@ pub struct PostQuantumCryptoSignResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/42140>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct GetPublicKeyRequest {
     /// CMK ID
     #[builder(into)]
@@ -1432,6 +1519,7 @@ pub struct GetPublicKeyRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/42140>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct GetPublicKeyResponse {
     /// CMK ID
     pub key_id: String,
@@ -1446,6 +1534,7 @@ pub struct GetPublicKeyResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/42141>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct AsymmetricSm2DecryptRequest {
     /// CMK ID
     #[builder(into)]
@@ -1461,6 +1550,7 @@ pub struct AsymmetricSm2DecryptRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/42141>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct AsymmetricSm2DecryptResponse {
     /// CMK ID
     pub key_id: String,
@@ -1474,6 +1564,7 @@ pub struct AsymmetricSm2DecryptResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/42142>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct AsymmetricRsaDecryptRequest {
     /// CMK ID
     #[builder(into)]
@@ -1492,6 +1583,7 @@ pub struct AsymmetricRsaDecryptRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/42142>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct AsymmetricRsaDecryptResponse {
     /// CMK ID
     pub key_id: String,
@@ -1509,6 +1601,7 @@ pub struct AsymmetricRsaDecryptResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/43433>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct EncryptByWhiteBoxRequest {
     /// 白盒密钥 ID
     #[builder(into)]
@@ -1528,6 +1621,7 @@ pub struct EncryptByWhiteBoxRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/43433>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct EncryptByWhiteBoxResponse {
     /// 初始化向量（Base64）
     pub initialization_vector: String,
@@ -1541,6 +1635,7 @@ pub struct EncryptByWhiteBoxResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/43434>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct EnableWhiteBoxKeysRequest {
     /// 白盒密钥 ID 列表，最多 50
     pub key_ids: Vec<String>,
@@ -1551,6 +1646,7 @@ pub struct EnableWhiteBoxKeysRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/43435>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct EnableWhiteBoxKeyRequest {
     /// 白盒密钥 ID
     #[builder(into)]
@@ -1562,6 +1658,7 @@ pub struct EnableWhiteBoxKeyRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/43436>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DisableWhiteBoxKeysRequest {
     /// 白盒密钥 ID 列表，最多 50
     pub key_ids: Vec<String>,
@@ -1572,6 +1669,7 @@ pub struct DisableWhiteBoxKeysRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/43437>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DisableWhiteBoxKeyRequest {
     /// 白盒密钥 ID
     #[builder(into)]
@@ -1583,6 +1681,7 @@ pub struct DisableWhiteBoxKeyRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/43438>
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeWhiteBoxServiceStatusRequest {}
 
 /// 获取白盒密钥服务状态返回
@@ -1590,6 +1689,7 @@ pub struct DescribeWhiteBoxServiceStatusRequest {}
 /// 官方文档：<https://cloud.tencent.com/document/product/573/43438>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeWhiteBoxServiceStatusResponse {
     /// 白盒密钥服务是否可用
     pub service_enabled: bool,
@@ -1600,6 +1700,7 @@ pub struct DescribeWhiteBoxServiceStatusResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/43439>
 #[derive(Debug, Clone, Default, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeWhiteBoxKeyDetailsRequest {
     /// `0` disabled，`1` enabled
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -1619,6 +1720,7 @@ pub struct DescribeWhiteBoxKeyDetailsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/43439>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeWhiteBoxKeyDetailsResponse {
     /// 白盒密钥信息列表
     pub key_infos: Vec<WhiteboxKeyInfo>,
@@ -1631,6 +1733,7 @@ pub struct DescribeWhiteBoxKeyDetailsResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/43440>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeWhiteBoxKeyRequest {
     /// 白盒密钥 ID
     #[builder(into)]
@@ -1642,6 +1745,7 @@ pub struct DescribeWhiteBoxKeyRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/43440>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeWhiteBoxKeyResponse {
     /// 白盒密钥信息
     pub key_info: WhiteboxKeyInfo,
@@ -1652,6 +1756,7 @@ pub struct DescribeWhiteBoxKeyResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/43441>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeWhiteBoxDecryptKeyRequest {
     /// 白盒密钥 ID
     #[builder(into)]
@@ -1663,6 +1768,7 @@ pub struct DescribeWhiteBoxDecryptKeyRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/43441>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeWhiteBoxDecryptKeyResponse {
     /// 白盒解密密钥（Base64）
     pub decrypt_key: String,
@@ -1673,6 +1779,7 @@ pub struct DescribeWhiteBoxDecryptKeyResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/43442>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteWhiteBoxKeyRequest {
     /// 白盒密钥 ID
     #[builder(into)]
@@ -1684,6 +1791,7 @@ pub struct DeleteWhiteBoxKeyRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/43443>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateWhiteBoxKeyRequest {
     /// 别名，1–60 个字母数字 `-` `_`，不可重复
     #[builder(into)]
@@ -1704,6 +1812,7 @@ pub struct CreateWhiteBoxKeyRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/43443>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreateWhiteBoxKeyResponse {
     /// 加密密钥（Base64）
     pub encrypt_key: String,
@@ -1722,6 +1831,7 @@ pub struct CreateWhiteBoxKeyResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/45805>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct OverwriteWhiteBoxDeviceFingerprintsRequest {
     /// 白盒密钥 ID
     #[builder(into)]
@@ -1736,6 +1846,7 @@ pub struct OverwriteWhiteBoxDeviceFingerprintsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/45806>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeWhiteBoxDeviceFingerprintsRequest {
     /// 白盒密钥 ID
     #[builder(into)]
@@ -1747,6 +1858,7 @@ pub struct DescribeWhiteBoxDeviceFingerprintsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/45806>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeWhiteBoxDeviceFingerprintsResponse {
     /// 设备指纹列表
     pub device_fingerprints: Vec<DeviceFingerprint>,
@@ -1757,6 +1869,7 @@ pub struct DescribeWhiteBoxDeviceFingerprintsResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/140190>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateKmsInstanceRequest {
     /// 付费类型，如 `PREPAID`
     #[builder(into)]
@@ -1782,6 +1895,7 @@ pub struct CreateKmsInstanceRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/573/140190>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreateKmsInstanceResponse {
     /// 实例 ID
     pub instance_id: String,

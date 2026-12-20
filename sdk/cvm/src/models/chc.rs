@@ -11,6 +11,7 @@ use super::common::*;
 /// chc部署网络minos引导配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ChcDeployExtraConfig {
     /// MiniOS类型。是使用腾讯云的MiniOS，还是客户私有的MiniOS。 枚举值： public： 腾讯云的MiniOS。 private： 客户私有的MiniOS。
     #[builder(into)]
@@ -30,6 +31,7 @@ pub struct ChcDeployExtraConfig {
 /// CHC物理服务器信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ChcHost {
     /// CHC物理服务器ID。
     pub chc_id: Option<String>,
@@ -120,6 +122,7 @@ pub struct ChcHost {
 /// CHC物理服务器实例禁止操作的返回结构体
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ChcHostDeniedActions {
     /// CHC物理服务器的实例id
     pub chc_id: Option<String>,
@@ -132,6 +135,7 @@ pub struct ChcHostDeniedActions {
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ChcImportResult {
     /// 服务器设备序列号
     pub serial_number: Option<String>,
@@ -152,6 +156,7 @@ pub struct ChcImportResult {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/76417>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ConfigureChcAssistVpcRequest {
     /// CHC物理服务器ID。
     #[builder(into)]
@@ -186,6 +191,7 @@ pub struct ConfigureChcAssistVpcRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/76416>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ConfigureChcDeployVpcRequest {
     /// CHC物理服务器的实例Id。
     #[builder(into)]
@@ -208,6 +214,7 @@ pub struct ConfigureChcDeployVpcRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/78724>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeChcDeniedActionsRequest {
     /// CHC物理服务器实例id
     #[builder(into)]
@@ -219,6 +226,7 @@ pub struct DescribeChcDeniedActionsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/78724>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeChcDeniedActionsResponse {
     /// CHC实例禁止操作信息
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -230,6 +238,7 @@ pub struct DescribeChcDeniedActionsResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/76366>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeChcHostsRequest {
     /// CHC物理服务器实例ID。每次请求的实例的上限为100。参数不支持同时指定`ChcIds`和`Filters`。
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -257,6 +266,7 @@ pub struct DescribeChcHostsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/76366>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeChcHostsResponse {
     /// 符合条件的实例数量。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -271,6 +281,7 @@ pub struct DescribeChcHostsResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/141909>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeChcImportTaskRequest {
     /// ImportChcHosts 接口返回的 TaskId
     #[builder(into)]
@@ -282,6 +293,7 @@ pub struct DescribeChcImportTaskRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/141909>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeChcImportTaskResponse {
     /// 导入任务状态 枚举值： RUNNING： 导入任务运行中 SUCCESS： 全部导入成功 FAILED： 全部导入失败 PARTIALLY_FAILED： 部分导入失败
     pub task_status: Option<String>,
@@ -292,6 +304,7 @@ pub struct DescribeChcImportTaskResponse {
 
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ImportChcHost {
     /// 服务器设备序列号
     #[builder(into)]
@@ -331,6 +344,7 @@ pub struct ImportChcHost {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/141908>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ImportChcHostsRequest {
     /// 待导入的服务器信息 批量导入最多 100 台设备
     #[builder(into)]
@@ -342,6 +356,7 @@ pub struct ImportChcHostsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/141908>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ImportChcHostsResponse {
     /// 导入任务 TaskId，可以通过 DescribeChcImportTask 接口查询导入结果
     pub task_id: Option<String>,
@@ -352,6 +367,7 @@ pub struct ImportChcHostsResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/76415>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyChcAttributeRequest {
     /// CHC物理服务器ID。
     #[builder(into)]
@@ -383,6 +399,7 @@ pub struct ModifyChcAttributeRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/131129>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyChcNetworkModeRequest {
     /// CHC物理服务器id列表，如\["chc-1a2b3c4d"\]
     #[builder(into)]
@@ -397,6 +414,7 @@ pub struct ModifyChcNetworkModeRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/76414>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct RemoveChcAssistVpcRequest {
     /// CHC物理服务器Id。
     #[builder(into)]
@@ -408,6 +426,7 @@ pub struct RemoveChcAssistVpcRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/76413>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct RemoveChcDeployVpcRequest {
     /// CHC物理服务器Id。
     #[builder(into)]

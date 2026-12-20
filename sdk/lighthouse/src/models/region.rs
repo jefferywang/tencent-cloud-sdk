@@ -13,6 +13,7 @@ use super::common::*;
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/55555>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeRegionsRequest {}
 
 /// `DescribeRegionsResponse` 返回参数
@@ -20,6 +21,7 @@ pub struct DescribeRegionsRequest {}
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/55555>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeRegionsResponse {
     /// 地域数量。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -34,6 +36,7 @@ pub struct DescribeRegionsResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/57513>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeZonesRequest {
     /// 可用区列表排序的依据字段。取值范围： ZONE：依据可用区排序。
     /// INSTANCE_DISPLAY_LABEL：依据可用区展示标签排序，可用区展示标签包括：HIDDEN（隐藏）、NORMAL（普通）、SELECTED（默认选中），默认采用的升序排列为：\['HIDDEN',
@@ -52,6 +55,7 @@ pub struct DescribeZonesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/57513>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeZonesResponse {
     /// 可用区数量
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -64,6 +68,7 @@ pub struct DescribeZonesResponse {
 /// 描述地域信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct RegionInfo {
     /// 地域名称，例如，ap-guangzhou。
     pub region: Option<String>,
@@ -78,6 +83,7 @@ pub struct RegionInfo {
 /// 可用区详细信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ZoneInfo {
     /// 可用区
     pub zone: Option<String>,

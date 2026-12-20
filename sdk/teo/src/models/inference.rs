@@ -13,6 +13,7 @@ use super::common::*;
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/134321>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateInferenceAPITokenRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -27,6 +28,7 @@ pub struct CreateInferenceAPITokenRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/134321>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreateInferenceAPITokenResponse {
     /// 推理 API Token ID。
     pub token_id: Option<String>,
@@ -39,6 +41,7 @@ pub struct CreateInferenceAPITokenResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/138824>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateInferenceDomainRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -60,6 +63,7 @@ pub struct CreateInferenceDomainRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/134320>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateInferenceServiceRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -95,6 +99,7 @@ pub struct CreateInferenceServiceRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/134320>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreateInferenceServiceResponse {
     /// 服务 ID。
     pub service_id: Option<String>,
@@ -105,6 +110,7 @@ pub struct CreateInferenceServiceResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/134319>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteInferenceAPITokenRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -119,6 +125,7 @@ pub struct DeleteInferenceAPITokenRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/134318>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeInferenceAPITokensRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -138,6 +145,7 @@ pub struct DescribeInferenceAPITokensRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/134318>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeInferenceAPITokensResponse {
     /// Token 的总数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -152,6 +160,7 @@ pub struct DescribeInferenceAPITokensResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/138823>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeInferenceDomainsRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -182,6 +191,7 @@ pub struct DescribeInferenceDomainsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/138823>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeInferenceDomainsResponse {
     /// 推理服务域名总数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -196,6 +206,7 @@ pub struct DescribeInferenceDomainsResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/134317>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeInferenceHardwareSpecificationsRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -207,6 +218,7 @@ pub struct DescribeInferenceHardwareSpecificationsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/134317>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeInferenceHardwareSpecificationsResponse {
     /// 硬件规格列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -218,6 +230,7 @@ pub struct DescribeInferenceHardwareSpecificationsResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/134316>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeInferenceServiceDeploymentLogsRequest {
     /// 站点ID。
     #[builder(into)]
@@ -259,6 +272,7 @@ pub struct DescribeInferenceServiceDeploymentLogsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/134316>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeInferenceServiceDeploymentLogsResponse {
     /// 符合条件的部署日志总数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -273,6 +287,7 @@ pub struct DescribeInferenceServiceDeploymentLogsResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/134315>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeInferenceServiceDeploymentRecordsRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -303,6 +318,7 @@ pub struct DescribeInferenceServiceDeploymentRecordsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/134315>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeInferenceServiceDeploymentRecordsResponse {
     /// 部署历史总数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -317,6 +333,7 @@ pub struct DescribeInferenceServiceDeploymentRecordsResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/134314>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeInferenceServiceMonitorDataRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -350,6 +367,7 @@ pub struct DescribeInferenceServiceMonitorDataRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/134314>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeInferenceServiceMonitorDataResponse {
     /// 查询结果的总条数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -364,6 +382,7 @@ pub struct DescribeInferenceServiceMonitorDataResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/134313>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeInferenceServicesRequest {
     /// 站点ID。
     #[builder(into)]
@@ -396,6 +415,7 @@ pub struct DescribeInferenceServicesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/134313>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeInferenceServicesResponse {
     /// 满足条件的服务总数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -408,6 +428,7 @@ pub struct DescribeInferenceServicesResponse {
 /// https 服务端证书配置
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct HostCertInfo {
     /// 服务器证书 ID。
     pub cert_id: Option<String>,
@@ -428,6 +449,7 @@ pub struct HostCertInfo {
 /// 域名证书配置
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct HostsCertificate {
     /// 域名。
     pub host: Option<String>,
@@ -441,6 +463,7 @@ pub struct HostsCertificate {
 /// 推理 API Token 信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct InferenceAPIToken {
     /// 推理 API Token ID。
     pub token_id: Option<String>,
@@ -455,6 +478,7 @@ pub struct InferenceAPIToken {
 /// 推理服务的亲和配置
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct InferenceAffinityConfig {
     /// 推理服务亲和总开关。 枚举值： On： 开启推理服务亲和； Off： 关闭推理服务亲和。
     #[builder(into)]
@@ -470,6 +494,7 @@ pub struct InferenceAffinityConfig {
 /// 推理服务自动伸缩配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct InferenceAutoScalingConfig {
     /// 最小实例数量。当配置了伸缩策略并且策略处于有效期时，将不会生效。
     #[builder(into)]
@@ -482,6 +507,7 @@ pub struct InferenceAutoScalingConfig {
 /// 推理服务的容器配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct InferenceContainerConfig {
     /// 镜像类型。取值有： TCR：腾讯云容器镜像服务的镜像。
     #[builder(into)]
@@ -503,6 +529,7 @@ pub struct InferenceContainerConfig {
 /// 推理服务容器配置的修改参数。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct InferenceContainerConfigForModify {
     /// 镜像类型。取值有： TCR：腾讯云容器镜像服务的镜像。
     #[builder(into)]
@@ -524,6 +551,7 @@ pub struct InferenceContainerConfigForModify {
 /// 推理服务的域名信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct InferenceDomain {
     /// 域名名称。
     pub domain: Option<String>,
@@ -547,6 +575,7 @@ pub struct InferenceDomain {
 /// 推理容器运行时的环境变量。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct InferenceEnvironmentVariable {
     /// 变量名。仅允许包含大小写字母、数字、下划线，且必须以字母或下划线开头。长度限制不超过 64 个字符。
     #[builder(into)]
@@ -559,6 +588,7 @@ pub struct InferenceEnvironmentVariable {
 /// 推理服务硬件配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct InferenceHardwareConfig {
     /// 推理服务单个实例分配的 GPU 卡数，当前仅支持整数值，且必须为 HardwareSpecId 对应规格的 AllowedGPUNums 中的可选值。 若不填充，则使用所选
     /// HardwareSpecId 规格对应的默认 GPUNum 值。
@@ -578,6 +608,7 @@ pub struct InferenceHardwareConfig {
 /// 推理服务资源硬件配置的修改参数。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct InferenceHardwareConfigForModify {
     /// 推理服务单实例分配的 CPU 核数，当前仅支持整数值。 若不填充，则不修改。
     #[builder(into)]
@@ -593,6 +624,7 @@ pub struct InferenceHardwareConfigForModify {
 /// 推理硬件规格信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct InferenceHardwareSpecification {
     /// 规格唯一标识 ID。
     pub hardware_spec_id: Option<String>,
@@ -616,6 +648,7 @@ pub struct InferenceHardwareSpecification {
 /// 边缘推理健康检查配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct InferenceHealthCheckConfig {
     /// 启动探针。 若不填充，则不配置启动探针检查。
     #[builder(into)]
@@ -631,6 +664,7 @@ pub struct InferenceHealthCheckConfig {
 /// 推理服务人工设置实例配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct InferenceManualInstanceConfig {
     /// 固定实例数量。
     #[builder(into)]
@@ -640,6 +674,7 @@ pub struct InferenceManualInstanceConfig {
 /// 推理探针。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct InferenceProbe {
     /// 探针检查类型。 枚举值： HTTPGet： HTTP GET 方式检查； TCPSocket： TCP 套接字方式检查； GRPC： GRPC 方式检查。 默认值：HTTPGet
     #[builder(into)]
@@ -673,6 +708,7 @@ pub struct InferenceProbe {
 /// 推理探针 gRPC 检查配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct InferenceProbeGRPCConfig {
     /// 探测端口 默认值：0 若不填充或填充 0 时，则跟随服务 ListenPort ；若填充，端口有效取值范围： \[1024, 9999\] 。
     #[builder(into)]
@@ -685,6 +721,7 @@ pub struct InferenceProbeGRPCConfig {
 /// 推理探针 HTTP GET 请求配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct InferenceProbeHTTPGetConfig {
     /// HTTP 探测路径。 参数格式：必须以 / 开头，最大长度 256 个字符。 默认值： /health
     #[builder(into)]
@@ -697,6 +734,7 @@ pub struct InferenceProbeHTTPGetConfig {
 /// 推理探针 TCP 套接字检查配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct InferenceProbeTCPSocketConfig {
     /// TCP 套接字探测端口。 默认值：0 若不填充或填充 0 时，则跟随服务 ListenPort ；若填充，端口有效取值范围： \[1024, 9999\] 。
     #[builder(into)]
@@ -706,6 +744,7 @@ pub struct InferenceProbeTCPSocketConfig {
 /// 推理服务的资源配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct InferenceResourceConfig {
     /// 扩容缩容的方式。取值有： Auto：根据请求量自动调整实例数量； Manual：人工设置固定的实例数量。
     #[builder(into)]
@@ -731,6 +770,7 @@ pub struct InferenceResourceConfig {
 /// 推理服务资源配置的修改参数。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct InferenceResourceConfigForModify {
     /// 扩容缩容的方式。取值有： Auto：根据请求量自动调整实例数量； Manual：人工设置固定的实例数量。
     #[builder(into)]
@@ -752,6 +792,7 @@ pub struct InferenceResourceConfigForModify {
 /// 边缘推理弹性伸缩策略。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct InferenceScalingPolicy {
     /// 策略名称。长度限制为 1~30 个字符。同一服务内策略名称需唯一。
     #[builder(into)]
@@ -767,6 +808,7 @@ pub struct InferenceScalingPolicy {
 /// 边缘推理定时伸缩动作配置，用于描述一条具体的定时伸缩动作。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct InferenceScheduledScalingAction {
     /// Cron 表达式，用于描述定时伸缩动作的触发时间。采用 5 字段标准 Cron 格式：分钟 小时 日期 月份 星期。不支持秒字段和年份字段。
     #[builder(into)]
@@ -779,6 +821,7 @@ pub struct InferenceScheduledScalingAction {
 /// 边缘推理定时伸缩有效期范围配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct InferenceScheduledScalingEffectiveRange {
     /// 有效期类型。取值有： LongTerm：长期有效； Custom：自定义起止日期。
     #[builder(into)]
@@ -794,6 +837,7 @@ pub struct InferenceScheduledScalingEffectiveRange {
 /// 边缘推理定时伸缩策略配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct InferenceScheduledScalingPolicy {
     /// 定时伸缩动作列表。至少填写 1 个，最多支持 10 个。
     #[builder(into)]
@@ -810,6 +854,7 @@ pub struct InferenceScheduledScalingPolicy {
 /// 推理服务信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct InferenceService {
     /// 推理服务 ID。
     pub service_id: Option<String>,
@@ -848,6 +893,7 @@ pub struct InferenceService {
 /// 推理服务单次部署配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct InferenceServiceConfig {
     /// 模型服务需要监听的端口。
     pub listen_port: Option<i64>,
@@ -866,6 +912,7 @@ pub struct InferenceServiceConfig {
 /// 推理服务部署日志信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct InferenceServiceDeploymentLogInfo {
     /// 日志消息内容。
     pub log_message: Option<String>,
@@ -876,6 +923,7 @@ pub struct InferenceServiceDeploymentLogInfo {
 /// 推理服务部署历史记录。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct InferenceServiceDeploymentRecord {
     /// 部署记录 ID。
     pub record_id: Option<String>,
@@ -896,6 +944,7 @@ pub struct InferenceServiceDeploymentRecord {
 /// 推理服务监控数据项。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct InferenceServiceMonitorItem {
     /// 监控数据对应时间点。
     pub timestamp: Option<String>,
@@ -906,6 +955,7 @@ pub struct InferenceServiceMonitorItem {
 /// 推理服务监控数据记录。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct InferenceServiceMonitorRecord {
     /// 推理服务 ID。
     pub service_id: Option<String>,
@@ -919,6 +969,7 @@ pub struct InferenceServiceMonitorRecord {
 /// 推理的 TCR 镜像仓库配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct InferenceTCRRepositoryConfig {
     /// TCR 服务类型。取值有： Personal：个人版； Enterprise：企业版。
     #[builder(into)]
@@ -939,6 +990,7 @@ pub struct InferenceTCRRepositoryConfig {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/134312>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyInferenceServiceRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -977,6 +1029,7 @@ pub struct ModifyInferenceServiceRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/138822>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct OperateInferenceDomainRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -997,6 +1050,7 @@ pub struct OperateInferenceDomainRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/134311>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct OperateInferenceServiceRequest {
     /// 站点ID。
     #[builder(into)]
@@ -1012,6 +1066,7 @@ pub struct OperateInferenceServiceRequest {
 /// 基于会话ID的亲和配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct SessionIdAffinityConfig {
     /// 会话 ID 参数的传递位置。不填写时默认为 Header。 枚举值： Header： 在请求头中传递参数。 默认值：Header。
     #[builder(into)]

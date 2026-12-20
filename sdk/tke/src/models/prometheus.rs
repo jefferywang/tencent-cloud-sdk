@@ -13,6 +13,7 @@ use super::common::*;
 /// 官方文档：<https://cloud.tencent.com/document/product/457/73918>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreatePrometheusAlertPolicyRequest {
     /// 实例id
     #[builder(into)]
@@ -27,6 +28,7 @@ pub struct CreatePrometheusAlertPolicyRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/73918>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreatePrometheusAlertPolicyResponse {
     /// 告警id
     pub id: Option<String>,
@@ -37,6 +39,7 @@ pub struct CreatePrometheusAlertPolicyResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/59328>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreatePrometheusAlertRuleRequest {
     /// 实例id
     #[builder(into)]
@@ -51,6 +54,7 @@ pub struct CreatePrometheusAlertRuleRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/59328>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreatePrometheusAlertRuleResponse {
     /// 告警id
     pub id: Option<String>,
@@ -61,6 +65,7 @@ pub struct CreatePrometheusAlertRuleResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/76247>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreatePrometheusClusterAgentRequest {
     /// 实例ID
     #[builder(into)]
@@ -75,6 +80,7 @@ pub struct CreatePrometheusClusterAgentRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/76241>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreatePrometheusConfigRequest {
     /// 实例id
     #[builder(into)]
@@ -108,6 +114,7 @@ pub struct CreatePrometheusConfigRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/49282>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreatePrometheusDashboardRequest {
     /// 实例id
     #[builder(into)]
@@ -125,6 +132,7 @@ pub struct CreatePrometheusDashboardRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/74076>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreatePrometheusGlobalNotificationRequest {
     /// 实例ID
     #[builder(into)]
@@ -139,6 +147,7 @@ pub struct CreatePrometheusGlobalNotificationRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/74076>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreatePrometheusGlobalNotificationResponse {
     /// 全局告警通知渠道ID
     pub id: Option<String>,
@@ -149,6 +158,7 @@ pub struct CreatePrometheusGlobalNotificationResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/76240>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreatePrometheusRecordRuleYamlRequest {
     /// 实例id
     #[builder(into)]
@@ -163,6 +173,7 @@ pub struct CreatePrometheusRecordRuleYamlRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/73917>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreatePrometheusTempRequest {
     /// 模板设置
     #[builder(into)]
@@ -174,6 +185,7 @@ pub struct CreatePrometheusTempRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/73917>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreatePrometheusTempResponse {
     /// 模板Id
     pub template_id: Option<String>,
@@ -184,6 +196,7 @@ pub struct CreatePrometheusTempResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/51024>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreatePrometheusTemplateRequest {
     /// 模板设置
     #[builder(into)]
@@ -195,6 +208,7 @@ pub struct CreatePrometheusTemplateRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/51024>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreatePrometheusTemplateResponse {
     /// 模板Id
     pub template_id: Option<String>,
@@ -205,6 +219,7 @@ pub struct CreatePrometheusTemplateResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/73916>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeletePrometheusAlertPolicyRequest {
     /// 实例id
     #[builder(into)]
@@ -223,6 +238,7 @@ pub struct DeletePrometheusAlertPolicyRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/59327>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeletePrometheusAlertRuleRequest {
     /// 实例id
     #[builder(into)]
@@ -237,6 +253,7 @@ pub struct DeletePrometheusAlertRuleRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/76246>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeletePrometheusClusterAgentRequest {
     /// agent列表
     #[builder(into)]
@@ -255,6 +272,7 @@ pub struct DeletePrometheusClusterAgentRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/76239>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeletePrometheusConfigRequest {
     /// 实例id
     #[builder(into)]
@@ -288,6 +306,7 @@ pub struct DeletePrometheusConfigRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/76238>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeletePrometheusRecordRuleYamlRequest {
     /// 实例id
     #[builder(into)]
@@ -302,6 +321,7 @@ pub struct DeletePrometheusRecordRuleYamlRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/73915>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeletePrometheusTempRequest {
     /// 模板id
     #[builder(into)]
@@ -313,6 +333,7 @@ pub struct DeletePrometheusTempRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/73914>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeletePrometheusTempSyncRequest {
     /// 模板id
     #[builder(into)]
@@ -327,6 +348,7 @@ pub struct DeletePrometheusTempSyncRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/51023>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeletePrometheusTemplateRequest {
     /// 模板id
     #[builder(into)]
@@ -338,6 +360,7 @@ pub struct DeletePrometheusTemplateRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/51022>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeletePrometheusTemplateSyncRequest {
     /// 模板id
     #[builder(into)]
@@ -352,6 +375,7 @@ pub struct DeletePrometheusTemplateSyncRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/49281>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribePrometheusAgentInstancesRequest {
     /// 集群id 可以是tke, eks, edge的集群id
     #[builder(into)]
@@ -363,6 +387,7 @@ pub struct DescribePrometheusAgentInstancesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/49281>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribePrometheusAgentInstancesResponse {
     /// 关联该集群的实例列表
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -374,6 +399,7 @@ pub struct DescribePrometheusAgentInstancesResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/51021>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribePrometheusAgentsRequest {
     /// 实例id
     #[builder(into)]
@@ -393,6 +419,7 @@ pub struct DescribePrometheusAgentsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/51021>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribePrometheusAgentsResponse {
     /// 被关联集群信息
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -406,6 +433,7 @@ pub struct DescribePrometheusAgentsResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/53194>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribePrometheusAlertHistoryRequest {
     /// 实例id
     #[builder(into)]
@@ -441,6 +469,7 @@ pub struct DescribePrometheusAlertHistoryRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/53194>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribePrometheusAlertHistoryResponse {
     /// 告警历史
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -454,6 +483,7 @@ pub struct DescribePrometheusAlertHistoryResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/73913>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribePrometheusAlertPolicyRequest {
     /// 实例id
     #[builder(into)]
@@ -477,6 +507,7 @@ pub struct DescribePrometheusAlertPolicyRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/73913>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribePrometheusAlertPolicyResponse {
     /// 告警详情
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -490,6 +521,7 @@ pub struct DescribePrometheusAlertPolicyResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/51020>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribePrometheusAlertRuleRequest {
     /// 实例id
     #[builder(into)]
@@ -513,6 +545,7 @@ pub struct DescribePrometheusAlertRuleRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/51020>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribePrometheusAlertRuleResponse {
     /// 告警详情
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -526,6 +559,7 @@ pub struct DescribePrometheusAlertRuleResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/73912>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribePrometheusClusterAgentsRequest {
     /// 实例id
     #[builder(into)]
@@ -545,6 +579,7 @@ pub struct DescribePrometheusClusterAgentsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/73912>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribePrometheusClusterAgentsResponse {
     /// 被关联集群信息
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -558,6 +593,7 @@ pub struct DescribePrometheusClusterAgentsResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/76237>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribePrometheusConfigRequest {
     /// 实例id
     #[builder(into)]
@@ -575,6 +611,7 @@ pub struct DescribePrometheusConfigRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/76237>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribePrometheusConfigResponse {
     /// 全局配置
     pub config: Option<String>,
@@ -597,6 +634,7 @@ pub struct DescribePrometheusConfigResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/76245>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribePrometheusGlobalConfigRequest {
     /// 实例级别抓取配置
     #[builder(into)]
@@ -612,6 +650,7 @@ pub struct DescribePrometheusGlobalConfigRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/76245>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribePrometheusGlobalConfigResponse {
     /// 配置内容
     pub config: Option<String>,
@@ -631,6 +670,7 @@ pub struct DescribePrometheusGlobalConfigResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/74075>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribePrometheusGlobalNotificationRequest {
     /// 实例ID
     #[builder(into)]
@@ -642,6 +682,7 @@ pub struct DescribePrometheusGlobalNotificationRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/74075>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribePrometheusGlobalNotificationResponse {
     /// 全局告警通知渠道
     pub notification: Option<PrometheusNotificationItem>,
@@ -652,6 +693,7 @@ pub struct DescribePrometheusGlobalNotificationResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/76244>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribePrometheusInstanceInitStatusRequest {
     /// 实例ID
     #[builder(into)]
@@ -663,6 +705,7 @@ pub struct DescribePrometheusInstanceInitStatusRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/76244>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribePrometheusInstanceInitStatusResponse {
     /// 实例初始化状态，取值： uninitialized 未初始化 initializing 初始化中 running 初始化完成，运行中
     pub status: Option<String>,
@@ -678,6 +721,7 @@ pub struct DescribePrometheusInstanceInitStatusResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/59326>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribePrometheusInstanceRequest {
     /// 实例id
     #[builder(into)]
@@ -689,6 +733,7 @@ pub struct DescribePrometheusInstanceRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/59326>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribePrometheusInstanceResponse {
     /// 实例id
     pub instance_id: Option<String>,
@@ -713,6 +758,7 @@ pub struct DescribePrometheusInstanceResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/73911>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribePrometheusInstancesOverviewRequest {
     /// 用于分页
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -733,6 +779,7 @@ pub struct DescribePrometheusInstancesOverviewRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/73911>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribePrometheusInstancesOverviewResponse {
     /// 实例列表
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -746,6 +793,7 @@ pub struct DescribePrometheusInstancesOverviewResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/51019>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribePrometheusOverviewsRequest {
     /// 用于分页
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -766,6 +814,7 @@ pub struct DescribePrometheusOverviewsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/51019>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribePrometheusOverviewsResponse {
     /// 实例列表
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -779,6 +828,7 @@ pub struct DescribePrometheusOverviewsResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/73910>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribePrometheusRecordRulesRequest {
     /// 实例id
     #[builder(into)]
@@ -802,6 +852,7 @@ pub struct DescribePrometheusRecordRulesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/73910>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribePrometheusRecordRulesResponse {
     /// 聚合规则
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -815,6 +866,7 @@ pub struct DescribePrometheusRecordRulesResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/51018>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribePrometheusTargetsRequest {
     /// 实例id
     #[builder(into)]
@@ -836,6 +888,7 @@ pub struct DescribePrometheusTargetsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/51018>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribePrometheusTargetsResponse {
     /// 所有Job的targets信息
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -847,6 +900,7 @@ pub struct DescribePrometheusTargetsResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/73909>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribePrometheusTempRequest {
     /// 模糊过滤条件，支持 Level 按模板级别过滤 Name 按名称过滤 Describe 按描述过滤 ID 按templateId过滤
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -867,6 +921,7 @@ pub struct DescribePrometheusTempRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/73909>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribePrometheusTempResponse {
     /// 模板列表
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -880,6 +935,7 @@ pub struct DescribePrometheusTempResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/73908>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribePrometheusTempSyncRequest {
     /// 模板ID
     #[builder(into)]
@@ -891,6 +947,7 @@ pub struct DescribePrometheusTempSyncRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/73908>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribePrometheusTempSyncResponse {
     /// 同步目标详情
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -902,6 +959,7 @@ pub struct DescribePrometheusTempSyncResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/51017>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribePrometheusTemplateSyncRequest {
     /// 模板ID
     #[builder(into)]
@@ -913,6 +971,7 @@ pub struct DescribePrometheusTemplateSyncRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/51017>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribePrometheusTemplateSyncResponse {
     /// 同步目标详情
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -924,6 +983,7 @@ pub struct DescribePrometheusTemplateSyncResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/51016>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribePrometheusTemplatesRequest {
     /// 模糊过滤条件，支持 Level 按模板级别过滤 Name 按名称过滤 Describe 按描述过滤 ID 按templateId过滤
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -944,6 +1004,7 @@ pub struct DescribePrometheusTemplatesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/51016>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribePrometheusTemplatesResponse {
     /// 模板列表
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -957,6 +1018,7 @@ pub struct DescribePrometheusTemplatesResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/76243>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyPrometheusAgentExternalLabelsRequest {
     /// 实例ID
     #[builder(into)]
@@ -974,6 +1036,7 @@ pub struct ModifyPrometheusAgentExternalLabelsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/73907>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyPrometheusAlertPolicyRequest {
     /// 实例id
     #[builder(into)]
@@ -988,6 +1051,7 @@ pub struct ModifyPrometheusAlertPolicyRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/59325>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyPrometheusAlertRuleRequest {
     /// 实例id
     #[builder(into)]
@@ -1002,6 +1066,7 @@ pub struct ModifyPrometheusAlertRuleRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/76236>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyPrometheusConfigRequest {
     /// 实例id
     #[builder(into)]
@@ -1035,6 +1100,7 @@ pub struct ModifyPrometheusConfigRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/74074>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyPrometheusGlobalNotificationRequest {
     /// 实例ID
     #[builder(into)]
@@ -1049,6 +1115,7 @@ pub struct ModifyPrometheusGlobalNotificationRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/76235>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyPrometheusRecordRuleYamlRequest {
     /// 实例id
     #[builder(into)]
@@ -1066,6 +1133,7 @@ pub struct ModifyPrometheusRecordRuleYamlRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/74013>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyPrometheusTempRequest {
     /// 模板ID
     #[builder(into)]
@@ -1080,6 +1148,7 @@ pub struct ModifyPrometheusTempRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/51015>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyPrometheusTemplateRequest {
     /// 模板ID
     #[builder(into)]
@@ -1092,6 +1161,7 @@ pub struct ModifyPrometheusTemplateRequest {
 /// 托管Prometheus agent信息
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct PrometheusAgentInfo {
     /// 集群类型
     #[builder(into)]
@@ -1110,6 +1180,7 @@ pub struct PrometheusAgentInfo {
 /// 托管prometheus agent概览
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct PrometheusAgentOverview {
     /// 集群类型
     pub cluster_type: Option<String>,
@@ -1133,6 +1204,7 @@ pub struct PrometheusAgentOverview {
 /// prometheus告警历史
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct PrometheusAlertHistoryItem {
     /// 告警名称
     pub rule_name: Option<String>,
@@ -1153,6 +1225,7 @@ pub struct PrometheusAlertHistoryItem {
 /// 告警渠道使用自建alertmanager的配置
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct PrometheusAlertManagerConfig {
     /// alertmanager url
     #[builder(into)]
@@ -1168,6 +1241,7 @@ pub struct PrometheusAlertManagerConfig {
 /// 托管prometheus告警策略实例
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct PrometheusAlertPolicyItem {
     /// 策略名称
     #[builder(into)]
@@ -1195,6 +1269,7 @@ pub struct PrometheusAlertPolicyItem {
 /// Prometheus告警规则
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct PrometheusAlertRule {
     /// 规则名称
     #[builder(into)]
@@ -1224,6 +1299,7 @@ pub struct PrometheusAlertRule {
 /// 托管prometheus告警配置实例
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct PrometheusAlertRuleDetail {
     /// 规则名称
     #[builder(into)]
@@ -1251,6 +1327,7 @@ pub struct PrometheusAlertRuleDetail {
 /// 与云监控融合托管prometheus实例，关联集群基础信息
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct PrometheusClusterAgentBasic {
     /// 地域
     #[builder(into)]
@@ -1281,6 +1358,7 @@ pub struct PrometheusClusterAgentBasic {
 /// 关联集群时在集群内部署组件的pod额外配置
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct PrometheusClusterAgentPodConfig {
     /// 是否使用HostNetWork
     #[builder(into)]
@@ -1296,6 +1374,7 @@ pub struct PrometheusClusterAgentPodConfig {
 /// prometheus配置
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct PrometheusConfigItem {
     /// 名称
     #[builder(into)]
@@ -1311,6 +1390,7 @@ pub struct PrometheusConfigItem {
 /// 托管prometheus中grafana的信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct PrometheusGrafanaInfo {
     /// 是否启用
     pub enabled: Option<bool>,
@@ -1327,6 +1407,7 @@ pub struct PrometheusGrafanaInfo {
 /// 托管prometheus实例概览
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct PrometheusInstanceOverview {
     /// 实例id
     pub instance_id: Option<String>,
@@ -1351,6 +1432,7 @@ pub struct PrometheusInstanceOverview {
 /// 托管prometheusV2实例概览
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct PrometheusInstancesOverview {
     /// 实例ID
     pub instance_id: Option<String>,
@@ -1387,6 +1469,7 @@ pub struct PrometheusInstancesOverview {
 /// prometheus一个job的targets
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct PrometheusJobTargets {
     /// 该Job的targets列表
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -1402,6 +1485,7 @@ pub struct PrometheusJobTargets {
 /// amp告警渠道配置
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct PrometheusNotification {
     /// 是否启用
     #[builder(into)]
@@ -1446,6 +1530,7 @@ pub struct PrometheusNotification {
 /// 告警通知渠道配置
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct PrometheusNotificationItem {
     /// 是否启用
     #[builder(into)]
@@ -1493,6 +1578,7 @@ pub struct PrometheusNotificationItem {
 /// prometheus聚合规则实例详情，包含所属集群ID
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct PrometheusRecordRuleYamlItem {
     /// 实例名称
     pub name: Option<String>,
@@ -1509,6 +1595,7 @@ pub struct PrometheusRecordRuleYamlItem {
 /// prometheus一个抓取目标的信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct PrometheusTarget {
     /// 抓取目标的URL
     pub url: Option<String>,
@@ -1528,6 +1615,7 @@ pub struct PrometheusTarget {
 /// 模板实例
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct PrometheusTemp {
     /// 模板名称
     #[builder(into)]
@@ -1573,6 +1661,7 @@ pub struct PrometheusTemp {
 /// 云原生Prometheus模板可修改项
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct PrometheusTempModify {
     /// 修改名称
     #[builder(into)]
@@ -1600,6 +1689,7 @@ pub struct PrometheusTempModify {
 /// 模板实例
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct PrometheusTemplate {
     /// 模板名称
     #[builder(into)]
@@ -1645,6 +1735,7 @@ pub struct PrometheusTemplate {
 /// 云原生Prometheus模板可修改项
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct PrometheusTemplateModify {
     /// 修改名称
     #[builder(into)]
@@ -1675,6 +1766,7 @@ pub struct PrometheusTemplateModify {
 /// 云原生Prometheus模板同步目标
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct PrometheusTemplateSyncTarget {
     /// 目标所在地域
     #[builder(into)]
@@ -1707,6 +1799,7 @@ pub struct PrometheusTemplateSyncTarget {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/76242>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct RunPrometheusInstanceRequest {
     /// 实例ID
     #[builder(into)]
@@ -1722,6 +1815,7 @@ pub struct RunPrometheusInstanceRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/73906>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct SyncPrometheusTempRequest {
     /// 实例id
     #[builder(into)]
@@ -1736,6 +1830,7 @@ pub struct SyncPrometheusTempRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/51014>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct SyncPrometheusTemplateRequest {
     /// 实例id
     #[builder(into)]
@@ -1748,6 +1843,7 @@ pub struct SyncPrometheusTemplateRequest {
 /// kubernetes Taint
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct Toleration {
     /// 容忍应用到的 taint key
     #[builder(into)]

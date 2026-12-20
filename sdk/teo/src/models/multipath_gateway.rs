@@ -13,6 +13,7 @@ use super::common::*;
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/123860>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ConfirmMultiPathGatewayOriginACLRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -30,6 +31,7 @@ pub struct ConfirmMultiPathGatewayOriginACLRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/121342>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateMultiPathGatewayLineRequest {
     /// 站点 ID 。
     #[builder(into)]
@@ -59,6 +61,7 @@ pub struct CreateMultiPathGatewayLineRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/121342>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreateMultiPathGatewayLineResponse {
     /// 线路 ID ， 取值有: line-1： EdgeOne 四层代理线路，支持修改实例和规则，不支持删除； line-2 及以上：EdgeOne
     /// 四层代理线路或者自定义线路，支持修改、删除实例和规则。
@@ -70,6 +73,7 @@ pub struct CreateMultiPathGatewayLineResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/121343>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateMultiPathGatewayRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -99,6 +103,7 @@ pub struct CreateMultiPathGatewayRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/121343>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreateMultiPathGatewayResponse {
     /// 网关 ID。
     pub gateway_id: Option<String>,
@@ -109,6 +114,7 @@ pub struct CreateMultiPathGatewayResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/121341>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateMultiPathGatewaySecretKeyRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -125,6 +131,7 @@ pub struct CreateMultiPathGatewaySecretKeyRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/121339>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteMultiPathGatewayLineRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -142,6 +149,7 @@ pub struct DeleteMultiPathGatewayLineRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/121340>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteMultiPathGatewayRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -156,6 +164,7 @@ pub struct DeleteMultiPathGatewayRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/121337>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeMultiPathGatewayLineRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -173,6 +182,7 @@ pub struct DescribeMultiPathGatewayLineRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/121337>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeMultiPathGatewayLineResponse {
     /// 线路信息。
     pub line: Option<MultiPathGatewayLine>,
@@ -183,6 +193,7 @@ pub struct DescribeMultiPathGatewayLineResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/123859>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeMultiPathGatewayOriginACLRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -197,6 +208,7 @@ pub struct DescribeMultiPathGatewayOriginACLRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/123859>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeMultiPathGatewayOriginACLResponse {
     /// 多通道网关实例与回源 IP 网段的绑定关系详情。
     pub multi_path_gateway_origin_acl_info: Option<MultiPathGatewayOriginACLInfo>,
@@ -207,6 +219,7 @@ pub struct DescribeMultiPathGatewayOriginACLResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/121336>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeMultiPathGatewayRegionsRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -218,6 +231,7 @@ pub struct DescribeMultiPathGatewayRegionsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/121336>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeMultiPathGatewayRegionsResponse {
     /// 网关可用地域列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -229,6 +243,7 @@ pub struct DescribeMultiPathGatewayRegionsResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/121338>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeMultiPathGatewayRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -243,6 +258,7 @@ pub struct DescribeMultiPathGatewayRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/121338>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeMultiPathGatewayResponse {
     /// 网关详情。
     pub gateway_detail: Option<MultiPathGateway>,
@@ -253,6 +269,7 @@ pub struct DescribeMultiPathGatewayResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/121335>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeMultiPathGatewaySecretKeyRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -264,6 +281,7 @@ pub struct DescribeMultiPathGatewaySecretKeyRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/121335>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeMultiPathGatewaySecretKeyResponse {
     /// 接入密钥。
     pub secret_key: Option<String>,
@@ -274,6 +292,7 @@ pub struct DescribeMultiPathGatewaySecretKeyResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/121334>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeMultiPathGatewaysRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -298,6 +317,7 @@ pub struct DescribeMultiPathGatewaysRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/121334>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeMultiPathGatewaysResponse {
     /// 网关详情。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -310,6 +330,7 @@ pub struct DescribeMultiPathGatewaysResponse {
 /// 多通道安全网关可用地域
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct GatewayRegion {
     /// 地域 ID 。
     pub region_id: Option<String>,
@@ -324,6 +345,7 @@ pub struct GatewayRegion {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/121332>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyMultiPathGatewayLineRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -358,6 +380,7 @@ pub struct ModifyMultiPathGatewayLineRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/121333>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyMultiPathGatewayRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -386,6 +409,7 @@ pub struct ModifyMultiPathGatewayRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/121331>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyMultiPathGatewaySecretKeyRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -400,6 +424,7 @@ pub struct ModifyMultiPathGatewaySecretKeyRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/123858>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyMultiPathGatewayStatusRequest {
     /// 网关 ID。
     #[builder(into)]
@@ -416,6 +441,7 @@ pub struct ModifyMultiPathGatewayStatusRequest {
 /// 多通道安全网关详情
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct MultiPathGateway {
     /// 网关 ID。
     pub gateway_id: Option<String>,
@@ -441,6 +467,7 @@ pub struct MultiPathGateway {
 /// 当前生效的回源 IP 网段。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct MultiPathGatewayCurrentOriginACL {
     /// 回源 IP 网段详情。
     pub entire_addresses: Option<Addresses>,
@@ -454,6 +481,7 @@ pub struct MultiPathGatewayCurrentOriginACL {
 /// 多通道安全网关线路信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct MultiPathGatewayLine {
     /// 线路 ID ， 其中 line-0 和 line-1 为系统内置线路 ID，取值有: line-0：直连线路，不支持添加、编辑和删除； line-1： EdgeOne
     /// 四层代理线路，支持修改实例和规则，不支持删除； line-2 及以上：EdgeOne 四层代理线路或者自定义线路，支持修改、删除实例和规则。
@@ -472,6 +500,7 @@ pub struct MultiPathGatewayLine {
 /// 当回源 IP 网段发生更新时，该字段会返回下一个版本将要生效的回源 IP 网段，包含与当前生效的回源 IP 网段的对比。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct MultiPathGatewayNextOriginACL {
     /// 版本号。
     pub version: Option<i64>,
@@ -488,6 +517,7 @@ pub struct MultiPathGatewayNextOriginACL {
 /// 多通道网关示例实例与回源 IP 网段的绑定关系，以及回源 IP 网段详情。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct MultiPathGatewayOriginACLInfo {
     /// 当前生效的回源 IP 网段。
     pub multi_path_gateway_current_origin_acl: Option<MultiPathGatewayCurrentOriginACL>,
@@ -500,6 +530,7 @@ pub struct MultiPathGatewayOriginACLInfo {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/121330>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct RefreshMultiPathGatewaySecretKeyRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -511,6 +542,7 @@ pub struct RefreshMultiPathGatewaySecretKeyRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/121330>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct RefreshMultiPathGatewaySecretKeyResponse {
     /// 多通道安全加速网关接入密钥。
     pub secret_key: Option<String>,

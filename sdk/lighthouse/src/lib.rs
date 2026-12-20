@@ -43,6 +43,7 @@
 //!   [`CredentialHandle`](tencent_cloud_common::CredentialHandle)，再交给 [`Client::builder`] 的
 //!   `credential_handle(...)`。随后任意一方 [`Client::set_credential`]，共享方的后续请求都会使用新凭证。
 //!   详见 [`Client`] 的凭证热更新说明。
+//! - **模型演进**：请求、响应及嵌套模型标了 `#[non_exhaustive]`。请用 `Builder` 或 `Default` 构造；后续官方 API 新增字段时，下游不必改结构体字面量。
 //!
 //! ## 接口分类（与官方概览一致）
 //!
@@ -189,5 +190,337 @@ mod tests {
             filter.values.as_deref(),
             Some(["demo".to_string()].as_slice())
         );
+    }
+
+    fn collect_actions_from_sources(sources: &[&str]) -> Vec<String> {
+        let mut from_source = Vec::new();
+        for src in sources {
+            for line in src.lines() {
+                let Some(idx) = line.find("new_sdk_request(\"") else {
+                    continue;
+                };
+                let rest = &line[idx + "new_sdk_request(\"".len()..];
+                let action = rest
+                    .split('"')
+                    .next()
+                    .expect("action string after new_sdk_request(\"");
+                from_source.push(action.to_string());
+            }
+        }
+        from_source
+    }
+
+    fn offset_limit_page_impls(src: &str) -> Vec<String> {
+        let mut impls = Vec::new();
+        let mut lines = src.lines().peekable();
+        while let Some(line) = lines.next() {
+            if !line.contains("OffsetLimitPage") {
+                continue;
+            }
+            let mut header = line.to_string();
+            while !header.contains('{') {
+                let Some(next) = lines.next() else { break };
+                header.push(' ');
+                header.push_str(next.trim());
+            }
+            let mut body = String::new();
+            let mut depth = header.chars().filter(|c| *c == '{').count() as i32
+                - header.chars().filter(|c| *c == '}').count() as i32;
+            while depth > 0 {
+                let Some(next) = lines.next() else { break };
+                body.push_str(next);
+                body.push('\n');
+                depth += next.chars().filter(|c| *c == '{').count() as i32;
+                depth -= next.chars().filter(|c| *c == '}').count() as i32;
+            }
+            impls.push(body);
+        }
+        impls
+    }
+
+    /// api/*.rs 中所有 `new_sdk_request("…")` 的 Action，拼写错误时本表与源码对不上会失败。
+    const API_ACTIONS: &[&str] = &[
+        "ApplyDiskBackup",
+        "CreateDiskBackup",
+        "DeleteDiskBackups",
+        "DescribeDiskBackups",
+        "DescribeDiskBackupsDeniedActions",
+        "ModifyDiskBackupsAttribute",
+        "DescribeBlueprintBundles",
+        "DescribeBundleDiscount",
+        "DescribeBundles",
+        "AttachCcn",
+        "DescribeCcnAttachedInstances",
+        "DetachCcn",
+        "ResetAttachCcn",
+        "AttachDisks",
+        "CreateDisks",
+        "DescribeDiskConfigs",
+        "DescribeDiskDiscount",
+        "DescribeDisks",
+        "DescribeDisksDeniedActions",
+        "DescribeDisksReturnable",
+        "DetachDisks",
+        "InquirePriceCreateDisks",
+        "InquirePriceRenewDisks",
+        "IsolateDisks",
+        "ModifyDisksAttribute",
+        "ModifyDisksBackupQuota",
+        "ModifyDisksRenewFlag",
+        "RenewDisks",
+        "ResizeDisks",
+        "TerminateDisks",
+        "DescribeDockerActivities",
+        "DescribeDockerContainerConfiguration",
+        "DescribeDockerContainerDetail",
+        "DescribeDockerContainers",
+        "ModifyDockerContainer",
+        "RemoveDockerContainers",
+        "RenameDockerContainer",
+        "RerunDockerContainer",
+        "RestartDockerContainers",
+        "RunDockerContainers",
+        "StartDockerContainers",
+        "StopDockerContainers",
+        "ApplyFirewallTemplate",
+        "CreateFirewallRules",
+        "CreateFirewallTemplate",
+        "CreateFirewallTemplateRules",
+        "DeleteFirewallRules",
+        "DeleteFirewallTemplate",
+        "DeleteFirewallTemplateRules",
+        "DescribeFirewallRules",
+        "DescribeFirewallRulesTemplate",
+        "DescribeFirewallTemplateApplyRecords",
+        "DescribeFirewallTemplateQuota",
+        "DescribeFirewallTemplateRuleQuota",
+        "DescribeFirewallTemplateRules",
+        "DescribeFirewallTemplates",
+        "ModifyFirewallRuleDescription",
+        "ModifyFirewallRules",
+        "ModifyFirewallTemplate",
+        "ReplaceFirewallTemplateRule",
+        "ResetFirewallTemplateRules",
+        "CancelShareBlueprintAcrossAccounts",
+        "CreateBlueprint",
+        "DeleteBlueprints",
+        "DescribeBlueprintInstances",
+        "DescribeBlueprints",
+        "DescribeBlueprintsShareAcrossAccountInfos",
+        "DescribeImagesToShare",
+        "InquirePriceCreateBlueprint",
+        "ModifyBlueprintAttribute",
+        "ModifyImageSharePermission",
+        "ShareBlueprintAcrossAccounts",
+        "SyncBlueprint",
+        "CreateInstances",
+        "DescribeInstanceVncUrl",
+        "DescribeInstances",
+        "DescribeInstancesDeniedActions",
+        "DescribeInstancesDiskNum",
+        "DescribeInstancesReturnable",
+        "DescribeInstancesTrafficPackages",
+        "DescribeModifyInstanceBundles",
+        "DescribeResetInstanceBlueprints",
+        "IsolateInstances",
+        "ModifyInstancesAttribute",
+        "ModifyInstancesBundle",
+        "ModifyInstancesRenewFlag",
+        "RebootInstances",
+        "RenewInstances",
+        "ResetInstance",
+        "ResetInstancesPassword",
+        "StartInstances",
+        "StopInstances",
+        "TerminateInstances",
+        "AssociateInstancesKeyPairs",
+        "CreateKeyPair",
+        "DeleteKeyPairs",
+        "DescribeKeyPairs",
+        "DisassociateInstancesKeyPairs",
+        "ImportKeyPair",
+        "CreateMcpServer",
+        "DescribeMcpServerTemplates",
+        "DescribeMcpServers",
+        "ModifyMcpServer",
+        "RemoveMcpServers",
+        "RestartMcpServers",
+        "StartMcpServers",
+        "StopMcpServers",
+        "InquirePriceCreateInstances",
+        "InquirePriceRenewInstances",
+        "DescribeGeneralResourceQuotas",
+        "DescribeRegions",
+        "DescribeZones",
+        "DescribeAllScenes",
+        "DescribeScenes",
+        "ApplyInstanceSnapshot",
+        "CreateInstanceSnapshot",
+        "DeleteSnapshots",
+        "DescribeSnapshots",
+        "DescribeSnapshotsDeniedActions",
+        "ModifySnapshotAttribute",
+    ];
+
+    const API_SOURCES: &[&str] = &[
+        include_str!("api/backup.rs"),
+        include_str!("api/bundle.rs"),
+        include_str!("api/ccn.rs"),
+        include_str!("api/disk.rs"),
+        include_str!("api/docker.rs"),
+        include_str!("api/firewall.rs"),
+        include_str!("api/image.rs"),
+        include_str!("api/instance.rs"),
+        include_str!("api/keypair.rs"),
+        include_str!("api/mcp.rs"),
+        include_str!("api/other.rs"),
+        include_str!("api/quota.rs"),
+        include_str!("api/region.rs"),
+        include_str!("api/scene.rs"),
+        include_str!("api/snapshot.rs"),
+    ];
+
+    #[test]
+    fn all_api_actions_build_envelope() {
+        assert_eq!(API_ACTIONS.len(), 120);
+        for action in API_ACTIONS {
+            let req = new_sdk_request(action, serde_json::json!({}));
+            assert_eq!(&req.action, action);
+            assert_eq!(req.service, SERVICE_NAME);
+            assert_eq!(req.version, API_VERSION);
+            assert!(
+                req.region.is_none(),
+                "{action}: region must stay unset until Client::execute"
+            );
+        }
+        assert_eq!(SERVICE_NAME, "lighthouse");
+        assert_eq!(API_VERSION, "2020-03-24");
+    }
+
+    #[test]
+    fn api_action_literals_match_registry() {
+        let from_source = collect_actions_from_sources(API_SOURCES);
+        let expected: Vec<String> = API_ACTIONS.iter().map(|s| (*s).to_string()).collect();
+        assert_eq!(
+            from_source, expected,
+            "api Action 字面量与 API_ACTIONS 不一致，请同步更新"
+        );
+    }
+
+    #[test]
+    fn offset_limit_page_impls_bind_total_count_and_list_len() {
+        let src = include_str!("paginate.rs");
+        let impls = offset_limit_page_impls(src);
+        assert!(!impls.is_empty(), "paginate.rs 应包含 OffsetLimitPage 实现");
+        for (idx, body) in impls.iter().enumerate() {
+            assert!(
+                body.contains("self.total")
+                    || body.contains("total_count")
+                    || body.contains("total_number")
+                    || body.contains("None"),
+                "第 {idx} 个 OffsetLimitPage 应读取总数，或在总数未知时返回 None"
+            );
+            assert!(
+                body.contains(".len()"),
+                "第 {idx} 个 OffsetLimitPage 的 page_item_count 应统计列表长度"
+            );
+        }
+    }
+
+    #[test]
+    fn describe_instances_pagination_uses_official_fields() {
+        use tencent_cloud_common::{OffsetLimitPage, OffsetLimitRequest};
+
+        let mut req = DescribeInstancesRequest::builder()
+            .offset(10u64)
+            .limit(20u64)
+            .build();
+        assert_eq!(req.pagination_offset(), 10);
+        assert_eq!(req.pagination_limit(), Some(20));
+        req.set_pagination_offset(30);
+        req.set_pagination_limit(40);
+        let body = serde_json::to_value(&req).unwrap();
+        assert_eq!(body["Offset"], 30);
+        assert_eq!(body["Limit"], 40);
+
+        let resp: DescribeInstancesResponse = serde_json::from_str(
+            r#"{"TotalCount":2,"InstanceSet":[{"InstanceId":"lhins-1"},{"InstanceId":"lhins-2"}]}"#,
+        )
+        .unwrap();
+        assert_eq!(resp.page_total_count(), Some(2));
+        assert_eq!(resp.page_item_count(), 2);
+    }
+
+    #[test]
+    fn acronym_fields_keep_official_json_names() {
+        let instance: Instance = serde_json::from_str(
+            r#"{"PublicIpv6Addresses":["2402:4e00::2"],"SupportIpv6Detail":{"IsSupport":true}}"#,
+        )
+        .unwrap();
+        assert_eq!(
+            instance.public_ipv6_addresses,
+            vec!["2402:4e00::2".to_string()]
+        );
+        assert_eq!(instance.support_ipv6_detail.unwrap().is_support, Some(true));
+
+        let rule = FirewallRule::builder().ipv6_cidr_block("::/0").build();
+        let body = serde_json::to_value(&rule).unwrap();
+        assert_eq!(body["Ipv6CidrBlock"], "::/0");
+        assert!(body.get("IPv6CidrBlock").is_none());
+    }
+
+    #[test]
+    fn public_models_are_non_exhaustive() {
+        let sources: &[(&str, &str)] = &[
+            ("models/backup.rs", include_str!("models/backup.rs")),
+            ("models/bundle.rs", include_str!("models/bundle.rs")),
+            ("models/ccn.rs", include_str!("models/ccn.rs")),
+            ("models/common.rs", include_str!("models/common.rs")),
+            ("models/disk.rs", include_str!("models/disk.rs")),
+            ("models/docker.rs", include_str!("models/docker.rs")),
+            ("models/firewall.rs", include_str!("models/firewall.rs")),
+            ("models/image.rs", include_str!("models/image.rs")),
+            ("models/instance.rs", include_str!("models/instance.rs")),
+            ("models/keypair.rs", include_str!("models/keypair.rs")),
+            ("models/mcp.rs", include_str!("models/mcp.rs")),
+            ("models/other.rs", include_str!("models/other.rs")),
+            ("models/quota.rs", include_str!("models/quota.rs")),
+            ("models/region.rs", include_str!("models/region.rs")),
+            ("models/scene.rs", include_str!("models/scene.rs")),
+            ("models/snapshot.rs", include_str!("models/snapshot.rs")),
+        ];
+        for (name, src) in sources {
+            assert_public_models_are_non_exhaustive(src);
+            let _ = name;
+        }
+    }
+
+    fn assert_public_models_are_non_exhaustive(src: &str) {
+        let lines: Vec<&str> = src.lines().collect();
+        for (i, line) in lines.iter().enumerate() {
+            let trimmed = line.trim();
+            let Some(rest) = trimmed.strip_prefix("pub struct ") else {
+                continue;
+            };
+            let name = rest
+                .split([' ', '<', '{', '('])
+                .next()
+                .expect("struct name");
+            let mut found = false;
+            let mut j = i;
+            while j > 0 {
+                j -= 1;
+                let attr = lines[j].trim();
+                if attr.is_empty() || attr.starts_with("///") || attr.starts_with("#[") {
+                    if attr == "#[non_exhaustive]" {
+                        found = true;
+                        break;
+                    }
+                    continue;
+                }
+                break;
+            }
+            assert!(found, "{name} 缺少 #[non_exhaustive]");
+        }
     }
 }

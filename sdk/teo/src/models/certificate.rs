@@ -13,6 +13,7 @@ use super::common::*;
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/124807>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ApplyFreeCertificateRequest {
     /// 站点ID。
     #[builder(into)]
@@ -33,6 +34,7 @@ pub struct ApplyFreeCertificateRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/124807>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ApplyFreeCertificateResponse {
     /// 当 VerificationMethod 为 dns_challenge 时，域名申请免费证书的相关验证信息。
     pub dns_verification: Option<DnsVerification>,
@@ -45,6 +47,7 @@ pub struct ApplyFreeCertificateResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/124806>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CheckFreeCertificateVerificationRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -59,6 +62,7 @@ pub struct CheckFreeCertificateVerificationRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/124806>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CheckFreeCertificateVerificationResponse {
     /// 免费证书申请成功时，该证书颁发给的域名。 注意：一个域名只允许申请一本免费证书， 如果已经有泛域名申请了免费证书的情况下，其子域名会匹配使用该泛域名证书。
     pub common_name: Option<String>,
@@ -73,6 +77,7 @@ pub struct CheckFreeCertificateVerificationResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80764>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyHostsCertificateRequest {
     /// 站点 ID。
     #[builder(into)]

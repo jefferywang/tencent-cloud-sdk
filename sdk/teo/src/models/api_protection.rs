@@ -11,6 +11,7 @@ use super::common::*;
 /// API 资源。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct APIResource {
     /// 资源 ID。
     #[builder(into)]
@@ -35,6 +36,7 @@ pub struct APIResource {
 /// API 服务配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct APIService {
     /// API 服务 ID。
     #[builder(into)]
@@ -52,6 +54,7 @@ pub struct APIService {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/122125>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateSecurityAPIResourceRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -67,6 +70,7 @@ pub struct CreateSecurityAPIResourceRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/122125>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreateSecurityAPIResourceResponse {
     /// API 资源 ID 列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -78,6 +82,7 @@ pub struct CreateSecurityAPIResourceResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/122124>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateSecurityAPIServiceRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -93,6 +98,7 @@ pub struct CreateSecurityAPIServiceRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/122124>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreateSecurityAPIServiceResponse {
     /// API 服务 ID 列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -104,6 +110,7 @@ pub struct CreateSecurityAPIServiceResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/122123>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteSecurityAPIResourceRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -119,6 +126,7 @@ pub struct DeleteSecurityAPIResourceRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/122122>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteSecurityAPIServiceRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -134,6 +142,7 @@ pub struct DeleteSecurityAPIServiceRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/122121>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeSecurityAPIResourceRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -153,6 +162,7 @@ pub struct DescribeSecurityAPIResourceRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/122121>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeSecurityAPIResourceResponse {
     /// API 资源总数量。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -167,6 +177,7 @@ pub struct DescribeSecurityAPIResourceResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/122120>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeSecurityAPIServiceRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -186,6 +197,7 @@ pub struct DescribeSecurityAPIServiceRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/122120>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeSecurityAPIServiceResponse {
     /// API 服务总数量。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -200,6 +212,7 @@ pub struct DescribeSecurityAPIServiceResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/122119>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifySecurityAPIResourceRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -215,6 +228,7 @@ pub struct ModifySecurityAPIResourceRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/122118>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifySecurityAPIServiceRequest {
     /// 站点 ID。
     #[builder(into)]

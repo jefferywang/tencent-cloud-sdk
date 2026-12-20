@@ -11,6 +11,7 @@ use super::common::*;
 /// 计费数据项。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct BillingData {
     /// 数据时间戳。
     pub time: Option<String>,
@@ -30,6 +31,7 @@ pub struct BillingData {
 /// 计费数据过滤条件。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct BillingDataFilter {
     /// 参数名称。
     pub r#type: Option<String>,
@@ -43,6 +45,7 @@ pub struct BillingDataFilter {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/83042>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct BindZoneToPlanRequest {
     /// 未绑定套餐的站点ID。
     #[builder(into)]
@@ -57,6 +60,7 @@ pub struct BindZoneToPlanRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80607>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreatePlanForZoneRequest {
     /// 站点ID。
     #[builder(into)]
@@ -76,6 +80,7 @@ pub struct CreatePlanForZoneRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80607>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreatePlanForZoneResponse {
     /// 购买的资源名字列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -90,6 +95,7 @@ pub struct CreatePlanForZoneResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/105771>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreatePlanRequest {
     /// 订阅的套餐类型，取值有： personal：个人版套餐，预付费套餐； basic：基础版套餐，预付费套餐； standard：标准版套餐，预付费套餐；
     /// enterprise：企业版套餐，后付费套餐。 订阅预付费套餐时，请确保账号内有足够余额，余额不足会产生一个待支付的订单。 计费概述参考 [Edgeone计费概述](https://cloud.tencent.com/document/product/1552/94156) 不同套餐区别参考 [Edgeone计费套餐选型对比](https://cloud.tencent.com/document/product/1552/94165)
@@ -111,6 +117,7 @@ pub struct CreatePlanRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/105771>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreatePlanResponse {
     /// 套餐 ID，形如 edgeone-2unuvzjmmn2q。
     pub plan_id: Option<String>,
@@ -123,6 +130,7 @@ pub struct CreatePlanResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80606>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeAvailablePlansRequest {}
 
 /// `DescribeAvailablePlansResponse` 返回参数
@@ -130,6 +138,7 @@ pub struct DescribeAvailablePlansRequest {}
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80606>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeAvailablePlansResponse {
     /// 当前账户可购买套餐类型及相关信息。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -141,6 +150,7 @@ pub struct DescribeAvailablePlansResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/103562>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeBillingDataRequest {
     /// 起始时间。
     #[builder(into)]
@@ -186,6 +196,7 @@ pub struct DescribeBillingDataRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/103562>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeBillingDataResponse {
     /// 数据点列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -197,6 +208,7 @@ pub struct DescribeBillingDataResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/118485>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribePlansRequest {
     /// 过滤条件，Filters.Values 的上限为 20。详细的过滤条件如下： plan-type 按照【 套餐类型 】进行过滤。 可选的类型有： plan-trial：试用版套餐；
     /// plan-personal：个人版套餐； plan-basic：基础版套餐； plan-standard：标准版套餐； plan-enterprise：企业版套餐。 plan-id 按照【
@@ -229,6 +241,7 @@ pub struct DescribePlansRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/118485>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribePlansResponse {
     /// 符合条件的套餐个数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -243,6 +256,7 @@ pub struct DescribePlansResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/105770>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DestroyPlanRequest {
     /// 套餐 ID，形如 edgeone-2wdo315m2y4c。
     #[builder(into)]
@@ -254,6 +268,7 @@ pub struct DestroyPlanRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/105769>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct IncreasePlanQuotaRequest {
     /// 套餐 ID, 形如 edgeone-2unuvzjmmn2q。
     #[builder(into)]
@@ -272,6 +287,7 @@ pub struct IncreasePlanQuotaRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/105769>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct IncreasePlanQuotaResponse {
     /// 订单号。
     pub deal_name: Option<String>,
@@ -282,6 +298,7 @@ pub struct IncreasePlanQuotaResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/105768>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyPlanRequest {
     /// 套餐 ID，形如 edgeone-2unuvzjmmn2q。
     #[builder(into)]
@@ -295,6 +312,7 @@ pub struct ModifyPlanRequest {
 /// 套餐信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct Plan {
     /// 套餐类型。取值有： plan-trial: 试用版套餐； plan-personal: 个人版套餐； plan-basic: 基础版套餐； plan-standard: 标准版套餐；
     /// plan-enterprise-v2: 企业版套餐； plan-enterprise-model-a: 企业版 Model A 套餐； plan-enterprise: 旧企业版套餐；
@@ -362,6 +380,7 @@ pub struct Plan {
 /// edgeone套餐信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct PlanInfo {
     /// 结算货币类型，取值有： CNY ：人民币结算； USD ：美元结算。
     pub currency: Option<String>,
@@ -388,6 +407,7 @@ pub struct PlanInfo {
 /// 预付费套餐计费参数
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct PrepaidPlanParam {
     /// 订阅预付费套餐的周期，单位：月，取值有：1，2，3，4，5，6，7，8，9，10，11，12，24，36。 不填写使用默认值 1。
     #[builder(into)]
@@ -400,6 +420,7 @@ pub struct PrepaidPlanParam {
 /// 预付费套餐自动续费配置项。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct RenewFlag {
     /// 预付费套餐的自动续费标志，取值有： on：开启自动续费； off：不开启自动续费。
     #[builder(into)]
@@ -411,6 +432,7 @@ pub struct RenewFlag {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/105767>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct RenewPlanRequest {
     /// 套餐 ID，形如 edgeone-2unuvzjmmn2q。
     #[builder(into)]
@@ -429,6 +451,7 @@ pub struct RenewPlanRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/105767>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct RenewPlanResponse {
     /// 订单号。
     pub deal_name: Option<String>,
@@ -439,6 +462,7 @@ pub struct RenewPlanResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/105766>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct UpgradePlanRequest {
     /// 套餐 ID，形如 edgeone-2unuvzjmmn2q。
     #[builder(into)]
@@ -457,6 +481,7 @@ pub struct UpgradePlanRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/105766>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct UpgradePlanResponse {
     /// 订单号。
     pub deal_name: Option<String>,
@@ -465,6 +490,7 @@ pub struct UpgradePlanResponse {
 /// 返回站点信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ZoneInfo {
     /// 站点id。
     pub zone_id: Option<String>,

@@ -9,10 +9,11 @@ use serde::Serialize;
 use serde::de::DeserializeOwned;
 
 use crate::{
-    BaseResponse, ClientProfile, Credential, CredentialHandle, EmptyData, HttpProfile,
-    IntoCredentialHandle, Region, SdkRequest, SdkResponse, SdkResult,
+    BaseResponse, ClientProfile, Credential, CredentialHandle, EmptyData, HttpClientOptions,
+    HttpProfile, IntoCredentialHandle, Region, SdkRequest, SdkResponse, SdkResult,
     backoff::{parse_retry_after, retry_delay},
     breaker::{RegionBreaker, breaker_backup_endpoint, is_breaker_success},
+    build_http_client,
     error::{is_rate_limit_code, request_id_from_headers, request_id_from_response},
     utils::get_host,
 };
@@ -102,7 +103,7 @@ pub struct SdkClient {
 
 /// 默认 reqwest HTTP 客户端。仅在 [`SdkClientBuilder::build`] 未注入 `http_client` 且未设置 proxy 时使用。
 pub(crate) fn default_http_client() -> reqwest::Client {
-    reqwest::Client::new()
+    build_http_client(&HttpClientOptions::default()).unwrap_or_else(|_| reqwest::Client::new())
 }
 
 impl SdkClient {
@@ -690,12 +691,14 @@ impl<S: sdk_client_builder::IsComplete> SdkClientBuilder<S> {
             });
         }
 
-        // 若未显式注入 http_client，则按 http_profile.proxy 构建默认客户端
+        // 若未显式注入 http_client，则按 http_profile.proxy 构建默认客户端。
+        // 超时仍由每次请求上的 HttpProfile::req_timeout 施加，保持现有 JSON 默认行为。
         if client.http_client.is_none() {
-            let built = if let Some(proxy_url) = client.http_profile.proxy() {
-                reqwest::Client::builder()
-                    .proxy(reqwest::Proxy::all(proxy_url)?)
-                    .build()?
+            let built = if client.http_profile.proxy().is_some() {
+                build_http_client(&HttpClientOptions {
+                    proxy: client.http_profile.proxy().clone(),
+                    ..HttpClientOptions::default()
+                })?
             } else {
                 default_http_client()
             };

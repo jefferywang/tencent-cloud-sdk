@@ -11,6 +11,7 @@ use super::common::*;
 /// addon的具体描述
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct Addon {
     /// addon名称
     pub addon_name: Option<String>,
@@ -30,6 +31,7 @@ pub struct Addon {
 /// app所支持的chart
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct AppChart {
     /// chart名称
     pub name: Option<String>,
@@ -44,6 +46,7 @@ pub struct AppChart {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/94184>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteAddonRequest {
     /// 集群ID，请从容器服务控制台集群列表中获取（<https://console.cloud.tencent.com/tke2/cluster>）。
     #[builder(into)]
@@ -58,6 +61,7 @@ pub struct DeleteAddonRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/94183>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeAddonRequest {
     /// 集群ID，请从容器服务控制台集群列表中获取（<https://console.cloud.tencent.com/tke2/cluster>）。
     #[builder(into)]
@@ -73,6 +77,7 @@ pub struct DescribeAddonRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/94183>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeAddonResponse {
     /// addon列表
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -84,6 +89,7 @@ pub struct DescribeAddonResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/94182>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeAddonValuesRequest {
     /// 集群ID，请从容器服务控制台集群列表中获取（<https://console.cloud.tencent.com/tke2/cluster>）。
     #[builder(into)]
@@ -98,6 +104,7 @@ pub struct DescribeAddonValuesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/94182>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeAddonValuesResponse {
     /// 参数列表，如果addon已安装，会使用已设置的参数和chart里的默认参数做渲染，是一个json格式的字符串，未安装addon时返回为空值。
     pub values: Option<String>,
@@ -110,6 +117,7 @@ pub struct DescribeAddonValuesResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/64977>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct GetTkeAppChartListRequest {
     /// app类型，取值log,scheduler,network,storage,monitor,dns,image,other,invisible
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -130,6 +138,7 @@ pub struct GetTkeAppChartListRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/64977>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct GetTkeAppChartListResponse {
     /// 所支持的chart列表
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -141,6 +150,7 @@ pub struct GetTkeAppChartListResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/94181>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct InstallAddonRequest {
     /// 集群ID（仅支持标准tke集群），请从容器服务控制台集群列表中获取（<https://console.cloud.tencent.com/tke2/cluster>）。
     #[builder(into)]
@@ -167,6 +177,7 @@ pub struct InstallAddonRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/94180>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct UpdateAddonRequest {
     /// 集群ID，请从容器服务控制台集群列表中获取（<https://console.cloud.tencent.com/tke2/cluster>）。
     #[builder(into)]

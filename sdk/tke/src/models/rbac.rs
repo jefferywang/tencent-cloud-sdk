@@ -13,6 +13,7 @@ use super::common::*;
 /// 官方文档：<https://cloud.tencent.com/document/product/457/127541>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteUserPermissionsRequest {
     /// 要授权的用户的唯一标识符（支持子账号 UIN和角色UIN）
     #[builder(into)]
@@ -29,6 +30,7 @@ pub struct DeleteUserPermissionsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/127540>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeUserPermissionsRequest {
     /// 要查询的用户的唯一标识符（支持子账号 UIN和角色UIN）
     #[builder(into)]
@@ -40,6 +42,7 @@ pub struct DescribeUserPermissionsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/127540>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeUserPermissionsResponse {
     /// 用户在当前地域下所有集群中的权限列表
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -53,6 +56,7 @@ pub struct DescribeUserPermissionsResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/127539>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct GrantUserPermissionsRequest {
     /// 要授权的用户的唯一标识符（支持子账号 UIN和角色UIN）
     #[builder(into)]
@@ -67,6 +71,7 @@ pub struct GrantUserPermissionsRequest {
 /// 用户权限项，定义用户在集群中的 RBAC 权限绑定
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct PermissionItem {
     /// 集群 ID
     #[builder(into)]

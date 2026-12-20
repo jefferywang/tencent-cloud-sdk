@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 /// 共享成员账号信息
 #[derive(Debug, Clone, Default, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct MemberAccount {
     /// 成员账号 AppId。示例值：`260082377`
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -20,6 +21,7 @@ pub struct MemberAccount {
 /// 标签
 #[derive(Debug, Clone, Default, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct Tag {
     /// 标签键。示例值：`"env"`
     #[builder(into)]
@@ -32,6 +34,7 @@ pub struct Tag {
 /// 标签过滤条件
 #[derive(Debug, Clone, Default, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct TagFilter {
     /// 标签键。示例值：`"env"`
     #[builder(into)]
@@ -45,6 +48,7 @@ pub struct TagFilter {
 /// ListKeys 返回的 CMK 标识
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct Key {
     /// CMK 全局唯一标识
     pub key_id: String,
@@ -53,6 +57,7 @@ pub struct Key {
 /// ListDataKeys 返回的数据密钥标识
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DataKey {
     /// DataKey 全局唯一标识
     pub data_key_id: String,
@@ -61,6 +66,7 @@ pub struct DataKey {
 /// 数据密钥属性信息
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DataKeyMetadata {
     /// DataKey 全局唯一标识
     pub data_key_id: String,
@@ -117,6 +123,7 @@ pub struct DataKeyMetadata {
 /// CMK 属性信息
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct KeyMetadata {
     /// CMK 全局唯一标识
     pub key_id: String,
@@ -181,6 +188,7 @@ pub struct KeyMetadata {
 /// ListAlgorithms 返回的算法标识
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct AlgorithmInfo {
     /// 算法用途标识，如 `ENCRYPT_DECRYPT` / `ASYMMETRIC_DECRYPT_SM2`
     pub key_usage: String,
@@ -191,6 +199,7 @@ pub struct AlgorithmInfo {
 /// 独享版 HSM 集群
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ExclusiveHsm {
     /// 独享集群 ID
     pub hsm_cluster_id: String,
@@ -205,6 +214,7 @@ pub struct ExclusiveHsm {
 /// 同步任务目标地域
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DestinationSyncConfig {
     /// 目标地域，如 `ap-guangzhou`
     pub destination_region: String,
@@ -215,6 +225,7 @@ pub struct DestinationSyncConfig {
 /// 地域 QPS 扩展包
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct RegionQps {
     /// 地域
     pub region: String,
@@ -227,6 +238,7 @@ pub struct RegionQps {
 /// 官方文档：<https://cloud.tencent.com/document/api/573/34431>
 #[derive(Debug, Clone, Default, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct InstanceChargePrepaid {
     /// 按月购买时长，区间 `[1, 100]`
     pub period: i64,
@@ -237,6 +249,7 @@ pub struct InstanceChargePrepaid {
 /// 白盒密钥设备指纹
 #[derive(Debug, Clone, Default, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeviceFingerprint {
     /// 指纹信息
     #[builder(into)]
@@ -254,6 +267,7 @@ fn skip_empty_str(v: &Option<String>) -> bool {
 /// 白盒密钥信息
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct WhiteboxKeyInfo {
     /// 白盒密钥 ID
     pub key_id: String,

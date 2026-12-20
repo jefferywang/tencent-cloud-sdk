@@ -11,6 +11,7 @@ use super::common::*;
 /// 弹性容器集群内网访问LB信息
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ClusterInternalLB {
     /// 是否开启内网访问LB
     #[builder(into)]
@@ -23,6 +24,7 @@ pub struct ClusterInternalLB {
 /// 弹性容器集群公网访问负载均衡信息
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ClusterPublicLB {
     /// 是否开启公网访问LB
     #[builder(into)]
@@ -46,6 +48,7 @@ pub struct ClusterPublicLB {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/52353>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateEKSClusterRequest {
     /// k8s版本号。可为1.18.4 1.20.6。
     #[builder(into)]
@@ -94,6 +97,7 @@ pub struct CreateEKSClusterRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/52353>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreateEKSClusterResponse {
     /// 弹性集群Id
     pub cluster_id: Option<String>,
@@ -104,6 +108,7 @@ pub struct CreateEKSClusterResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/102409>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateEksLogConfigRequest {
     /// 集群ID
     #[builder(into)]
@@ -122,6 +127,7 @@ pub struct CreateEksLogConfigRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/102409>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreateEksLogConfigResponse {
     /// 日志采集topicid
     pub topic_id: Option<String>,
@@ -132,6 +138,7 @@ pub struct CreateEksLogConfigResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/52352>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteEKSClusterRequest {
     /// 弹性集群Id
     #[builder(into)]
@@ -143,6 +150,7 @@ pub struct DeleteEKSClusterRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/52351>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeEKSClusterCredentialRequest {
     /// 集群Id
     #[builder(into)]
@@ -154,6 +162,7 @@ pub struct DescribeEKSClusterCredentialRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/52351>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeEKSClusterCredentialResponse {
     /// 集群的接入地址信息
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -175,6 +184,7 @@ pub struct DescribeEKSClusterCredentialResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/52350>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeEKSClustersRequest {
     /// 集群ID列表(为空时， 表示获取账号下所有集群)
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -199,6 +209,7 @@ pub struct DescribeEKSClustersRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/52350>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeEKSClustersResponse {
     /// 集群总个数
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -213,6 +224,7 @@ pub struct DescribeEKSClustersResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/99168>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribePostNodeResourcesRequest {
     /// 集群 ID
     #[builder(into)]
@@ -228,6 +240,7 @@ pub struct DescribePostNodeResourcesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/99168>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribePostNodeResourcesResponse {
     /// Pod详情
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -240,6 +253,7 @@ pub struct DescribePostNodeResourcesResponse {
 /// Eks 自定义域名服务器 配置
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DnsServerConf {
     /// 域名。空字符串表示所有域名。
     #[builder(into)]
@@ -252,6 +266,7 @@ pub struct DnsServerConf {
 /// 弹性集群信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct EksCluster {
     /// 集群Id
     pub cluster_id: Option<String>,
@@ -289,6 +304,7 @@ pub struct EksCluster {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/127837>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct EnableEksEventPersistenceRequest {
     /// 集群ID
     #[builder(into)]
@@ -310,6 +326,7 @@ pub struct EnableEksEventPersistenceRequest {
 /// 子网信息
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct SubnetInfos {
     /// 子网id
     #[builder(into)]
@@ -333,6 +350,7 @@ pub struct SubnetInfos {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/52349>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct UpdateEKSClusterRequest {
     /// 弹性集群Id
     #[builder(into)]

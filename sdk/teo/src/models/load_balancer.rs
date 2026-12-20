@@ -11,6 +11,7 @@ use super::common::*;
 /// 各个健康检查区域下源站的健康状态。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CheckRegionHealthStatus {
     /// 健康检查区域，ISO-3166-1 两位字母代码。
     pub region: Option<String>,
@@ -27,6 +28,7 @@ pub struct CheckRegionHealthStatus {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/111970>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateLoadBalancerRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -63,6 +65,7 @@ pub struct CreateLoadBalancerRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/111970>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreateLoadBalancerResponse {
     /// 负载均衡实例 ID。
     pub instance_id: Option<String>,
@@ -73,6 +76,7 @@ pub struct CreateLoadBalancerResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80598>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateOriginGroupRequest {
     /// 站点 ID
     #[builder(into)]
@@ -100,6 +104,7 @@ pub struct CreateOriginGroupRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80598>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreateOriginGroupResponse {
     /// 源站组ID。
     pub origin_group_id: Option<String>,
@@ -108,6 +113,7 @@ pub struct CreateOriginGroupResponse {
 /// 负载均衡实例 HTTP/HTTPS 健康检查策略下可配置的自定义头部。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CustomizedHeader {
     /// 自定义头部 Key。
     #[builder(into)]
@@ -122,6 +128,7 @@ pub struct CustomizedHeader {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/111973>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteLoadBalancerRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -136,6 +143,7 @@ pub struct DeleteLoadBalancerRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80596>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteOriginGroupRequest {
     /// 站点 ID
     #[builder(into)]
@@ -150,6 +158,7 @@ pub struct DeleteOriginGroupRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/111972>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeLoadBalancerListRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -174,6 +183,7 @@ pub struct DescribeLoadBalancerListRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/111972>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeLoadBalancerListResponse {
     /// 负载均衡实例总数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -188,6 +198,7 @@ pub struct DescribeLoadBalancerListResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/111971>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeOriginGroupHealthStatusRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -206,6 +217,7 @@ pub struct DescribeOriginGroupHealthStatusRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/111971>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeOriginGroupHealthStatusResponse {
     /// 源站组下源站的健康状态。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -217,6 +229,7 @@ pub struct DescribeOriginGroupHealthStatusResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80594>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeOriginGroupRequest {
     /// 站点ID，此参数必填。
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -243,6 +256,7 @@ pub struct DescribeOriginGroupRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80594>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeOriginGroupResponse {
     /// 记录总数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -255,6 +269,7 @@ pub struct DescribeOriginGroupResponse {
 /// 负载均衡实例健康检查策略。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct HealthChecker {
     /// 健康检查策略，取值有： HTTP； HTTPS； TCP； UDP； ICMP Ping； NoCheck。 注意：NoCheck 表示不启用健康检查策略。
     pub r#type: Option<String>,
@@ -313,6 +328,7 @@ pub struct HealthChecker {
 /// 负载均衡实例信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct LoadBalancer {
     /// 实例 ID。
     pub instance_id: Option<String>,
@@ -351,6 +367,7 @@ pub struct LoadBalancer {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/111969>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyLoadBalancerRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -386,6 +403,7 @@ pub struct ModifyLoadBalancerRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80592>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyOriginGroupRequest {
     /// 站点 ID
     #[builder(into)]
@@ -415,6 +433,7 @@ pub struct ModifyOriginGroupRequest {
 /// 源站组信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct OriginGroup {
     /// 源站组ID。
     pub group_id: Option<String>,
@@ -439,6 +458,7 @@ pub struct OriginGroup {
 /// 源站组健康状态。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct OriginGroupHealthStatus {
     /// 源站组 ID。
     pub origin_group_id: Option<String>,
@@ -456,6 +476,7 @@ pub struct OriginGroupHealthStatus {
 /// 源站组健康状态详情。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct OriginGroupHealthStatusDetail {
     /// 源站组 ID。
     pub origin_group_id: Option<String>,
@@ -470,6 +491,7 @@ pub struct OriginGroupHealthStatusDetail {
 /// 负载均衡实例中需要绑定的源站组和优先级关系。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct OriginGroupInLoadBalancer {
     /// 优先级，填写格式为 "priority_" "数字"，最高优先级为 "priority_1"。参考取值有： priority_1：第一优先级； priority_2：第二优先级；
     /// priority_3：第三优先级。 其他优先级可以将数字递增，最多可以递增至 "priority_10"。
@@ -483,6 +505,7 @@ pub struct OriginGroupInLoadBalancer {
 /// 源站组引用服务。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct OriginGroupReference {
     /// 引用服务类型，取值有： acceleration-domain: 加速域名； rule-engine: 规则引擎； load-balancer: 负载均衡；
     /// application-proxy: 四层代理。
@@ -502,6 +525,7 @@ pub struct OriginGroupReference {
 /// 源站组里的源站健康状态。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct OriginHealthStatus {
     /// 源站。
     pub origin: Option<String>,
@@ -512,6 +536,7 @@ pub struct OriginHealthStatus {
 /// 源站组记录
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct OriginRecord {
     /// 源站记录值，不包含端口信息，可以为：IPv4，IPv6，域名格式。
     #[builder(into)]

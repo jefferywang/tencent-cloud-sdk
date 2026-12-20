@@ -11,6 +11,7 @@ use super::common::*;
 /// 集群关联的伸缩组最大实例数最小值实例数
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct AutoScalingGroupRange {
     /// 伸缩组最小实例数
     #[builder(into)]
@@ -23,6 +24,7 @@ pub struct AutoScalingGroupRange {
 /// 集群关联的伸缩组信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ClusterAsGroup {
     /// 伸缩组ID
     pub auto_scaling_group_id: Option<String>,
@@ -41,6 +43,7 @@ pub struct ClusterAsGroup {
 /// 集群伸缩组属性
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ClusterAsGroupAttribute {
     /// 伸缩组ID
     #[builder(into)]
@@ -58,6 +61,7 @@ pub struct ClusterAsGroupAttribute {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/37978>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteClusterAsGroupsRequest {
     /// 集群ID，通过[DescribeClusters](https://cloud.tencent.com/document/api/457/31862)接口获取。
     #[builder(into)]
@@ -76,6 +80,7 @@ pub struct DeleteClusterAsGroupsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/40471>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeClusterAsGroupsRequest {
     /// 集群ID
     #[builder(into)]
@@ -99,6 +104,7 @@ pub struct DescribeClusterAsGroupsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/40471>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeClusterAsGroupsResponse {
     /// 集群关联的伸缩组总数
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -113,6 +119,7 @@ pub struct DescribeClusterAsGroupsResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/40470>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyClusterAsGroupAttributeRequest {
     /// 集群ID
     #[builder(into)]

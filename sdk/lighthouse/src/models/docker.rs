@@ -13,6 +13,7 @@ use super::common::*;
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/95476>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeDockerActivitiesRequest {
     /// 实例ID。可通过[DescribeInstances](https://cloud.tencent.com/document/product/1207/47573)接口返回值中的InstanceId获取。
     #[builder(into)]
@@ -44,6 +45,7 @@ pub struct DescribeDockerActivitiesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/95476>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeDockerActivitiesResponse {
     /// 总数量。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -58,6 +60,7 @@ pub struct DescribeDockerActivitiesResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/95475>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeDockerContainerConfigurationRequest {
     /// 实例ID。可通过[DescribeInstances](https://cloud.tencent.com/document/product/1207/47573)接口返回值中的InstanceId获取。
     #[builder(into)]
@@ -72,6 +75,7 @@ pub struct DescribeDockerContainerConfigurationRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/95475>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeDockerContainerConfigurationResponse {
     /// Docker容器配置信息。
     pub container_configuration: Option<DockerContainerConfiguration>,
@@ -82,6 +86,7 @@ pub struct DescribeDockerContainerConfigurationResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/95474>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeDockerContainerDetailRequest {
     /// 实例ID。可通过[DescribeInstances](https://cloud.tencent.com/document/product/1207/47573)接口返回值中的InstanceId获取。
     #[builder(into)]
@@ -96,6 +101,7 @@ pub struct DescribeDockerContainerDetailRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/95474>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeDockerContainerDetailResponse {
     /// Docker容器详情，json字符串base64编码。
     pub container_detail: Option<String>,
@@ -106,6 +112,7 @@ pub struct DescribeDockerContainerDetailResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/95473>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeDockerContainersRequest {
     /// 实例ID。可通过[DescribeInstances](https://cloud.tencent.com/document/product/1207/47573)接口返回值中的InstanceId获取。
     #[builder(into)]
@@ -134,6 +141,7 @@ pub struct DescribeDockerContainersRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/95473>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeDockerContainersResponse {
     /// 总数量。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -146,6 +154,7 @@ pub struct DescribeDockerContainersResponse {
 /// Docker活动信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DockerActivity {
     /// 活动ID。
     pub activity_id: Option<String>,
@@ -167,6 +176,7 @@ pub struct DockerActivity {
 /// Docker容器信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DockerContainer {
     /// 容器ID
     pub container_id: Option<String>,
@@ -195,6 +205,7 @@ pub struct DockerContainer {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/95472>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyDockerContainerRequest {
     /// 实例ID。可通过[DescribeInstances](https://cloud.tencent.com/document/product/1207/47573)接口返回值中的InstanceId获取。
     #[builder(into)]
@@ -231,6 +242,7 @@ pub struct ModifyDockerContainerRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/95472>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ModifyDockerContainerResponse {
     /// Docker活动ID。
     pub docker_activity_id: Option<String>,
@@ -241,6 +253,7 @@ pub struct ModifyDockerContainerResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/95471>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct RemoveDockerContainersRequest {
     /// 实例ID。可通过[DescribeInstances](https://cloud.tencent.com/document/product/1207/47573)接口返回值中的InstanceId获取。
     #[builder(into)]
@@ -255,6 +268,7 @@ pub struct RemoveDockerContainersRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/95471>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct RemoveDockerContainersResponse {
     /// Docker活动ID。
     pub docker_activity_id: Option<String>,
@@ -265,6 +279,7 @@ pub struct RemoveDockerContainersResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/95470>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct RenameDockerContainerRequest {
     /// 实例ID。可通过[DescribeInstances](https://cloud.tencent.com/document/product/1207/47573)接口返回值中的InstanceId获取。
     #[builder(into)]
@@ -282,6 +297,7 @@ pub struct RenameDockerContainerRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/95470>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct RenameDockerContainerResponse {
     /// Docker活动ID。
     pub docker_activity_id: Option<String>,
@@ -292,6 +308,7 @@ pub struct RenameDockerContainerResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/95469>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct RerunDockerContainerRequest {
     /// 实例ID。可通过[DescribeInstances](https://cloud.tencent.com/document/product/1207/47573)接口返回值中的InstanceId获取。
     #[builder(into)]
@@ -309,6 +326,7 @@ pub struct RerunDockerContainerRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/95469>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct RerunDockerContainerResponse {
     /// Docker活动ID。
     pub docker_activity_id: Option<String>,
@@ -319,6 +337,7 @@ pub struct RerunDockerContainerResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/95468>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct RestartDockerContainersRequest {
     /// 实例ID。可通过[DescribeInstances](https://cloud.tencent.com/document/product/1207/47573)接口返回值中的InstanceId获取。
     #[builder(into)]
@@ -333,6 +352,7 @@ pub struct RestartDockerContainersRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/95468>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct RestartDockerContainersResponse {
     /// Docker活动ID。
     pub docker_activity_id: Option<String>,
@@ -343,6 +363,7 @@ pub struct RestartDockerContainersResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/95467>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct RunDockerContainersRequest {
     /// 实例ID。可通过[DescribeInstances](https://cloud.tencent.com/document/product/1207/47573)接口返回值中的InstanceId获取。
     #[builder(into)]
@@ -357,6 +378,7 @@ pub struct RunDockerContainersRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/95467>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct RunDockerContainersResponse {
     /// Docker活动ID列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -368,6 +390,7 @@ pub struct RunDockerContainersResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/95466>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct StartDockerContainersRequest {
     /// 实例ID。可通过[DescribeInstances](https://cloud.tencent.com/document/product/1207/47573)接口返回值中的InstanceId获取。
     #[builder(into)]
@@ -382,6 +405,7 @@ pub struct StartDockerContainersRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/95466>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct StartDockerContainersResponse {
     /// Docker活动ID。
     pub docker_activity_id: Option<String>,
@@ -392,6 +416,7 @@ pub struct StartDockerContainersResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/95465>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct StopDockerContainersRequest {
     /// 实例ID。可通过[DescribeInstances](https://cloud.tencent.com/document/product/1207/47573)接口返回值中的InstanceId获取。
     #[builder(into)]
@@ -406,6 +431,7 @@ pub struct StopDockerContainersRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/95465>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct StopDockerContainersResponse {
     /// Docker活动ID。
     pub docker_activity_id: Option<String>,

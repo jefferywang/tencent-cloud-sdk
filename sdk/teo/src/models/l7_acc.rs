@@ -13,6 +13,7 @@ use super::common::*;
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/115822>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateL7AccRulesRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -27,6 +28,7 @@ pub struct CreateL7AccRulesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/115822>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreateL7AccRulesResponse {
     /// 规则 ID 列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -38,6 +40,7 @@ pub struct CreateL7AccRulesResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/115821>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteL7AccRulesRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -52,6 +55,7 @@ pub struct DeleteL7AccRulesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/137214>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeAvailableCustomActionsForRuleEngineRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -84,6 +88,7 @@ pub struct DescribeAvailableCustomActionsForRuleEngineRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/137214>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeAvailableCustomActionsForRuleEngineResponse {
     /// 符合条件的规则引擎定制配置的总数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -98,6 +103,7 @@ pub struct DescribeAvailableCustomActionsForRuleEngineResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/115820>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeL7AccRulesRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -121,6 +127,7 @@ pub struct DescribeL7AccRulesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/115820>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeL7AccRulesResponse {
     /// 规则总数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -135,6 +142,7 @@ pub struct DescribeL7AccRulesResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/115819>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeL7AccSettingRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -146,6 +154,7 @@ pub struct DescribeL7AccSettingRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/115819>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeL7AccSettingResponse {
     /// 站点加速全局配置。
     pub zone_setting: Option<ZoneConfigParameters>,
@@ -156,6 +165,7 @@ pub struct DescribeL7AccSettingResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/138549>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeZoneCustomVariablesRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -167,6 +177,7 @@ pub struct DescribeZoneCustomVariablesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/138549>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeZoneCustomVariablesResponse {
     /// 站点级自定义变量列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -181,6 +192,7 @@ pub struct DescribeZoneCustomVariablesResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/117133>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyL7AccRulePriorityRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -195,6 +207,7 @@ pub struct ModifyL7AccRulePriorityRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/115818>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyL7AccRuleRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -209,6 +222,7 @@ pub struct ModifyL7AccRuleRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/115817>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyL7AccSettingRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -223,6 +237,7 @@ pub struct ModifyL7AccSettingRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/138548>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyZoneCustomVariablesRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -241,6 +256,7 @@ pub struct ModifyZoneCustomVariablesRequest {
 /// 规则引擎操作定制配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct RuleEngineCustomAction {
     /// 定制配置唯一 ID。
     pub action_id: Option<String>,
@@ -259,6 +275,7 @@ pub struct RuleEngineCustomAction {
 /// 规则引擎操作定制配置参数结构定义。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct RuleEngineCustomActionParameterSchema {
     /// 参数字段名称。
     pub name: Option<String>,
@@ -299,6 +316,7 @@ pub struct RuleEngineCustomActionParameterSchema {
 /// 规则引擎规则详情。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct RuleEngineItem {
     /// 规则状态。取值有： enable: 启用； disable: 未启用。
     #[builder(into)]
@@ -332,6 +350,7 @@ pub struct RuleEngineItem {
 /// 站点配置相关信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ZoneConfigParameters {
     /// 站点名称。
     pub zone_name: Option<String>,

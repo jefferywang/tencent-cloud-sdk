@@ -11,6 +11,7 @@ use super::common::*;
 /// 节点缓存清除类型取值为 purge_cache_tag 时附带的信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CacheTag {
     /// 待清除缓存的域名列表。
     #[builder(into)]
@@ -22,6 +23,7 @@ pub struct CacheTag {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80704>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreatePrefetchTaskRequest {
     /// 站点 ID。 若您希望快速提交不同站点下的 Targets Url，可以将其填写为 *，但前提是调用该 API 的账号必须具备主账号下全部站点资源的权限。
     #[builder(into)]
@@ -52,6 +54,7 @@ pub struct CreatePrefetchTaskRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80704>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreatePrefetchTaskResponse {
     /// 任务 ID。
     pub job_id: Option<String>,
@@ -65,6 +68,7 @@ pub struct CreatePrefetchTaskResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80703>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreatePurgeTaskRequest {
     /// 站点 ID。 若您希望快速提交不同站点下的 Targets Url，可以将其填写为 *，但前提是调用该 API 的账号必须具备主账号下全部站点资源的权限。
     #[builder(into)]
@@ -93,6 +97,7 @@ pub struct CreatePurgeTaskRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80703>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreatePurgeTaskResponse {
     /// 任务 ID。
     pub job_id: Option<String>,
@@ -106,6 +111,7 @@ pub struct CreatePurgeTaskResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80701>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeContentQuotaRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -117,6 +123,7 @@ pub struct DescribeContentQuotaRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80701>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeContentQuotaResponse {
     /// 刷新相关配额。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -131,6 +138,7 @@ pub struct DescribeContentQuotaResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/126842>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribePrefetchOriginLimitRequest {
     /// 站点ID。
     #[builder(into)]
@@ -155,6 +163,7 @@ pub struct DescribePrefetchOriginLimitRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/126842>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribePrefetchOriginLimitResponse {
     /// 回源限速限制总数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -169,6 +178,7 @@ pub struct DescribePrefetchOriginLimitResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80700>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribePrefetchTasksRequest {
     /// 站点ID。此参数将于2024年05月30日后由可选改为必填，详见公告：[【腾讯云 EdgeOne】云 API 变更通知](https://cloud.tencent.com/document/product/1552/104902)。
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -204,6 +214,7 @@ pub struct DescribePrefetchTasksRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80700>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribePrefetchTasksResponse {
     /// 该查询条件总共条目数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -218,6 +229,7 @@ pub struct DescribePrefetchTasksResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80699>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribePurgeTasksRequest {
     /// 站点 ID。此参数将于2024年05月30日后由可选改为必填，详见公告：[【腾讯云 EdgeOne】云 API 变更通知](https://cloud.tencent.com/document/product/1552/104902)。
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -254,6 +266,7 @@ pub struct DescribePurgeTasksRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80699>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribePurgeTasksResponse {
     /// 该查询条件总共条目数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -266,6 +279,7 @@ pub struct DescribePurgeTasksResponse {
 /// 失败原因
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct FailReason {
     /// 失败原因。
     pub reason: Option<String>,
@@ -279,6 +293,7 @@ pub struct FailReason {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/126841>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyPrefetchOriginLimitRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -300,6 +315,7 @@ pub struct ModifyPrefetchOriginLimitRequest {
 /// 回源限速限制详情。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct PrefetchOriginLimit {
     /// 站点 ID。
     pub zone_id: Option<String>,
@@ -318,6 +334,7 @@ pub struct PrefetchOriginLimit {
 /// 刷新/预热 可用量及配额
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct Quota {
     /// 单次批量提交配额上限。
     pub batch: Option<i64>,
@@ -333,6 +350,7 @@ pub struct Quota {
 /// 内容管理任务结果
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct Task {
     /// 任务 ID。
     pub job_id: Option<String>,

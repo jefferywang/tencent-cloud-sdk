@@ -13,6 +13,7 @@ use super::common::*;
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/54391>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ApplyInstanceSnapshotRequest {
     /// 实例 ID。可通过 [DescribeInstances](https://cloud.tencent.com/document/product/1207/47573) 接口返回值中的 InstanceId 获取。
     #[builder(into)]
@@ -27,6 +28,7 @@ pub struct ApplyInstanceSnapshotRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/54390>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateInstanceSnapshotRequest {
     /// 需要创建快照的实例 ID。可通过 [DescribeInstances](https://cloud.tencent.com/document/product/1207/47573) 接口返回值中的 InstanceId 获取。
     #[builder(into)]
@@ -47,6 +49,7 @@ pub struct CreateInstanceSnapshotRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/54390>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreateInstanceSnapshotResponse {
     /// 快照 ID。
     pub snapshot_id: Option<String>,
@@ -57,6 +60,7 @@ pub struct CreateInstanceSnapshotResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/54389>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteSnapshotsRequest {
     /// 要删除的快照 ID 列表，每次请求批量快照的上限为10个，可通过 DescribeSnapshots 查询。
     #[builder(into)]
@@ -68,6 +72,7 @@ pub struct DeleteSnapshotsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/55535>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeSnapshotsDeniedActionsRequest {
     /// 快照 ID 列表,每次请求批量快照的上限是100个。 可通过 DescribeSnapshots 查询。
     #[builder(into)]
@@ -79,6 +84,7 @@ pub struct DescribeSnapshotsDeniedActionsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/55535>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeSnapshotsDeniedActionsResponse {
     /// 快照操作限制列表详细信息。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -90,6 +96,7 @@ pub struct DescribeSnapshotsDeniedActionsResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/54388>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeSnapshotsRequest {
     /// 要查询快照的 ID 列表。每次请求批量快照的上限为 100。 可通过 [DescribeSnapshots](https://cloud.tencent.com/document/product/1207/54388) 接口返回值中的 SnapshotId 获取。 参数不支持同时指定 SnapshotIds 和 Filters。
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -119,6 +126,7 @@ pub struct DescribeSnapshotsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/54388>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeSnapshotsResponse {
     /// 快照的数量。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -133,6 +141,7 @@ pub struct DescribeSnapshotsResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/54387>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifySnapshotAttributeRequest {
     /// 快照 ID, 可通过 DescribeSnapshots 查询。
     #[builder(into)]
@@ -146,6 +155,7 @@ pub struct ModifySnapshotAttributeRequest {
 /// 描述了快照相关信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct Snapshot {
     /// 快照 ID。
     pub snapshot_id: Option<String>,
@@ -177,6 +187,7 @@ pub struct Snapshot {
 /// 快照操作限制列表。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct SnapshotDeniedActions {
     /// 快照 ID。
     pub snapshot_id: Option<String>,

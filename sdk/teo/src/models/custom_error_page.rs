@@ -13,6 +13,7 @@ use super::common::*;
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/107118>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateCustomizeErrorPageRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -39,6 +40,7 @@ pub struct CreateCustomizeErrorPageRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/107118>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreateCustomizeErrorPageResponse {
     /// 自定义响应页面 ID。
     pub page_id: Option<String>,
@@ -47,6 +49,7 @@ pub struct CreateCustomizeErrorPageResponse {
 /// 自定义错误码页面结构体。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CustomErrorPage {
     /// 自定义错误页面 ID。
     pub page_id: Option<String>,
@@ -70,6 +73,7 @@ pub struct CustomErrorPage {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/107117>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteCustomErrorPageRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -84,6 +88,7 @@ pub struct DeleteCustomErrorPageRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/107116>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeCustomErrorPagesRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -108,6 +113,7 @@ pub struct DescribeCustomErrorPagesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/107116>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeCustomErrorPagesResponse {
     /// 自定义响应页面总数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -120,6 +126,7 @@ pub struct DescribeCustomErrorPagesResponse {
 /// 自定义错误页面被引用的来源
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ErrorPageReference {
     /// 引用的业务 ID，如自定义拦截规则 ID。
     pub business_id: Option<String>,
@@ -130,6 +137,7 @@ pub struct ErrorPageReference {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/107115>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyCustomErrorPageRequest {
     /// 自定义响应页面 ID。
     #[builder(into)]

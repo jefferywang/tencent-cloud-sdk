@@ -11,6 +11,7 @@ use super::common::*;
 /// 中国大陆加速优化配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct AccelerateMainland {
     /// 是否开启中国大陆加速优化配置，取值有： on：开启； off：关闭。
     #[builder(into)]
@@ -20,6 +21,7 @@ pub struct AccelerateMainland {
 /// 加速类型
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct AccelerateType {
     /// 加速开关。取值范围： on：打开; off：关闭。
     pub switch: Option<String>,
@@ -28,6 +30,7 @@ pub struct AccelerateType {
 /// 规则引擎功能项操作，对于一种功能只对应下面三种类型的其中一种，RuleAction 数组中的每一项只能是其中一个类型，更多功能项的填写规范可调用接口 查询规则引擎的设置参数 查看。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct Action {
     /// 常规功能操作，选择该类型的功能项有： 访问URL 重写（AccessUrlRedirect）； 回源 URL 重写 （UpstreamUrlRedirect）； QUIC（QUIC）；
     /// WebSocket （WebSocket）； 视频拖拽（VideoSeek）； Token 鉴权（Authentication）； 自定义CacheKey（CacheKey）； 节点缓存
@@ -50,6 +53,7 @@ pub struct Action {
 /// 应用代理实例
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ApplicationProxy {
     /// 站点ID。
     pub zone_id: Option<String>,
@@ -94,6 +98,7 @@ pub struct ApplicationProxy {
 /// 应用代理规则
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ApplicationProxyRule {
     /// 协议，取值有： TCP：TCP协议； UDP：UDP协议。
     #[builder(into)]
@@ -137,6 +142,7 @@ pub struct ApplicationProxyRule {
 /// cc配置项。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CC {
     /// Waf开关，取值为： on：开启； off：关闭。
     pub switch: Option<String>,
@@ -147,6 +153,7 @@ pub struct CC {
 /// 缓存时间设置
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct Cache {
     /// 缓存配置开关，取值有： on：开启； off：关闭。
     #[builder(into)]
@@ -159,6 +166,7 @@ pub struct Cache {
 /// 缓存规则配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CacheConfig {
     /// 缓存配置。
     #[builder(into)]
@@ -174,6 +182,7 @@ pub struct CacheConfig {
 /// 缓存键配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CacheKey {
     /// 是否开启全路径缓存，取值有： on：开启全路径缓存（即关闭参数忽略）； off：关闭全路径缓存（即开启参数忽略）。
     #[builder(into)]
@@ -189,6 +198,7 @@ pub struct CacheKey {
 /// 缓存预刷新
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CachePrefresh {
     /// 缓存预刷新配置开关，取值有： on：开启； off：关闭。
     #[builder(into)]
@@ -201,6 +211,7 @@ pub struct CachePrefresh {
 /// 回源时携带客户端IP所属地域信息，值的格式为ISO-3166-1两位字母代码。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ClientIpCountry {
     /// 配置开关，取值有： on：开启； off：关闭。
     #[builder(into)]
@@ -213,6 +224,7 @@ pub struct ClientIpCountry {
 /// 存储客户端请求IP的头部信息配置
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ClientIpHeader {
     /// 配置开关，取值有： on：开启； off：关闭。
     #[builder(into)]
@@ -225,6 +237,7 @@ pub struct ClientIpHeader {
 /// 规则引擎带有状态码的动作
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CodeAction {
     /// 功能名称，功能名称填写规范可调用接口 [查询规则引擎的设置参数](https://cloud.tencent.com/document/product/1552/80618) 查看。
     #[builder(into)]
@@ -237,6 +250,7 @@ pub struct CodeAction {
 /// 智能压缩配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct Compression {
     /// 智能压缩配置开关，取值有： on：开启； off：关闭。
     #[builder(into)]
@@ -251,6 +265,7 @@ pub struct Compression {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80694>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateApplicationProxyRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -294,6 +309,7 @@ pub struct CreateApplicationProxyRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80694>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreateApplicationProxyResponse {
     /// 新增的四层代理应用ID。
     pub proxy_id: Option<String>,
@@ -304,6 +320,7 @@ pub struct CreateApplicationProxyResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80693>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateApplicationProxyRuleRequest {
     /// 站点ID。
     #[builder(into)]
@@ -354,6 +371,7 @@ pub struct CreateApplicationProxyRuleRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80693>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreateApplicationProxyRuleResponse {
     /// 规则ID
     pub rule_id: Option<String>,
@@ -364,6 +382,7 @@ pub struct CreateApplicationProxyRuleResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80622>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateRuleRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -388,6 +407,7 @@ pub struct CreateRuleRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80622>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreateRuleResponse {
     /// 规则 ID。
     pub rule_id: Option<String>,
@@ -396,6 +416,7 @@ pub struct CreateRuleResponse {
 /// DDoS配置
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DDoS {
     /// 开关，取值有： on：开启； off：关闭。
     pub switch: Option<String>,
@@ -404,6 +425,7 @@ pub struct DDoS {
 /// https 服务端证书配置
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DefaultServerCertInfo {
     /// 服务器证书 ID。
     pub cert_id: Option<String>,
@@ -433,6 +455,7 @@ pub struct DefaultServerCertInfo {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80692>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteApplicationProxyRequest {
     /// 站点ID。
     #[builder(into)]
@@ -447,6 +470,7 @@ pub struct DeleteApplicationProxyRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80691>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteApplicationProxyRuleRequest {
     /// 站点ID。
     #[builder(into)]
@@ -464,6 +488,7 @@ pub struct DeleteApplicationProxyRuleRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80621>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteRulesRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -478,6 +503,7 @@ pub struct DeleteRulesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80690>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeApplicationProxiesRequest {
     /// 站点ID。该参数必填。
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -504,6 +530,7 @@ pub struct DescribeApplicationProxiesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80690>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeApplicationProxiesResponse {
     /// 应用代理列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -518,6 +545,7 @@ pub struct DescribeApplicationProxiesResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80603>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeDefaultCertificatesRequest {
     /// 站点 ID。
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -542,6 +570,7 @@ pub struct DescribeDefaultCertificatesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80603>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeDefaultCertificatesResponse {
     /// 证书总数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -556,6 +585,7 @@ pub struct DescribeDefaultCertificatesResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80620>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeHostsSettingRequest {
     /// 站点ID。
     #[builder(into)]
@@ -579,6 +609,7 @@ pub struct DescribeHostsSettingRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80620>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeHostsSettingResponse {
     /// 域名列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -592,6 +623,7 @@ pub struct DescribeHostsSettingResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/84664>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeOriginProtectionRequest {
     /// 查询的站点ID集合。该参数必填。
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -618,6 +650,7 @@ pub struct DescribeOriginProtectionRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/84664>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeOriginProtectionResponse {
     /// 源站防护信息。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -629,6 +662,7 @@ pub struct DescribeOriginProtectionResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80619>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeRulesRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -644,6 +678,7 @@ pub struct DescribeRulesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80619>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeRulesResponse {
     /// 站点 ID。
     pub zone_id: Option<String>,
@@ -657,6 +692,7 @@ pub struct DescribeRulesResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80618>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeRulesSettingRequest {}
 
 /// `DescribeRulesSettingResponse` 返回参数
@@ -664,6 +700,7 @@ pub struct DescribeRulesSettingRequest {}
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80618>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeRulesSettingResponse {
     /// 规则引擎可应用匹配请求的设置列表及其详细建议配置信息。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -675,6 +712,7 @@ pub struct DescribeRulesSettingResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80617>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeZoneSettingRequest {
     /// 站点ID。
     #[builder(into)]
@@ -686,6 +724,7 @@ pub struct DescribeZoneSettingRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80617>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeZoneSettingResponse {
     /// 站点配置。
     pub zone_setting: Option<ZoneSetting>,
@@ -694,6 +733,7 @@ pub struct DescribeZoneSettingResponse {
 /// 域名配置信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DetailHost {
     /// 站点ID。
     pub zone_id: Option<String>,
@@ -747,6 +787,7 @@ pub struct DetailHost {
 /// 最新IP白名单列表相比于当前IP白名单列表的区别
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DiffIPWhitelist {
     /// 最新IP白名单列表。
     pub latest_ip_whitelist: Option<IPWhitelist>,
@@ -761,6 +802,7 @@ pub struct DiffIPWhitelist {
 /// 访问协议强制 HTTPS 跳转配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ForceRedirect {
     /// 访问强制跳转配置开关，取值有： on：开启； off：关闭。
     #[builder(into)]
@@ -773,6 +815,7 @@ pub struct ForceRedirect {
 /// Grpc配置项
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct Grpc {
     /// 是否开启 Grpc 配置，取值有： on：开启； off：关闭。
     #[builder(into)]
@@ -782,6 +825,7 @@ pub struct Grpc {
 /// Hsts配置
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct Hsts {
     /// 是否开启，取值有： on：开启； off：关闭。
     #[builder(into)]
@@ -800,6 +844,7 @@ pub struct Hsts {
 /// 域名 https 加速配置，默认为关闭状态
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct Https {
     /// http2 配置开关，取值有： on：开启； off：关闭。
     #[builder(into)]
@@ -829,6 +874,7 @@ pub struct Https {
 /// 源站防护IP白名单
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct IPWhitelist {
     /// IPv4列表。
     #[serde(
@@ -849,6 +895,7 @@ pub struct IPWhitelist {
 /// 图片优化配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ImageOptimize {
     /// 开关，取值有： on：开启； off：关闭。
     #[builder(into)]
@@ -858,6 +905,7 @@ pub struct ImageOptimize {
 /// Ipv6访问配置
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct Ipv6 {
     /// Ipv6 访问功能配置，取值有： on：开启Ipv6访问功能； off：关闭Ipv6访问功能。
     #[builder(into)]
@@ -867,6 +915,7 @@ pub struct Ipv6 {
 /// 视频即时处理配置
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct JITVideoProcess {
     /// 视频即时处理配置开关，取值有： on：开启； off：关闭。
     #[builder(into)]
@@ -876,6 +925,7 @@ pub struct JITVideoProcess {
 /// 浏览器缓存规则配置，用于设置 MaxAge 默认值，默认为关闭状态
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct MaxAge {
     /// 是否遵循源站，取值有： on：遵循源站，忽略MaxAge 时间设置； off：不遵循源站，使用MaxAge 时间设置。
     #[builder(into)]
@@ -890,6 +940,7 @@ pub struct MaxAge {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80689>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyApplicationProxyRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -923,6 +974,7 @@ pub struct ModifyApplicationProxyRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80688>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyApplicationProxyRuleRequest {
     /// 站点ID。
     #[builder(into)]
@@ -977,6 +1029,7 @@ pub struct ModifyApplicationProxyRuleRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80687>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyApplicationProxyRuleStatusRequest {
     /// 站点ID。
     #[builder(into)]
@@ -997,6 +1050,7 @@ pub struct ModifyApplicationProxyRuleStatusRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80686>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyApplicationProxyStatusRequest {
     /// 站点ID。
     #[builder(into)]
@@ -1014,6 +1068,7 @@ pub struct ModifyApplicationProxyStatusRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80616>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyRuleRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -1041,6 +1096,7 @@ pub struct ModifyRuleRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80616>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ModifyRuleResponse {
     /// 规则 ID。
     pub rule_id: Option<String>,
@@ -1051,6 +1107,7 @@ pub struct ModifyRuleResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80614>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyZoneSettingRequest {
     /// 待变更的站点 ID。
     #[builder(into)]
@@ -1148,6 +1205,7 @@ pub struct ModifyZoneSettingRequest {
 /// 网络错误日志记录配置项
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct NetworkErrorLogging {
     /// 是否开启网络错误日志记录配置，取值有： on：开启； off：关闭。
     #[builder(into)]
@@ -1157,6 +1215,7 @@ pub struct NetworkErrorLogging {
 /// 规则引擎常规类型的动作
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct NormalAction {
     /// 功能名称，功能名称填写规范可调用接口 [查询规则引擎的设置参数](https://cloud.tencent.com/document/product/1552/80618) 查看。
     #[builder(into)]
@@ -1169,6 +1228,7 @@ pub struct NormalAction {
 /// 离线缓存是否开启
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct OfflineCache {
     /// 离线缓存是否开启，取值有： on：开启； off：关闭。
     #[builder(into)]
@@ -1178,6 +1238,7 @@ pub struct OfflineCache {
 /// 源站配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct Origin {
     /// 主源站列表。
     #[builder(into)]
@@ -1196,6 +1257,7 @@ pub struct Origin {
 /// 源站防护信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct OriginProtectionInfo {
     /// 站点ID。
     pub zone_id: Option<String>,
@@ -1220,6 +1282,7 @@ pub struct OriginProtectionInfo {
 /// POST请求上传文件流式传输最大限制
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct PostMaxSize {
     /// 是否开启 POST 请求上传文件限制，平台默认为限制为32MB，取值有： on：开启限制； off：关闭限制。
     #[builder(into)]
@@ -1232,6 +1295,7 @@ pub struct PostMaxSize {
 /// CacheKey中包含请求参数
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct QueryString {
     /// CacheKey是否由QueryString组成，取值有： on：是； off：否。
     #[builder(into)]
@@ -1247,6 +1311,7 @@ pub struct QueryString {
 /// Quic配置项
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct Quic {
     /// 是否开启 Quic 配置，取值有： on：开启； off：关闭。
     #[builder(into)]
@@ -1256,6 +1321,7 @@ pub struct Quic {
 /// 规则引擎HTTP请求头/响应头类型的动作
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct RewriteAction {
     /// 功能名称，功能名称填写规范可调用接口 [查询规则引擎的设置参数](https://cloud.tencent.com/document/product/1552/80618) 查看。
     #[builder(into)]
@@ -1268,6 +1334,7 @@ pub struct RewriteAction {
 /// 规则引擎规则项，Conditions 数组内多个项的关系为 或，内层 Conditions 列表内多个项的关系为 且。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct Rule {
     /// 执行功能判断条件。 注意：满足该数组内任意一项条件，功能即可执行。
     #[builder(into)]
@@ -1283,6 +1350,7 @@ pub struct Rule {
 /// 规则引擎条件且关系条件列表
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct RuleAndConditions {
     /// 规则引擎条件，该数组内所有项全部满足即判断该条件满足。
     #[builder(into)]
@@ -1292,6 +1360,7 @@ pub struct RuleAndConditions {
 /// 规则引擎可应用于匹配请求的设置详细信息，可选参数配置项
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct RuleChoicePropertiesItem {
     /// 参数名称。
     pub name: Option<String>,
@@ -1317,6 +1386,7 @@ pub struct RuleChoicePropertiesItem {
 /// 规则引擎条件使用StatusCode字段动作参数
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct RuleCodeActionParams {
     /// 状态 Code。
     #[builder(into)]
@@ -1332,6 +1402,7 @@ pub struct RuleCodeActionParams {
 /// 规则引擎参数详情信息，特殊参数类型。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct RuleExtraParameter {
     /// 参数名，取值有： Action：修改 HTTP 头部所需参数，RuleAction 选择 RewirteAction； StatusCode：状态码相关功能所需参数，RuleAction 选择
     /// CodeAction。
@@ -1346,6 +1417,7 @@ pub struct RuleExtraParameter {
 /// 规则引擎规则详情
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct RuleItem {
     /// 规则ID。
     pub rule_id: Option<String>,
@@ -1366,6 +1438,7 @@ pub struct RuleItem {
 /// 规则引擎条件常规动作参数
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct RuleNormalActionParams {
     /// 参数名称，参数填写规范可调用接口 [查询规则引擎的设置参数](https://cloud.tencent.com/document/product/1552/80618) 查看。
     #[builder(into)]
@@ -1378,6 +1451,7 @@ pub struct RuleNormalActionParams {
 /// 规则引擎条件 HTTP 请求/响应头操作动作参数。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct RuleRewriteActionParams {
     /// 功能参数名称，参数填写规范可调用接口 [查询规则引擎的设置参数](https://cloud.tencent.com/document/product/1552/80618) 查看。现在只有三种取值： add：添加 HTTP 头部； set：重写 HTTP 头部； del：删除 HTTP 头部。
     #[builder(into)]
@@ -1393,6 +1467,7 @@ pub struct RuleRewriteActionParams {
 /// 规则引擎可应用于匹配请求的设置详细信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct RulesProperties {
     /// 值为参数名称。
     pub name: Option<String>,
@@ -1421,6 +1496,7 @@ pub struct RulesProperties {
 /// 规则引擎可应用于匹配请求的设置列表及其详细信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct RulesSettingAction {
     /// 功能名称，取值有： 访问URL 重写（AccessUrlRedirect）； 回源 URL 重写 （UpstreamUrlRedirect）； 自定义错误页面 (ErrorPage)；
     /// QUIC（QUIC）； WebSocket （WebSocket）； 视频拖拽（VideoSeek）； Token 鉴权（Authentication）；
@@ -1438,6 +1514,7 @@ pub struct RulesSettingAction {
 /// 安全类型配置项。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct SecurityType {
     /// 安全类型开关，取值为： on：开启； off：关闭。
     pub switch: Option<String>,
@@ -1446,6 +1523,7 @@ pub struct SecurityType {
 /// 智能加速配置
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct SmartRouting {
     /// 智能加速配置开关，取值有： on：开启； off：关闭。
     #[builder(into)]
@@ -1455,6 +1533,7 @@ pub struct SmartRouting {
 /// 支持标准debug结构体
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct StandardDebug {
     /// Debug 功能开关，取值有： on：开启； off：关闭。
     #[builder(into)]
@@ -1470,6 +1549,7 @@ pub struct StandardDebug {
 /// 嵌套规则信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct SubRule {
     /// 执行功能判断条件。 注意：满足该数组内任意一项条件，功能即可执行。
     #[builder(into)]
@@ -1482,6 +1562,7 @@ pub struct SubRule {
 /// 规则引擎嵌套规则
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct SubRuleItem {
     /// 嵌套规则信息。
     #[builder(into)]
@@ -1494,6 +1575,7 @@ pub struct SubRuleItem {
 /// Http2回源配置
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct UpstreamHttp2 {
     /// http2 回源配置开关，取值有： on：开启； off：关闭。
     #[builder(into)]
@@ -1503,6 +1585,7 @@ pub struct UpstreamHttp2 {
 /// 无
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct Waf {
     /// Waf开关，取值为： on：开启； off：关闭。
     pub switch: Option<String>,
@@ -1513,6 +1596,7 @@ pub struct Waf {
 /// WebSocket配置
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct WebSocket {
     /// WebSocket 超时时间配置开关，取值有： on：使用Timeout作为WebSocket超时时间； off：平台仍支持WebSocket连接，此时使用系统默认的15秒为超时时间。
     #[builder(into)]
@@ -1525,6 +1609,7 @@ pub struct WebSocket {
 /// 站点配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ZoneSetting {
     /// 站点名称。
     pub zone_name: Option<String>,

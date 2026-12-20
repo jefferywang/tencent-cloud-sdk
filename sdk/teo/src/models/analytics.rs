@@ -11,6 +11,7 @@ use super::common::*;
 /// DDoS攻击事件对象
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DDoSAttackEvent {
     /// 事件 ID。
     pub event_id: Option<String>,
@@ -51,6 +52,7 @@ pub struct DDoSAttackEvent {
 /// DDoS封禁解封信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DDoSBlockData {
     /// 开始时间，采用unix时间戳。
     pub start_time: Option<i64>,
@@ -65,6 +67,7 @@ pub struct DDoSBlockData {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80660>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeDDoSAttackDataRequest {
     /// 开始时间。时间为世界标准时间（UTC），遵循 ISO 8601 标准的日期和时间格式。
     #[builder(into)]
@@ -105,6 +108,7 @@ pub struct DescribeDDoSAttackDataRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80660>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeDDoSAttackDataResponse {
     /// 查询结果的总条数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -119,6 +123,7 @@ pub struct DescribeDDoSAttackDataResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80659>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeDDoSAttackEventRequest {
     /// 开始时间，时间范围为 30 天。
     #[builder(into)]
@@ -166,6 +171,7 @@ pub struct DescribeDDoSAttackEventRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80659>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeDDoSAttackEventResponse {
     /// DDOS攻击事件数据列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -180,6 +186,7 @@ pub struct DescribeDDoSAttackEventResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80656>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeDDoSAttackTopDataRequest {
     /// 开始时间。
     #[builder(into)]
@@ -228,6 +235,7 @@ pub struct DescribeDDoSAttackTopDataRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80656>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeDDoSAttackTopDataResponse {
     /// DDoS攻击Top数据列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -242,6 +250,7 @@ pub struct DescribeDDoSAttackTopDataResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80651>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeOverviewL7DataRequest {
     /// 开始时间。
     #[builder(into)]
@@ -288,6 +297,7 @@ pub struct DescribeOverviewL7DataRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80651>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeOverviewL7DataResponse {
     /// 查询结果的总条数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -302,6 +312,7 @@ pub struct DescribeOverviewL7DataResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/140652>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeTimingFunctionAnalysisDataRequest {
     /// 站点 ID 集合，至少填入1个站点 ID。
     #[builder(into)]
@@ -338,6 +349,7 @@ pub struct DescribeTimingFunctionAnalysisDataRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/140652>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeTimingFunctionAnalysisDataResponse {
     /// 查询结果的总条数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -352,6 +364,7 @@ pub struct DescribeTimingFunctionAnalysisDataResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80649>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeTimingL4DataRequest {
     /// 开始时间。
     #[builder(into)]
@@ -391,6 +404,7 @@ pub struct DescribeTimingL4DataRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80649>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeTimingL4DataResponse {
     /// 查询结果的总条数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -410,6 +424,7 @@ pub struct DescribeTimingL4DataResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80648>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeTimingL7AnalysisDataRequest {
     /// 开始时间。
     #[builder(into)]
@@ -445,6 +460,7 @@ pub struct DescribeTimingL7AnalysisDataRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80648>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeTimingL7AnalysisDataResponse {
     /// 查询结果的总条数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -466,6 +482,7 @@ pub struct DescribeTimingL7AnalysisDataResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80647>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeTimingL7CacheDataRequest {
     /// 开始时间。
     #[builder(into)]
@@ -512,6 +529,7 @@ pub struct DescribeTimingL7CacheDataRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80647>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeTimingL7CacheDataResponse {
     /// 查询结果的总条数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -526,6 +544,7 @@ pub struct DescribeTimingL7CacheDataResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/123320>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeTimingL7OriginPullDataRequest {
     /// 站点 ID 集合，此参数必填。最多传入 100 个站点 ID。若需查询腾讯云主账号下所有站点数据，请用 `*` 代替，查询账号级别数据需具备本接口全部站点资源权限。
     #[builder(into)]
@@ -570,6 +589,7 @@ pub struct DescribeTimingL7OriginPullDataRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/123320>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeTimingL7OriginPullDataResponse {
     /// 查询结果的总条数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -584,6 +604,7 @@ pub struct DescribeTimingL7OriginPullDataResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/140651>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeTopFunctionAnalysisDataRequest {
     /// 站点 ID 集合，至少填入1个站点 ID。
     #[builder(into)]
@@ -625,6 +646,7 @@ pub struct DescribeTopFunctionAnalysisDataRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/140651>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeTopFunctionAnalysisDataResponse {
     /// 查询结果的总条数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -639,6 +661,7 @@ pub struct DescribeTopFunctionAnalysisDataResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80646>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeTopL7AnalysisDataRequest {
     /// 开始时间。
     #[builder(into)]
@@ -681,6 +704,7 @@ pub struct DescribeTopL7AnalysisDataRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80646>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeTopL7AnalysisDataResponse {
     /// 查询结果的总条数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -695,6 +719,7 @@ pub struct DescribeTopL7AnalysisDataResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80645>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeTopL7CacheDataRequest {
     /// 开始时间。
     #[builder(into)]
@@ -745,6 +770,7 @@ pub struct DescribeTopL7CacheDataRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80645>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeTopL7CacheDataResponse {
     /// 查询结果的总条数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -757,6 +783,7 @@ pub struct DescribeTopL7CacheDataResponse {
 /// 统计曲线数据项
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct FloatTimingDataItem {
     /// 返回数据对应时间点，采用 unix 秒级时间戳。
     pub timestamp: Option<i64>,
@@ -767,6 +794,7 @@ pub struct FloatTimingDataItem {
 /// 时序类型详细数据
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct FloatTimingTypeValue {
     /// 数据和。
     pub sum: Option<f64>,
@@ -784,6 +812,7 @@ pub struct FloatTimingTypeValue {
 /// 安全数据Entry返回值
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct SecEntry {
     /// 查询维度值。
     pub key: Option<String>,
@@ -795,6 +824,7 @@ pub struct SecEntry {
 /// 安全数据维度值信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct SecEntryValue {
     /// 指标名称。
     pub metric: Option<String>,
@@ -812,6 +842,7 @@ pub struct SecEntryValue {
 /// 统计曲线数据项
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct TimingDataItem {
     /// 返回数据对应时间点，采用 unix 秒级时间戳。
     pub timestamp: Option<i64>,
@@ -822,6 +853,7 @@ pub struct TimingDataItem {
 /// 时序数据信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct TimingDataRecord {
     /// 查询维度值。
     pub type_key: Option<String>,
@@ -836,6 +868,7 @@ pub struct TimingDataRecord {
 /// 时序类型详细数据
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct TimingTypeValue {
     /// 数据和。
     pub sum: Option<i64>,
@@ -853,6 +886,7 @@ pub struct TimingTypeValue {
 /// Top类数据记录
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct TopDataRecord {
     /// 查询维度值。
     pub type_key: Option<String>,
@@ -864,6 +898,7 @@ pub struct TopDataRecord {
 /// Top数据的详细信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct TopDetailData {
     /// 字段名。
     pub key: Option<String>,
@@ -874,6 +909,7 @@ pub struct TopDetailData {
 /// TopN的Entry数据
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct TopEntry {
     /// top查询维度值。
     pub key: Option<String>,
@@ -885,6 +921,7 @@ pub struct TopEntry {
 /// TopN数据Entry
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct TopEntryValue {
     /// 排序实体名。
     pub name: Option<String>,

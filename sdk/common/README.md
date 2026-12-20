@@ -30,6 +30,7 @@ tencent-cloud-common = { path = "sdk/common" }
 | `load_default_credentials`      | 默认凭证链：环境变量 → 配置文件 → CVM 角色 → TKE OIDC              |
 | `SdkClient` / `SdkClientBuilder` | 带 TC3 签名的异步 HTTP 客户端及其构建器                            |
 | `ClientProfile` / `HttpProfile` | 超时、协议、代理等配置。`HttpProfile::proxy` 仅在 SDK 自建 HTTP 客户端时生效；注入自定义 `http_client` 时请把代理配在该客户端上，二者同时设置会在 `build()` 报错 |
+| `HttpClientOptions` / `build_http_client` | JSON 与 COS 共用的 `reqwest::Client` 构建入口 |
 | `Region`                        | 常用地域枚举                                                       |
 | `SdkRequest`                    | Action / Service / Version / Payload                               |
 | `SdkResult` / `SdkError`        | 统一结果与错误（含 `ApiError`、`HttpError` 等）                    |

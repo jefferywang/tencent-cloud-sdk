@@ -13,6 +13,7 @@ use super::common::*;
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/84382>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ApplyDiskBackupRequest {
     /// 云硬盘ID，可通过[DescribeDisks](https://cloud.tencent.com/document/api/1207/66093)接口查询。
     #[builder(into)]
@@ -27,6 +28,7 @@ pub struct ApplyDiskBackupRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/84381>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateDiskBackupRequest {
     /// 云硬盘ID，可通过 [DescribeDisks](https://cloud.tencent.com/document/api/1207/66093) 接口返回值中的 DiskId 获取。
     #[builder(into)]
@@ -47,6 +49,7 @@ pub struct CreateDiskBackupRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/84381>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreateDiskBackupResponse {
     /// 备份点ID。
     pub disk_backup_id: Option<String>,
@@ -57,6 +60,7 @@ pub struct CreateDiskBackupResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/84380>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteDiskBackupsRequest {
     /// 云硬盘备份点ID列表，可通过 [DescribeDiskBackups](https://cloud.tencent.com/document/api/1207/84379)接口查询。列表长度最大值为100。
     #[builder(into)]
@@ -68,6 +72,7 @@ pub struct DeleteDiskBackupsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/84378>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeDiskBackupsDeniedActionsRequest {
     /// 云硬盘备份点 ID 列表, 可通过 DescribeDiskBackups 接口查询。列表长度最大值为100。
     #[builder(into)]
@@ -79,6 +84,7 @@ pub struct DescribeDiskBackupsDeniedActionsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/84378>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeDiskBackupsDeniedActionsResponse {
     /// 云硬盘备份点操作限制列表详细信息。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -90,6 +96,7 @@ pub struct DescribeDiskBackupsDeniedActionsResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/84379>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeDiskBackupsRequest {
     /// 查询的云硬盘备份点ID列表。可通过[DescribeDiskBackups](https://cloud.tencent.com/document/product/1207/84379)接口返回值字段DiskBackupSet获取。列表长度最大值为100。参数不支持同时指定 DiskBackupIds 和 Filters。
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -118,6 +125,7 @@ pub struct DescribeDiskBackupsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/84379>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeDiskBackupsResponse {
     /// 云硬盘备份点的数量。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -130,6 +138,7 @@ pub struct DescribeDiskBackupsResponse {
 /// 描述了云硬盘备份点相关信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DiskBackup {
     /// 云硬盘备份点ID。
     pub disk_backup_id: Option<String>,
@@ -161,6 +170,7 @@ pub struct DiskBackup {
 /// 云硬盘备份点操作限制列表。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DiskBackupDeniedActions {
     /// 云硬盘备份点ID。
     pub disk_backup_id: Option<String>,
@@ -174,6 +184,7 @@ pub struct DiskBackupDeniedActions {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/84377>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyDiskBackupsAttributeRequest {
     /// 云硬盘备份点ID，可通过 [DescribeDiskBackups](https://cloud.tencent.com/document/api/1207/84379) 接口返回值中的 DiskBackupId 获取。列表长度最大值为100。
     #[builder(into)]

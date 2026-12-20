@@ -13,6 +13,7 @@ use super::common::*;
 /// 官方文档：<https://cloud.tencent.com/document/product/213/16473>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct AllocateHostsRequest {
     /// 实例所在的位置。通过该参数可以指定实例所属可用区，所属项目等属性。
     #[builder(into)]
@@ -48,6 +49,7 @@ pub struct AllocateHostsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/16473>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct AllocateHostsResponse {
     /// 新创建云子机的实例ID列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -57,6 +59,7 @@ pub struct AllocateHostsResponse {
 /// 描述预付费模式，即包年包月相关参数。包括购买时长和自动续费逻辑等。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ChargePrepaid {
     /// 购买实例的时长，单位：月。取值范围：1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 24, 36。
     #[builder(into)]
@@ -73,6 +76,7 @@ pub struct ChargePrepaid {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/16474>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeHostsRequest {
     /// zone 按照【 可用区 】进行过滤。可用区形如：ap-guangzhou-6。 类型：String 必选：否 可选项： 可用区列表 project-id 按照【 项目ID
     /// 】进行过滤，可通过调用[DescribeProject](https://cloud.tencent.com/document/api/651/78725)查询已创建的项目列表或登录[控制台](https://console.cloud.tencent.com/cvm/index)进行查看；也可以调用[AddProject](https://cloud.tencent.com/document/api/651/81952)创建新的项目。项目ID形如：1002189。 类型：Integer 必选：否 host-id 按照【
@@ -99,6 +103,7 @@ pub struct DescribeHostsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/16474>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeHostsResponse {
     /// 符合查询条件的cdh实例总数
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -111,6 +116,7 @@ pub struct DescribeHostsResponse {
 /// 专用宿主机实例详细信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct HostItem {
     /// 专用宿主机实例所在的位置。通过该参数可以指定实例所属可用区，所属项目等属性。
     pub placement: Option<Placement>,
@@ -147,6 +153,7 @@ pub struct HostItem {
 /// cdh相关价格信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct HostPriceInfo {
     /// 描述了cdh实例相关的价格信息
     pub host_price: Option<ItemPrice>,
@@ -155,6 +162,7 @@ pub struct HostPriceInfo {
 /// 专用宿主机实例的资源信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct HostResource {
     /// 专用宿主机实例总CPU核数
     pub cpu_total: Option<u64>,
@@ -183,6 +191,7 @@ pub struct HostResource {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/84595>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct InquiryPriceRenewHostsRequest {
     /// 一个或多个待操作的`CDH`实例`ID`。可通过[`DescribeHosts`](https://cloud.tencent.com/document/api/213/16474)接口返回值中的`HostId`获取。每次请求批量实例的上限为100。
     #[builder(into)]
@@ -201,6 +210,7 @@ pub struct InquiryPriceRenewHostsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/84595>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct InquiryPriceRenewHostsResponse {
     /// CDH实例续费价格信息
     pub price: Option<HostPriceInfo>,
@@ -211,6 +221,7 @@ pub struct InquiryPriceRenewHostsResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/16475>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyHostsAttributeRequest {
     /// 一个或多个待操作的CDH实例ID。
     #[builder(into)]
@@ -236,6 +247,7 @@ pub struct ModifyHostsAttributeRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/16476>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct RenewHostsRequest {
     /// 一个或多个待操作的CDH实例ID。每次请求的CDH实例的上限为100。
     #[builder(into)]

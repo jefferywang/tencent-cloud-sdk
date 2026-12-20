@@ -13,6 +13,7 @@ use super::common::*;
 /// 官方文档：<https://cloud.tencent.com/document/product/213/15708>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeRegionsRequest {}
 
 /// `DescribeRegionsResponse` 返回参数
@@ -20,6 +21,7 @@ pub struct DescribeRegionsRequest {}
 /// 官方文档：<https://cloud.tencent.com/document/product/213/15708>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeRegionsResponse {
     /// 地域数量。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -34,6 +36,7 @@ pub struct DescribeRegionsResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/15707>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeZonesRequest {}
 
 /// `DescribeZonesResponse` 返回参数
@@ -41,6 +44,7 @@ pub struct DescribeZonesRequest {}
 /// 官方文档：<https://cloud.tencent.com/document/product/213/15707>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeZonesResponse {
     /// 可用区数量。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -53,6 +57,7 @@ pub struct DescribeZonesResponse {
 /// 地域信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct RegionInfo {
     /// 地域名称，例如，ap-guangzhou
     pub region: Option<String>,
@@ -65,6 +70,7 @@ pub struct RegionInfo {
 /// 可用区信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ZoneInfo {
     /// 可用区名称，例如，ap-guangzhou-3 全网可用区名称如下： ap-chongqing-1 ap-seoul-1 ap-seoul-2 ap-chengdu-1
     /// ap-chengdu-2 ap-hongkong-1（售罄） ap-hongkong-2 ap-hongkong-3 ap-shenzhen-fsi-1 ap-shenzhen-fsi-2

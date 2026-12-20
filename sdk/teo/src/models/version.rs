@@ -11,6 +11,7 @@ use super::common::*;
 /// 地区策略配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ConfigGroupFunctionRegionSelection {
     /// 指定执行的函数，取值为函数在站点内的唯一标识。当 TriggerType 为 direct 时生效。
     pub function: Option<String>,
@@ -22,6 +23,7 @@ pub struct ConfigGroupFunctionRegionSelection {
 /// 边缘函数触发规则。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ConfigGroupFunctionTrigger {
     /// 匹配条件。
     pub condition: Option<String>,
@@ -42,6 +44,7 @@ pub struct ConfigGroupFunctionTrigger {
 /// 权重策略配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ConfigGroupFunctionWeightedSelection {
     /// 指定执行的函数，取值为函数在站点内的唯一标识。当 TriggerType 为 direct 时生效。
     pub function: Option<String>,
@@ -53,6 +56,7 @@ pub struct ConfigGroupFunctionWeightedSelection {
 /// 七层加速规则，执行顺序由数组顺序决定。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ConfigGroupRuleEngineItem {
     /// 规则名称。名称长度限制不超过 255 个字符。
     pub rule_name: Option<String>,
@@ -67,6 +71,7 @@ pub struct ConfigGroupRuleEngineItem {
 /// 配置组版本信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ConfigGroupVersionInfo {
     /// 配置组版本 ID，创建配置组版本时 EdgeOne 分配的唯一资源 ID。 参数格式：ver-2kplomhisdcb 取值参考： CreateConfigGroupVersion 返回值
     /// VersionId DescribeConfigGroupVersions 返回值 ConfigGroupVersionInfos
@@ -102,6 +107,7 @@ pub struct ConfigGroupVersionInfo {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/101867>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateConfigGroupVersionRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -129,6 +135,7 @@ pub struct CreateConfigGroupVersionRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/101867>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreateConfigGroupVersionResponse {
     /// 版本 ID。
     pub version_id: Option<String>,
@@ -139,6 +146,7 @@ pub struct CreateConfigGroupVersionResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/101866>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeployConfigGroupVersionRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -159,6 +167,7 @@ pub struct DeployConfigGroupVersionRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/101866>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DeployConfigGroupVersionResponse {
     /// 发布记录 ID。
     pub record_id: Option<String>,
@@ -167,6 +176,7 @@ pub struct DeployConfigGroupVersionResponse {
 /// 配置组版本发布记录详情。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DeployRecord {
     /// 发布版本的详细信息。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -188,6 +198,7 @@ pub struct DeployRecord {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/101865>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeConfigGroupVersionDetailRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -202,6 +213,7 @@ pub struct DescribeConfigGroupVersionDetailRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/101865>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeConfigGroupVersionDetailResponse {
     /// 版本信息。
     pub config_group_version_info: Option<ConfigGroupVersionInfo>,
@@ -214,6 +226,7 @@ pub struct DescribeConfigGroupVersionDetailResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/101864>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeConfigGroupVersionsRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -240,6 +253,7 @@ pub struct DescribeConfigGroupVersionsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/101864>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeConfigGroupVersionsResponse {
     /// 版本总数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -254,6 +268,7 @@ pub struct DescribeConfigGroupVersionsResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/101863>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeDeployHistoryRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -272,6 +287,7 @@ pub struct DescribeDeployHistoryRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/101863>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeDeployHistoryResponse {
     /// 发布记录总数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -286,6 +302,7 @@ pub struct DescribeDeployHistoryResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/101862>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeEnvironmentsRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -297,6 +314,7 @@ pub struct DescribeEnvironmentsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/101862>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeEnvironmentsResponse {
     /// 环境总数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -311,6 +329,7 @@ pub struct DescribeEnvironmentsResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/135905>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DummyParseZoneFullConfigRequest {}
 
 /// `DummyParseZoneFullConfigResponse` 返回参数
@@ -318,6 +337,7 @@ pub struct DummyParseZoneFullConfigRequest {}
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/135905>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DummyParseZoneFullConfigResponse {
     /// 站点完整配置结构。
     pub zone_full_config: Option<ZoneFullConfig>,
@@ -326,6 +346,7 @@ pub struct DummyParseZoneFullConfigResponse {
 /// 环境信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct EnvInfo {
     /// 环境 ID。
     pub env_id: Option<String>,
@@ -350,6 +371,7 @@ pub struct EnvInfo {
 /// 域名级策略。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct HostPolicy {
     /// 站点级策略，针对站点下所有域名生效的策略，详情见 站点级策略。
     pub host: Option<String>,
@@ -367,6 +389,7 @@ pub struct HostPolicy {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/127806>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyZoneWorkModeRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -380,6 +403,7 @@ pub struct ModifyZoneWorkModeRequest {
 /// 序列化的安全结构
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct WebSecurity {
     /// 站点级策略的配置详情。
     pub zone_default_policy: Option<SecurityPolicy>,
@@ -394,6 +418,7 @@ pub struct WebSecurity {
 /// 模板的安全配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct WebSecurityTemplates {
     /// 策略模板的 ID
     pub template_id: Option<String>,
@@ -406,6 +431,7 @@ pub struct WebSecurityTemplates {
 /// 站点级自定义变量配置，包括变量定义和变量运算。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ZoneCustomVariables {
     /// 站点级自定义变量列表。CustomVariable.Name 需要使用 user.zone. 作为前缀。变量按照数组顺序依次初始化，InitialValue
     /// 仅支持引用位于当前变量之前的变量，不支持引用当前变量自身或位于当前变量之后的变量。
@@ -419,6 +445,7 @@ pub struct ZoneCustomVariables {
 /// 站点完整配置结构。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ZoneFullConfig {
     /// 语法版本，当前默认为 1.0，输入其他值将会报错。
     pub format_version: Option<String>,

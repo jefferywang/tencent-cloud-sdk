@@ -46,6 +46,7 @@
 //! - **响应元数据**：所有接口返回 `SdkResponse<T>`，可通过 `resp.request_id` 获取腾讯云 `RequestId`。
 //! - **TLS 切换**：默认启用 `rustls`；如需切换原生 TLS，请使用 `default-features = false, features = ["native-tls"]`。
 //! - **可选 tracing**：启用 feature `tracing` 后，在 Cloud API 请求发送链路输出脱敏后的 span 与事件。
+//! - **模型演进**：请求、响应及嵌套模型标了 `#[non_exhaustive]`。请用 `Builder` 或 `Default` 构造；后续官方 API 新增字段时，下游不必改结构体字面量。
 //!
 //! ## 接口分类（与官方概览一致）
 //!
@@ -237,5 +238,491 @@ mod tests {
             filter.values.as_deref(),
             Some(["example.com".to_string()].as_slice())
         );
+    }
+
+    fn collect_actions_from_sources(sources: &[&str]) -> Vec<String> {
+        let mut from_source = Vec::new();
+        for src in sources {
+            for line in src.lines() {
+                let Some(idx) = line.find("new_sdk_request(\"") else {
+                    continue;
+                };
+                let rest = &line[idx + "new_sdk_request(\"".len()..];
+                let action = rest
+                    .split('"')
+                    .next()
+                    .expect("action string after new_sdk_request(\"");
+                from_source.push(action.to_string());
+            }
+        }
+        from_source
+    }
+
+    fn offset_limit_page_impls(src: &str) -> Vec<String> {
+        let mut impls = Vec::new();
+        let mut lines = src.lines().peekable();
+        while let Some(line) = lines.next() {
+            if !line.contains("OffsetLimitPage") {
+                continue;
+            }
+            let mut header = line.to_string();
+            while !header.contains('{') {
+                let Some(next) = lines.next() else { break };
+                header.push(' ');
+                header.push_str(next.trim());
+            }
+            let mut body = String::new();
+            let mut depth = header.chars().filter(|c| *c == '{').count() as i32
+                - header.chars().filter(|c| *c == '}').count() as i32;
+            while depth > 0 {
+                let Some(next) = lines.next() else { break };
+                body.push_str(next);
+                body.push('\n');
+                depth += next.chars().filter(|c| *c == '{').count() as i32;
+                depth -= next.chars().filter(|c| *c == '}').count() as i32;
+            }
+            impls.push(body);
+        }
+        impls
+    }
+
+    /// api/*.rs 中所有 `new_sdk_request("…")` 的 Action，拼写错误时本表与源码对不上会失败。
+    const API_ACTIONS: &[&str] = &[
+        "BindSharedCNAME",
+        "CreateAccelerationDomain",
+        "CreateSharedCNAME",
+        "DeleteAccelerationDomains",
+        "DeleteSharedCNAME",
+        "DescribeAccelerationDomains",
+        "DescribeSharedCNAME",
+        "ModifyAccelerationDomain",
+        "ModifyAccelerationDomainStatuses",
+        "ModifySharedCNAME",
+        "CreateAliasDomain",
+        "DeleteAliasDomain",
+        "DescribeAliasDomains",
+        "ModifyAliasDomain",
+        "ModifyAliasDomainStatus",
+        "DescribeDDoSAttackData",
+        "DescribeDDoSAttackEvent",
+        "DescribeDDoSAttackTopData",
+        "DescribeOverviewL7Data",
+        "DescribeTimingFunctionAnalysisData",
+        "DescribeTimingL4Data",
+        "DescribeTimingL7AnalysisData",
+        "DescribeTimingL7CacheData",
+        "DescribeTimingL7OriginPullData",
+        "DescribeTopFunctionAnalysisData",
+        "DescribeTopL7AnalysisData",
+        "DescribeTopL7CacheData",
+        "CreateSecurityAPIResource",
+        "CreateSecurityAPIService",
+        "DeleteSecurityAPIResource",
+        "DeleteSecurityAPIService",
+        "DescribeSecurityAPIResource",
+        "DescribeSecurityAPIService",
+        "ModifySecurityAPIResource",
+        "ModifySecurityAPIService",
+        "BindZoneToPlan",
+        "CreatePlan",
+        "CreatePlanForZone",
+        "DescribeAvailablePlans",
+        "DescribeBillingData",
+        "DescribePlans",
+        "DestroyPlan",
+        "IncreasePlanQuota",
+        "ModifyPlan",
+        "RenewPlan",
+        "UpgradePlan",
+        "ApplyFreeCertificate",
+        "CheckFreeCertificateVerification",
+        "ModifyHostsCertificate",
+        "CreatePrefetchTask",
+        "CreatePurgeTask",
+        "DescribeContentQuota",
+        "DescribePrefetchOriginLimit",
+        "DescribePrefetchTasks",
+        "DescribePurgeTasks",
+        "ModifyPrefetchOriginLimit",
+        "CreateContentIdentifier",
+        "DeleteContentIdentifier",
+        "DescribeContentIdentifiers",
+        "ModifyContentIdentifier",
+        "CreateCustomizeErrorPage",
+        "DeleteCustomErrorPage",
+        "DescribeCustomErrorPages",
+        "ModifyCustomErrorPage",
+        "DescribeIPRegion",
+        "CreateDnsRecord",
+        "DeleteDnsRecords",
+        "DescribeDnsRecords",
+        "ModifyDnsRecords",
+        "ModifyDnsRecordsStatus",
+        "CreateEdgeKVNamespace",
+        "DeleteEdgeKVNamespace",
+        "DescribeEdgeKVNamespaces",
+        "EdgeKVDelete",
+        "EdgeKVGet",
+        "EdgeKVList",
+        "EdgeKVPut",
+        "ModifyEdgeKVNamespace",
+        "CreateFunction",
+        "CreateFunctionReplica",
+        "CreateFunctionRule",
+        "DeleteFunction",
+        "DeleteFunctionReplica",
+        "DeleteFunctionRules",
+        "DescribeFunctionComponentBindings",
+        "DescribeFunctionReplicas",
+        "DescribeFunctionRules",
+        "DescribeFunctionRuntimeEnvironment",
+        "DescribeFunctions",
+        "HandleFunctionRuntimeEnvironment",
+        "ModifyFunction",
+        "ModifyFunctionComponentBindings",
+        "ModifyFunctionReplica",
+        "ModifyFunctionRule",
+        "ModifyFunctionRulePriority",
+        "CreateInferenceAPIToken",
+        "CreateInferenceDomain",
+        "CreateInferenceService",
+        "DeleteInferenceAPIToken",
+        "DescribeInferenceAPITokens",
+        "DescribeInferenceDomains",
+        "DescribeInferenceHardwareSpecifications",
+        "DescribeInferenceServiceDeploymentLogs",
+        "DescribeInferenceServiceDeploymentRecords",
+        "DescribeInferenceServiceMonitorData",
+        "DescribeInferenceServices",
+        "ModifyInferenceService",
+        "OperateInferenceDomain",
+        "OperateInferenceService",
+        "CreateL4Proxy",
+        "CreateL4ProxyRules",
+        "DeleteL4Proxy",
+        "DeleteL4ProxyRules",
+        "DescribeL4Proxy",
+        "DescribeL4ProxyRules",
+        "ModifyL4Proxy",
+        "ModifyL4ProxyRules",
+        "ModifyL4ProxyRulesStatus",
+        "ModifyL4ProxyStatus",
+        "CreateL7AccRules",
+        "DeleteL7AccRules",
+        "DescribeAvailableCustomActionsForRuleEngine",
+        "DescribeL7AccRules",
+        "DescribeL7AccSetting",
+        "DescribeZoneCustomVariables",
+        "ModifyL7AccRule",
+        "ModifyL7AccRulePriority",
+        "ModifyL7AccSetting",
+        "ModifyZoneCustomVariables",
+        "CreateApplicationProxy",
+        "CreateApplicationProxyRule",
+        "CreateRule",
+        "DeleteApplicationProxy",
+        "DeleteApplicationProxyRule",
+        "DeleteRules",
+        "DescribeApplicationProxies",
+        "DescribeDefaultCertificates",
+        "DescribeHostsSetting",
+        "DescribeOriginProtection",
+        "DescribeRules",
+        "DescribeRulesSetting",
+        "DescribeZoneSetting",
+        "ModifyApplicationProxy",
+        "ModifyApplicationProxyRule",
+        "ModifyApplicationProxyRuleStatus",
+        "ModifyApplicationProxyStatus",
+        "ModifyRule",
+        "ModifyZoneSetting",
+        "CreateLoadBalancer",
+        "CreateOriginGroup",
+        "DeleteLoadBalancer",
+        "DeleteOriginGroup",
+        "DescribeLoadBalancerList",
+        "DescribeOriginGroup",
+        "DescribeOriginGroupHealthStatus",
+        "ModifyLoadBalancer",
+        "ModifyOriginGroup",
+        "CreateCLSIndex",
+        "CreateLogAnalysisDownloadTask",
+        "CreateRealtimeLogDeliveryTask",
+        "DeleteRealtimeLogDeliveryTask",
+        "DescribeLogAnalysisDetail",
+        "DescribeLogAnalysisDownloadTasks",
+        "DescribeLogAnalysisStatistics",
+        "DescribeRealtimeLogDeliveryTasks",
+        "DownloadL4Logs",
+        "DownloadL7Logs",
+        "ModifyRealtimeLogDeliveryTask",
+        "CreateJustInTimeTranscodeTemplate",
+        "DeleteJustInTimeTranscodeTemplates",
+        "DescribeJustInTimeTranscodeTemplates",
+        "ConfirmMultiPathGatewayOriginACL",
+        "CreateMultiPathGateway",
+        "CreateMultiPathGatewayLine",
+        "CreateMultiPathGatewaySecretKey",
+        "DeleteMultiPathGateway",
+        "DeleteMultiPathGatewayLine",
+        "DescribeMultiPathGateway",
+        "DescribeMultiPathGatewayLine",
+        "DescribeMultiPathGatewayOriginACL",
+        "DescribeMultiPathGatewayRegions",
+        "DescribeMultiPathGatewaySecretKey",
+        "DescribeMultiPathGateways",
+        "ModifyMultiPathGateway",
+        "ModifyMultiPathGatewayLine",
+        "ModifyMultiPathGatewaySecretKey",
+        "ModifyMultiPathGatewayStatus",
+        "RefreshMultiPathGatewaySecretKey",
+        "ConfirmOriginACLUpdate",
+        "DescribeAvailableOriginACLFamily",
+        "DescribeOriginACL",
+        "DisableOriginACL",
+        "EnableOriginACL",
+        "ModifyOriginACL",
+        "VerifyOwnership",
+        "BindSecurityTemplateToEntity",
+        "CreateCustomGroup",
+        "CreateSecurityClientAttester",
+        "CreateSecurityIPGroup",
+        "CreateSecurityJSInjectionRule",
+        "CreateWebSecurityTemplate",
+        "DeleteCustomGroup",
+        "DeleteSecurityClientAttester",
+        "DeleteSecurityIPGroup",
+        "DeleteSecurityJSInjectionRule",
+        "DeleteWebSecurityTemplate",
+        "DescribeCustomGroup",
+        "DescribeCustomGroupReferences",
+        "DescribeCustomGroups",
+        "DescribeDDoSProtection",
+        "DescribeIPGroupReferences",
+        "DescribeSecurityClientAttester",
+        "DescribeSecurityIPGroup",
+        "DescribeSecurityIPGroupContent",
+        "DescribeSecurityIPGroupInfo",
+        "DescribeSecurityJSInjectionRule",
+        "DescribeSecurityPolicy",
+        "DescribeSecurityTemplateBindings",
+        "DescribeWebSecurityTemplate",
+        "DescribeWebSecurityTemplates",
+        "ModifyCustomGroup",
+        "ModifyDDoSProtection",
+        "ModifySecurityClientAttester",
+        "ModifySecurityIPGroup",
+        "ModifySecurityJSInjectionRule",
+        "ModifySecurityPolicy",
+        "ModifyWebSecurityTemplate",
+        "CreateConfigGroupVersion",
+        "DeployConfigGroupVersion",
+        "DescribeConfigGroupVersionDetail",
+        "DescribeConfigGroupVersions",
+        "DescribeDeployHistory",
+        "DescribeEnvironments",
+        "DummyParseZoneFullConfig",
+        "ModifyZoneWorkMode",
+        "CheckCnameStatus",
+        "CreateZone",
+        "DeleteZone",
+        "DescribeIdentifications",
+        "DescribeZoneConfigImportResult",
+        "DescribeZones",
+        "ExportZoneConfig",
+        "IdentifyZone",
+        "ImportZoneConfig",
+        "ModifyZone",
+        "ModifyZoneStatus",
+    ];
+
+    const API_SOURCES: &[&str] = &[
+        include_str!("api/acceleration_domain.rs"),
+        include_str!("api/alias_domain.rs"),
+        include_str!("api/analytics.rs"),
+        include_str!("api/api_protection.rs"),
+        include_str!("api/billing.rs"),
+        include_str!("api/certificate.rs"),
+        include_str!("api/content.rs"),
+        include_str!("api/content_identifier.rs"),
+        include_str!("api/custom_error_page.rs"),
+        include_str!("api/diagnostic.rs"),
+        include_str!("api/dns.rs"),
+        include_str!("api/edge_kv.rs"),
+        include_str!("api/function.rs"),
+        include_str!("api/inference.rs"),
+        include_str!("api/l4_proxy.rs"),
+        include_str!("api/l7_acc.rs"),
+        include_str!("api/legacy.rs"),
+        include_str!("api/load_balancer.rs"),
+        include_str!("api/log.rs"),
+        include_str!("api/media.rs"),
+        include_str!("api/multipath_gateway.rs"),
+        include_str!("api/origin_acl.rs"),
+        include_str!("api/ownership.rs"),
+        include_str!("api/security.rs"),
+        include_str!("api/version.rs"),
+        include_str!("api/zone.rs"),
+    ];
+
+    #[test]
+    fn all_api_actions_build_envelope() {
+        assert_eq!(API_ACTIONS.len(), 246);
+        for action in API_ACTIONS {
+            let req = new_sdk_request(action, serde_json::json!({}));
+            assert_eq!(&req.action, action);
+            assert_eq!(req.service, SERVICE_NAME);
+            assert_eq!(req.version, API_VERSION);
+            assert!(
+                req.region.is_none(),
+                "{action}: region must stay unset until Client::execute"
+            );
+        }
+        assert_eq!(SERVICE_NAME, "teo");
+        assert_eq!(API_VERSION, "2022-09-01");
+    }
+
+    #[test]
+    fn api_action_literals_match_registry() {
+        let from_source = collect_actions_from_sources(API_SOURCES);
+        let expected: Vec<String> = API_ACTIONS.iter().map(|s| (*s).to_string()).collect();
+        assert_eq!(
+            from_source, expected,
+            "api Action 字面量与 API_ACTIONS 不一致，请同步更新"
+        );
+    }
+
+    #[test]
+    fn offset_limit_page_impls_bind_total_count_and_list_len() {
+        let src = include_str!("paginate.rs");
+        let impls = offset_limit_page_impls(src);
+        assert!(!impls.is_empty(), "paginate.rs 应包含 OffsetLimitPage 实现");
+        for (idx, body) in impls.iter().enumerate() {
+            assert!(
+                body.contains("self.total")
+                    || body.contains("total_count")
+                    || body.contains("total_number")
+                    || body.contains("None"),
+                "第 {idx} 个 OffsetLimitPage 应读取总数，或在总数未知时返回 None"
+            );
+            assert!(
+                body.contains(".len()"),
+                "第 {idx} 个 OffsetLimitPage 的 page_item_count 应统计列表长度"
+            );
+        }
+    }
+
+    #[test]
+    fn describe_zones_pagination_uses_official_fields() {
+        use tencent_cloud_common::{OffsetLimitPage, OffsetLimitRequest};
+
+        let mut req = DescribeZonesRequest::builder()
+            .offset(10u64)
+            .limit(20u64)
+            .build();
+        assert_eq!(req.pagination_offset(), 10);
+        assert_eq!(req.pagination_limit(), Some(20));
+        req.set_pagination_offset(30);
+        req.set_pagination_limit(40);
+        let body = serde_json::to_value(&req).unwrap();
+        assert_eq!(body["Offset"], 30);
+        assert_eq!(body["Limit"], 40);
+
+        let resp: DescribeZonesResponse = serde_json::from_str(
+            r#"{"TotalCount":2,"Zones":[{"ZoneId":"zone-1"},{"ZoneId":"zone-2"}]}"#,
+        )
+        .unwrap();
+        assert_eq!(resp.page_total_count(), Some(2));
+        assert_eq!(resp.page_item_count(), 2);
+    }
+
+    #[test]
+    fn public_models_are_non_exhaustive() {
+        let sources: &[(&str, &str)] = &[
+            (
+                "models/acceleration_domain.rs",
+                include_str!("models/acceleration_domain.rs"),
+            ),
+            (
+                "models/alias_domain.rs",
+                include_str!("models/alias_domain.rs"),
+            ),
+            ("models/analytics.rs", include_str!("models/analytics.rs")),
+            (
+                "models/api_protection.rs",
+                include_str!("models/api_protection.rs"),
+            ),
+            ("models/billing.rs", include_str!("models/billing.rs")),
+            (
+                "models/certificate.rs",
+                include_str!("models/certificate.rs"),
+            ),
+            ("models/common.rs", include_str!("models/common.rs")),
+            ("models/content.rs", include_str!("models/content.rs")),
+            (
+                "models/content_identifier.rs",
+                include_str!("models/content_identifier.rs"),
+            ),
+            (
+                "models/custom_error_page.rs",
+                include_str!("models/custom_error_page.rs"),
+            ),
+            ("models/diagnostic.rs", include_str!("models/diagnostic.rs")),
+            ("models/dns.rs", include_str!("models/dns.rs")),
+            ("models/edge_kv.rs", include_str!("models/edge_kv.rs")),
+            ("models/function.rs", include_str!("models/function.rs")),
+            ("models/inference.rs", include_str!("models/inference.rs")),
+            ("models/l4_proxy.rs", include_str!("models/l4_proxy.rs")),
+            ("models/l7_acc.rs", include_str!("models/l7_acc.rs")),
+            ("models/legacy.rs", include_str!("models/legacy.rs")),
+            (
+                "models/load_balancer.rs",
+                include_str!("models/load_balancer.rs"),
+            ),
+            ("models/log.rs", include_str!("models/log.rs")),
+            ("models/media.rs", include_str!("models/media.rs")),
+            (
+                "models/multipath_gateway.rs",
+                include_str!("models/multipath_gateway.rs"),
+            ),
+            ("models/origin_acl.rs", include_str!("models/origin_acl.rs")),
+            ("models/ownership.rs", include_str!("models/ownership.rs")),
+            ("models/security.rs", include_str!("models/security.rs")),
+            ("models/version.rs", include_str!("models/version.rs")),
+            ("models/zone.rs", include_str!("models/zone.rs")),
+        ];
+        for (name, src) in sources {
+            assert_public_models_are_non_exhaustive(src);
+            let _ = name;
+        }
+    }
+
+    fn assert_public_models_are_non_exhaustive(src: &str) {
+        let lines: Vec<&str> = src.lines().collect();
+        for (i, line) in lines.iter().enumerate() {
+            let trimmed = line.trim();
+            let Some(rest) = trimmed.strip_prefix("pub struct ") else {
+                continue;
+            };
+            let name = rest
+                .split([' ', '<', '{', '('])
+                .next()
+                .expect("struct name");
+            let mut found = false;
+            let mut j = i;
+            while j > 0 {
+                j -= 1;
+                let attr = lines[j].trim();
+                if attr.is_empty() || attr.starts_with("///") || attr.starts_with("#[") {
+                    if attr == "#[non_exhaustive]" {
+                        found = true;
+                        break;
+                    }
+                    continue;
+                }
+                break;
+            }
+            assert!(found, "{name} 缺少 #[non_exhaustive]");
+        }
     }
 }

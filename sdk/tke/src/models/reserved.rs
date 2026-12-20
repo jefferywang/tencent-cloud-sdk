@@ -13,6 +13,7 @@ use super::common::*;
 /// 官方文档：<https://cloud.tencent.com/document/product/457/99167>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateReservedInstancesRequest {
     /// 预留券实例规格。
     #[builder(into)]
@@ -42,6 +43,7 @@ pub struct CreateReservedInstancesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/99167>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreateReservedInstancesResponse {
     /// 预留券实例 ID。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -53,6 +55,7 @@ pub struct CreateReservedInstancesResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/99166>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteReservedInstancesRequest {
     /// 预留券实例ID。可通过 [DescribeReservedInstances](https://cloud.tencent.com/document/product/457/99162) 接口返回值中的ReservedInstanceId获取。
     #[builder(into)]
@@ -64,6 +67,7 @@ pub struct DeleteReservedInstancesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/99165>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribePodDeductionRateRequest {
     /// 可用区
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -84,6 +88,7 @@ pub struct DescribePodDeductionRateRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/99165>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribePodDeductionRateResponse {
     /// 各个规格的 可被预留券抵扣的Pod 抵扣率
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -95,6 +100,7 @@ pub struct DescribePodDeductionRateResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/99164>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribePodsBySpecRequest {
     /// 核数
     #[builder(into)]
@@ -139,6 +145,7 @@ pub struct DescribePodsBySpecRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/99164>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribePodsBySpecResponse {
     /// Pod 总数
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -153,6 +160,7 @@ pub struct DescribePodsBySpecResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/99163>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeRIUtilizationDetailRequest {
     /// 偏移量，默认0。
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -175,6 +183,7 @@ pub struct DescribeRIUtilizationDetailRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/99163>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeRIUtilizationDetailResponse {
     /// 总数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -189,6 +198,7 @@ pub struct DescribeRIUtilizationDetailResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/109337>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeReservedInstanceUtilizationRateRequest {
     /// 可用区
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -209,6 +219,7 @@ pub struct DescribeReservedInstanceUtilizationRateRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/109337>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeReservedInstanceUtilizationRateResponse {
     /// 预留券使用率
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -224,6 +235,7 @@ pub struct DescribeReservedInstanceUtilizationRateResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/99162>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeReservedInstancesRequest {
     /// 偏移量，默认0。
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -261,6 +273,7 @@ pub struct DescribeReservedInstancesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/99162>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeReservedInstancesResponse {
     /// 总数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -273,6 +286,7 @@ pub struct DescribeReservedInstancesResponse {
 /// 包年包月配置
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct InstanceChargePrepaid {
     /// 购买实例的时长，单位：月。取值范围：1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 24, 36。
     #[builder(into)]
@@ -289,6 +303,7 @@ pub struct InstanceChargePrepaid {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/99161>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyReservedInstanceScopeRequest {
     /// 预留券实例ID。可通过 [DescribeReservedInstances](https://cloud.tencent.com/document/product/457/99162) 接口返回值中的ReservedInstanceId获取。
     #[builder(into)]
@@ -301,6 +316,7 @@ pub struct ModifyReservedInstanceScopeRequest {
 /// 可被预留券抵扣的 Pod 某种规格的抵扣率
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct PodDeductionRate {
     /// Pod的 CPU
     pub cpu: Option<f64>,
@@ -320,6 +336,7 @@ pub struct PodDeductionRate {
 /// Pod所在的节点信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct PodNodeInfo {
     /// 集群 ID
     pub cluster_id: Option<String>,
@@ -336,6 +353,7 @@ pub struct PodNodeInfo {
 /// 预留券抵扣详情
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct RIUtilizationDetail {
     /// 预留券ID
     pub reserved_instance_id: Option<String>,
@@ -366,6 +384,7 @@ pub struct RIUtilizationDetail {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/99158>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct RenewReservedInstancesRequest {
     /// 预留券实例ID。可通过 [DescribeReservedInstances](https://cloud.tencent.com/document/product/457/99162) 接口返回值中的ReservedInstanceId获取，每次请求实例的上限为100。
     #[builder(into)]
@@ -382,6 +401,7 @@ pub struct RenewReservedInstancesRequest {
 /// 预留实例
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ReservedInstance {
     /// 预留实例ID
     pub reserved_instance_id: Option<String>,
@@ -421,6 +441,7 @@ pub struct ReservedInstance {
 /// 时，表示节点抵扣，参数 Zone、ClusterId和NodeName均必传。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ReservedInstanceScope {
     /// 抵扣范围，取值：Region、Zone 和 Node
     #[builder(into)]
@@ -439,6 +460,7 @@ pub struct ReservedInstanceScope {
 /// 预留券规格
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ReservedInstanceSpec {
     /// 资源类型：common、amd、v100、t4、a10\*gnv4、a10\*gnv4v、a10\*pnv4、windows-common、windows-amd，common表示通用类型。
     pub r#type: Option<String>,
@@ -456,6 +478,7 @@ pub struct ReservedInstanceSpec {
 /// 预留券的使用率信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ReservedInstanceUtilizationRate {
     /// 使用率
     pub rate: Option<f64>,

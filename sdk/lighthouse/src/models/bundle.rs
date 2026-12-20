@@ -11,6 +11,7 @@ use super::common::*;
 /// 镜像套餐详细信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct BlueprintBundle {
     /// 套餐ID。可以通过[DescribeBundles](https://cloud.tencent.com/document/product/1207/47575)接口返回的BundleId获取。
     pub bundle_id: Option<String>,
@@ -55,6 +56,7 @@ pub struct BlueprintBundle {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/135327>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeBlueprintBundlesRequest {
     /// 镜像ID。可以通过[DescribeBlueprints](https://cloud.tencent.com/document/product/1207/47689)接口返回的BlueprintId获取。当前仅支持传入镜像类型为游戏专区(“GAME_PORTAL”)的镜像Id。
     #[builder(into)]
@@ -78,6 +80,7 @@ pub struct DescribeBlueprintBundlesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/135327>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeBlueprintBundlesResponse {
     /// 镜像套餐详细信息列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -92,6 +95,7 @@ pub struct DescribeBlueprintBundlesResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/55627>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeBundleDiscountRequest {
     /// 套餐 ID。可通过[DescribeBundles](https://cloud.tencent.com/document/product/1207/47575)接口返回值中的BundleId获取。
     #[builder(into)]
@@ -103,6 +107,7 @@ pub struct DescribeBundleDiscountRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/55627>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeBundleDiscountResponse {
     /// 币种：CNY人民币，USD 美元。
     pub currency: Option<String>,
@@ -116,6 +121,7 @@ pub struct DescribeBundleDiscountResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/47575>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeBundlesRequest {
     /// 套餐 ID 列表。每次请求批量套餐的上限为 100。可通过 DescribeBundles 接口返回值中的BundleId获取。
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -153,6 +159,7 @@ pub struct DescribeBundlesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/47575>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeBundlesResponse {
     /// 套餐详细信息列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]

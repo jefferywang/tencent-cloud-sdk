@@ -60,6 +60,7 @@
 //! - **响应元数据**：所有接口返回 `SdkResponse<T>`，可通过 `resp.request_id` 获取腾讯云 `RequestId`。
 //! - **TLS 切换**：默认启用 `rustls`；如需切换原生 TLS，请使用 `default-features = false, features = ["native-tls"]`。
 //! - **可选 tracing**：启用 feature `tracing` 后，在 Cloud API 请求发送链路输出脱敏后的 span 与事件。
+//! - **模型演进**：请求、响应及嵌套模型标了 `#[non_exhaustive]`。请用 `Builder` 或 `Default` 构造；后续官方 API 新增字段时，下游不必改结构体字面量。
 //!
 //! ## 接口分类
 //!
@@ -226,5 +227,126 @@ mod tests {
             .limit(20u64)
             .build();
         let _pages = client.describe_sms_template_list_pages(request);
+    }
+
+    /// api.rs 中所有 `new_sdk_request("…")` 的 Action，拼写错误时本表与源码对不上会失败。
+    const API_ACTIONS: &[&str] = &[
+        "CallbackStatusStatistics",
+        "SendStatusStatistics",
+        "SmsPackagesStatistics",
+        "AddSmsTemplate",
+        "DeleteSmsTemplate",
+        "DescribeSmsTemplateList",
+        "ModifySmsTemplate",
+        "AddSmsSign",
+        "DeleteSmsSign",
+        "DescribeSmsSignList",
+        "ModifySmsSign",
+        "PullSmsReplyStatus",
+        "PullSmsReplyStatusByPhoneNumber",
+        "PullSmsSendStatus",
+        "PullSmsSendStatusByPhoneNumber",
+        "DescribePhoneNumberInfo",
+        "ReportConversion",
+        "SendSms",
+        "SendMultiGlobalSms",
+    ];
+
+    #[test]
+    fn all_api_actions_build_sms_envelope() {
+        assert_eq!(API_ACTIONS.len(), 19);
+        for action in API_ACTIONS {
+            let req = new_sdk_request(action, serde_json::json!({}));
+            assert_eq!(&req.action, action);
+            assert_eq!(req.service, SERVICE_NAME);
+            assert_eq!(req.version, API_VERSION);
+            assert!(req.region.is_none());
+        }
+    }
+
+    #[test]
+    fn api_rs_action_literals_match_registry() {
+        let api_src = include_str!("api.rs");
+        let mut from_source = Vec::new();
+        for line in api_src.lines() {
+            let Some(idx) = line.find("new_sdk_request(\"") else {
+                continue;
+            };
+            let rest = &line[idx + "new_sdk_request(\"".len()..];
+            let action = rest
+                .split('"')
+                .next()
+                .expect("action string after new_sdk_request(\"");
+            from_source.push(action);
+        }
+        assert_eq!(
+            from_source, API_ACTIONS,
+            "api.rs Action 字面量与 tests::API_ACTIONS 不一致，请同步更新"
+        );
+    }
+
+    #[test]
+    fn describe_sms_template_list_pagination_uses_official_fields() {
+        use tencent_cloud_common::{OffsetLimitPage, OffsetLimitRequest};
+
+        let mut req = DescribeSmsTemplateListRequest::builder()
+            .international(0)
+            .offset(10u64)
+            .limit(20u64)
+            .build();
+        assert_eq!(req.pagination_offset(), 10);
+        assert_eq!(req.pagination_limit(), Some(20));
+        req.set_pagination_offset(30);
+        req.set_pagination_limit(40);
+        let body = serde_json::to_value(&req).unwrap();
+        assert_eq!(body["Offset"], 30);
+        assert_eq!(body["Limit"], 40);
+        assert_eq!(body["International"], 0);
+
+        let resp: DescribeSmsTemplateListResponse = serde_json::from_str(
+            r#"{"DescribeTemplateStatusSet":[{"TemplateName":"验证码","TemplateId":1110,"StatusCode":0}]}"#,
+        )
+        .unwrap();
+        assert_eq!(resp.page_total_count(), None);
+        assert_eq!(resp.page_item_count(), 1);
+        assert_eq!(resp.describe_template_status_set[0].template_id, 1110);
+    }
+
+    #[test]
+    fn public_models_are_non_exhaustive() {
+        let sources: &[(&str, &str)] = &[("models.rs", include_str!("models.rs"))];
+        for (name, src) in sources {
+            assert_public_models_are_non_exhaustive(src);
+            let _ = name;
+        }
+    }
+
+    fn assert_public_models_are_non_exhaustive(src: &str) {
+        let lines: Vec<&str> = src.lines().collect();
+        for (i, line) in lines.iter().enumerate() {
+            let trimmed = line.trim();
+            let Some(rest) = trimmed.strip_prefix("pub struct ") else {
+                continue;
+            };
+            let name = rest
+                .split([' ', '<', '{', '('])
+                .next()
+                .expect("struct name");
+            let mut found = false;
+            let mut j = i;
+            while j > 0 {
+                j -= 1;
+                let attr = lines[j].trim();
+                if attr.is_empty() || attr.starts_with("///") || attr.starts_with("#[") {
+                    if attr == "#[non_exhaustive]" {
+                        found = true;
+                        break;
+                    }
+                    continue;
+                }
+                break;
+            }
+            assert!(found, "{name} 缺少 #[non_exhaustive]");
+        }
     }
 }

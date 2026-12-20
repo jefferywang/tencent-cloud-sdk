@@ -13,6 +13,7 @@ use super::common::*;
 /// 官方文档：<https://cloud.tencent.com/document/product/213/66327>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateLaunchTemplateRequest {
     /// 实例启动模板名称。长度为2~128个英文或中文字符。
     #[builder(into)]
@@ -165,6 +166,7 @@ pub struct CreateLaunchTemplateRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/66327>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreateLaunchTemplateResponse {
     /// 当通过本接口来创建实例启动模板时会返回该参数，表示创建成功的实例启动模板 ID 。
     pub launch_template_id: Option<String>,
@@ -175,6 +177,7 @@ pub struct CreateLaunchTemplateResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/66326>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateLaunchTemplateVersionRequest {
     /// 实例所在的位置。通过该参数可以指定实例所属可用区，所属项目，所属宿主机（在专用宿主机上创建子机时指定）等属性。
     #[builder(into)]
@@ -326,6 +329,7 @@ pub struct CreateLaunchTemplateVersionRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/66326>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreateLaunchTemplateVersionResponse {
     /// 新创建的实例启动模板版本号。
     pub launch_template_version_number: Option<i64>,
@@ -336,6 +340,7 @@ pub struct CreateLaunchTemplateVersionResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/66325>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteLaunchTemplateRequest {
     /// 启动模板ID。可通过 [DescribeLaunchTemplates](https://cloud.tencent.com/document/api/213/66322) 接口返回值中的`LaunchTemplateId`获取。
     #[builder(into)]
@@ -347,6 +352,7 @@ pub struct DeleteLaunchTemplateRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/66324>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteLaunchTemplateVersionsRequest {
     /// 启动模板ID。可通过 [DescribeLaunchTemplates](https://cloud.tencent.com/document/api/213/66322) 接口返回值中的`LaunchTemplateId`获取。
     #[builder(into)]
@@ -361,6 +367,7 @@ pub struct DeleteLaunchTemplateVersionsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/66323>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeLaunchTemplateVersionsRequest {
     /// 启动模板ID。
     #[builder(into)]
@@ -396,6 +403,7 @@ pub struct DescribeLaunchTemplateVersionsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/66323>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeLaunchTemplateVersionsResponse {
     /// 实例启动模板总数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -410,6 +418,7 @@ pub struct DescribeLaunchTemplateVersionsResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/66322>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeLaunchTemplatesRequest {
     /// 启动模板ID，一个或者多个启动模板ID。若未指定，则显示用户所有模板。
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -436,6 +445,7 @@ pub struct DescribeLaunchTemplatesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/66322>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeLaunchTemplatesResponse {
     /// 符合条件的实例模板数量。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -448,6 +458,7 @@ pub struct DescribeLaunchTemplatesResponse {
 /// 实例启动模板简要信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct LaunchTemplateInfo {
     /// 实例启动模版本号。
     pub latest_version_number: Option<u64>,
@@ -469,6 +480,7 @@ pub struct LaunchTemplateInfo {
 /// 实例启动模板版本信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct LaunchTemplateVersionData {
     /// 实例所在的位置。
     pub placement: Option<Placement>,
@@ -530,6 +542,7 @@ pub struct LaunchTemplateVersionData {
 /// 实例启动模板版本集合
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct LaunchTemplateVersionInfo {
     /// 实例启动模板版本号。
     pub launch_template_version: Option<u64>,
@@ -552,6 +565,7 @@ pub struct LaunchTemplateVersionInfo {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/66321>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyLaunchTemplateDefaultVersionRequest {
     /// 启动模板ID。可通过 [DescribeLaunchTemplates](https://cloud.tencent.com/document/api/213/66322) 接口返回值中的`LaunchTemplateId `获取。
     #[builder(into)]

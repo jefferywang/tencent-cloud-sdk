@@ -13,6 +13,7 @@ use super::common::*;
 /// 官方文档：<https://cloud.tencent.com/document/product/213/83222>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateHpcClusterRequest {
     /// 可用区信息。可用区信息可通过 [查询可用区信息](https://cloud.tencent.com/document/api/213/15707) 接口获取。
     #[builder(into)]
@@ -43,6 +44,7 @@ pub struct CreateHpcClusterRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/83222>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreateHpcClusterResponse {
     /// 高性能计算集群信息。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -54,6 +56,7 @@ pub struct CreateHpcClusterResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/83221>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteHpcClustersRequest {
     /// 高性能计算集群ID列表。
     #[builder(into)]
@@ -65,6 +68,7 @@ pub struct DeleteHpcClustersRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/83220>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeHpcClustersRequest {
     /// 一个或多个待操作的高性能计算集群ID。集群ID信息可通过 [查询高性能集群信息](https://cloud.tencent.com/document/api/213/83220) 接口获取。每次请求高性能计算集群信息的批量上限为100，默认配合Limit传参数，不能超过Limit值，Limit默认20。
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -110,6 +114,7 @@ pub struct DescribeHpcClustersRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/83220>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeHpcClustersResponse {
     /// 高性能计算集群信息。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -122,6 +127,7 @@ pub struct DescribeHpcClustersResponse {
 /// 高性能计算集群
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct HpcClusterInfo {
     /// 高性能计算集群ID
     pub hpc_cluster_id: Option<String>,
@@ -156,6 +162,7 @@ pub struct HpcClusterInfo {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/83219>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyHpcClusterAttributeRequest {
     /// 高性能计算集群ID。集群ID可通过 [查询高性能集群信息](https://cloud.tencent.com/document/api/213/83220) 接口获取。
     #[builder(into)]

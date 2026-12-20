@@ -12,6 +12,7 @@ use super::common::*;
 /// 开启注册节点池支持配置信息
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ClusterExternalConfig {
     /// 容器网络类型，支持：HostNetwork、CiliumBGP
     #[builder(into)]
@@ -36,6 +37,7 @@ pub struct ClusterExternalConfig {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/129229>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateExternalNodePoolRequest {
     /// 集群Id
     #[builder(into)]
@@ -76,6 +78,7 @@ pub struct CreateExternalNodePoolRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/129229>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreateExternalNodePoolResponse {
     /// 节点池ID
     pub node_pool_id: Option<String>,
@@ -86,6 +89,7 @@ pub struct CreateExternalNodePoolResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/129227>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteExternalNodePoolRequest {
     /// 集群ID
     #[builder(into)]
@@ -104,6 +108,7 @@ pub struct DeleteExternalNodePoolRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/129228>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteExternalNodeRequest {
     /// 集群ID
     #[builder(into)]
@@ -122,6 +127,7 @@ pub struct DeleteExternalNodeRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/129225>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeExternalNodePoolsRequest {
     /// 集群ID
     #[builder(into)]
@@ -133,6 +139,7 @@ pub struct DescribeExternalNodePoolsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/129225>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeExternalNodePoolsResponse {
     /// 节点池总数
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -147,6 +154,7 @@ pub struct DescribeExternalNodePoolsResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/129226>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeExternalNodeRequest {
     /// 集群ID
     #[builder(into)]
@@ -166,6 +174,7 @@ pub struct DescribeExternalNodeRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/129226>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeExternalNodeResponse {
     /// 节点列表
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -180,6 +189,7 @@ pub struct DescribeExternalNodeResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/129224>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeExternalNodeScriptRequest {
     /// 集群ID
     #[builder(into)]
@@ -206,6 +216,7 @@ pub struct DescribeExternalNodeScriptRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/129224>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeExternalNodeScriptResponse {
     /// 添加脚本cos下载链接
     pub link: Option<String>,
@@ -221,6 +232,7 @@ pub struct DescribeExternalNodeScriptResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/101767>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeExternalNodeSupportConfigRequest {
     /// 集群Id，可通过查看集群的基本信息-\>基础信息页获取
     #[builder(into)]
@@ -232,6 +244,7 @@ pub struct DescribeExternalNodeSupportConfigRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/101767>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeExternalNodeSupportConfigResponse {
     /// 用于分配集群容器和服务 IP 的 CIDR，不得与 VPC CIDR 冲突，也不得与同 VPC 内其他集群 CIDR 冲突。且网段范围必须在内网网段内，例如:10.1.0.0/14,
     /// 192.168.0.1/18,172.16.0.0/16。
@@ -270,6 +283,7 @@ pub struct DescribeExternalNodeSupportConfigResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/129223>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DrainExternalNodeRequest {
     /// 集群ID
     #[builder(into)]
@@ -284,6 +298,7 @@ pub struct DrainExternalNodeRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/129222>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct EnableExternalNodeSupportRequest {
     /// 集群Id
     #[builder(into)]
@@ -296,6 +311,7 @@ pub struct EnableExternalNodeSupportRequest {
 /// 注册节点
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ExternalNode {
     /// 注册节点名称
     pub name: Option<String>,
@@ -318,6 +334,7 @@ pub struct ExternalNode {
 /// 注册节点池信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ExternalNodePool {
     /// 注册节点池ID
     pub node_pool_id: Option<String>,
@@ -350,6 +367,7 @@ pub struct ExternalNodePool {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/129221>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyExternalNodePoolRequest {
     /// 集群ID
     #[builder(into)]
@@ -383,6 +401,7 @@ pub struct ModifyExternalNodePoolRequest {
 /// 执行步骤信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct Step {
     /// 名称
     pub name: Option<String>,

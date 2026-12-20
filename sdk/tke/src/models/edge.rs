@@ -14,6 +14,7 @@ use super::common::*;
 /// 官方文档：<https://cloud.tencent.com/document/product/457/74870>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CheckEdgeClusterCIDRRequest {
     /// 集群的vpc-id
     #[builder(into)]
@@ -31,6 +32,7 @@ pub struct CheckEdgeClusterCIDRRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/74870>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CheckEdgeClusterCIDRResponse {
     /// 返回码，具体如下 -1 内部错误 0 没冲突 1 vpc 和 serviceCIDR 冲突 2 vpc 和 podCIDR 冲突 3 serviceCIDR 和 podCIDR 冲突
     pub conflict_code: Option<i64>,
@@ -41,6 +43,7 @@ pub struct CheckEdgeClusterCIDRResponse {
 /// 集群创建过程
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ClusterCondition {
     /// 集群创建过程类型
     pub r#type: Option<String>,
@@ -61,6 +64,7 @@ pub struct ClusterCondition {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/74869>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateECMInstancesRequest {
     /// 集群id，边缘集群需要先开启公网访问才能添加ecm节点
     #[builder(into)]
@@ -114,6 +118,7 @@ pub struct CreateECMInstancesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/74869>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreateECMInstancesResponse {
     /// ecm id 列表
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -125,6 +130,7 @@ pub struct CreateECMInstancesResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/79153>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateEdgeCVMInstancesRequest {
     /// 集群id，边缘集群需要先开启公网访问才能添加cvm节点
     #[builder(into)]
@@ -157,6 +163,7 @@ pub struct CreateEdgeCVMInstancesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/79153>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreateEdgeCVMInstancesResponse {
     /// cvm id 列表
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -168,6 +175,7 @@ pub struct CreateEdgeCVMInstancesResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/78055>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateEdgeLogConfigRequest {
     /// 集群ID
     #[builder(into)]
@@ -186,6 +194,7 @@ pub struct CreateEdgeLogConfigRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/74868>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateTKEEdgeClusterRequest {
     /// k8s版本号
     #[builder(into)]
@@ -249,6 +258,7 @@ pub struct CreateTKEEdgeClusterRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/74868>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreateTKEEdgeClusterResponse {
     /// 边缘计算集群Id
     pub cluster_id: Option<String>,
@@ -259,6 +269,7 @@ pub struct CreateTKEEdgeClusterResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/74867>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteECMInstancesRequest {
     /// 集群ID
     #[builder(into)]
@@ -273,6 +284,7 @@ pub struct DeleteECMInstancesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/74866>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteEdgeCVMInstancesRequest {
     /// 集群ID
     #[builder(into)]
@@ -287,6 +299,7 @@ pub struct DeleteEdgeCVMInstancesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/74865>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteEdgeClusterInstancesRequest {
     /// 集群ID
     #[builder(into)]
@@ -301,6 +314,7 @@ pub struct DeleteEdgeClusterInstancesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/74864>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteTKEEdgeClusterRequest {
     /// 集群ID
     #[builder(into)]
@@ -312,6 +326,7 @@ pub struct DeleteTKEEdgeClusterRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/74863>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeAvailableTKEEdgeVersionRequest {
     /// 填写ClusterId获取当前集群各个组件版本和最新版本
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -324,6 +339,7 @@ pub struct DescribeAvailableTKEEdgeVersionRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/74863>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeAvailableTKEEdgeVersionResponse {
     /// 版本列表
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -339,6 +355,7 @@ pub struct DescribeAvailableTKEEdgeVersionResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/74862>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeECMInstancesRequest {
     /// 集群id
     #[builder(into)]
@@ -354,6 +371,7 @@ pub struct DescribeECMInstancesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/74862>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeECMInstancesResponse {
     /// 返回的实例相关信息列表的长度
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -368,6 +386,7 @@ pub struct DescribeECMInstancesResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/74861>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeEdgeCVMInstancesRequest {
     /// 集群id
     #[builder(into)]
@@ -383,6 +402,7 @@ pub struct DescribeEdgeCVMInstancesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/74861>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeEdgeCVMInstancesResponse {
     /// 返回的实例相关信息列表的长度
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -397,6 +417,7 @@ pub struct DescribeEdgeCVMInstancesResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/74860>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeEdgeClusterInstancesRequest {
     /// 集群id
     #[builder(into)]
@@ -418,6 +439,7 @@ pub struct DescribeEdgeClusterInstancesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/74860>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeEdgeClusterInstancesResponse {
     /// 该集群总数
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -431,6 +453,7 @@ pub struct DescribeEdgeClusterInstancesResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/81249>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeEdgeClusterUpgradeInfoRequest {
     /// 集群ID
     #[builder(into)]
@@ -445,6 +468,7 @@ pub struct DescribeEdgeClusterUpgradeInfoRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/81249>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeEdgeClusterUpgradeInfoResponse {
     /// 可升级的集群组件及其版本
     pub component_version: Option<String>,
@@ -463,6 +487,7 @@ pub struct DescribeEdgeClusterUpgradeInfoResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/78054>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeEdgeLogSwitchesRequest {
     /// 集群ID列表
     #[builder(into)]
@@ -474,6 +499,7 @@ pub struct DescribeEdgeLogSwitchesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/78054>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeEdgeLogSwitchesResponse {
     /// 集群日志开关集合
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -485,6 +511,7 @@ pub struct DescribeEdgeLogSwitchesResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/74859>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeTKEEdgeClusterCredentialRequest {
     /// 集群Id
     #[builder(into)]
@@ -496,6 +523,7 @@ pub struct DescribeTKEEdgeClusterCredentialRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/74859>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeTKEEdgeClusterCredentialResponse {
     /// 集群的接入地址信息
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -523,6 +551,7 @@ pub struct DescribeTKEEdgeClusterCredentialResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/74858>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeTKEEdgeClusterStatusRequest {
     /// 边缘计算容器集群Id
     #[builder(into)]
@@ -534,6 +563,7 @@ pub struct DescribeTKEEdgeClusterStatusRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/74858>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeTKEEdgeClusterStatusResponse {
     /// 集群当前状态
     pub phase: Option<String>,
@@ -547,6 +577,7 @@ pub struct DescribeTKEEdgeClusterStatusResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/74857>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeTKEEdgeClustersRequest {
     /// 集群ID列表(为空时， 表示获取账号下所有集群)
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -571,6 +602,7 @@ pub struct DescribeTKEEdgeClustersRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/74857>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeTKEEdgeClustersResponse {
     /// 集群总个数
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -585,6 +617,7 @@ pub struct DescribeTKEEdgeClustersResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/74856>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeTKEEdgeExternalKubeconfigRequest {
     /// 集群id
     #[builder(into)]
@@ -596,6 +629,7 @@ pub struct DescribeTKEEdgeExternalKubeconfigRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/74856>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeTKEEdgeExternalKubeconfigResponse {
     /// kubeconfig文件内容
     pub kubeconfig: Option<String>,
@@ -606,6 +640,7 @@ pub struct DescribeTKEEdgeExternalKubeconfigResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/70732>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeTKEEdgeScriptRequest {
     /// 集群id
     #[builder(into)]
@@ -632,6 +667,7 @@ pub struct DescribeTKEEdgeScriptRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/70732>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeTKEEdgeScriptResponse {
     /// 下载链接
     pub link: Option<String>,
@@ -647,6 +683,7 @@ pub struct DescribeTKEEdgeScriptResponse {
 /// ECM增强服务
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ECMEnhancedService {
     /// 是否开启云监控服务
     #[builder(into)]
@@ -659,6 +696,7 @@ pub struct ECMEnhancedService {
 /// ECM云监控服务
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ECMRunMonitorServiceEnabled {
     /// 是否开启
     #[builder(into)]
@@ -668,6 +706,7 @@ pub struct ECMRunMonitorServiceEnabled {
 /// ECM云镜服务
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ECMRunSecurityServiceEnabled {
     /// 是否开启
     #[builder(into)]
@@ -680,6 +719,7 @@ pub struct ECMRunSecurityServiceEnabled {
 /// ECM实例可用区及对应的实例创建数目及运营商的组合
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ECMZoneInstanceCountISP {
     /// 创建实例的可用区
     #[builder(into)]
@@ -695,6 +735,7 @@ pub struct ECMZoneInstanceCountISP {
 /// 边缘计算集群信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct EdgeCluster {
     /// 集群Id
     pub cluster_id: Option<String>,
@@ -735,6 +776,7 @@ pub struct EdgeCluster {
 /// 边缘容器集群高级配置
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct EdgeClusterAdvancedSettings {
     /// 集群自定义参数
     #[builder(into)]
@@ -750,6 +792,7 @@ pub struct EdgeClusterAdvancedSettings {
 /// 边缘计算集群内网访问LB信息
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct EdgeClusterInternalLB {
     /// 是否开启内网访问LB
     #[builder(into)]
@@ -762,6 +805,7 @@ pub struct EdgeClusterInternalLB {
 /// 边缘计算集群公网访问负载均衡信息
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct EdgeClusterPublicLB {
     /// 是否开启公网访问LB
     #[builder(into)]
@@ -776,6 +820,7 @@ pub struct EdgeClusterPublicLB {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/76042>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ForwardTKEEdgeApplicationRequestV3Request {
     /// 请求集群addon的访问
     #[builder(into)]
@@ -810,6 +855,7 @@ pub struct ForwardTKEEdgeApplicationRequestV3Request {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/76042>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ForwardTKEEdgeApplicationRequestV3Response {
     /// 请求集群addon后返回的数据
     pub response_body: Option<String>,
@@ -820,6 +866,7 @@ pub struct ForwardTKEEdgeApplicationRequestV3Response {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/78053>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct InstallEdgeLogAgentRequest {
     /// 集群ID
     #[builder(into)]
@@ -831,6 +878,7 @@ pub struct InstallEdgeLogAgentRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/78052>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct UninstallEdgeLogAgentRequest {
     /// 集群ID
     #[builder(into)]
@@ -842,6 +890,7 @@ pub struct UninstallEdgeLogAgentRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/81248>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct UpdateEdgeClusterVersionRequest {
     /// 集群 Id
     #[builder(into)]
@@ -864,6 +913,7 @@ pub struct UpdateEdgeClusterVersionRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/74855>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct UpdateTKEEdgeClusterRequest {
     /// 边缘计算集群ID
     #[builder(into)]

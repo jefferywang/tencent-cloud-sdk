@@ -13,6 +13,7 @@ use super::common::*;
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/103417>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateL4ProxyRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -42,6 +43,7 @@ pub struct CreateL4ProxyRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/103417>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreateL4ProxyResponse {
     /// 四层实例 ID。
     pub proxy_id: Option<String>,
@@ -52,6 +54,7 @@ pub struct CreateL4ProxyResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/103416>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateL4ProxyRulesRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -72,6 +75,7 @@ pub struct CreateL4ProxyRulesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/103416>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreateL4ProxyRulesResponse {
     /// 新增转发规则的 ID，以数组的形式返回。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -83,6 +87,7 @@ pub struct CreateL4ProxyRulesResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/103415>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteL4ProxyRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -97,6 +102,7 @@ pub struct DeleteL4ProxyRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/103414>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteL4ProxyRulesRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -114,6 +120,7 @@ pub struct DeleteL4ProxyRulesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/103413>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeL4ProxyRequest {
     /// 四层代理实例所属站点的 ID。
     #[builder(into)]
@@ -138,6 +145,7 @@ pub struct DescribeL4ProxyRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/103413>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeL4ProxyResponse {
     /// 四层代理实例的数量。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -152,6 +160,7 @@ pub struct DescribeL4ProxyResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/103412>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeL4ProxyRulesRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -177,6 +186,7 @@ pub struct DescribeL4ProxyRulesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/103412>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeL4ProxyRulesResponse {
     /// 转发规则总数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -189,6 +199,7 @@ pub struct DescribeL4ProxyRulesResponse {
 /// 四层代理实例。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct L4Proxy {
     /// 站点 ID。
     pub zone_id: Option<String>,
@@ -221,6 +232,7 @@ pub struct L4Proxy {
 /// 四层远程鉴权信息
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct L4ProxyRemoteAuth {
     /// 四层远程鉴权开关，取值有： on：表示开启; off：表示关闭。
     #[builder(into)]
@@ -236,6 +248,7 @@ pub struct L4ProxyRemoteAuth {
 /// 四层代理转发规则详情。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct L4ProxyRule {
     /// 转发规则 ID。 注意：L4ProxyRule 在 CreateL4ProxyRules 作为入参使用时，该参数请勿填写；在 ModifyL4ProxyRules 作为入参使用时，该参数必填。
     #[builder(into)]
@@ -300,6 +313,7 @@ pub struct L4ProxyRule {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/103411>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyL4ProxyRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -322,6 +336,7 @@ pub struct ModifyL4ProxyRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/103410>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyL4ProxyRulesRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -341,6 +356,7 @@ pub struct ModifyL4ProxyRulesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/103409>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyL4ProxyRulesStatusRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -361,6 +377,7 @@ pub struct ModifyL4ProxyRulesStatusRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/103408>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyL4ProxyStatusRequest {
     /// 站点 ID。
     #[builder(into)]

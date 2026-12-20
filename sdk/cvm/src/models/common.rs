@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 /// 定时任务
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ActionTimer {
     /// 定时器动作，目前仅支持销毁一个值：TerminateInstances。
     #[builder(into)]
@@ -32,6 +33,7 @@ pub struct ActionTimer {
 /// 描述了数据盘的信息
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DataDisk {
     /// 数据盘大小，单位：GiB。最小调整步长为10GiB，不同数据盘类型取值范围不同，具体限制详见：[存储概述](https://cloud.tencent.com/document/product/213/4952)。默认值为0，表示不购买数据盘。更多限制详见产品文档。
     #[builder(into)]
@@ -75,6 +77,7 @@ pub struct DataDisk {
 /// 描述了实例的增强服务启用情况与其设置，如云安全，云监控等实例 Agent
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct EnhancedService {
     /// 开启云安全服务。若不指定该参数，则默认开启云安全服务。
     #[builder(into)]
@@ -90,6 +93,7 @@ pub struct EnhancedService {
 /// 扩展数据
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct Externals {
     /// 释放地址
     #[builder(into)]
@@ -108,6 +112,7 @@ pub struct Externals {
 /// 实例计费模式（`instance-charge-type`）为包年包月 或者 按量计费的实例时，可如下实现：
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct Filter {
     /// 需要过滤的字段。
     #[builder(into)]
@@ -120,6 +125,7 @@ pub struct Filter {
 /// 描述了实例的计费模式
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct InstanceChargePrepaid {
     /// 购买实例的时长，单位：月。取值范围：1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 24, 36, 48, 60。
     #[builder(into)]
@@ -134,6 +140,7 @@ pub struct InstanceChargePrepaid {
 /// `InstanceMarketOptionsRequest` 请求参数
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct InstanceMarketOptionsRequest {
     /// 竞价相关选项
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -148,6 +155,7 @@ pub struct InstanceMarketOptionsRequest {
 /// 描述了实例的主网卡公网可访问性，声明了实例的公网使用计费模式，最大带宽等
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct InternetAccessible {
     /// 网络计费类型。取值范围： BANDWIDTH_PREPAID：预付费按带宽结算 TRAFFIC_POSTPAID_BY_HOUR：流量按小时后付费
     /// BANDWIDTH_POSTPAID_BY_HOUR：带宽按小时后付费 BANDWIDTH_PACKAGE：带宽包用户
@@ -187,6 +195,7 @@ pub struct InternetAccessible {
 /// 描述了单项的价格信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ItemPrice {
     /// 后续合计费用的原价，后付费模式使用，单位：元。 如返回了其他时间区间项，如UnitPriceSecondStep，则本项代表时间区间在(0,
     /// 96)小时；若未返回其他时间区间项，则本项代表全时段，即(0, ∞)小时
@@ -235,6 +244,7 @@ pub struct ItemPrice {
 /// 描述了实例登录相关配置与信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct LoginSettings {
     /// 实例登录密码。不同操作系统类型密码复杂度限制不一样，具体如下： Linux实例密码必须8到30位，至少包括两项\[a-z\]，\[A-Z\]、\[0-9\] 和 \[( ) \` ~
     /// ! @ # $ % ^ & – = | { } \[ \] : ; ' , . ? / \]中的特殊符号。
@@ -254,6 +264,7 @@ pub struct LoginSettings {
 /// 自定义metadata
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct Metadata {
     /// 自定义metadata键值对列表。
     #[builder(into)]
@@ -263,6 +274,7 @@ pub struct Metadata {
 /// 自定义metadata key和value
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct MetadataItem {
     /// 自定义metadata键，由大写字母（A-Z）、小写字母（a-z）、数字（0-9）、下划线（_）或连字符（-）组成，大小上限为128 字节。
     #[builder(into)]
@@ -276,6 +288,7 @@ pub struct MetadataItem {
 /// 此功能仅部分地区灰度开放，如需使用请提交工单咨询
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct NetworkInterfaces {
     /// 表示是主网卡还是辅助网卡。注意：枚举值要全部大写； NetworkInterfaces数组中必须要有PRIMARY ，且PRIMARY只能存在一个，SECONDARY可以存在多个。 枚举值：
     /// PRIMARY： 主网卡 SECONDARY： 辅助网卡
@@ -307,6 +320,7 @@ pub struct NetworkInterfaces {
 /// 描述了实例的抽象位置，包括其所在的可用区，所属的项目，宿主机（仅专用宿主机产品可用），母机IP，专有预扣资源等
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct Placement {
     /// 实例所属的可用区名称。该参数可以通过调用 [DescribeZones](https://cloud.tencent.com/document/product/213/15707) 的返回值中的Zone字段来获取。
     #[builder(into)]
@@ -335,6 +349,7 @@ pub struct Placement {
 /// 价格
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct Price {
     /// 描述了实例价格。
     pub instance_price: Option<ItemPrice>,
@@ -345,6 +360,7 @@ pub struct Price {
 /// 描述了 “云自动化助手” 服务相关的信息
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct RunAutomationServiceEnabled {
     /// 是否开启云自动化助手。取值范围： true：表示开启云自动化助手服务 false：表示不开启云自动化助手服务 默认取值：false。
     #[builder(into)]
@@ -354,6 +370,7 @@ pub struct RunAutomationServiceEnabled {
 /// 描述了 “云监控” 服务相关的信息
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct RunMonitorServiceEnabled {
     /// 是否开启[云监控](/document/product/248)服务。取值范围： true：表示开启云监控服务 false：表示不开启云监控服务 默认取值：true。
     #[builder(into)]
@@ -363,6 +380,7 @@ pub struct RunMonitorServiceEnabled {
 /// 描述了 “云安全” 服务相关的信息
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct RunSecurityServiceEnabled {
     /// 是否开启[云安全](/document/product/296)服务。取值范围： true：表示开启云安全服务 false：表示不开启云安全服务 默认取值：true。
     #[builder(into)]
@@ -372,6 +390,7 @@ pub struct RunSecurityServiceEnabled {
 /// 竞价相关选项
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct SpotMarketOptions {
     /// 竞价出价
     #[builder(into)]
@@ -384,6 +403,7 @@ pub struct SpotMarketOptions {
 /// HDD的本地存储信息
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct StorageBlock {
     /// HDD本地存储类型，值为：LOCAL_PRO.
     pub r#type: Option<String>,
@@ -398,6 +418,7 @@ pub struct StorageBlock {
 /// 描述了操作系统所在块设备即系统盘的信息
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct SystemDisk {
     /// 系统盘类型。系统盘类型限制详见 存储概述 。取值范围： LOCAL_BASIC：本地硬盘 LOCAL_SSD：本地SSD硬盘 CLOUD_BASIC：普通云硬盘
     /// CLOUD_SSD：SSD云硬盘 CLOUD_PREMIUM：高性能云硬盘 CLOUD_BSSD：通用型SSD云硬盘 CLOUD_HSSD：增强型SSD云硬盘
@@ -426,6 +447,7 @@ pub struct SystemDisk {
 
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct Tag {
     /// 标签键
     #[builder(into)]
@@ -438,6 +460,7 @@ pub struct Tag {
 /// 创建资源实例时同时绑定的标签对说明
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct TagSpecification {
     /// 标签绑定的资源类型，云服务器为“instance”，专用宿主机为“host”，镜像为“image”，密钥为“keypair”，置放群组为“ps”，高性能计算集群为“hpc”。
     #[builder(into)]
@@ -450,6 +473,7 @@ pub struct TagSpecification {
 /// 描述了主网卡VPC相关信息，包括子网，IP信息等
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct VirtualPrivateCloud {
     /// 私有网络ID，形如 vpc-xxx 。有效的VpcId可通过登录 控制台 查询；也可以调用接口 DescribeVpcs ，从接口返回中的 VpcId
     /// 字段获取。若在创建子机时VpcId与SubnetId同时传入 DEFAULT ，则强制使用默认vpc网络。

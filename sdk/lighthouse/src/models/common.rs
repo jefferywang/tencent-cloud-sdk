@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 /// 描述了镜像信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct Blueprint {
     /// 镜像 ID ，是 Blueprint 的唯一标识。
     pub blueprint_id: Option<String>,
@@ -62,6 +63,7 @@ pub struct Blueprint {
 /// 套餐信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct Bundle {
     /// 套餐 ID。
     pub bundle_id: Option<String>,
@@ -101,6 +103,7 @@ pub struct Bundle {
 /// 容器环境变量
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ContainerEnv {
     /// 环境变量Key
     #[builder(into)]
@@ -113,6 +116,7 @@ pub struct ContainerEnv {
 /// 限制操作。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DeniedAction {
     /// 限制操作名。
     pub action: Option<String>,
@@ -125,6 +129,7 @@ pub struct DeniedAction {
 /// 计费项目明细。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DetailPrice {
     /// 描述计费项目名称，目前取值 "DiskSpace"代表云硬盘空间收费项。 "DiskBackupQuota"代表数据盘备份点配额收费项。 "Instance"代表实例收费项。
     /// "SystemDiskBackupQuota"代表系统盘备份点配额收费项。
@@ -142,6 +147,7 @@ pub struct DetailPrice {
 /// 套餐折扣详情（仅用于控制台调用询价相关接口返回）。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DiscountDetail {
     /// 计费时长。
     pub time_span: Option<i64>,
@@ -160,6 +166,7 @@ pub struct DiscountDetail {
 /// Docker容器创建时的配置
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DockerContainerConfiguration {
     /// 容器镜像地址
     #[builder(into)]
@@ -188,6 +195,7 @@ pub struct DockerContainerConfiguration {
 /// Docker容器映射的端口
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DockerContainerPublishPort {
     /// 主机端口
     #[builder(into)]
@@ -206,6 +214,7 @@ pub struct DockerContainerPublishPort {
 /// Docker容器挂载卷
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DockerContainerVolume {
     /// 容器路径
     #[builder(into)]
@@ -221,6 +230,7 @@ pub struct DockerContainerVolume {
 /// 实例内网IP（`private-ip-address`）为10.10.10.10的实例时，可如下实现：
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct Filter {
     /// 需要过滤的字段。
     #[builder(into)]
@@ -233,6 +243,7 @@ pub struct Filter {
 /// 描述了实例的计费模式
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct InstanceChargePrepaid {
     /// 购买实例的时长，单位：月。 – 创建实例时，取值范围：1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 24, 36, 48, 60。 –
     /// 续费实例时，取值范围：1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 24, 36。
@@ -248,6 +259,7 @@ pub struct InstanceChargePrepaid {
 /// 关于Lighthouse Instance实例的价格信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct InstancePrice {
     /// 套餐单价原价。 单位：元
     pub original_bundle_price: Option<f64>,
@@ -267,6 +279,7 @@ pub struct InstancePrice {
 /// 折扣详情信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct PolicyDetail {
     /// 用户折扣。
     pub user_discount: Option<f64>,
@@ -283,6 +296,7 @@ pub struct PolicyDetail {
 /// 价格信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct Price {
     /// 实例价格。
     pub instance_price: Option<InstancePrice>,
@@ -291,6 +305,7 @@ pub struct Price {
 /// 标签
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct Tag {
     /// 标签键
     #[builder(into)]

@@ -13,6 +13,7 @@ use super::common::*;
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/102227>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeIPRegionRequest {
     /// 待查询的 IP 列表，支持 IPV4 和 IPV6，最大可查询 100 条。
     #[builder(into)]
@@ -25,6 +26,7 @@ pub struct DescribeIPRegionRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/102227>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeIPRegionResponse {
     /// IP 归属信息列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -34,6 +36,7 @@ pub struct DescribeIPRegionResponse {
 /// IP 归属信息查询
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct IPRegionInfo {
     /// IP 地址，IPV4 或 IPV6。
     pub ip: Option<String>,

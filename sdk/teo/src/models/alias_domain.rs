@@ -11,6 +11,7 @@ use super::common::*;
 /// 别称域名信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct AliasDomain {
     /// 别称域名名称。
     pub alias_name: Option<String>,
@@ -33,6 +34,7 @@ pub struct AliasDomain {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/81247>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateAliasDomainRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -58,6 +60,7 @@ pub struct CreateAliasDomainRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/81246>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteAliasDomainRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -73,6 +76,7 @@ pub struct DeleteAliasDomainRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/81245>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeAliasDomainsRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -97,6 +101,7 @@ pub struct DescribeAliasDomainsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/81245>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeAliasDomainsResponse {
     /// 符合条件的别称域名个数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -111,6 +116,7 @@ pub struct DescribeAliasDomainsResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/81244>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyAliasDomainRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -136,6 +142,7 @@ pub struct ModifyAliasDomainRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/81243>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyAliasDomainStatusRequest {
     /// 站点 ID。
     #[builder(into)]

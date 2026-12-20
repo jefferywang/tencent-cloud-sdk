@@ -14,6 +14,7 @@ use serde::{Deserialize, Serialize};
 /// 官方文档：<https://cloud.tencent.com/document/product/382/55966>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CallbackStatusStatisticsRequest {
     /// 起始时间，格式 `yyyymmddhh`，精确到小时。示例值：`"2024090800"`
     #[builder(into)]
@@ -42,6 +43,7 @@ pub struct CallbackStatusStatisticsRequest {
 /// 回执数据统计响应包体
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CallbackStatusStatistics {
     /// 收到回执的短信总条数。示例值：`1745`
     pub callback_count: i64,
@@ -66,6 +68,7 @@ pub struct CallbackStatusStatistics {
 /// 回执数据统计返回
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CallbackStatusStatisticsResponse {
     /// 回执数据统计响应包体
     pub callback_status_statistics: CallbackStatusStatistics,
@@ -80,6 +83,7 @@ pub struct CallbackStatusStatisticsResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/382/55965>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct SendStatusStatisticsRequest {
     /// 起始时间，格式 `yyyymmddhh`，精确到小时。示例值：`"2024090800"`
     #[builder(into)]
@@ -106,6 +110,7 @@ pub struct SendStatusStatisticsRequest {
 /// 发送数据统计响应包体
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct SendStatusStatistics {
     /// 计费条数。示例值：`1880`
     pub fee_count: i64,
@@ -118,6 +123,7 @@ pub struct SendStatusStatistics {
 /// 发送短信数据统计返回
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct SendStatusStatisticsResponse {
     /// 发送数据统计响应包体
     pub send_status_statistics: SendStatusStatistics,
@@ -132,6 +138,7 @@ pub struct SendStatusStatisticsResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/382/55964>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct SmsPackagesStatisticsRequest {
     /// 短信 SdkAppId。示例值：`"1400006666"`
     #[builder(into)]
@@ -157,6 +164,7 @@ pub struct SmsPackagesStatisticsRequest {
 /// 套餐包统计数据
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct SmsPackagesStatistics {
     /// 套餐包创建时间（Unix 时间戳）。示例值：`1617292800`
     pub package_create_time: i64,
@@ -177,6 +185,7 @@ pub struct SmsPackagesStatistics {
 /// 套餐包信息统计返回
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct SmsPackagesStatisticsResponse {
     /// 套餐包统计列表
     pub sms_packages_statistics_set: Vec<SmsPackagesStatistics>,
@@ -197,6 +206,7 @@ pub struct SmsPackagesStatisticsResponse {
 /// 注：个人认证用户不支持使用 API 申请短信正文模板，需登录控制台申请。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct AddSmsTemplateRequest {
     /// 模板名称。示例值：`"验证码"`
     #[builder(into)]
@@ -220,6 +230,7 @@ pub struct AddSmsTemplateRequest {
 /// 添加短信模板响应包体
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct AddTemplateStatus {
     /// 模板 ID。示例值：`"1110"`
     pub template_id: String,
@@ -228,6 +239,7 @@ pub struct AddTemplateStatus {
 /// 添加短信模板返回
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct AddSmsTemplateResponse {
     /// 添加短信模板响应
     pub add_template_status: AddTemplateStatus,
@@ -244,6 +256,7 @@ pub struct AddSmsTemplateResponse {
 /// 注：个人认证用户不支持使用 API 删除短信正文模板，需登录控制台删除。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteSmsTemplateRequest {
     /// 待删除的模板 ID。示例值：`1110`
     pub template_id: i64,
@@ -252,6 +265,7 @@ pub struct DeleteSmsTemplateRequest {
 /// 删除短信模板响应包体
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DeleteTemplateStatus {
     /// 删除时间（Unix 时间戳）。示例值：`1578988506`
     pub delete_time: i64,
@@ -262,6 +276,7 @@ pub struct DeleteTemplateStatus {
 /// 删除短信模板返回
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DeleteSmsTemplateResponse {
     /// 删除模板响应
     pub delete_template_status: DeleteTemplateStatus,
@@ -278,6 +293,7 @@ pub struct DeleteSmsTemplateResponse {
 /// 注：个人认证用户不支持使用 API 查询，需登录控制台查询。仅支持主账号调用。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeSmsTemplateListRequest {
     /// 是否国际/港澳台短信：`0`=国内短信，`1`=国际/港澳台短信。示例值：`0`
     pub international: i64,
@@ -299,6 +315,7 @@ pub struct DescribeSmsTemplateListRequest {
 /// 短信模板状态信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeTemplateListStatus {
     /// 模板名称。示例值：`"验证码"`
     pub template_name: String,
@@ -319,6 +336,7 @@ pub struct DescribeTemplateListStatus {
 /// 短信模板状态查询返回
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeSmsTemplateListResponse {
     /// 获取短信模板信息响应
     pub describe_template_status_set: Vec<DescribeTemplateListStatus>,
@@ -335,6 +353,7 @@ pub struct DescribeSmsTemplateListResponse {
 /// 注：仅当模板状态为**待审核**或**已拒绝**时才能修改，**已审核通过**的模板不支持修改。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifySmsTemplateRequest {
     /// 待修改模板的 ID。示例值：`1110`
     pub template_id: i64,
@@ -362,6 +381,7 @@ pub struct ModifySmsTemplateRequest {
 /// 修改模板响应包体
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ModifyTemplateStatus {
     /// 模板 ID。示例值：`1110`
     pub template_id: i64,
@@ -370,6 +390,7 @@ pub struct ModifyTemplateStatus {
 /// 修改短信模板返回
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ModifySmsTemplateResponse {
     /// 修改模板的响应结果
     pub modify_template_status: ModifyTemplateStatus,
@@ -396,6 +417,7 @@ pub struct ModifySmsTemplateResponse {
 /// - SignType=5（政府/机关事业单位/其他机构）→ DocumentType=2/3
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct AddSmsSignRequest {
     /// 签名名称。注：不能重复申请已通过或待审核的签名。示例值：`"腾讯云"`
     #[builder(into)]
@@ -439,6 +461,7 @@ pub struct AddSmsSignRequest {
 /// 添加签名响应包体
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct AddSignStatus {
     /// 签名 ID。示例值：`1110`
     pub sign_id: i64,
@@ -447,6 +470,7 @@ pub struct AddSignStatus {
 /// 添加短信签名返回
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct AddSmsSignResponse {
     /// 添加签名响应
     pub add_sign_status: AddSignStatus,
@@ -463,6 +487,7 @@ pub struct AddSmsSignResponse {
 /// 注：个人认证用户不支持使用 API 删除短信签名，需登录控制台操作。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteSmsSignRequest {
     /// 待删除的签名 ID。示例值：`1110`
     pub sign_id: i64,
@@ -471,6 +496,7 @@ pub struct DeleteSmsSignRequest {
 /// 删除签名响应包体
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DeleteSignStatus {
     /// 删除时间（Unix 时间戳）。示例值：`1578988506`
     pub delete_time: i64,
@@ -481,6 +507,7 @@ pub struct DeleteSignStatus {
 /// 删除短信签名返回
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DeleteSmsSignResponse {
     /// 删除签名响应
     pub delete_sign_status: DeleteSignStatus,
@@ -497,6 +524,7 @@ pub struct DeleteSmsSignResponse {
 /// 注：个人认证用户不支持使用 API 查询，需登录控制台查询。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeSmsSignListRequest {
     /// 是否国际/港澳台短信：`0`=国内短信，`1`=国际/港澳台短信。示例值：`0`
     pub international: i64,
@@ -517,6 +545,7 @@ pub struct DescribeSmsSignListRequest {
 /// 签名状态信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeSignListStatus {
     /// 签名 ID。示例值：`1110`
     pub sign_id: i64,
@@ -535,6 +564,7 @@ pub struct DescribeSignListStatus {
 /// 短信签名状态查询返回
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeSmsSignListResponse {
     /// 获取签名信息响应
     pub describe_sign_list_status_set: Vec<DescribeSignListStatus>,
@@ -551,6 +581,7 @@ pub struct DescribeSmsSignListResponse {
 /// 注：仅当签名为**待审核**或**已拒绝**状态时才可修改，**已审核通过**的签名不支持修改。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifySmsSignRequest {
     /// 待修改的签名 ID。示例值：`1110`
     pub sign_id: i64,
@@ -595,6 +626,7 @@ pub struct ModifySmsSignRequest {
 /// 修改签名响应包体
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ModifySignStatus {
     /// 签名 ID。示例值：`1110`
     pub sign_id: i64,
@@ -603,6 +635,7 @@ pub struct ModifySignStatus {
 /// 修改短信签名返回
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ModifySmsSignResponse {
     /// 修改签名响应
     pub modify_sign_status: ModifySignStatus,
@@ -623,6 +656,7 @@ pub struct ModifySmsSignResponse {
 /// 注：此接口需要联系腾讯云短信小助手开通。同一号码一次下发的状态数据仅能拉取一次。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct PullSmsReplyStatusRequest {
     /// 拉取最大条数，最多 100 条。示例值：`100`
     pub limit: u64,
@@ -635,6 +669,7 @@ pub struct PullSmsReplyStatusRequest {
 /// 短信回复状态
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct PullSmsReplyStatus {
     /// 短信扩展码。示例值：`"11"`
     pub extend_code: String,
@@ -655,6 +690,7 @@ pub struct PullSmsReplyStatus {
 /// 拉取短信回复状态返回
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct PullSmsReplyStatusResponse {
     /// 回复状态响应集合
     pub pull_sms_reply_status_set: Vec<PullSmsReplyStatus>,
@@ -669,6 +705,7 @@ pub struct PullSmsReplyStatusResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/382/55978>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct PullSmsReplyStatusByPhoneNumberRequest {
     /// 拉取起始时间，UNIX 时间戳（秒）。注：最大可拉取当前时期前 7 天的数据。
     /// 示例值：`1464624000`
@@ -697,6 +734,7 @@ pub struct PullSmsReplyStatusByPhoneNumberRequest {
 /// 拉取单个号码短信回复状态返回
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct PullSmsReplyStatusByPhoneNumberResponse {
     /// 回复状态响应集合
     pub pull_sms_reply_status_set: Vec<PullSmsReplyStatus>,
@@ -713,6 +751,7 @@ pub struct PullSmsReplyStatusByPhoneNumberResponse {
 /// 注：此接口需要联系腾讯云短信小助手开通。同一号码一次下发的状态数据仅能拉取一次。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct PullSmsSendStatusRequest {
     /// 拉取最大条数，最多 100 条。示例值：`100`
     pub limit: u64,
@@ -725,6 +764,7 @@ pub struct PullSmsSendStatusRequest {
 /// 短信下发状态
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct PullSmsSendStatus {
     /// 用户实际接收到短信的时间（Unix 时间戳）。示例值：`1620734188`
     pub user_receive_time: i64,
@@ -747,6 +787,7 @@ pub struct PullSmsSendStatus {
 /// 拉取短信下发状态返回
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct PullSmsSendStatusResponse {
     /// 下发状态响应集合
     pub pull_sms_send_status_set: Vec<PullSmsSendStatus>,
@@ -761,6 +802,7 @@ pub struct PullSmsSendStatusResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/382/55976>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct PullSmsSendStatusByPhoneNumberRequest {
     /// 拉取起始时间，UNIX 时间戳（秒）。注：最大可拉取当前时期前 7 天的数据。
     /// 示例值：`1464624000`
@@ -789,6 +831,7 @@ pub struct PullSmsSendStatusByPhoneNumberRequest {
 /// 拉取单个号码短信下发状态返回
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct PullSmsSendStatusByPhoneNumberResponse {
     /// 下发状态响应集合
     pub pull_sms_send_status_set: Vec<PullSmsSendStatus>,
@@ -807,6 +850,7 @@ pub struct PullSmsSendStatusByPhoneNumberResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/382/61755>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribePhoneNumberInfoRequest {
     /// 查询手机号码（E.164 标准），单次请求最多支持 200 个手机号。
     /// 示例值：`["+8618501234444"]`
@@ -817,6 +861,7 @@ pub struct DescribePhoneNumberInfoRequest {
 /// 号码信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct PhoneNumberInfo {
     /// 状态码，请求成功时为 `"Ok"`，失败时为对应错误码
     pub code: String,
@@ -837,6 +882,7 @@ pub struct PhoneNumberInfo {
 /// 号码信息查询返回
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribePhoneNumberInfoResponse {
     /// 获取号码信息
     pub phone_number_info_set: Vec<PhoneNumberInfo>,
@@ -857,6 +903,7 @@ pub struct DescribePhoneNumberInfoResponse {
 /// 注：此接口为白名单方式对外开放，需联系腾讯云短信小助手开通。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ReportConversionRequest {
     /// 短信应用 ID。示例值：`"1400000001"`
     #[builder(into)]
@@ -875,6 +922,7 @@ pub struct ReportConversionRequest {
 /// 转化率上报状态
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ReportConversionStatus {
     /// 上报结果状态码，`"OK"` 表示成功
     pub code: String,
@@ -885,6 +933,7 @@ pub struct ReportConversionStatus {
 /// 上报转化率返回
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ReportConversionResponse {
     /// 转化率上报响应包体
     pub report_conversion_status: ReportConversionStatus,
@@ -905,6 +954,7 @@ pub struct ReportConversionResponse {
 /// 支持发送验证码、通知类短信和营销短信，支持国内短信与国际/港澳台短信。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct SendSmsRequest {
     /// 下发手机号码（E.164 标准），单次请求最多支持 200 个手机号且要求全为境内手机号
     /// 或全为境外手机号。示例值：`["+8618501234444"]`
@@ -951,6 +1001,7 @@ pub struct SendSmsRequest {
 /// 短信发送状态
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct SendStatus {
     /// 发送流水号。示例值：`"5000:1045710669157053657849499619"`
     pub serial_no: String,
@@ -971,6 +1022,7 @@ pub struct SendStatus {
 /// 发送短信返回
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct SendSmsResponse {
     /// 短信发送状态列表
     pub send_status_set: Vec<SendStatus>,
@@ -983,6 +1035,7 @@ pub struct SendSmsResponse {
 /// 批量国际短信信息项
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct MultiSmsInfo {
     /// 国际/港澳台手机号码（E.164 格式）。示例值：`"+60198***000"`
     #[builder(into)]
@@ -1016,6 +1069,7 @@ pub struct MultiSmsInfo {
 /// 单次请求最多支持 200 个号码且要求**全为国际/港澳台号码**。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct SendMultiGlobalSmsRequest {
     /// 短信 SdkAppId。示例值：`"1400006666"`
     #[builder(into)]
@@ -1028,6 +1082,7 @@ pub struct SendMultiGlobalSmsRequest {
 /// 批量国际短信发送状态
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct SendMultiStatus {
     /// 错误码，发送成功为 `"Ok"`，失败为对应错误码
     pub code: String,
@@ -1049,6 +1104,7 @@ pub struct SendMultiStatus {
 /// 批量发送国际短信返回
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct SendMultiGlobalSmsResponse {
     /// 短信批量发送状态列表
     pub send_multi_status_set: Vec<SendMultiStatus>,

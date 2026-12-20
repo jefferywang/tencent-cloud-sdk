@@ -48,6 +48,7 @@
 //! - **响应元数据**：所有接口返回 `SdkResponse<T>`，可通过 `resp.request_id` 获取腾讯云 `RequestId`。
 //! - **TLS 切换**：默认启用 `rustls`；如需切换原生 TLS，请使用 `default-features = false, features = ["native-tls"]`。
 //! - **可选 tracing**：启用 feature `tracing` 后，在 Cloud API 请求发送链路输出脱敏后的 span 与事件。
+//! - **模型演进**：请求、响应及嵌套模型标了 `#[non_exhaustive]`。请用 `Builder` 或 `Default` 构造；后续官方 API 新增字段时，下游不必改结构体字面量。
 //!
 //! ## 接口分类（与官方概览一致）
 //!
@@ -216,5 +217,321 @@ mod tests {
             instance.public_ipv6_addresses,
             vec!["2402:4e00::2".to_string()]
         );
+    }
+
+    fn collect_actions_from_sources(sources: &[&str]) -> Vec<String> {
+        let mut from_source = Vec::new();
+        for src in sources {
+            for line in src.lines() {
+                let Some(idx) = line.find("new_sdk_request(\"") else {
+                    continue;
+                };
+                let rest = &line[idx + "new_sdk_request(\"".len()..];
+                let action = rest
+                    .split('"')
+                    .next()
+                    .expect("action string after new_sdk_request(\"");
+                from_source.push(action.to_string());
+            }
+        }
+        from_source
+    }
+
+    fn offset_limit_page_impls(src: &str) -> Vec<String> {
+        let mut impls = Vec::new();
+        let mut lines = src.lines().peekable();
+        while let Some(line) = lines.next() {
+            if !line.contains("OffsetLimitPage") {
+                continue;
+            }
+            let mut header = line.to_string();
+            while !header.contains('{') {
+                let Some(next) = lines.next() else { break };
+                header.push(' ');
+                header.push_str(next.trim());
+            }
+            let mut body = String::new();
+            let mut depth = header.chars().filter(|c| *c == '{').count() as i32
+                - header.chars().filter(|c| *c == '}').count() as i32;
+            while depth > 0 {
+                let Some(next) = lines.next() else { break };
+                body.push_str(next);
+                body.push('\n');
+                depth += next.chars().filter(|c| *c == '{').count() as i32;
+                depth -= next.chars().filter(|c| *c == '}').count() as i32;
+            }
+            impls.push(body);
+        }
+        impls
+    }
+
+    /// api/*.rs 中所有 `new_sdk_request("…")` 的 Action，拼写错误时本表与源码对不上会失败。
+    const API_ACTIONS: &[&str] = &[
+        "AllocateHosts",
+        "DescribeHosts",
+        "InquiryPriceRenewHosts",
+        "ModifyHostsAttribute",
+        "RenewHosts",
+        "ConfigureChcAssistVpc",
+        "ConfigureChcDeployVpc",
+        "DescribeChcDeniedActions",
+        "DescribeChcHosts",
+        "DescribeChcImportTask",
+        "ImportChcHosts",
+        "ModifyChcAttribute",
+        "ModifyChcNetworkMode",
+        "RemoveChcAssistVpc",
+        "RemoveChcDeployVpc",
+        "CreateHpcCluster",
+        "DeleteHpcClusters",
+        "DescribeHpcClusters",
+        "ModifyHpcClusterAttribute",
+        "ConvertOperatingSystems",
+        "CreateImage",
+        "DeleteImages",
+        "DescribeImageFromFamily",
+        "DescribeImageQuota",
+        "DescribeImageSharePermission",
+        "DescribeImages",
+        "DescribeImportImageOs",
+        "ExportImages",
+        "ImportImage",
+        "ModifyImageAttribute",
+        "ModifyImageSharePermission",
+        "SyncImages",
+        "DeleteInstancesActionTimer",
+        "DescribeAccountQuota",
+        "DescribeInstanceFamilyConfigs",
+        "DescribeInstanceTypeConfigs",
+        "DescribeInstanceVncUrl",
+        "DescribeInstances",
+        "DescribeInstancesActionTimer",
+        "DescribeInstancesAttributes",
+        "DescribeInstancesModification",
+        "DescribeInstancesOperationLimit",
+        "DescribeInstancesStatus",
+        "DescribeResourcePoolPackInstances",
+        "DescribeResourcePoolPackTypeConfigs",
+        "DescribeResourcePoolPacks",
+        "DescribeZoneInstanceConfigInfos",
+        "EnterRescueMode",
+        "ExitRescueMode",
+        "ImportInstancesActionTimer",
+        "InquirePricePurchaseResourcePoolPacks",
+        "InquiryPriceModifyInstancesChargeType",
+        "InquiryPriceRenewInstances",
+        "InquiryPriceResetInstance",
+        "InquiryPriceResetInstancesType",
+        "InquiryPriceResizeInstanceDisks",
+        "InquiryPriceRunInstances",
+        "InquiryPriceTerminateInstances",
+        "ModifyInstanceDiskType",
+        "ModifyInstancesAttribute",
+        "ModifyInstancesChargeType",
+        "ModifyInstancesDisasterRecoverGroup",
+        "ModifyInstancesProject",
+        "ModifyInstancesRenewFlag",
+        "ProgramFpgaImage",
+        "PurchaseResourcePoolPacks",
+        "RebootInstances",
+        "RenewInstances",
+        "ResetInstance",
+        "ResetInstancesPassword",
+        "ResetInstancesType",
+        "ResizeInstanceDisks",
+        "RunInstances",
+        "StartInstances",
+        "StopInstances",
+        "TerminateInstances",
+        "TerminateResourcePoolPacks",
+        "AssociateInstancesKeyPairs",
+        "CreateKeyPair",
+        "DeleteKeyPairs",
+        "DescribeKeyPairs",
+        "DisassociateInstancesKeyPairs",
+        "ImportKeyPair",
+        "ModifyKeyPairAttribute",
+        "CreateLaunchTemplate",
+        "CreateLaunchTemplateVersion",
+        "DeleteLaunchTemplate",
+        "DeleteLaunchTemplateVersions",
+        "DescribeLaunchTemplateVersions",
+        "DescribeLaunchTemplates",
+        "ModifyLaunchTemplateDefaultVersion",
+        "DescribeInstanceInternetBandwidthConfigs",
+        "DescribeInternetChargeTypeConfigs",
+        "InquiryPriceResetInstancesInternetMaxBandwidth",
+        "ModifyInstancesVpcAttribute",
+        "ResetInstancesInternetMaxBandwidth",
+        "CreateDisasterRecoverGroup",
+        "DeleteDisasterRecoverGroups",
+        "DeleteInstancesDisasterRecoverGroups",
+        "DescribeDisasterRecoverGroupQuota",
+        "DescribeDisasterRecoverGroups",
+        "ModifyDisasterRecoverGroupAttribute",
+        "DescribeRegions",
+        "DescribeZones",
+        "DescribeTaskInfo",
+        "RepairTaskControl",
+        "AssociateSecurityGroups",
+        "DisassociateSecurityGroups",
+    ];
+
+    const API_SOURCES: &[&str] = &[
+        include_str!("api/cdh.rs"),
+        include_str!("api/chc.rs"),
+        include_str!("api/hpc.rs"),
+        include_str!("api/image.rs"),
+        include_str!("api/instance.rs"),
+        include_str!("api/keypair.rs"),
+        include_str!("api/launch_template.rs"),
+        include_str!("api/network.rs"),
+        include_str!("api/placement.rs"),
+        include_str!("api/region.rs"),
+        include_str!("api/repair.rs"),
+        include_str!("api/security_group.rs"),
+    ];
+
+    #[test]
+    fn all_api_actions_build_envelope() {
+        assert_eq!(API_ACTIONS.len(), 108);
+        for action in API_ACTIONS {
+            let req = new_sdk_request(action, serde_json::json!({}));
+            assert_eq!(&req.action, action);
+            assert_eq!(req.service, SERVICE_NAME);
+            assert_eq!(req.version, API_VERSION);
+            assert!(
+                req.region.is_none(),
+                "{action}: region must stay unset until Client::execute"
+            );
+        }
+        assert_eq!(SERVICE_NAME, "cvm");
+        assert_eq!(API_VERSION, "2017-03-12");
+    }
+
+    #[test]
+    fn api_action_literals_match_registry() {
+        let from_source = collect_actions_from_sources(API_SOURCES);
+        let expected: Vec<String> = API_ACTIONS.iter().map(|s| (*s).to_string()).collect();
+        assert_eq!(
+            from_source, expected,
+            "api Action 字面量与 API_ACTIONS 不一致，请同步更新"
+        );
+    }
+
+    #[test]
+    fn offset_limit_page_impls_bind_total_count_and_list_len() {
+        let src = include_str!("paginate.rs");
+        let impls = offset_limit_page_impls(src);
+        assert!(!impls.is_empty(), "paginate.rs 应包含 OffsetLimitPage 实现");
+        for (idx, body) in impls.iter().enumerate() {
+            assert!(
+                body.contains("self.total")
+                    || body.contains("total_count")
+                    || body.contains("total_number")
+                    || body.contains("None"),
+                "第 {idx} 个 OffsetLimitPage 应读取总数，或在总数未知时返回 None"
+            );
+            assert!(
+                body.contains(".len()"),
+                "第 {idx} 个 OffsetLimitPage 的 page_item_count 应统计列表长度"
+            );
+        }
+    }
+
+    #[test]
+    fn describe_instances_pagination_uses_official_fields() {
+        use tencent_cloud_common::{OffsetLimitPage, OffsetLimitRequest, TokenPage, TokenRequest};
+
+        let mut req = DescribeInstancesRequest::builder()
+            .offset(10u64)
+            .limit(20u64)
+            .build();
+        assert_eq!(req.pagination_offset(), 10);
+        assert_eq!(req.pagination_limit(), Some(20));
+        req.set_pagination_offset(30);
+        req.set_pagination_limit(40);
+        let body = serde_json::to_value(&req).unwrap();
+        assert_eq!(body["Offset"], 30);
+        assert_eq!(body["Limit"], 40);
+
+        let resp: DescribeInstancesResponse = serde_json::from_str(
+            r#"{"TotalCount":2,"InstanceSet":[{"InstanceId":"ins-1"},{"InstanceId":"ins-2"}]}"#,
+        )
+        .unwrap();
+        assert_eq!(resp.page_total_count(), Some(2));
+        assert_eq!(resp.page_item_count(), 2);
+
+        let mut token_req = DescribeResourcePoolPacksRequest::builder()
+            .next_token("tok-1")
+            .build();
+        assert_eq!(token_req.pagination_token(), Some("tok-1"));
+        token_req.set_pagination_token(Some("tok-2".into()));
+        let body = serde_json::to_value(&token_req).unwrap();
+        assert_eq!(body["NextToken"], "tok-2");
+
+        let token_resp: DescribeResourcePoolPacksResponse =
+            serde_json::from_str(r#"{"DedicatedResourcePackSet":[{}],"NextToken":"tok-next"}"#)
+                .unwrap();
+        assert_eq!(token_resp.page_next_token(), Some("tok-next"));
+        assert_eq!(token_resp.dedicated_resource_pack_set.len(), 1);
+    }
+
+    #[test]
+    fn public_models_are_non_exhaustive() {
+        let sources: &[(&str, &str)] = &[
+            ("models/cdh.rs", include_str!("models/cdh.rs")),
+            ("models/chc.rs", include_str!("models/chc.rs")),
+            ("models/common.rs", include_str!("models/common.rs")),
+            ("models/hpc.rs", include_str!("models/hpc.rs")),
+            ("models/image.rs", include_str!("models/image.rs")),
+            ("models/instance.rs", include_str!("models/instance.rs")),
+            ("models/keypair.rs", include_str!("models/keypair.rs")),
+            (
+                "models/launch_template.rs",
+                include_str!("models/launch_template.rs"),
+            ),
+            ("models/network.rs", include_str!("models/network.rs")),
+            ("models/placement.rs", include_str!("models/placement.rs")),
+            ("models/region.rs", include_str!("models/region.rs")),
+            ("models/repair.rs", include_str!("models/repair.rs")),
+            (
+                "models/security_group.rs",
+                include_str!("models/security_group.rs"),
+            ),
+        ];
+        for (name, src) in sources {
+            assert_public_models_are_non_exhaustive(src);
+            let _ = name;
+        }
+    }
+
+    fn assert_public_models_are_non_exhaustive(src: &str) {
+        let lines: Vec<&str> = src.lines().collect();
+        for (i, line) in lines.iter().enumerate() {
+            let trimmed = line.trim();
+            let Some(rest) = trimmed.strip_prefix("pub struct ") else {
+                continue;
+            };
+            let name = rest
+                .split([' ', '<', '{', '('])
+                .next()
+                .expect("struct name");
+            let mut found = false;
+            let mut j = i;
+            while j > 0 {
+                j -= 1;
+                let attr = lines[j].trim();
+                if attr.is_empty() || attr.starts_with("///") || attr.starts_with("#[") {
+                    if attr == "#[non_exhaustive]" {
+                        found = true;
+                        break;
+                    }
+                    continue;
+                }
+                break;
+            }
+            assert!(found, "{name} 缺少 #[non_exhaustive]");
+        }
     }
 }

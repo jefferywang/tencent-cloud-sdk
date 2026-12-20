@@ -11,6 +11,7 @@ use super::common::*;
 /// AWS S3 目的地信息。通过 IAM 角色 External ID 授权 EdgeOne 将实时日志投递至客户的 AWS S3 桶，无需提供长期访问密钥，详情见 推送至 AWS S3。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct AWSS3 {
     /// AWS S3 存储桶对应的服务端点域名，取值可参考 AWS 服务端点 。例如：s3.us-west-2.amazonaws.com 。
     #[builder(into)]
@@ -35,6 +36,7 @@ pub struct AWSS3 {
 /// 实时日志投递到腾讯云 CLS 的配置信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CLSTopic {
     /// 腾讯云 CLS 日志集 ID。
     #[builder(into)]
@@ -52,6 +54,7 @@ pub struct CLSTopic {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/104113>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateCLSIndexRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -66,6 +69,7 @@ pub struct CreateCLSIndexRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/134164>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateLogAnalysisDownloadTaskRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -103,6 +107,7 @@ pub struct CreateLogAnalysisDownloadTaskRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/134164>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreateLogAnalysisDownloadTaskResponse {
     /// 日志分析下载任务 ID。
     pub task_id: Option<String>,
@@ -113,6 +118,7 @@ pub struct CreateLogAnalysisDownloadTaskResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/104112>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateRealtimeLogDeliveryTaskRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -196,6 +202,7 @@ pub struct CreateRealtimeLogDeliveryTaskRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/104112>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreateRealtimeLogDeliveryTaskResponse {
     /// 创建成功的任务ID。
     pub task_id: Option<String>,
@@ -204,6 +211,7 @@ pub struct CreateRealtimeLogDeliveryTaskResponse {
 /// 实时日志投递到自定义 HTTP(S) 接口的配置信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CustomEndpoint {
     /// 实时日志投递的自定义 HTTP 接口地址，暂仅支持 HTTP/HTTPS 协议。
     #[builder(into)]
@@ -229,6 +237,7 @@ pub struct CustomEndpoint {
 /// 实时日志投递任务中的自定义日志字段，字段支持自定义命名和配置取值表达式，使用详情见 自定义日志字段表达式。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CustomExpressionField {
     /// 自定义日志字段名称。可输入1-100个字符，允许的字符为字母、数字、_，仅能以字母开头，该名称不能重复。
     #[builder(into)]
@@ -244,6 +253,7 @@ pub struct CustomExpressionField {
 /// 实时日志投递任务中的自定义日志字段。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CustomField {
     /// 自定义日志字段类型。从 HTTP 请求和响应中的指定位置提取数据，取值有： ReqHeader：从 HTTP 请求头中提取指定字段值； RspHeader：从 HTTP
     /// 响应头中提取指定字段值； Cookie: 从 Cookie 中提取指定字段值； ReqBody: 从 HTTP 请求正文中通过 Google RE2 正则表达式提取指定内容。
@@ -264,6 +274,7 @@ pub struct CustomField {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/104111>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteRealtimeLogDeliveryTaskRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -276,6 +287,7 @@ pub struct DeleteRealtimeLogDeliveryTaskRequest {
 /// 实时日志投递条件，用于定义投递日志范围。DeliveryCondition 数组内多个项的关系为“或”，内层 Conditions 数组内多个项的关系为“且”。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DeliveryCondition {
     /// 日志过滤条件，详细的过滤条件如下： EdgeResponseStatusCode：按照 EdgeOne 节点响应返回给客户端的状态码进行过滤。
     /// 支持运算符：equal、great、less、great_equal、less_equal 取值范围：任意大于等于 0 的整数
@@ -296,6 +308,7 @@ pub struct DeliveryCondition {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/134163>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeLogAnalysisDetailRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -337,6 +350,7 @@ pub struct DescribeLogAnalysisDetailRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/134163>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeLogAnalysisDetailResponse {
     /// 符合日志匹配条件的日志详情列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -351,6 +365,7 @@ pub struct DescribeLogAnalysisDetailResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/134162>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeLogAnalysisDownloadTasksRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -383,6 +398,7 @@ pub struct DescribeLogAnalysisDownloadTasksRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/134162>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeLogAnalysisDownloadTasksResponse {
     /// 符合日志匹配条件的日志分析下载任务总条数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -397,6 +413,7 @@ pub struct DescribeLogAnalysisDownloadTasksResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/139856>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeLogAnalysisStatisticsRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -427,6 +444,7 @@ pub struct DescribeLogAnalysisStatisticsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/139856>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeLogAnalysisStatisticsResponse {
     /// 日志分析统计结果的列名，对应入参 Query 中 SQL 部分 SELECT 的字段。 示例： 入参 Query = ${EdgeCacheStatus} in
     /// \['miss','other'\] | select EdgeCacheStatus as status, count(*) as cnt group by status limit 2
@@ -444,6 +462,7 @@ pub struct DescribeLogAnalysisStatisticsResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/104110>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeRealtimeLogDeliveryTasksRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -472,6 +491,7 @@ pub struct DescribeRealtimeLogDeliveryTasksRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/104110>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeRealtimeLogDeliveryTasksResponse {
     /// 符合查询条件的实时日志投递任务个数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -486,6 +506,7 @@ pub struct DescribeRealtimeLogDeliveryTasksResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80636>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DownloadL4LogsRequest {
     /// 开始时间。
     #[builder(into)]
@@ -515,6 +536,7 @@ pub struct DownloadL4LogsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80636>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DownloadL4LogsResponse {
     /// 查询结果的总条数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -529,6 +551,7 @@ pub struct DownloadL4LogsResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80635>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DownloadL7LogsRequest {
     /// 开始时间。
     #[builder(into)]
@@ -558,6 +581,7 @@ pub struct DownloadL7LogsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80635>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DownloadL7LogsResponse {
     /// 查询结果的总条数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -570,6 +594,7 @@ pub struct DownloadL7LogsResponse {
 /// 离线日志详细信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct L4OfflineLog {
     /// 四层代理实例 ID。
     pub proxy_id: Option<String>,
@@ -590,6 +615,7 @@ pub struct L4OfflineLog {
 /// 七层离线日志详细信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct L7OfflineLog {
     /// 离线日志域名。
     pub domain: Option<String>,
@@ -610,6 +636,7 @@ pub struct L7OfflineLog {
 /// 日志分析日志下载任务。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct LogAnalysisDownloadTask {
     /// 任务 ID。
     pub task_id: Option<String>,
@@ -643,6 +670,7 @@ pub struct LogAnalysisDownloadTask {
 /// csv），也可以在预设日志输出格式基础上，通过其他参数来自定义变体输出格式，使用详情见 自定义日志输出格式。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct LogFormat {
     /// 日志输出格式，取值有： json：使用预设日志输出格式 JSON Lines，单条日志中的字段以键值对方式呈现； csv：使用预设日志输出格式 csv，单条日志中仅呈现字段值，不呈现字段名称。
     /// template：使用用户自定义输出模板，单条日志中支持按照自定义模板进行自定义排版和拼接，需配合 RecordTemplate 字段使用。
@@ -674,6 +702,7 @@ pub struct LogFormat {
 /// 日志分析的日志信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct LogItem {
     /// 日志产生的时间点，采用 unix 毫秒级时间戳。
     pub timestamp: Option<i64>,
@@ -683,6 +712,7 @@ pub struct LogItem {
 
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct LogStoreDeliveryInfo {
     /// 推送目标日志库所属站点 ID。
     #[builder(into)]
@@ -697,6 +727,7 @@ pub struct LogStoreDeliveryInfo {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/104109>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyRealtimeLogDeliveryTaskRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -763,6 +794,7 @@ pub struct ModifyRealtimeLogDeliveryTaskRequest {
 /// 实时日志投递任务。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct RealtimeLogDeliveryTask {
     /// 实时日志投递任务 ID。
     pub task_id: Option<String>,
@@ -818,6 +850,7 @@ pub struct RealtimeLogDeliveryTask {
 /// 实时日志投递到 AWS S3 兼容存储桶的配置信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct S3 {
     /// 不包含存储桶名称或路径的 URL，例如：`<https://storage.googleapis.com`、`https://s3.ap-northeast-2.amazonaws.com`、`https://cos.ap-nanjing.myqcloud.com`>。
     #[builder(into)]
@@ -842,6 +875,7 @@ pub struct S3 {
 /// 统计结果行。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct StatisticsRecord {
     /// 列表单行记录。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]

@@ -13,6 +13,7 @@ use super::common::*;
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80720>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateDnsRecordRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -55,6 +56,7 @@ pub struct CreateDnsRecordRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80720>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreateDnsRecordResponse {
     /// DNS 记录 ID。
     pub record_id: Option<String>,
@@ -65,6 +67,7 @@ pub struct CreateDnsRecordResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80718>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteDnsRecordsRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -79,6 +82,7 @@ pub struct DeleteDnsRecordsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80716>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeDnsRecordsRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -119,6 +123,7 @@ pub struct DescribeDnsRecordsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80716>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeDnsRecordsResponse {
     /// DNS 记录总数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -131,6 +136,7 @@ pub struct DescribeDnsRecordsResponse {
 /// DNS 记录
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DnsRecord {
     /// 站点 ID。 注意：ZoneId 仅做出参使用，在 ModifyDnsRecords 不可作为入参使用，如有传此参数，会忽略。
     #[builder(into)]
@@ -179,6 +185,7 @@ pub struct DnsRecord {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/114252>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyDnsRecordsRequest {
     /// 站点 ID 。
     #[builder(into)]
@@ -194,6 +201,7 @@ pub struct ModifyDnsRecordsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/114251>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyDnsRecordsStatusRequest {
     /// 站点 ID。
     #[builder(into)]

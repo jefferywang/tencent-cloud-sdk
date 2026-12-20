@@ -11,6 +11,7 @@ use super::common::*;
 /// 站点归属信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct AscriptionInfo {
     /// 主机记录。
     pub subdomain: Option<String>,
@@ -23,6 +24,7 @@ pub struct AscriptionInfo {
 /// CNAME 接入类型站点参数详情。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CNAMEDetail {
     /// 是否伪站点，取值有： 0：非伪站点； 1：伪站点。
     pub is_fake: Option<i64>,
@@ -35,6 +37,7 @@ pub struct CNAMEDetail {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/94491>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CheckCnameStatusRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -49,6 +52,7 @@ pub struct CheckCnameStatusRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/94491>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CheckCnameStatusResponse {
     /// 接入域名的 CNAME 配置状态信息列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -58,6 +62,7 @@ pub struct CheckCnameStatusResponse {
 /// 接入域名 CNAME 配置状态
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CnameStatus {
     /// 接入域名。
     pub record_name: Option<String>,
@@ -74,6 +79,7 @@ pub struct CnameStatus {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80719>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateZoneRequest {
     /// 站点接入类型。该参数取值如下，不填写时默认为 partial： partial：CNAME 接入； full：NS 接入； noDomainAccess：无域名接入；
     /// dnsPodAccess：DNSPod 托管接入，该接入模式要求您的域名已托管在 DNSPod 内； ai：边缘推理接入。
@@ -109,6 +115,7 @@ pub struct CreateZoneRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80719>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreateZoneResponse {
     /// 站点 ID。
     pub zone_id: Option<String>,
@@ -121,6 +128,7 @@ pub struct CreateZoneResponse {
 /// DNSPod 托管类型站点参数详情。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DNSPodDetail {
     /// 是否伪站点，取值有： 0：非伪站点； 1：伪站点。
     pub is_fake: Option<i64>,
@@ -131,6 +139,7 @@ pub struct DNSPodDetail {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80717>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteZoneRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -142,6 +151,7 @@ pub struct DeleteZoneRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80714>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeIdentificationsRequest {
     /// 过滤条件，Filters.Values的上限为20。详细的过滤条件如下： zone-name：按照站点名称进行过滤。
     #[builder(into)]
@@ -161,6 +171,7 @@ pub struct DescribeIdentificationsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80714>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeIdentificationsResponse {
     /// 符合条件的站点个数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -175,6 +186,7 @@ pub struct DescribeIdentificationsResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/113231>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeZoneConfigImportResultRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -189,6 +201,7 @@ pub struct DescribeZoneConfigImportResultRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/113231>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeZoneConfigImportResultResponse {
     /// 本次导入任务的导入状态。取值有： success：表示配置项导入成功； failure：表示配置项导入失败； doing：表示配置项正在导入中。
     pub status: Option<String>,
@@ -207,6 +220,7 @@ pub struct DescribeZoneConfigImportResultResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80713>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeZonesRequest {
     /// 分页查询偏移量。默认值：0。
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -241,6 +255,7 @@ pub struct DescribeZonesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80713>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeZonesResponse {
     /// 符合条件的站点个数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -255,6 +270,7 @@ pub struct DescribeZonesResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/113230>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ExportZoneConfigRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -274,6 +290,7 @@ pub struct ExportZoneConfigRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/113230>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ExportZoneConfigResponse {
     /// 导出的配置的具体内容。以 JSON 格式返回，按照 UTF-8 方式进行编码。配置内容可参考下方示例。
     pub content: Option<String>,
@@ -282,6 +299,7 @@ pub struct ExportZoneConfigResponse {
 /// 站点归属权校验——文件校验信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct FileAscriptionInfo {
     /// 文件校验目录。
     pub identify_path: Option<String>,
@@ -292,6 +310,7 @@ pub struct FileAscriptionInfo {
 /// 站点验证信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct Identification {
     /// 站点名称。
     pub zone_name: Option<String>,
@@ -313,6 +332,7 @@ pub struct Identification {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80712>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct IdentifyZoneRequest {
     /// 站点名称。
     #[builder(into)]
@@ -328,6 +348,7 @@ pub struct IdentifyZoneRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80712>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct IdentifyZoneResponse {
     /// 站点归属校验：Dns校验信息。
     pub ascription: Option<AscriptionInfo>,
@@ -340,6 +361,7 @@ pub struct IdentifyZoneResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/113229>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ImportZoneConfigRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -357,6 +379,7 @@ pub struct ImportZoneConfigRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/113229>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ImportZoneConfigResponse {
     /// 表示该次导入配置的任务 Id，通过查询站点配置导入结果接口（DescribeZoneConfigImportResult）获取本次导入任务执行的结果。注意：导入任务 Id 仅支持查询最近 7
     /// 天的导入任务。
@@ -368,6 +391,7 @@ pub struct ImportZoneConfigResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80709>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyZoneRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -400,6 +424,7 @@ pub struct ModifyZoneRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/80707>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyZoneStatusRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -412,6 +437,7 @@ pub struct ModifyZoneStatusRequest {
 /// NS 接入类型站点参数详情。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct NSDetail {
     /// 是否开启 CNAME 加速，取值有： enabled：开启； disabled：关闭。
     pub cname_speed_up: Option<String>,
@@ -435,6 +461,7 @@ pub struct NSDetail {
 /// 计费资源
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct Resource {
     /// 资源 ID。
     pub id: Option<String>,
@@ -468,6 +495,7 @@ pub struct Resource {
 /// 询价参数
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct Sv {
     /// 询价参数键。
     pub key: Option<String>,
@@ -493,6 +521,7 @@ pub struct Sv {
 /// 自定义 nameservers
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct VanityNameServers {
     /// 自定义 ns 开关，取值有： on：开启； off：关闭。
     #[builder(into)]
@@ -505,6 +534,7 @@ pub struct VanityNameServers {
 /// 自定义名字服务器 IP 信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct VanityNameServersIps {
     /// 自定义名字服务器名称。
     pub name: Option<String>,
@@ -516,6 +546,7 @@ pub struct VanityNameServersIps {
 /// 站点详情。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct Zone {
     /// 站点 ID。
     pub zone_id: Option<String>,

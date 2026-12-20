@@ -13,6 +13,7 @@ use super::common::*;
 /// 官方文档：<https://cloud.tencent.com/document/product/457/83759>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CancelClusterReleaseRequest {
     /// 应用ID
     #[builder(into)]
@@ -32,6 +33,7 @@ pub struct CancelClusterReleaseRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/83759>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CancelClusterReleaseResponse {
     /// 应用信息
     pub release: Option<PendingRelease>,
@@ -42,6 +44,7 @@ pub struct CancelClusterReleaseResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/83554>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateClusterReleaseRequest {
     /// 集群ID
     #[builder(into)]
@@ -94,6 +97,7 @@ pub struct CreateClusterReleaseRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/83554>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreateClusterReleaseResponse {
     /// 应用详情
     pub release: Option<PendingRelease>,
@@ -104,6 +108,7 @@ pub struct CreateClusterReleaseResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/83758>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeClusterPendingReleasesRequest {
     /// 集群ID
     #[builder(into)]
@@ -127,6 +132,7 @@ pub struct DescribeClusterPendingReleasesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/83758>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeClusterPendingReleasesResponse {
     /// 正在安装中应用列表
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -144,6 +150,7 @@ pub struct DescribeClusterPendingReleasesResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/83757>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeClusterReleaseDetailsRequest {
     /// 集群ID
     #[builder(into)]
@@ -165,6 +172,7 @@ pub struct DescribeClusterReleaseDetailsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/83757>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeClusterReleaseDetailsResponse {
     /// 应用详情
     pub release: Option<ReleaseDetails>,
@@ -175,6 +183,7 @@ pub struct DescribeClusterReleaseDetailsResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/83756>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeClusterReleaseHistoryRequest {
     /// 集群ID
     #[builder(into)]
@@ -196,6 +205,7 @@ pub struct DescribeClusterReleaseHistoryRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/83756>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeClusterReleaseHistoryResponse {
     /// 已安装应用版本历史
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -209,6 +219,7 @@ pub struct DescribeClusterReleaseHistoryResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/83755>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeClusterReleasesRequest {
     /// 集群id
     #[builder(into)]
@@ -244,6 +255,7 @@ pub struct DescribeClusterReleasesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/83755>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeClusterReleasesResponse {
     /// 数量限制
     pub limit: Option<u64>,
@@ -259,6 +271,7 @@ pub struct DescribeClusterReleasesResponse {
 /// 应用市场安装的Pending应用
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct PendingRelease {
     /// 应用状态详情
     pub condition: Option<String>,
@@ -281,6 +294,7 @@ pub struct PendingRelease {
 /// 应用市场部署的应用结构
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct Release {
     /// 应用名称
     pub name: Option<String>,
@@ -307,6 +321,7 @@ pub struct Release {
 /// 应用市场的安装应用详情
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ReleaseDetails {
     /// 应用名称
     pub name: Option<String>,
@@ -351,6 +366,7 @@ pub struct ReleaseDetails {
 /// 应用市场中部署的应用版本历史
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ReleaseHistory {
     /// 应用名称
     pub name: Option<String>,
@@ -375,6 +391,7 @@ pub struct ReleaseHistory {
 /// 应用市场自定义参数
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ReleaseValues {
     /// 自定义参数原始值
     #[builder(into)]
@@ -389,6 +406,7 @@ pub struct ReleaseValues {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/83754>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct RollbackClusterReleaseRequest {
     /// 集群ID
     #[builder(into)]
@@ -413,6 +431,7 @@ pub struct RollbackClusterReleaseRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/83754>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct RollbackClusterReleaseResponse {
     /// 应用详情
     pub release: Option<PendingRelease>,
@@ -423,6 +442,7 @@ pub struct RollbackClusterReleaseResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/83753>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct UninstallClusterReleaseRequest {
     /// 集群ID
     #[builder(into)]
@@ -444,6 +464,7 @@ pub struct UninstallClusterReleaseRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/83753>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct UninstallClusterReleaseResponse {
     /// 应用详情
     pub release: Option<PendingRelease>,
@@ -454,6 +475,7 @@ pub struct UninstallClusterReleaseResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/83752>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct UpgradeClusterReleaseRequest {
     /// 集群ID
     #[builder(into)]
@@ -506,6 +528,7 @@ pub struct UpgradeClusterReleaseRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/83752>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct UpgradeClusterReleaseResponse {
     /// 应用详情
     pub release: Option<PendingRelease>,

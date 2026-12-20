@@ -13,6 +13,7 @@ use super::common::*;
 /// 官方文档：<https://cloud.tencent.com/document/product/457/59036>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct AddClusterCIDRRequest {
     /// 集群ID
     #[builder(into)]
@@ -31,6 +32,7 @@ pub struct AddClusterCIDRRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/56371>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct AddVpcCniSubnetsRequest {
     /// 集群 ID，请[登录控制台](https://console.cloud.tencent.com/tke2/cluster)在集群列表复制ID
     #[builder(into)]
@@ -52,6 +54,7 @@ pub struct AddVpcCniSubnetsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/37186>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateClusterRouteRequest {
     /// 路由表名称。
     #[builder(into)]
@@ -69,6 +72,7 @@ pub struct CreateClusterRouteRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/37185>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateClusterRouteTableRequest {
     /// 路由表名称，一般为集群ID
     #[builder(into)]
@@ -90,6 +94,7 @@ pub struct CreateClusterRouteTableRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/37184>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteClusterRouteRequest {
     /// 路由表名称。
     #[builder(into)]
@@ -107,6 +112,7 @@ pub struct DeleteClusterRouteRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/37183>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteClusterRouteTableRequest {
     /// 路由表名称
     #[builder(into)]
@@ -118,6 +124,7 @@ pub struct DeleteClusterRouteTableRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/37182>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeClusterRouteTablesRequest {}
 
 /// `DescribeClusterRouteTablesResponse` 返回参数
@@ -125,6 +132,7 @@ pub struct DescribeClusterRouteTablesRequest {}
 /// 官方文档：<https://cloud.tencent.com/document/product/457/37182>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeClusterRouteTablesResponse {
     /// 符合条件的实例数量。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -139,6 +147,7 @@ pub struct DescribeClusterRouteTablesResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/37181>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeClusterRoutesRequest {
     /// 路由表名称。与集群 ID 一致，可以到[集群控制台](https://console.cloud.tencent.com/tke2)进行复制。
     #[builder(into)]
@@ -154,6 +163,7 @@ pub struct DescribeClusterRoutesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/37181>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeClusterRoutesResponse {
     /// 符合条件的实例数量。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -168,6 +178,7 @@ pub struct DescribeClusterRoutesResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/55758>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeEnableVpcCniProgressRequest {
     /// 开启vpc-cni的集群ID
     #[builder(into)]
@@ -179,6 +190,7 @@ pub struct DescribeEnableVpcCniProgressRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/55758>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeEnableVpcCniProgressResponse {
     /// 任务进度的描述：Running/Succeed/Failed
     pub status: Option<String>,
@@ -191,6 +203,7 @@ pub struct DescribeEnableVpcCniProgressResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/101765>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeIPAMDRequest {
     /// 集群 ID，请[登录控制台](https://console.cloud.tencent.com/tke2/cluster)在集群列表复制ID
     #[builder(into)]
@@ -202,6 +215,7 @@ pub struct DescribeIPAMDRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/101765>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeIPAMDResponse {
     /// 是否安装了eniipamd组件
     pub enable_ipamd: Option<bool>,
@@ -227,6 +241,7 @@ pub struct DescribeIPAMDResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/37180>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeRouteTableConflictsRequest {
     /// 路由表CIDR
     #[builder(into)]
@@ -241,6 +256,7 @@ pub struct DescribeRouteTableConflictsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/37180>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeRouteTableConflictsResponse {
     /// 路由表是否冲突。
     pub has_conflict: Option<bool>,
@@ -254,6 +270,7 @@ pub struct DescribeRouteTableConflictsResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/59275>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeVpcCniPodLimitsRequest {
     /// 查询的机型所在可用区，如：ap-guangzhou-3，默认为空，即不按可用区过滤信息
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -274,6 +291,7 @@ pub struct DescribeVpcCniPodLimitsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/59275>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeVpcCniPodLimitsResponse {
     /// 机型数据数量
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -288,6 +306,7 @@ pub struct DescribeVpcCniPodLimitsResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/59035>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DisableVpcCniNetworkTypeRequest {
     /// 集群ID
     #[builder(into)]
@@ -299,6 +318,7 @@ pub struct DisableVpcCniNetworkTypeRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/55757>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct EnableVpcCniNetworkTypeRequest {
     /// 集群ID
     #[builder(into)]
@@ -325,6 +345,7 @@ pub struct EnableVpcCniNetworkTypeRequest {
 /// 某机型可支持的最大 VPC-CNI 模式的 Pod 数量
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct PodLimitsByType {
     /// TKE共享网卡非固定IP模式可支持的Pod数量
     pub tke_route_eni_non_static_ip: Option<i64>,
@@ -339,6 +360,7 @@ pub struct PodLimitsByType {
 /// 机型信息和其可支持的最大VPC-CNI模式Pod数量信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct PodLimitsInstance {
     /// 机型所在可用区
     pub zone: Option<String>,
@@ -353,6 +375,7 @@ pub struct PodLimitsInstance {
 /// 集群路由对象
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct RouteInfo {
     /// 路由表名称。
     pub route_table_name: Option<String>,
@@ -365,6 +388,7 @@ pub struct RouteInfo {
 /// 路由表冲突对象
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct RouteTableConflict {
     /// 路由表类型。 枚举值：CcsCluster、Vpc、VpcRouteTable、CcsClusterRouteTable
     pub route_table_type: Option<String>,
@@ -379,6 +403,7 @@ pub struct RouteTableConflict {
 /// 集群路由表对象
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct RouteTableInfo {
     /// 路由表名称。
     pub route_table_name: Option<String>,

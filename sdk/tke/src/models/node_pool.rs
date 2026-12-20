@@ -13,6 +13,7 @@ use super::common::*;
 /// 官方文档：<https://cloud.tencent.com/document/product/457/49437>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct AddNodeToNodePoolRequest {
     /// 集群id
     #[builder(into)]
@@ -28,6 +29,7 @@ pub struct AddNodeToNodePoolRequest {
 /// 注释
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct AnnotationValue {
     /// 注释键
     #[builder(into)]
@@ -40,6 +42,7 @@ pub struct AnnotationValue {
 /// 自动扩缩容的节点
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct AutoscalingAdded {
     /// 正在加入中的节点数量
     pub joining: Option<i64>,
@@ -54,6 +57,7 @@ pub struct AutoscalingAdded {
 /// 集群弹性伸缩配置
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ClusterAsGroupOption {
     /// 是否开启缩容
     #[builder(into)]
@@ -101,6 +105,7 @@ pub struct ClusterAsGroupOption {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/49436>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateClusterNodePoolRequest {
     /// cluster id
     #[builder(into)]
@@ -168,6 +173,7 @@ pub struct CreateClusterNodePoolRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/49436>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreateClusterNodePoolResponse {
     /// 节点池id
     pub node_pool_id: Option<String>,
@@ -178,6 +184,7 @@ pub struct CreateClusterNodePoolResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/49434>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteClusterNodePoolRequest {
     /// 节点池对应的 ClusterId
     #[builder(into)]
@@ -195,6 +202,7 @@ pub struct DeleteClusterNodePoolRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/40472>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeClusterAsGroupOptionRequest {
     /// 集群ID
     #[builder(into)]
@@ -206,6 +214,7 @@ pub struct DescribeClusterAsGroupOptionRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/40472>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeClusterAsGroupOptionResponse {
     /// 集群弹性伸缩属性
     pub cluster_as_group_option: Option<ClusterAsGroupOption>,
@@ -216,6 +225,7 @@ pub struct DescribeClusterAsGroupOptionResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/49433>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeClusterNodePoolDetailRequest {
     /// 集群id
     #[builder(into)]
@@ -230,6 +240,7 @@ pub struct DescribeClusterNodePoolDetailRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/49433>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeClusterNodePoolDetailResponse {
     /// 节点池详情
     pub node_pool: Option<NodePool>,
@@ -240,6 +251,7 @@ pub struct DescribeClusterNodePoolDetailResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/49432>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeClusterNodePoolsRequest {
     /// ClusterId（集群id）
     #[builder(into)]
@@ -257,6 +269,7 @@ pub struct DescribeClusterNodePoolsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/49432>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeClusterNodePoolsResponse {
     /// NodePools（节点池列表）
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -269,6 +282,7 @@ pub struct DescribeClusterNodePoolsResponse {
 /// 手动加入的节点
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ManuallyAdded {
     /// 加入中的节点数量
     pub joining: Option<i64>,
@@ -285,6 +299,7 @@ pub struct ManuallyAdded {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/51289>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyClusterAsGroupOptionAttributeRequest {
     /// 集群ID
     #[builder(into)]
@@ -299,6 +314,7 @@ pub struct ModifyClusterAsGroupOptionAttributeRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/49431>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyClusterNodePoolRequest {
     /// 集群ID
     #[builder(into)]
@@ -385,6 +401,7 @@ pub struct ModifyClusterNodePoolRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/51013>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyNodePoolDesiredCapacityAboutAsgRequest {
     /// 集群id
     #[builder(into)]
@@ -402,6 +419,7 @@ pub struct ModifyNodePoolDesiredCapacityAboutAsgRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/60598>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyNodePoolInstanceTypesRequest {
     /// 集群id
     #[builder(into)]
@@ -417,6 +435,7 @@ pub struct ModifyNodePoolInstanceTypesRequest {
 /// 节点统计列表
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct NodeCountSummary {
     /// 手动管理的节点
     pub manually_added: Option<ManuallyAdded>,
@@ -427,6 +446,7 @@ pub struct NodeCountSummary {
 /// 节点池描述
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct NodePool {
     /// NodePoolId 资源池id
     pub node_pool_id: Option<String>,
@@ -498,6 +518,7 @@ pub struct NodePool {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/49430>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct RemoveNodeFromNodePoolRequest {
     /// 集群id
     #[builder(into)]
@@ -515,6 +536,7 @@ pub struct RemoveNodeFromNodePoolRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/53705>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct SetNodePoolNodeProtectionRequest {
     /// 集群id
     #[builder(into)]
@@ -535,6 +557,7 @@ pub struct SetNodePoolNodeProtectionRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/53705>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct SetNodePoolNodeProtectionResponse {
     /// 成功设置的节点id
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]

@@ -13,6 +13,7 @@ use super::common::*;
 /// 官方文档：<https://cloud.tencent.com/document/product/457/125947>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CancelUpgradePlanRequest {
     /// 集群ID
     #[builder(into)]
@@ -25,6 +26,7 @@ pub struct CancelUpgradePlanRequest {
 /// 集群发布序列标签
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ClusterRollOutSequenceTag {
     /// 集群ID
     pub cluster_id: Option<String>,
@@ -42,6 +44,7 @@ pub struct ClusterRollOutSequenceTag {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/125946>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateClusterMaintenanceWindowAndExclusionsRequest {
     /// 集群ID，可以从容器服务集群控制台获取（<https://console.cloud.tencent.com/tke2/cluster>）。
     #[builder(into)]
@@ -66,6 +69,7 @@ pub struct CreateClusterMaintenanceWindowAndExclusionsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/125945>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateGlobalMaintenanceWindowAndExclusionsRequest {
     /// 维护开始时间
     #[builder(into)]
@@ -90,6 +94,7 @@ pub struct CreateGlobalMaintenanceWindowAndExclusionsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/125945>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreateGlobalMaintenanceWindowAndExclusionsResponse {
     /// 维护窗口ID
     pub id: Option<i64>,
@@ -100,6 +105,7 @@ pub struct CreateGlobalMaintenanceWindowAndExclusionsResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/125944>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateRollOutSequenceRequest {
     /// 发布序列名称
     #[builder(into)]
@@ -117,6 +123,7 @@ pub struct CreateRollOutSequenceRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/125944>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreateRollOutSequenceResponse {
     /// 发布序列ID
     pub id: Option<i64>,
@@ -127,6 +134,7 @@ pub struct CreateRollOutSequenceResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/125943>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteClusterMaintenanceWindowAndExclusionRequest {
     /// 集群ID，可以从容器服务控制台计划升级功能集群维护窗口页面获取（<https://console.cloud.tencent.com/tke2/upgrade-plan>）。
     #[builder(into)]
@@ -138,6 +146,7 @@ pub struct DeleteClusterMaintenanceWindowAndExclusionRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/125942>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteGlobalMaintenanceWindowAndExclusionRequest {
     /// 全局维护时间窗口ID
     #[builder(into)]
@@ -149,6 +158,7 @@ pub struct DeleteGlobalMaintenanceWindowAndExclusionRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/125941>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteRollOutSequenceRequest {
     /// 发布序列ID
     #[builder(into)]
@@ -160,6 +170,7 @@ pub struct DeleteRollOutSequenceRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/125940>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeClusterMaintenanceWindowAndExclusionsRequest {
     /// 偏移量，默认为0
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -180,6 +191,7 @@ pub struct DescribeClusterMaintenanceWindowAndExclusionsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/125940>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeClusterMaintenanceWindowAndExclusionsResponse {
     /// 维护时间窗口和排除项
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -194,6 +206,7 @@ pub struct DescribeClusterMaintenanceWindowAndExclusionsResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/125939>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeClusterRollOutSequenceTagsRequest {
     /// 偏移量，默认为0
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -214,6 +227,7 @@ pub struct DescribeClusterRollOutSequenceTagsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/125939>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeClusterRollOutSequenceTagsResponse {
     /// 集群发布序列标签
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -228,6 +242,7 @@ pub struct DescribeClusterRollOutSequenceTagsResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/125938>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeGlobalMaintenanceWindowAndExclusionsRequest {
     /// 偏移量，默认为0
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -248,6 +263,7 @@ pub struct DescribeGlobalMaintenanceWindowAndExclusionsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/125938>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeGlobalMaintenanceWindowAndExclusionsResponse {
     /// 总条目数
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -262,6 +278,7 @@ pub struct DescribeGlobalMaintenanceWindowAndExclusionsResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/125937>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeRollOutSequencesRequest {
     /// 偏移量，默认为0
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -278,6 +295,7 @@ pub struct DescribeRollOutSequencesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/125937>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeRollOutSequencesResponse {
     /// 发布序列
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -292,6 +310,7 @@ pub struct DescribeRollOutSequencesResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/125936>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeUpgradeTaskDetailRequest {
     /// 升级任务ID
     #[builder(into)]
@@ -311,6 +330,7 @@ pub struct DescribeUpgradeTaskDetailRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/125936>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeUpgradeTaskDetailResponse {
     /// 升级计划
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -325,6 +345,7 @@ pub struct DescribeUpgradeTaskDetailResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/125935>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeUpgradeTasksRequest {
     /// 偏移量，默认为0
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -341,6 +362,7 @@ pub struct DescribeUpgradeTasksRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/125935>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeUpgradeTasksResponse {
     /// 升级任务
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -353,6 +375,7 @@ pub struct DescribeUpgradeTasksResponse {
 /// 全局维护时间窗口和排除项
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct GlobalMaintenanceWindowAndExclusion {
     /// 地域
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -374,6 +397,7 @@ pub struct GlobalMaintenanceWindowAndExclusion {
 /// 维护时间排除项
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct MaintenanceExclusion {
     /// 维护排除项名称
     #[builder(into)]
@@ -392,6 +416,7 @@ pub struct MaintenanceExclusion {
 /// 维护时间窗口和排除项
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct MaintenanceWindowAndExclusion {
     /// 维护开始时间
     pub maintenance_time: Option<String>,
@@ -418,6 +443,7 @@ pub struct MaintenanceWindowAndExclusion {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/125934>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyClusterMaintenanceWindowAndExclusionsRequest {
     /// 集群ID
     #[builder(into)]
@@ -442,6 +468,7 @@ pub struct ModifyClusterMaintenanceWindowAndExclusionsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/125933>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyClusterRollOutSequenceTagsRequest {
     /// 集群ID，可以从容器服务集群控制台获取（<https://console.cloud.tencent.com/tke2/cluster>）。
     #[builder(into)]
@@ -458,6 +485,7 @@ pub struct ModifyClusterRollOutSequenceTagsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/125932>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyGlobalMaintenanceWindowAndExclusionsRequest {
     /// 维护窗口ID
     #[builder(into)]
@@ -485,6 +513,7 @@ pub struct ModifyGlobalMaintenanceWindowAndExclusionsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/125931>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyRollOutSequenceRequest {
     /// 发布序列ID
     #[builder(into)]
@@ -503,6 +532,7 @@ pub struct ModifyRollOutSequenceRequest {
 /// 发布序列
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct RollOutSequence {
     /// 发布序列名称
     pub name: Option<String>,
@@ -518,6 +548,7 @@ pub struct RollOutSequence {
 /// 发布序列步骤
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct SequenceFlow {
     /// 发布序列步骤标签
     #[builder(into)]
@@ -530,6 +561,7 @@ pub struct SequenceFlow {
 /// 发布序列标签
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct SequenceTag {
     /// 标签键
     #[builder(into)]
@@ -542,6 +574,7 @@ pub struct SequenceTag {
 /// 升级计划
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct UpgradePlan {
     /// 升级计划ID
     pub id: Option<i64>,
@@ -567,6 +600,7 @@ pub struct UpgradePlan {
 /// 升级任务
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct UpgradeTask {
     /// 任务ID
     pub id: Option<i64>,

@@ -13,6 +13,7 @@ use super::common::*;
 /// 官方文档：<https://cloud.tencent.com/document/product/213/17813>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateDisasterRecoverGroupRequest {
     /// 分散置放群组名称，长度1-60个字符，支持中、英文。
     #[builder(into)]
@@ -47,6 +48,7 @@ pub struct CreateDisasterRecoverGroupRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/17813>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreateDisasterRecoverGroupResponse {
     /// 分散置放群组ID列表。
     pub disaster_recover_group_id: Option<String>,
@@ -72,6 +74,7 @@ pub struct CreateDisasterRecoverGroupResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/17812>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteDisasterRecoverGroupsRequest {
     /// 分散置放群组ID列表，可通过[DescribeDisasterRecoverGroups](https://cloud.tencent.com/document/api/213/17810)接口获取。每次请求允许操作的分散置放群组数量上限是10。
     #[builder(into)]
@@ -83,6 +86,7 @@ pub struct DeleteDisasterRecoverGroupsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/130154>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteInstancesDisasterRecoverGroupsRequest {
     /// 一个或多个待操作的实例ID。可通过[`DescribeInstances`](https://cloud.tencent.com/document/api/213/15728)接口返回值中的`InstanceId`获取。每次请求批量实例的上限为100。
     #[builder(into)]
@@ -97,6 +101,7 @@ pub struct DeleteInstancesDisasterRecoverGroupsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/17811>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeDisasterRecoverGroupQuotaRequest {}
 
 /// `DescribeDisasterRecoverGroupQuotaResponse` 返回参数
@@ -104,6 +109,7 @@ pub struct DescribeDisasterRecoverGroupQuotaRequest {}
 /// 官方文档：<https://cloud.tencent.com/document/product/213/17811>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeDisasterRecoverGroupQuotaResponse {
     /// 可创建置放群组数量的上限。
     pub group_quota: Option<i64>,
@@ -122,6 +128,7 @@ pub struct DescribeDisasterRecoverGroupQuotaResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/17810>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeDisasterRecoverGroupsRequest {
     /// 分散置放群组ID列表。每次请求允许操作的分散置放群组数量上限是10。
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -151,6 +158,7 @@ pub struct DescribeDisasterRecoverGroupsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/17810>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeDisasterRecoverGroupsResponse {
     /// 分散置放群组信息列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -163,6 +171,7 @@ pub struct DescribeDisasterRecoverGroupsResponse {
 /// 容灾组信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DisasterRecoverGroup {
     /// 分散置放群组id。
     pub disaster_recover_group_id: Option<String>,
@@ -196,6 +205,7 @@ pub struct DisasterRecoverGroup {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/17809>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyDisasterRecoverGroupAttributeRequest {
     /// 分散置放群组ID，可使用 DescribeDisasterRecoverGroups 接口获取。
     #[builder(into)]

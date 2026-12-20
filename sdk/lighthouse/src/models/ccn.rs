@@ -13,6 +13,7 @@ use super::common::*;
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/58798>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct AttachCcnRequest {
     /// 云联网实例ID。可通过[DescribeCcns](https://cloud.tencent.com/document/product/215/19199)接口返回值中的CcnId获取。
     #[builder(into)]
@@ -22,6 +23,7 @@ pub struct AttachCcnRequest {
 /// 云联网关联的实例列表。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CcnAttachedInstance {
     /// 云联网ID。
     pub ccn_id: Option<String>,
@@ -42,6 +44,7 @@ pub struct CcnAttachedInstance {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/58797>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeCcnAttachedInstancesRequest {}
 
 /// `DescribeCcnAttachedInstancesResponse` 返回参数
@@ -49,6 +52,7 @@ pub struct DescribeCcnAttachedInstancesRequest {}
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/58797>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeCcnAttachedInstancesResponse {
     /// 云联网关联的实例列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -60,6 +64,7 @@ pub struct DescribeCcnAttachedInstancesResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/58796>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DetachCcnRequest {
     /// 云联网实例ID。可通过[DescribeCcnAttachedInstances](https://cloud.tencent.com/document/product/1207/58797)接口返回值中的CcnId获取。
     #[builder(into)]
@@ -71,6 +76,7 @@ pub struct DetachCcnRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/58795>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ResetAttachCcnRequest {
     /// 云联网实例ID。可通过[DescribeCcns](https://cloud.tencent.com/document/product/215/19199)接口返回值中的CcnId获取。
     #[builder(into)]

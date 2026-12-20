@@ -13,6 +13,7 @@ use super::common::*;
 /// 官方文档：<https://cloud.tencent.com/document/product/213/15734>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeInstanceInternetBandwidthConfigsRequest {
     /// 待操作的实例ID。可通过 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728) 接口返回值中的`InstanceId`获取。
     #[builder(into)]
@@ -24,6 +25,7 @@ pub struct DescribeInstanceInternetBandwidthConfigsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/15734>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeInstanceInternetBandwidthConfigsResponse {
     /// 带宽配置信息列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -35,6 +37,7 @@ pub struct DescribeInstanceInternetBandwidthConfigsResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/15729>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeInternetChargeTypeConfigsRequest {}
 
 /// `DescribeInternetChargeTypeConfigsResponse` 返回参数
@@ -42,6 +45,7 @@ pub struct DescribeInternetChargeTypeConfigsRequest {}
 /// 官方文档：<https://cloud.tencent.com/document/product/213/15729>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeInternetChargeTypeConfigsResponse {
     /// 网络计费类型配置。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -53,6 +57,7 @@ pub struct DescribeInternetChargeTypeConfigsResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/15732>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct InquiryPriceResetInstancesInternetMaxBandwidthRequest {
     /// 一个或多个待操作的实例ID。可通过 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728) 接口返回值中的`InstanceId`获取。每次请求批量实例的上限为100。当调整 `BANDWIDTH_PREPAID` 和
     /// `BANDWIDTH_POSTPAID_BY_HOUR` 计费方式的带宽时，只支持一个实例。
@@ -77,6 +82,7 @@ pub struct InquiryPriceResetInstancesInternetMaxBandwidthRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/15732>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct InquiryPriceResetInstancesInternetMaxBandwidthResponse {
     /// 该参数表示带宽调整为对应大小之后的价格。
     pub price: Option<Price>,
@@ -85,6 +91,7 @@ pub struct InquiryPriceResetInstancesInternetMaxBandwidthResponse {
 /// 描述了按带宽计费的相关信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct InternetBandwidthConfig {
     /// 开始时间。按照`ISO8601`标准表示，并且使用`UTC`时间。格式为：`YYYY-MM-DDThh:mm:ssZ`。
     pub start_time: Option<String>,
@@ -97,6 +104,7 @@ pub struct InternetBandwidthConfig {
 /// 描述了网络计费
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct InternetChargeTypeConfig {
     /// 网络计费类型。取值范围： BANDWIDTH_PREPAID：预付费按带宽结算 TRAFFIC_POSTPAID_BY_HOUR：流量按小时后付费
     /// BANDWIDTH_POSTPAID_BY_HOUR：带宽按小时后付费 BANDWIDTH_PACKAGE：带宽包用户
@@ -111,6 +119,7 @@ pub struct InternetChargeTypeConfig {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/15750>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyInstancesVpcAttributeRequest {
     /// 待操作的实例ID数组。可通过 DescribeInstances 接口返回值中的 InstanceId 获取。
     #[builder(into)]
@@ -136,6 +145,7 @@ pub struct ModifyInstancesVpcAttributeRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/15721>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ResetInstancesInternetMaxBandwidthRequest {
     /// 一个或多个待操作的实例ID。可通过[DescribeInstances](https://cloud.tencent.com/document/api/213/9388)接口返回值中的 `InstanceId` 获取。 每次请求批量实例的上限为100。当调整 `BANDWIDTH_PREPAID` 和
     /// `BANDWIDTH_POSTPAID_BY_HOUR` 计费方式的带宽时，只支持一个实例。

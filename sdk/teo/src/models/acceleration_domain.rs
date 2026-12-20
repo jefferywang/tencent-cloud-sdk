@@ -11,6 +11,7 @@ use super::common::*;
 /// 加速域名
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct AccelerationDomain {
     /// 站点 ID。
     pub zone_id: Option<String>,
@@ -49,6 +50,7 @@ pub struct AccelerationDomain {
 /// 加速域名所对应的证书信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct AccelerationDomainCertificate {
     /// 配置服务端证书的模式，取值有： disable：不配置服务端证书； eofreecert：通过自动验证申请免费证书并部署。验证方式详见：[申请免费证书支持的验证方式](https://cloud.tencent.com/document/product/1552/90437) – 在 NS 或者 DNSPod
     /// 托管接入模式下，仅支持自动验证的方式申请免费证书。 – 当免费证书申请失败时会导致证书部署失败，您可以通过 检查免费证书申请结果 接口获取申请失败原因。
@@ -69,6 +71,7 @@ pub struct AccelerationDomainCertificate {
 /// 共享 CNAME 和接入域名的绑定关系
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct BindSharedCNAMEMap {
     /// 需要绑定或解绑的共享 CNAME。
     #[builder(into)]
@@ -83,6 +86,7 @@ pub struct BindSharedCNAMEMap {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/101363>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct BindSharedCNAMERequest {
     /// 加速域名所属站点 ID。
     #[builder(into)]
@@ -100,6 +104,7 @@ pub struct BindSharedCNAMERequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/86338>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateAccelerationDomainRequest {
     /// 加速域名所属站点 ID。
     #[builder(into)]
@@ -140,6 +145,7 @@ pub struct CreateAccelerationDomainRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/86338>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreateAccelerationDomainResponse {
     /// 当您的站点未进行归属权验证时，您可通过该参数返回的信息单独对域名进行归属权校验。详情参考 [站点/域名归属权验证](https://cloud.tencent.com/document/product/1552/70789)。
     pub ownership_verification: Option<OwnershipVerification>,
@@ -150,6 +156,7 @@ pub struct CreateAccelerationDomainResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/97762>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateSharedCNAMERequest {
     /// 共享 CNAME 所属站点的 ID。
     #[builder(into)]
@@ -170,6 +177,7 @@ pub struct CreateSharedCNAMERequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/97762>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreateSharedCNAMEResponse {
     /// 共享 CNAME。格式为：`<自定义前缀\>+ +share.dnse\[0-5\].com`。
     pub shared_cname: Option<String>,
@@ -180,6 +188,7 @@ pub struct CreateSharedCNAMEResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/86337>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteAccelerationDomainsRequest {
     /// 加速域名所属站点ID。
     #[builder(into)]
@@ -199,6 +208,7 @@ pub struct DeleteAccelerationDomainsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/101362>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteSharedCNAMERequest {
     /// 共享 CNAME 所属站点 ID。
     #[builder(into)]
@@ -213,6 +223,7 @@ pub struct DeleteSharedCNAMERequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/86336>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeAccelerationDomainsRequest {
     /// 加速域名所属站点 ID。
     #[builder(into)]
@@ -250,6 +261,7 @@ pub struct DescribeAccelerationDomainsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/86336>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeAccelerationDomainsResponse {
     /// 符合查询条件的加速域名个数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -264,6 +276,7 @@ pub struct DescribeAccelerationDomainsResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/130048>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeSharedCNAMERequest {
     /// 共享CNAME所属站点ID。
     #[builder(into)]
@@ -300,6 +313,7 @@ pub struct DescribeSharedCNAMERequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/130048>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeSharedCNAMEResponse {
     /// 符合过滤条件的共享CNAME总数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -312,6 +326,7 @@ pub struct DescribeSharedCNAMEResponse {
 /// IP SSL相关信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct IPSSLConfig {
     /// IP SSL 关联域名所属站点ID。如果Status值为 unbound 时，该字段为空值。
     pub zone_id: Option<String>,
@@ -324,6 +339,7 @@ pub struct IPSSLConfig {
 /// IP SSL 配置信息
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct IPSSLSetting {
     /// 操作类型， 取值如下： bind：绑定 unbind：解绑
     #[builder(into)]
@@ -338,6 +354,7 @@ pub struct IPSSLSetting {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/86335>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyAccelerationDomainRequest {
     /// 加速域名所属站点ID。
     #[builder(into)]
@@ -372,6 +389,7 @@ pub struct ModifyAccelerationDomainRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/86334>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyAccelerationDomainStatusesRequest {
     /// 加速域名所属站点ID。
     #[builder(into)]
@@ -394,6 +412,7 @@ pub struct ModifyAccelerationDomainStatusesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/130047>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifySharedCNAMERequest {
     /// 共享 CNAME 所属站点 ID。
     #[builder(into)]
@@ -414,6 +433,7 @@ pub struct ModifySharedCNAMERequest {
 /// 加速域名源站信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct OriginDetail {
     /// 源站类型，取值有： IP_DOMAIN：IPV4、IPV6 或域名类型源站； COS：腾讯云 COS 对象存储源站； AWS_S3：AWS S3 对象存储源站；
     /// ORIGIN_GROUP：源站组类型源站； VOD：云点播； SPACE：源站卸载，当前仅白名单开放； LB：负载均衡，当前仅白名单开放。
@@ -449,6 +469,7 @@ pub struct OriginDetail {
 /// 加速域名源站信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct OriginInfo {
     /// 源站类型，取值有： IP_DOMAIN：IPV4、IPV6 或域名类型源站； COS：腾讯云 COS 对象存储源站； AWS_S3：AWS S3 对象存储源站；
     /// ORIGIN_GROUP：源站组类型源站； VOD：云点播； SPACE：源站卸载，当前仅白名单开放； LB：负载均衡，当前仅白名单开放。
@@ -489,6 +510,7 @@ pub struct OriginInfo {
 /// 引用/被引用的实例信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ReferenceHolder {
     /// 站点ID。
     pub zone_id: Option<String>,
@@ -501,6 +523,7 @@ pub struct ReferenceHolder {
 /// 共享CNAME明细
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct SharedCNAMEInfo {
     /// 共享CNAME类型：取值范围如下： custom：由用户创建的自定义共享CNAME ip-ssl：IP SSL类型的共享CNAME zero-rating：免流类型的共享CNAME
     /// preset：预置资源类型的共享CNAME

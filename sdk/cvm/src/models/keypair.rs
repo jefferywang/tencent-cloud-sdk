@@ -13,6 +13,7 @@ use super::common::*;
 /// 官方文档：<https://cloud.tencent.com/document/product/213/15698>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct AssociateInstancesKeyPairsRequest {
     /// 一个或多个待操作的实例ID，每次请求批量实例的上限为100。可以通过以下方式获取可用的实例ID： 通过登录[控制台](https://console.cloud.tencent.com/cvm/index)查询实例ID。 通过调用接口 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728)
     /// ，取返回信息中的`InstanceId`获取实例ID。
@@ -33,6 +34,7 @@ pub struct AssociateInstancesKeyPairsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/15702>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateKeyPairRequest {
     /// 密钥对名称，可由数字、字母和下划线组成，长度不超过25个字符。密钥对名称不能和已经存在的密钥对名称重复。
     #[builder(into)]
@@ -52,6 +54,7 @@ pub struct CreateKeyPairRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/15702>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreateKeyPairResponse {
     /// 密钥对信息。
     pub key_pair: Option<KeyPair>,
@@ -62,6 +65,7 @@ pub struct CreateKeyPairResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/15700>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteKeyPairsRequest {
     /// 一个或多个待操作的密钥对ID。每次请求批量密钥对的上限为100。 可以通过以下方式获取可用的密钥ID： 通过登录[控制台](https://console.cloud.tencent.com/cvm/sshkey)查询密钥ID。 通过调用接口 [DescribeKeyPairs](https://cloud.tencent.com/document/api/213/15699) ，取返回信息中的 `KeyId`
     /// 获取密钥对ID。
@@ -74,6 +78,7 @@ pub struct DeleteKeyPairsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/15699>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeKeyPairsRequest {
     /// 密钥对ID，密钥对ID形如：`skey-11112222`（此接口支持同时传入多个ID进行过滤。此参数的具体格式可参考 API [简介](https://cloud.tencent.com/document/api/213/15688)的 `id.N`
     /// 一节）。参数不支持同时指定 `KeyIds` 和 `Filters`。密钥对ID可以通过登录[控制台](https://console.cloud.tencent.com/cvm/index)查询。
@@ -102,6 +107,7 @@ pub struct DescribeKeyPairsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/15699>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeKeyPairsResponse {
     /// 符合条件的密钥对数量。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -116,6 +122,7 @@ pub struct DescribeKeyPairsResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/15697>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DisassociateInstancesKeyPairsRequest {
     /// 一个或多个待操作的实例ID，每次请求批量实例的上限为100。 可以通过以下方式获取可用的实例ID： 通过登录[控制台](https://console.cloud.tencent.com/cvm/index)查询实例ID。 通过调用接口 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728) ，取返回信息中的 InstanceId
     /// 获取实例ID。
@@ -135,6 +142,7 @@ pub struct DisassociateInstancesKeyPairsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/15703>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ImportKeyPairRequest {
     /// 密钥对名称，可由数字，字母和下划线组成，长度不超过25个字符。
     #[builder(into)]
@@ -157,6 +165,7 @@ pub struct ImportKeyPairRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/15703>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ImportKeyPairResponse {
     /// 密钥对ID。
     pub key_id: Option<String>,
@@ -165,6 +174,7 @@ pub struct ImportKeyPairResponse {
 /// 描述密钥对信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct KeyPair {
     /// 密钥对的`ID`，是密钥对的唯一标识。
     pub key_id: Option<String>,
@@ -193,6 +203,7 @@ pub struct KeyPair {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/15701>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyKeyPairAttributeRequest {
     /// 密钥对ID。可以通过以下方式获取可用的密钥 ID： 通过登录[控制台](https://console.cloud.tencent.com/cvm/sshkey)查询密钥 ID。 通过调用接口 [DescribeKeyPairs](https://cloud.tencent.com/document/api/213/9403) ，取返回信息中的 `KeyId` 获取密钥对 ID。
     #[builder(into)]

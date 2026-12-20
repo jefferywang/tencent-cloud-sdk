@@ -13,6 +13,7 @@ use super::common::*;
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/55544>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct AssociateInstancesKeyPairsRequest {
     /// 密钥对 ID 列表，每次请求批量密钥对的上限为 100。可通过[DescribeKeyPairs](https://cloud.tencent.com/document/api/1207/55540)接口返回值中的KeyId获取。
     #[builder(into)]
@@ -33,6 +34,7 @@ pub struct AssociateInstancesKeyPairsRequest {
 /// 密钥对关联的实例信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct AssociatedInstanceInfo {
     /// 实例ID。
     pub instance_id: Option<String>,
@@ -45,6 +47,7 @@ pub struct AssociatedInstanceInfo {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/55543>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateKeyPairRequest {
     /// 密钥对名称，可由数字，字母和下划线组成，长度不超过 25 个字符。
     #[builder(into)]
@@ -61,6 +64,7 @@ pub struct CreateKeyPairRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/55543>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreateKeyPairResponse {
     /// 密钥对信息。
     pub key_pair: Option<KeyPair>,
@@ -71,6 +75,7 @@ pub struct CreateKeyPairResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/55542>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteKeyPairsRequest {
     /// 密钥对 ID 列表，每次请求批量密钥对的上限为 10。可通过[DescribeKeyPairs](https://cloud.tencent.com/document/api/1207/55540)接口返回值中的KeyId获取。
     #[builder(into)]
@@ -82,6 +87,7 @@ pub struct DeleteKeyPairsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/55540>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeKeyPairsRequest {
     /// 密钥对 ID 列表。可通过[DescribeKeyPairs](https://cloud.tencent.com/document/product/1207/55540)接口返回值字段KeyPairSet获取。列表长度最大值为100。
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -109,6 +115,7 @@ pub struct DescribeKeyPairsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/55540>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeKeyPairsResponse {
     /// 符合条件的密钥对数量。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -123,6 +130,7 @@ pub struct DescribeKeyPairsResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/55539>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DisassociateInstancesKeyPairsRequest {
     /// 密钥对 ID 列表，每次请求批量密钥对的上限为 100。可通过[DescribeKeyPairs](https://cloud.tencent.com/document/api/1207/55540)接口返回值中的KeyId获取。
     #[builder(into)]
@@ -145,6 +153,7 @@ pub struct DisassociateInstancesKeyPairsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/55538>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ImportKeyPairRequest {
     /// 密钥对名称，可由数字，字母和下划线组成，长度不超过 25 个字符。
     #[builder(into)]
@@ -164,6 +173,7 @@ pub struct ImportKeyPairRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/55538>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ImportKeyPairResponse {
     /// 密钥对 ID。
     pub key_id: Option<String>,
@@ -172,6 +182,7 @@ pub struct ImportKeyPairResponse {
 /// 描述密钥对信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct KeyPair {
     /// 密钥对 ID ，是密钥对的唯一标识。
     pub key_id: Option<String>,

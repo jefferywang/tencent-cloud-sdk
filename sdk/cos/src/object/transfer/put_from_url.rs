@@ -4,6 +4,8 @@ use bytes::Bytes;
 use futures_util::StreamExt;
 
 use super::types::{MAX_PARTS, PutFromUrlOptions};
+use tencent_cloud_common::{HttpClientOptions, build_http_client};
+
 use crate::{
     CosConfig, CosError, CosResponse, CosResult, Validate,
     object::{CompleteMultipartUploadRequest, CompletedPart, ObjectService},
@@ -158,15 +160,14 @@ impl<'a> ObjectService<'a> {
 }
 
 fn download_http_client(config: &CosConfig) -> CosResult<reqwest::Client> {
-    let mut builder = reqwest::Client::builder()
-        .connect_timeout(config.connect_timeout)
-        .read_timeout(config.read_timeout)
-        .user_agent(&config.user_agent)
-        .redirect(reqwest::redirect::Policy::limited(10));
-    if let Some(timeout) = config.timeout {
-        builder = builder.timeout(timeout);
-    }
-    builder.build().map_err(CosError::Http)
+    build_http_client(&HttpClientOptions {
+        connect_timeout: Some(config.connect_timeout),
+        read_timeout: Some(config.read_timeout),
+        timeout: config.timeout,
+        user_agent: Some(config.user_agent.clone()),
+        ..HttpClientOptions::default()
+    })
+    .map_err(CosError::Http)
 }
 
 fn ensure_part_limit(part_number: u32) -> CosResult<()> {

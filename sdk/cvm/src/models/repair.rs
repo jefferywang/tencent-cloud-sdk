@@ -13,6 +13,7 @@ use super::common::*;
 /// 官方文档：<https://cloud.tencent.com/document/product/213/87933>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeTaskInfoRequest {
     /// 返回数量，最大值为100。关于`Limit`的更进一步介绍请参考 API [简介](https://cloud.tencent.com/document/api/213/15688)中的相关小节。
     #[builder(into)]
@@ -72,6 +73,7 @@ pub struct DescribeTaskInfoRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/87933>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeTaskInfoResponse {
     /// 查询返回的维修任务总数量。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -86,6 +88,7 @@ pub struct DescribeTaskInfoResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/88101>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct RepairTaskControlRequest {
     /// 待授权任务实例对应的产品类型，支持取值： – `CVM`：云服务器 – `CDH`：专用宿主机 – `CPM2.0`：裸金属云服务器
     #[builder(into)]
@@ -118,6 +121,7 @@ pub struct RepairTaskControlRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/213/88101>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct RepairTaskControlResponse {
     /// 已完成授权的维修任务ID。
     pub task_id: Option<String>,
@@ -126,6 +130,7 @@ pub struct RepairTaskControlResponse {
 /// 描述维修任务的相关信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct RepairTaskInfo {
     /// 维修任务ID
     pub task_id: Option<String>,

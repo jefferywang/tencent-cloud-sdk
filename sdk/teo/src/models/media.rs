@@ -11,6 +11,7 @@ use super::common::*;
 /// 音频流配置参数。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct AudioTemplateInfo {
     /// 音频流的编码格式。可选值为： libfdk_aac。
     #[builder(into)]
@@ -25,6 +26,7 @@ pub struct AudioTemplateInfo {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/122116>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateJustInTimeTranscodeTemplateRequest {
     /// 站点ID。
     #[builder(into)]
@@ -59,6 +61,7 @@ pub struct CreateJustInTimeTranscodeTemplateRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/122116>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreateJustInTimeTranscodeTemplateResponse {
     /// 即时转码模板唯一标识，用于即时转码 URL 拼接。
     pub template_id: Option<String>,
@@ -69,6 +72,7 @@ pub struct CreateJustInTimeTranscodeTemplateResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/122115>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteJustInTimeTranscodeTemplatesRequest {
     /// 站点ID。
     #[builder(into)]
@@ -83,6 +87,7 @@ pub struct DeleteJustInTimeTranscodeTemplatesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/122114>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeJustInTimeTranscodeTemplatesRequest {
     /// 站点ID。
     #[builder(into)]
@@ -116,6 +121,7 @@ pub struct DescribeJustInTimeTranscodeTemplatesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/122114>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeJustInTimeTranscodeTemplatesResponse {
     /// 符合过滤条件的记录总数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -128,6 +134,7 @@ pub struct DescribeJustInTimeTranscodeTemplatesResponse {
 /// 即时转码模板详情。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct JustInTimeTranscodeTemplate {
     /// 即时转码模板唯一标识。
     pub template_id: Option<String>,
@@ -154,6 +161,7 @@ pub struct JustInTimeTranscodeTemplate {
 /// 视频流配置参数。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct VideoTemplateInfo {
     /// 视频流的编码格式，可选值： H.264: 使用 H.264 编码； H.265: 使用 H.265 编码。
     #[builder(into)]

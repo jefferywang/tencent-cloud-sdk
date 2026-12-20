@@ -3,7 +3,7 @@ use std::time::Duration;
 
 use http::{HeaderMap, Method, StatusCode};
 use reqwest::Response;
-use tencent_cloud_common::Credential;
+use tencent_cloud_common::{Credential, HttpClientOptions, build_http_client};
 use url::Url;
 
 #[cfg(feature = "vector")]
@@ -67,6 +67,8 @@ pub struct CosClientBuilder {
     credential: Option<CredentialHandle>,
     base_url: Option<BaseUrl>,
     config: CosConfig,
+    http_client: Option<reqwest::Client>,
+    proxy: Option<String>,
 }
 
 impl CosClientBuilder {
@@ -148,6 +150,25 @@ impl CosClientBuilder {
         self
     }
 
+    /// 注入自定义 HTTP 客户端。
+    ///
+    /// 注入后，[`CosConfig`] 中的超时、User-Agent 以及 [`proxy`](Self::proxy)
+    /// 都不会再作用到该客户端；请在注入前自行配好。与 [`proxy`](Self::proxy)
+    /// 同时设置时，[`build`](Self::build) 返回配置错误。
+    pub fn http_client(mut self, http_client: reqwest::Client) -> Self {
+        self.http_client = Some(http_client);
+        self
+    }
+
+    /// 设置代理。
+    ///
+    /// 仅在 SDK 自行构建 HTTP 客户端时生效。若同时注入 [`http_client`](Self::http_client)，
+    /// [`build`](Self::build) 会返回配置错误。
+    pub fn proxy(mut self, proxy: impl Into<String>) -> Self {
+        self.proxy = Some(proxy.into());
+        self
+    }
+
     /// 构建 CosClient
     pub fn build(self) -> CosResult<CosClient> {
         let credential = self
@@ -156,15 +177,26 @@ impl CosClientBuilder {
 
         let base_url = self.base_url.unwrap_or_default();
 
-        let mut http_client = reqwest::Client::builder()
-            .connect_timeout(self.config.connect_timeout)
-            .read_timeout(self.config.read_timeout)
-            .user_agent(&self.config.user_agent)
-            .redirect(reqwest::redirect::Policy::none());
-        if let Some(timeout) = self.config.timeout {
-            http_client = http_client.timeout(timeout);
+        if self.http_client.is_some() && self.proxy.is_some() {
+            return Err(CosError::InvalidConfig(
+                "proxy cannot be combined with a custom http_client; configure the proxy on the injected client"
+                    .into(),
+            ));
         }
-        let http_client = http_client.build().map_err(CosError::Http)?;
+
+        let http_client = if let Some(http_client) = self.http_client {
+            http_client
+        } else {
+            build_http_client(&HttpClientOptions {
+                connect_timeout: Some(self.config.connect_timeout),
+                read_timeout: Some(self.config.read_timeout),
+                timeout: self.config.timeout,
+                proxy: self.proxy,
+                user_agent: Some(self.config.user_agent.clone()),
+                redirect_none: true,
+            })
+            .map_err(CosError::Http)?
+        };
 
         Ok(CosClient {
             http_client,
@@ -182,6 +214,8 @@ impl CosClient {
             credential: None,
             base_url: None,
             config: CosConfig::default(),
+            http_client: None,
+            proxy: None,
         }
     }
 
@@ -816,6 +850,40 @@ mod tests {
 
     fn test_client(credential: Credential) -> CosClient {
         CosClient::builder().credential(credential).build().unwrap()
+    }
+
+    #[test]
+    fn custom_http_client_without_proxy_builds() {
+        CosClient::builder()
+            .credential(Credential::new("id", "key"))
+            .http_client(reqwest::Client::new())
+            .build()
+            .expect("custom client without proxy should build");
+    }
+
+    #[test]
+    fn proxy_without_custom_client_builds() {
+        CosClient::builder()
+            .credential(Credential::new("id", "key"))
+            .proxy("http://127.0.0.1:8080")
+            .build()
+            .expect("proxy without custom client should build");
+    }
+
+    #[test]
+    fn custom_http_client_rejects_proxy() {
+        let err = CosClient::builder()
+            .credential(Credential::new("id", "key"))
+            .http_client(reqwest::Client::new())
+            .proxy("http://127.0.0.1:8080")
+            .build()
+            .unwrap_err();
+        match err {
+            CosError::InvalidConfig(message) => {
+                assert!(message.contains("custom http_client"), "{message}");
+            }
+            other => panic!("expected InvalidConfig, got {other:?}"),
+        }
     }
 
     #[test]

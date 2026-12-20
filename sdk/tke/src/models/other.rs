@@ -11,6 +11,7 @@ use super::common::*;
 /// 组件日志采集配置
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ComponentLogConfig {
     /// 组件名称
     #[builder(into)]
@@ -34,6 +35,7 @@ pub struct ComponentLogConfig {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/102410>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateCLSLogConfigRequest {
     /// 日志采集配置的json表达
     #[builder(into)]
@@ -56,6 +58,7 @@ pub struct CreateCLSLogConfigRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/111089>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteLogConfigsRequest {
     /// 集群ID
     #[builder(into)]
@@ -74,6 +77,7 @@ pub struct DeleteLogConfigsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/111089>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DeleteLogConfigsResponse {
     /// 删除采集规则遇到错误时返回错误原因
     pub message: Option<String>,
@@ -84,6 +88,7 @@ pub struct DeleteLogConfigsResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/126445>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeControlPlaneLogsRequest {
     /// 集群ID
     #[builder(into)]
@@ -98,6 +103,7 @@ pub struct DescribeControlPlaneLogsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/126445>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeControlPlaneLogsResponse {
     /// 日志采集配置查询结果
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -109,6 +115,7 @@ pub struct DescribeControlPlaneLogsResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/42941>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeImagesRequest {}
 
 /// `DescribeImagesResponse` 返回参数
@@ -116,6 +123,7 @@ pub struct DescribeImagesRequest {}
 /// 官方文档：<https://cloud.tencent.com/document/product/457/42941>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeImagesResponse {
     /// 镜像数量
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -130,6 +138,7 @@ pub struct DescribeImagesResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/111168>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeLogConfigsRequest {
     /// 集群ID
     #[builder(into)]
@@ -157,6 +166,7 @@ pub struct DescribeLogConfigsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/111168>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeLogConfigsResponse {
     /// 分页查找时返回采集规则总数
     pub total: Option<i64>,
@@ -171,6 +181,7 @@ pub struct DescribeLogConfigsResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/102050>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeLogSwitchesRequest {
     /// 集群ID列表
     #[builder(into)]
@@ -186,6 +197,7 @@ pub struct DescribeLogSwitchesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/102050>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeLogSwitchesResponse {
     /// 集群日志开关集合
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -197,6 +209,7 @@ pub struct DescribeLogSwitchesResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/119713>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeMasterComponentRequest {
     /// 集群ID
     #[builder(into)]
@@ -211,6 +224,7 @@ pub struct DescribeMasterComponentRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/119713>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeMasterComponentResponse {
     /// master组件名称
     pub component: Option<String>,
@@ -223,6 +237,7 @@ pub struct DescribeMasterComponentResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/117354>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeOSImagesRequest {
     /// 镜像拉取接口增加过滤字段
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -235,6 +250,7 @@ pub struct DescribeOSImagesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/117354>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeOSImagesResponse {
     /// 镜像信息列表
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -249,6 +265,7 @@ pub struct DescribeOSImagesResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/42940>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeRegionsRequest {}
 
 /// `DescribeRegionsResponse` 返回参数
@@ -256,6 +273,7 @@ pub struct DescribeRegionsRequest {}
 /// 官方文档：<https://cloud.tencent.com/document/product/457/42940>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeRegionsResponse {
     /// 地域的数量
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -270,6 +288,7 @@ pub struct DescribeRegionsResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/59513>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeVersionsRequest {}
 
 /// `DescribeVersionsResponse` 返回参数
@@ -277,6 +296,7 @@ pub struct DescribeVersionsRequest {}
 /// 官方文档：<https://cloud.tencent.com/document/product/457/59513>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeVersionsResponse {
     /// 版本数量
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -291,6 +311,7 @@ pub struct DescribeVersionsResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/126444>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DisableControlPlaneLogsRequest {
     /// 集群ID
     #[builder(into)]
@@ -312,6 +333,7 @@ pub struct DisableControlPlaneLogsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/73905>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DisableEventPersistenceRequest {
     /// 集群ID
     #[builder(into)]
@@ -331,6 +353,7 @@ pub struct DisableEventPersistenceRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/126443>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct EnableControlPlaneLogsRequest {
     /// 集群ID
     #[builder(into)]
@@ -348,6 +371,7 @@ pub struct EnableControlPlaneLogsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/73904>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct EnableEventPersistenceRequest {
     /// 集群ID
     #[builder(into)]
@@ -373,6 +397,7 @@ pub struct EnableEventPersistenceRequest {
 /// 镜像信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ImageInstance {
     /// 镜像别名
     pub alias: Option<String>,
@@ -389,6 +414,7 @@ pub struct ImageInstance {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/73903>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct InstallLogAgentRequest {
     /// TKE集群ID
     #[builder(into)]
@@ -408,6 +434,7 @@ pub struct InstallLogAgentRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/130677>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyLogConfigRequest {
     /// 集群ID
     #[builder(into)]
@@ -426,6 +453,7 @@ pub struct ModifyLogConfigRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/119712>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyMasterComponentRequest {
     /// 集群ID
     #[builder(into)]
@@ -445,6 +473,7 @@ pub struct ModifyMasterComponentRequest {
 /// 操作系统描述
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct OSImage {
     /// os聚合名称
     pub series_name: Option<String>,
@@ -465,6 +494,7 @@ pub struct OSImage {
 /// 地域属性信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct RegionInstance {
     /// 地域名称
     pub region_name: Option<String>,
@@ -483,6 +513,7 @@ pub struct RegionInstance {
 /// 集群日志开关集合
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct Switch {
     /// 审计开关的详细信息
     pub audit: Option<SwitchInfo>,
@@ -499,6 +530,7 @@ pub struct Switch {
 /// 日志开关详细信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct SwitchInfo {
     /// 开启标识符 true代表开启
     pub enable: Option<bool>,
@@ -523,6 +555,7 @@ pub struct SwitchInfo {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/73902>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct UninstallLogAgentRequest {
     /// 集群ID
     #[builder(into)]
@@ -535,6 +568,7 @@ pub struct UninstallLogAgentRequest {
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct VersionInstance {
     /// 版本名称
     pub name: Option<String>,

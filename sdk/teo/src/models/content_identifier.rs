@@ -11,6 +11,7 @@ use super::common::*;
 /// 内容标识符。该功能仅白名单开放。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ContentIdentifier {
     /// 内容标识符 ID。
     pub content_id: Option<String>,
@@ -39,6 +40,7 @@ pub struct ContentIdentifier {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/114249>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateContentIdentifierRequest {
     /// 内容标识符的描述，长度限制不超过 20 个字符。
     #[builder(into)]
@@ -57,6 +59,7 @@ pub struct CreateContentIdentifierRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/114249>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreateContentIdentifierResponse {
     /// 生成的内容标识符 ID。创建完成之后您可以前往规则引擎在一定匹配条件下「设置内容标识符」。
     pub content_id: Option<String>,
@@ -67,6 +70,7 @@ pub struct CreateContentIdentifierResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/114248>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteContentIdentifierRequest {
     /// 内容标识符 ID。
     #[builder(into)]
@@ -78,6 +82,7 @@ pub struct DeleteContentIdentifierRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/114247>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeContentIdentifiersRequest {
     /// 分页查询偏移量。默认值：0。
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -101,6 +106,7 @@ pub struct DescribeContentIdentifiersRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/114247>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeContentIdentifiersResponse {
     /// 符合过滤条件的内容标识符总数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -115,6 +121,7 @@ pub struct DescribeContentIdentifiersResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/114246>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyContentIdentifierRequest {
     /// 内容标识符 ID。
     #[builder(into)]

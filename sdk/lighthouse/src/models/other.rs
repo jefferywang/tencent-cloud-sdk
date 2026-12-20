@@ -11,6 +11,7 @@ use super::common::*;
 /// 数据盘价格
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DataDiskPrice {
     /// 云硬盘ID。
     pub disk_id: Option<String>,
@@ -31,6 +32,7 @@ pub struct DataDiskPrice {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/55558>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct InquirePriceCreateInstancesRequest {
     /// 实例的套餐 ID。可以通过调用[DescribeBundles](https://cloud.tencent.com/document/api/1207/47575)接口获取。
     #[builder(into)]
@@ -53,6 +55,7 @@ pub struct InquirePriceCreateInstancesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/55558>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct InquirePriceCreateInstancesResponse {
     /// 询价信息。
     pub price: Option<Price>,
@@ -63,6 +66,7 @@ pub struct InquirePriceCreateInstancesResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/55557>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct InquirePriceRenewInstancesRequest {
     /// 待续费的实例ID。可通过[DescribeInstances](https://cloud.tencent.com/document/api/1207/47573 )接口返回值中的InstanceId获取。每次请求批量实例的上限为50。
     #[builder(into)]
@@ -85,6 +89,7 @@ pub struct InquirePriceRenewInstancesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/55557>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct InquirePriceRenewInstancesResponse {
     /// 询价信息。默认为列表中第一个实例的价格信息。
     pub price: Option<Price>,
@@ -101,6 +106,7 @@ pub struct InquirePriceRenewInstancesResponse {
 /// 实例价格详细信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct InstancePriceDetail {
     /// 实例ID。
     pub instance_id: Option<String>,
@@ -114,6 +120,7 @@ pub struct InstancePriceDetail {
 /// 总计价格信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct TotalPrice {
     /// 原始总计价格。 单位：元
     pub original_price: Option<f64>,

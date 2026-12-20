@@ -13,6 +13,7 @@ use super::common::*;
 /// 官方文档：<https://cloud.tencent.com/document/product/457/31865>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct AddExistedInstancesRequest {
     /// 集群ID（请登录 TKE 控制台 获取集群 ID ）
     #[builder(into)]
@@ -81,6 +82,7 @@ pub struct AddExistedInstancesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/31865>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct AddExistedInstancesResponse {
     /// 失败的节点ID
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -101,6 +103,7 @@ pub struct AddExistedInstancesResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/50366>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CheckInstancesUpgradeAbleRequest {
     /// 集群ID（请登录 [TKE 控制台](https://console.cloud.tencent.com/tke2) 获取集群 ID ）
     #[builder(into)]
@@ -133,6 +136,7 @@ pub struct CheckInstancesUpgradeAbleRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/50366>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CheckInstancesUpgradeAbleResponse {
     /// 集群master当前小版本
     pub cluster_version: Option<String>,
@@ -153,6 +157,7 @@ pub struct CheckInstancesUpgradeAbleResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/36707>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateClusterInstancesRequest {
     /// 集群 ID，请填写 查询集群列表 接口中返回的 clusterId 字段
     #[builder(into)]
@@ -175,6 +180,7 @@ pub struct CreateClusterInstancesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/36707>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreateClusterInstancesResponse {
     /// 节点实例ID
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -186,6 +192,7 @@ pub struct CreateClusterInstancesResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/31864>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteClusterInstancesRequest {
     /// 集群ID（请登录 [TKE 控制台](https://console.cloud.tencent.com/tke2) 获取集群 ID ）
     #[builder(into)]
@@ -211,6 +218,7 @@ pub struct DeleteClusterInstancesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/31864>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DeleteClusterInstancesResponse {
     /// 删除成功的实例ID列表
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -228,6 +236,7 @@ pub struct DeleteClusterInstancesResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/31863>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeClusterInstancesRequest {
     /// 集群ID（请登录 [TKE 控制台](https://console.cloud.tencent.com/tke2) 获取集群 ID ）
     #[builder(into)]
@@ -262,6 +271,7 @@ pub struct DescribeClusterInstancesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/31863>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeClusterInstancesResponse {
     /// 集群中实例总数
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -276,6 +286,7 @@ pub struct DescribeClusterInstancesResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/36706>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeExistedInstancesRequest {
     /// 集群 ID，请填写查询集群列表 接口中返回的 ClusterId
     /// 字段（仅通过ClusterId获取需要过滤条件中的VPCID。节点状态比较时会使用该地域下所有集群中的节点进行比较。参数不支持同时指定InstanceIds和ClusterId。
@@ -317,6 +328,7 @@ pub struct DescribeExistedInstancesRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/36706>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeExistedInstancesResponse {
     /// 已经存在的实例信息数组。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -329,6 +341,7 @@ pub struct DescribeExistedInstancesResponse {
 /// 已经存在的实例信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct ExistedInstance {
     /// 实例是否支持加入集群(TRUE 可以加入 FALSE 不能加入)。
     pub usable: Option<bool>,
@@ -373,6 +386,7 @@ pub struct ExistedInstance {
 /// 集群的实例信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct Instance {
     /// 实例ID
     pub instance_id: Option<String>,
@@ -399,6 +413,7 @@ pub struct Instance {
 /// 加入存量节点时的节点池选项
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct NodePoolOption {
     /// 是否加入节点池
     #[builder(into)]
@@ -414,6 +429,7 @@ pub struct NodePoolOption {
 /// 不可用原因
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct UnavailableReason {
     /// 实例ID
     pub instance_id: Option<String>,
@@ -424,6 +440,7 @@ pub struct UnavailableReason {
 /// 可升级节点信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct UpgradeAbleInstancesItem {
     /// 节点Id
     pub instance_id: Option<String>,

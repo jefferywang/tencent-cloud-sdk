@@ -13,6 +13,7 @@ use super::common::*;
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/120409>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ConfirmOriginACLUpdateRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -22,6 +23,7 @@ pub struct ConfirmOriginACLUpdateRequest {
 /// 当前生效的回源 IP 网段。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CurrentOriginACL {
     /// 回源 IP 网段详情。
     pub entire_addresses: Option<Addresses>,
@@ -40,6 +42,7 @@ pub struct CurrentOriginACL {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/138519>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeAvailableOriginACLFamilyRequest {
     /// 站点ID。
     #[builder(into)]
@@ -68,6 +71,7 @@ pub struct DescribeAvailableOriginACLFamilyRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/138519>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeAvailableOriginACLFamilyResponse {
     /// 源站防护 IP 段详细信息总数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -82,6 +86,7 @@ pub struct DescribeAvailableOriginACLFamilyResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/120408>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeOriginACLRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -93,6 +98,7 @@ pub struct DescribeOriginACLRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/120408>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeOriginACLResponse {
     /// 七层加速域名/四层代理实例与回源 IP 网段的绑定关系详情。
     pub origin_acl_info: Option<OriginACLInfo>,
@@ -103,6 +109,7 @@ pub struct DescribeOriginACLResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/120407>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DisableOriginACLRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -114,6 +121,7 @@ pub struct DisableOriginACLRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/120406>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct EnableOriginACLRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -155,6 +163,7 @@ pub struct EnableOriginACLRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/1552/120405>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyOriginACLRequest {
     /// 站点 ID。
     #[builder(into)]
@@ -189,6 +198,7 @@ pub struct ModifyOriginACLRequest {
 /// 当回源 IP 网段发生更新时，该字段会返回下一个版本将要生效的回源 IP 网段，包含与当前生效的回源 IP 网段的对比。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct NextOriginACL {
     /// 版本号。
     pub version: Option<String>,
@@ -207,6 +217,7 @@ pub struct NextOriginACL {
 /// 需要配置特定回源 IP 网段回源的实例。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct OriginACLEntity {
     /// 实例类型，取值有： – l7：七层加速域名； – l4：四层代理实例。
     pub r#type: Option<String>,
@@ -221,6 +232,7 @@ pub struct OriginACLEntity {
 /// 回源 IP 网段版本信息。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct OriginACLFamilyInfo {
     /// 源站防护版本号。 格式说明： 标准版本： gaz-xxxxx：全球； mlc-xxxxx：中国； emc-xxxxx：海外(全球不含中国)； 精简版(平台级版本)：
     /// plat-gaz-xxxxxx：精简全球版； plat-mlc-xxxxxx：精简中国版； plat-emc-xxxxxx：精简海外(全球不含中国)版； 缩写说明： gaz：Global AZ
@@ -238,6 +250,7 @@ pub struct OriginACLFamilyInfo {
 /// 七层加速域名/四层代理实例与回源 IP 网段的绑定关系，同时包含回源 IP 网段详情和选择可切换的回源 IP 网段列表。
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct OriginACLInfo {
     /// 七层加速域名源站防护模式，取值有： all：自动纳入防护模式，站点内所有七层加速域名已纳入源站防护列表，包含后续新增的七层加速域名；
     /// specific：指定加入防护模式，仅防护已绑定的七层加速域名。

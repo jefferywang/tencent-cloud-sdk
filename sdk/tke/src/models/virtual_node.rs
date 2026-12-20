@@ -11,6 +11,7 @@ use super::common::*;
 /// AgentPlugin 安装配置，包含域名、Chart 版本和外部 PostgreSQL 连接信息
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct AgentPluginConfig {
     /// Helm Chart 版本，一般无需指定
     #[builder(into)]
@@ -40,6 +41,7 @@ pub struct AgentPluginConfig {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/85354>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateClusterVirtualNodePoolRequest {
     /// 集群ID，通过DescribeClusters接口获取
     #[builder(into)]
@@ -89,6 +91,7 @@ pub struct CreateClusterVirtualNodePoolRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/85354>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreateClusterVirtualNodePoolResponse {
     /// 节点池ID
     pub node_pool_id: Option<String>,
@@ -99,6 +102,7 @@ pub struct CreateClusterVirtualNodePoolResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/85355>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct CreateClusterVirtualNodeRequest {
     /// 集群ID，通过DescribeClusters接口获取
     #[builder(into)]
@@ -125,6 +129,7 @@ pub struct CreateClusterVirtualNodeRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/85355>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct CreateClusterVirtualNodeResponse {
     /// 虚拟节点名称
     pub node_name: Option<String>,
@@ -135,6 +140,7 @@ pub struct CreateClusterVirtualNodeResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/85352>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteClusterVirtualNodePoolRequest {
     /// 集群ID，通过DescribeClusters接口获取
     #[builder(into)]
@@ -153,6 +159,7 @@ pub struct DeleteClusterVirtualNodePoolRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/85353>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DeleteClusterVirtualNodeRequest {
     /// 集群ID，通过DescribeClusters接口获取
     #[builder(into)]
@@ -171,6 +178,7 @@ pub struct DeleteClusterVirtualNodeRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/85350>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeClusterVirtualNodePoolsRequest {
     /// 集群ID，通过DescribeClusters接口获取
     #[builder(into)]
@@ -182,6 +190,7 @@ pub struct DescribeClusterVirtualNodePoolsRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/85350>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeClusterVirtualNodePoolsResponse {
     /// 节点池总数
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -196,6 +205,7 @@ pub struct DescribeClusterVirtualNodePoolsResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/85351>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribeClusterVirtualNodeRequest {
     /// 集群ID，通过DescribeClusters接口获取
     #[builder(into)]
@@ -215,6 +225,7 @@ pub struct DescribeClusterVirtualNodeRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/85351>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribeClusterVirtualNodeResponse {
     /// 节点列表
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -229,6 +240,7 @@ pub struct DescribeClusterVirtualNodeResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/107507>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DescribePodChargeInfoRequest {
     /// 集群 ID。TKE 集群可通过 [DescribeClusters](https://cloud.tencent.com/document/api/457/31862) 接口返回值中的ClusterId获取。
     #[builder(into)]
@@ -252,6 +264,7 @@ pub struct DescribePodChargeInfoRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/107507>
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct DescribePodChargeInfoResponse {
     /// Pod计费信息
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
@@ -263,6 +276,7 @@ pub struct DescribePodChargeInfoResponse {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/85349>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct DrainClusterVirtualNodeRequest {
     /// 集群ID，通过DescribeClusters接口获取
     #[builder(into)]
@@ -277,6 +291,7 @@ pub struct DrainClusterVirtualNodeRequest {
 /// 官方文档：<https://cloud.tencent.com/document/product/457/85348>
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
+#[non_exhaustive]
 pub struct ModifyClusterVirtualNodePoolRequest {
     /// 集群ID，通过DescribeClusters接口获取
     #[builder(into)]
@@ -313,6 +328,7 @@ pub struct ModifyClusterVirtualNodePoolRequest {
 /// Pod计费信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct PodChargeInfo {
     /// Pod计费开始时间
     pub start_time: Option<String>,
@@ -337,6 +353,7 @@ pub struct PodChargeInfo {
 /// 子网资源分配
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct SubnetAllocation {
     /// 子网 ID
     #[builder(into)]
@@ -349,6 +366,7 @@ pub struct SubnetAllocation {
 /// 子网资源分配策略，精确控制各子网之间的资源分配比例。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct SubnetAllocationPolicy {
     /// 子网分配列表
     #[builder(into)]
@@ -358,6 +376,7 @@ pub struct SubnetAllocationPolicy {
 /// 虚拟节点
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct VirtualNode {
     /// 虚拟节点名称
     pub name: Option<String>,
@@ -372,6 +391,7 @@ pub struct VirtualNode {
 /// 虚拟节点池
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct VirtualNodePool {
     /// 节点池ID
     pub node_pool_id: Option<String>,
@@ -395,6 +415,7 @@ pub struct VirtualNodePool {
 /// 超级节点
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
+#[non_exhaustive]
 pub struct VirtualNodeSpec {
     /// 节点展示名称，建议不超过20个字符
     #[builder(into)]
