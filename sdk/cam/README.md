@@ -12,6 +12,8 @@ tencent-cloud-cam = { path = "sdk/cam" }
 serde_json = "1"
 ```
 
+同时使用多个产品时，也可依赖 `tencent-cloud` 并启用 `cam`。启用门面的 `sts` 时会一并打开 CAM 策略模型。
+
 ## 快速开始
 
 ```rust

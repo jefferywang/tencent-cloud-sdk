@@ -1,6 +1,127 @@
+[package]
+name = "tencent-cloud"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+documentation = "https://docs.rs/tencent-cloud"
+readme = "README.md"
+description = "Tencent Cloud Rust SDK facade with per-product features"
+keywords = ["tencent-cloud", "sdk", "api-bindings"]
+categories = ["api-bindings"]
+include = ["/src/**", "/examples/**", "/README.md", "/LICENSE"]
+
+[dependencies]
+tencent-cloud-common = { workspace = true, default-features = false }
+tencent-cloud-cam = { workspace = true, optional = true }
+tencent-cloud-captcha = { workspace = true, optional = true, default-features = false }
+tencent-cloud-cos = { workspace = true, optional = true, default-features = false }
+tencent-cloud-cvm = { workspace = true, optional = true, default-features = false }
+tencent-cloud-kms = { workspace = true, optional = true, default-features = false }
+tencent-cloud-lighthouse = { workspace = true, optional = true, default-features = false }
+tencent-cloud-sms = { workspace = true, optional = true, default-features = false }
+tencent-cloud-sts = { workspace = true, optional = true, default-features = false }
+tencent-cloud-teo = { workspace = true, optional = true, default-features = false }
+tencent-cloud-tke = { workspace = true, optional = true, default-features = false }
+
+[features]
+default = ["rustls"]
+rustls = [
+    "tencent-cloud-common/rustls",
+    "tencent-cloud-captcha?/rustls",
+    "tencent-cloud-cos?/rustls",
+    "tencent-cloud-cvm?/rustls",
+    "tencent-cloud-kms?/rustls",
+    "tencent-cloud-lighthouse?/rustls",
+    "tencent-cloud-sms?/rustls",
+    "tencent-cloud-sts?/rustls",
+    "tencent-cloud-teo?/rustls",
+    "tencent-cloud-tke?/rustls",
+]
+native-tls = [
+    "tencent-cloud-common/native-tls",
+    "tencent-cloud-captcha?/native-tls",
+    "tencent-cloud-cos?/native-tls",
+    "tencent-cloud-cvm?/native-tls",
+    "tencent-cloud-kms?/native-tls",
+    "tencent-cloud-lighthouse?/native-tls",
+    "tencent-cloud-sms?/native-tls",
+    "tencent-cloud-sts?/native-tls",
+    "tencent-cloud-teo?/native-tls",
+    "tencent-cloud-tke?/native-tls",
+]
+tracing = [
+    "tencent-cloud-common/tracing",
+    "tencent-cloud-captcha?/tracing",
+    "tencent-cloud-cos?/tracing",
+    "tencent-cloud-cvm?/tracing",
+    "tencent-cloud-kms?/tracing",
+    "tencent-cloud-lighthouse?/tracing",
+    "tencent-cloud-sms?/tracing",
+    "tencent-cloud-sts?/tracing",
+    "tencent-cloud-teo?/tracing",
+    "tencent-cloud-tke?/tracing",
+]
+cam = ["dep:tencent-cloud-cam"]
+captcha = ["dep:tencent-cloud-captcha"]
+cos = ["dep:tencent-cloud-cos"]
+cos-ci = ["cos", "tencent-cloud-cos/ci"]
+cos-vector = ["cos", "tencent-cloud-cos/vector"]
+cos-batch = ["cos", "tencent-cloud-cos/batch"]
+cos-crypto = ["cos", "tencent-cloud-cos/crypto"]
+cos-crypto-kms = ["cos", "kms", "tencent-cloud-cos/crypto-kms"]
+cos-full = ["cos", "kms", "tencent-cloud-cos/full"]
+cvm = ["dep:tencent-cloud-cvm"]
+kms = ["dep:tencent-cloud-kms"]
+lighthouse = ["dep:tencent-cloud-lighthouse"]
+sms = ["dep:tencent-cloud-sms"]
+sts = ["dep:tencent-cloud-sts", "cam"]
+teo = ["dep:tencent-cloud-teo"]
+tke = ["dep:tencent-cloud-tke"]
+full = [
+    "cam",
+    "captcha",
+    "cos-full",
+    "cvm",
+    "kms",
+    "lighthouse",
+    "sms",
+    "sts",
+    "teo",
+    "tke",
+]
+
+[[example]]
+name = "describe_instances"
+required-features = ["cvm"]
+
+[dev-dependencies]
+anyhow = { workspace = true }
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+
+[package.metadata.docs.rs]
+all-features = true
+
 [workspace]
 resolver = "3"
 members = [
+    "sdk/cam",
+    "sdk/captcha",
+    "sdk/common",
+    "sdk/cos",
+    "sdk/cos-derive",
+    "sdk/cvm",
+    "sdk/kms",
+    "sdk/lighthouse",
+    "sdk/sms",
+    "sdk/sts",
+    "sdk/teo",
+    "sdk/tke",
+]
+default-members = [
+    ".",
     "sdk/cam",
     "sdk/captcha",
     "sdk/common",
@@ -63,5 +184,13 @@ zeroize = "1"
 # （[workspace.dependencies] 不支持 version.workspace；发布包会去掉 path）
 tencent-cloud-common = { version = "0.1.1", path = "./sdk/common" }
 tencent-cloud-cam = { version = "0.1.1", path = "./sdk/cam" }
+tencent-cloud-captcha = { version = "0.1.1", path = "./sdk/captcha" }
+tencent-cloud-cos = { version = "0.1.1", path = "./sdk/cos" }
 tencent-cloud-cos-derive = { version = "0.1.1", path = "./sdk/cos-derive" }
+tencent-cloud-cvm = { version = "0.1.1", path = "./sdk/cvm" }
 tencent-cloud-kms = { version = "0.1.1", path = "./sdk/kms" }
+tencent-cloud-lighthouse = { version = "0.1.1", path = "./sdk/lighthouse" }
+tencent-cloud-sms = { version = "0.1.1", path = "./sdk/sms" }
+tencent-cloud-sts = { version = "0.1.1", path = "./sdk/sts" }
+tencent-cloud-teo = { version = "0.1.1", path = "./sdk/teo" }
+tencent-cloud-tke = { version = "0.1.1", path = "./sdk/tke" }

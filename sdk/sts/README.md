@@ -12,7 +12,7 @@ tencent-cloud-cam = { path = "sdk/cam" }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
-本 crate 重新导出 `Credential`、`Region`、`SdkError` 等公共类型，与 `tencent-cloud-common` 中的定义是同一类型。只使用本产品时无需再单独依赖 common。多产品项目仍可直接依赖 common，从那里统一引入这些类型。推荐使用 `StsClient`；`Client` 是同一类型的原名称。
+本 crate 重新导出 `Credential`、`Region`、`SdkError` 等公共类型，与 `tencent-cloud-common` 中的定义是同一类型。只使用本产品时无需再单独依赖 common。同时使用多个产品时，可依赖 `tencent-cloud` 并启用 `sts`。推荐使用 `StsClient`；`Client` 是同一类型的原名称。
 
 ### Feature Flags
 

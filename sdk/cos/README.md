@@ -11,7 +11,7 @@
 tencent-cloud-cos = { path = "sdk/cos" }
 ```
 
-发布到 crates.io 后改为版本号即可。本 crate 重新导出 `Credential`、`CredentialHandle`、`Region`，与 `tencent-cloud-common` 中的定义是同一类型。只使用 COS 时无需再单独依赖 common。多产品项目仍可直接依赖 common，从那里统一引入这些类型。
+发布到 crates.io 后改为版本号即可。本 crate 重新导出 `Credential`、`CredentialHandle`、`Region`，与 `tencent-cloud-common` 中的定义是同一类型。只使用 COS 时无需再单独依赖 common。同时使用多个产品时，可依赖 `tencent-cloud` 并启用 `cos`；COS 可选模块对应门面 feature `cos-ci`、`cos-vector`、`cos-batch`、`cos-crypto`、`cos-crypto-kms`、`cos-full`。
 
 可选 feature：
 

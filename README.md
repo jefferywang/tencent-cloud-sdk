@@ -2,12 +2,13 @@
 
 腾讯云 Rust SDK workspace。当前版本 `0.1.1`，MSRV `1.88`，edition 2024，许可证 MIT。
 
-JSON 产品走云 API 3.0（TC3-HMAC-SHA256）。COS 走对象存储 XML / REST 协议。公共类型 `Credential`、`CredentialHandle`、`Region`、`SdkError`、`SdkResponse`、`SdkResult` 定义在 [`tencent-cloud-common`](sdk/common/README.md)，并由各产品 crate 重新导出。只使用单个产品时，依赖对应产品 crate 即可。多产品项目仍可直接依赖 common，从那里统一引入这些类型；重新导出的是同一类型。
+JSON 产品走云 API 3.0（TC3-HMAC-SHA256）。COS 走对象存储 XML / REST 协议。公共类型 `Credential`、`CredentialHandle`、`Region`、`SdkError`、`SdkResponse`、`SdkResult` 定义在 [`tencent-cloud-common`](sdk/common/README.md)，并由各产品 crate 与门面 `tencent-cloud` 重新导出。只使用单个产品时，依赖对应产品 crate 即可。同时使用多个产品时，依赖门面并按 feature 打开产品。重新导出的是同一类型。
 
 ## 产品矩阵
 
 | Crate | 路径 | 产品 | 协议 / 版本 | 说明 |
 | --- | --- | --- | --- | --- |
+| [`tencent-cloud`](README.md) | `.` | 统一门面 | — | 仓库根包；按 feature 打开产品，统一版本、TLS 与 tracing |
 | [`tencent-cloud-common`](sdk/common/README.md) | `sdk/common` | 公共内核 | TC3 / HTTP | 凭证、签名、客户端、地域、错误 |
 | [`tencent-cloud-cam`](sdk/cam/README.md) | `sdk/cam` | [访问管理 CAM](https://cloud.tencent.com/document/product/598) | 策略 JSON | 只建模 Policy，不发 HTTP |
 | [`tencent-cloud-sts`](sdk/sts/README.md) | `sdk/sts` | [安全凭证服务 STS](https://cloud.tencent.com/document/product/1312) | JSON `2018-08-13` | 临时密钥、联合身份；依赖 CAM |
@@ -26,7 +27,8 @@ JSON 产品走云 API 3.0（TC3-HMAC-SHA256）。COS 走对象存储 XML / REST 
 ## 依赖关系
 
 ```
-tencent-cloud-common
+tencent-cloud                     # 门面，按 feature 打开下列 crate
+├── tencent-cloud-common
 ├── tencent-cloud-cvm
 ├── tencent-cloud-lighthouse
 ├── tencent-cloud-tke
@@ -34,15 +36,16 @@ tencent-cloud-common
 ├── tencent-cloud-kms
 ├── tencent-cloud-sms
 ├── tencent-cloud-captcha
-└── tencent-cloud-cos
-    ├── tencent-cloud-cos-derive
-    └── tencent-cloud-kms          # 仅 crypto-kms / full
-
-tencent-cloud-cam
+├── tencent-cloud-cos
+│   ├── tencent-cloud-cos-derive
+│   └── tencent-cloud-kms          # 仅 crypto-kms / full
+├── tencent-cloud-cam
 └── tencent-cloud-sts
+    ├── tencent-cloud-cam
     └── tencent-cloud-common
 ```
 
+- 门面 `tencent-cloud` 依赖 common，并按 feature 可选依赖各产品 crate
 - JSON 产品 crate 依赖 `tencent-cloud-common`
 - `tencent-cloud-sts` 额外依赖 `tencent-cloud-cam`
 - `tencent-cloud-cos` 依赖 `tencent-cloud-common` 与 `tencent-cloud-cos-derive`；启用 `crypto-kms` 或 `full` 时再依赖 `tencent-cloud-kms`
@@ -50,7 +53,15 @@ tencent-cloud-cam
 
 ## 安装
 
-本仓库尚未作为统一门面 crate 发布。按产品分别依赖：
+同时使用多个产品时，依赖门面并按 feature 打开产品：
+
+```toml
+[dependencies]
+tencent-cloud = { version = "0.1.1", features = ["cvm", "sms"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+```
+
+只使用单个产品时，仍可只依赖对应产品 crate：
 
 ```toml
 [dependencies]
@@ -62,21 +73,49 @@ tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 
 ```toml
 [dependencies]
-tencent-cloud-cvm = { path = "sdk/cvm" }
+tencent-cloud = { path = ".", features = ["cvm"] }
 ```
 
-默认 TLS 后端是 `rustls`。改用系统 TLS 时：
+默认 TLS 后端是 `rustls`。改用系统 TLS 时，只需在门面上配置一次：
 
 ```toml
-tencent-cloud-cvm = { version = "0.1.1", default-features = false, features = ["native-tls"] }
+tencent-cloud = { version = "0.1.1", default-features = false, features = ["native-tls", "cvm", "sms"] }
 ```
+
+产品模块默认关闭。只打开实际用到的 feature，避免编译未使用的产品。
+
+### Feature Flags
+
+| Feature | 默认 | 说明 |
+|---------|------|------|
+| `rustls` | 是 | 使用 `rustls` 作为 TLS 后端，并转发给已启用的产品 crate |
+| `native-tls` | 否 | 使用系统原生 TLS 后端（需配合 `default-features = false`） |
+| `tracing` | 否 | 在请求发送链路输出脱敏后的 span / 事件；需自行初始化 subscriber |
+| `cam` | 否 | CAM 策略模型 |
+| `captcha` | 否 | 验证码 |
+| `cos` | 否 | 对象存储 |
+| `cos-ci` | 否 | COS 数据万象；会同时启用 `cos` |
+| `cos-vector` | 否 | COS 向量存储；会同时启用 `cos` |
+| `cos-batch` | 否 | COS 批量处理；会同时启用 `cos` |
+| `cos-crypto` | 否 | COS 客户端加密；会同时启用 `cos` |
+| `cos-crypto-kms` | 否 | COS 客户端加密并支持 KMS；会同时启用 `cos` 与 `kms` |
+| `cos-full` | 否 | COS 全部可选模块；会同时启用 `cos` 与 `kms` |
+| `cvm` | 否 | 云服务器 |
+| `kms` | 否 | 密钥管理系统 |
+| `lighthouse` | 否 | 轻量应用服务器 |
+| `sms` | 否 | 短信 |
+| `sts` | 否 | 安全凭证服务；会同时启用 `cam` |
+| `teo` | 否 | 边缘安全加速 |
+| `tke` | 否 | 容器服务 |
+| `full` | 否 | 打开全部产品与 COS 可选模块（不含 `tracing`） |
 
 ## 快速开始
 
 ```rust,no_run
-use tencent_cloud_cvm::{CvmClient, Credential, DescribeInstancesRequest, Region};
+use tencent_cloud::cvm::{CvmClient, DescribeInstancesRequest};
+use tencent_cloud::{Credential, Region};
 
-# async fn example() -> tencent_cloud_cvm::SdkResult<()> {
+# async fn example() -> tencent_cloud::SdkResult<()> {
 let credential = Credential::builder()
     .secret_id("AKIDxxxxxxxx")
     .secret_key("xxxxxxxx")
