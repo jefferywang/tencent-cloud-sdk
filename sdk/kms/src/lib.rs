@@ -106,6 +106,7 @@ mod client;
 mod codec;
 mod domain;
 mod models;
+mod paginate;
 mod types;
 mod util;
 mod validate;

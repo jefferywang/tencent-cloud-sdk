@@ -21,7 +21,7 @@ use bon::Builder;
 pub struct CosConfig {
     /// 是否启用 CRC64 校验（默认 `true`）
     ///
-    /// 开启后，SDK 会在以下路径将本地计算的 CRC64-ECMA 与响应头
+    /// 开启后，SDK 会在以下路径将本地计算的 CRC-64/XZ 与响应头
     /// `x-cos-hash-crc64ecma` 比对（服务端未返回该头时跳过，例如旧对象）：
     ///
     /// - [`ObjectService::put`](crate::object::ObjectService::put) /

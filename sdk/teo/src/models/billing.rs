@@ -217,11 +217,11 @@ pub struct DescribePlansRequest {
     /// 分页查询限制数目。默认值：20，最大值：200。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// 分页查询偏移量。默认值：0。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
 }
 
 /// `DescribePlansResponse` 返回参数
@@ -232,7 +232,7 @@ pub struct DescribePlansRequest {
 pub struct DescribePlansResponse {
     /// 符合条件的套餐个数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// 套餐信息列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub plans: Vec<Plan>,

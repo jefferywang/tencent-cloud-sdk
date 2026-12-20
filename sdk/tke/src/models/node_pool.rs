@@ -263,7 +263,7 @@ pub struct DescribeClusterNodePoolsResponse {
     pub node_pool_set: Vec<NodePool>,
     /// 资源总数
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
 }
 
 /// 手动加入的节点

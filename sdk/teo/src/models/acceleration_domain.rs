@@ -219,11 +219,11 @@ pub struct DescribeAccelerationDomainsRequest {
     /// 分页查询偏移量，默认为 0。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 分页查询限制数目，默认值：20，上限：200。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// 过滤条件，Filters.Values 的上限为 20。该参数不填写时，返回当前 zone-id 下所有域名信息。详细的过滤条件如下： domain-name：按照加速域名进行过滤；
     /// origin-type：按照源站类型进行过滤； origin：按照主源站地址进行过滤； backup-origin： 按照备用源站地址进行过滤； domain-cname：按照 CNAME
     /// 进行过滤； share-cname：按照共享 CNAME 进行过滤；
@@ -252,7 +252,7 @@ pub struct DescribeAccelerationDomainsRequest {
 pub struct DescribeAccelerationDomainsResponse {
     /// 符合查询条件的加速域名个数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// 符合查询条件的所有加速域名的信息。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub acceleration_domains: Vec<AccelerationDomain>,
@@ -287,11 +287,11 @@ pub struct DescribeSharedCNAMERequest {
     /// 分页查询偏移量，默认为 0。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 分页查询限制数目，默认值：20，上限：200。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
 }
 
 /// `DescribeSharedCNAMEResponse` 返回参数
@@ -302,7 +302,7 @@ pub struct DescribeSharedCNAMERequest {
 pub struct DescribeSharedCNAMEResponse {
     /// 符合过滤条件的共享CNAME总数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// 共享CNAME列表明细。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub shared_cname_info: Vec<SharedCNAMEInfo>,

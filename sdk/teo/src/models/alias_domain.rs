@@ -80,11 +80,11 @@ pub struct DescribeAliasDomainsRequest {
     /// 分页查询偏移量。默认值：0。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 分页查询限制数目。默认值：20，最大值：1000。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// 过滤条件，Filters.Values的上限为20。详细的过滤条件如下： target-name：目标域名名称进行过滤； alias-name：按照别称域名名称进行过滤。
     /// 模糊查询时仅支持过滤字段名为 alias-name。
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -100,7 +100,7 @@ pub struct DescribeAliasDomainsRequest {
 pub struct DescribeAliasDomainsResponse {
     /// 符合条件的别称域名个数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// 别称域名详细信息列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub alias_domains: Vec<AliasDomain>,

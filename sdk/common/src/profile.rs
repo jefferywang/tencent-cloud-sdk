@@ -3,9 +3,7 @@ use std::time::Duration;
 use bon::Builder;
 use getset::Getters;
 
-use crate::{
-    BackoffFn, Language, ReqMethod, Schema, SignMethod, backoff::default_exponential_backoff,
-};
+use crate::{BackoffFn, Language, Schema, SignMethod, backoff::default_exponential_backoff};
 
 /// 客户端配置(Client Profile)
 #[derive(Debug, Clone, Builder, Getters)]
@@ -66,10 +64,6 @@ pub struct ClientProfile {
 #[derive(Debug, Clone, Builder, Getters)]
 #[getset(get = "pub")]
 pub struct HttpProfile {
-    /// 请求方式(Request Method)
-    #[builder(default)]
-    req_method: ReqMethod,
-
     /// 请求超时时间(Request Timeout)
     #[builder(default = Duration::from_secs(60))]
     req_timeout: Duration,
@@ -126,7 +120,6 @@ mod tests {
     #[test]
     fn test_default_builder_http_profile() {
         let profile = HttpProfile::builder().build();
-        assert_eq!(profile.req_method, ReqMethod::Post);
         assert_eq!(profile.req_timeout, Duration::from_secs(60));
         assert_eq!(profile.schema, Schema::Https);
         assert_eq!(profile.proxy, None);
@@ -135,7 +128,6 @@ mod tests {
     #[test]
     fn test_default_http_profile() {
         let profile = HttpProfile::default();
-        assert_eq!(profile.req_method, ReqMethod::Post);
         assert_eq!(profile.req_timeout, Duration::from_secs(60));
         assert_eq!(profile.schema, Schema::Https);
         assert_eq!(profile.proxy, None);

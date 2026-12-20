@@ -87,11 +87,11 @@ pub struct DescribeClusterAsGroupsRequest {
     /// 偏移量，默认为0。关于Offset的更进一步介绍请参考 API [简介](https://cloud.tencent.com/document/api/213/15688)中的相关小节。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 返回数量，默认为20，最大值为100。关于Limit的更进一步介绍请参考 API [简介](https://cloud.tencent.com/document/api/213/15688)中的相关小节。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
 }
 
 /// `DescribeClusterAsGroupsResponse` 返回参数

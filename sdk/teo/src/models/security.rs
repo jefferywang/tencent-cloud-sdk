@@ -728,11 +728,11 @@ pub struct DescribeCustomGroupReferencesRequest {
     /// 分页偏移量。 默认值：0
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 分页查询引用自定义组的配置条数。 取值范围：\[1, 200\] 默认值：20
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
 }
 
 /// `DescribeCustomGroupReferencesResponse` 返回参数
@@ -746,7 +746,7 @@ pub struct DescribeCustomGroupReferencesResponse {
     pub references: Vec<CustomGroupReference>,
     /// 查询结果总数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
 }
 
 /// `DescribeCustomGroupRequest` 请求参数
@@ -764,11 +764,11 @@ pub struct DescribeCustomGroupRequest {
     /// GroupItems 分页查询限制数目。 取值范围：\[1, 50000\] 默认值：500
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// GroupItems 分页查询偏移量。 默认值：0
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
 }
 
 /// `DescribeCustomGroupResponse` 返回参数
@@ -810,11 +810,11 @@ pub struct DescribeCustomGroupsRequest {
     /// 分页查询限制数目。 取值范围：\[1, 100\] 默认值：10
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// 分页查询偏移量。 默认值：0
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
 }
 
 /// `DescribeCustomGroupsResponse` 返回参数
@@ -867,11 +867,11 @@ pub struct DescribeIPGroupReferencesRequest {
     /// 分页偏移量。 默认值：0
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 分页查询引用 IP 组的配置条数。 取值范围：\[1, 200\] 默认值：20
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
 }
 
 /// `DescribeIPGroupReferencesResponse` 返回参数
@@ -885,7 +885,7 @@ pub struct DescribeIPGroupReferencesResponse {
     pub references: Vec<IPGroupReference>,
     /// 查询结果总数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
 }
 
 /// `DescribeSecurityClientAttesterRequest` 请求参数
@@ -900,11 +900,11 @@ pub struct DescribeSecurityClientAttesterRequest {
     /// 分页查询限制数目。默认值：20，最大值：100。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// 分页查询偏移量。默认值：0。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
 }
 
 /// `DescribeSecurityClientAttesterResponse` 返回参数
@@ -915,7 +915,7 @@ pub struct DescribeSecurityClientAttesterRequest {
 pub struct DescribeSecurityClientAttesterResponse {
     /// 认证选项总数量。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// 认证选项列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub client_attesters: Vec<ClientAttester>,
@@ -936,11 +936,11 @@ pub struct DescribeSecurityIPGroupContentRequest {
     /// 分页查询限制数目。默认值：2000，最大值：100000。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// 分页查询偏移量。默认值：0。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
 }
 
 /// `DescribeSecurityIPGroupContentResponse` 返回参数
@@ -1028,11 +1028,11 @@ pub struct DescribeSecurityJSInjectionRuleRequest {
     /// 分页查询限制数目。默认值：20，最大值：100。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// 分页查询偏移量。默认值：0。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
 }
 
 /// `DescribeSecurityJSInjectionRuleResponse` 返回参数
@@ -1043,7 +1043,7 @@ pub struct DescribeSecurityJSInjectionRuleRequest {
 pub struct DescribeSecurityJSInjectionRuleResponse {
     /// JavaScript 注入规则总数量。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// JavaScript 注入规则列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub js_injection_rules: Vec<JSInjectionRule>,
@@ -1154,7 +1154,7 @@ pub struct DescribeWebSecurityTemplatesRequest {
 pub struct DescribeWebSecurityTemplatesResponse {
     /// 策略模板总数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// 策略模板列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub security_policy_templates: Vec<SecurityPolicyTemplateInfo>,

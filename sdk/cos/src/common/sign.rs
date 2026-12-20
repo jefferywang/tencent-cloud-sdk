@@ -330,6 +330,8 @@ pub struct PresignedURLOptions {
 ///
 /// 将签名信息作为查询参数附加到 URL 上，允许无需 SDK 即可访问。
 /// 会自动从凭证中注入 SessionToken（若存在）。
+/// 查询参数值按 COS 规则 UrlEncode，例如 `q-sign-time` 中的 `;` 编码为 `%3B`。
+/// `Authorization` 头仍使用未编码的签名串。
 ///
 /// - 当 `encode_delimiter` 为 `true` 时，对象键名中的 `/` 会被编码为 `%2F`
 /// - 当 `encode_delimiter` 为 `false` 时（默认），`/` 保持不变
@@ -377,13 +379,13 @@ pub fn get_presigned_url(
     let signature = cal_signature(&sign_key, &string_to_sign);
 
     let mut url_params = vec![
-        "q-sign-algorithm=sha1".to_string(),
-        format!("q-ak={}", credential.secret_id()),
-        format!("q-sign-time={}", auth_time.sign_time_str()),
-        format!("q-key-time={}", auth_time.key_time_str()),
-        format!("q-header-list={}", header_list),
-        format!("q-url-param-list={}", param_list),
-        format!("q-signature={}", signature),
+        format!("q-sign-algorithm={}", url_encode("sha1")),
+        format!("q-ak={}", url_encode(credential.secret_id())),
+        format!("q-sign-time={}", url_encode(&auth_time.sign_time_str())),
+        format!("q-key-time={}", url_encode(&auth_time.key_time_str())),
+        format!("q-header-list={}", url_encode(&header_list)),
+        format!("q-url-param-list={}", url_encode(&param_list)),
+        format!("q-signature={}", url_encode(&signature)),
     ];
 
     if let Some(token) = credential.token()
@@ -466,6 +468,50 @@ mod tests {
             "{url}"
         );
         assert!(url.contains("q-signature="), "{url}");
+        assert!(
+            url.contains("%3B"),
+            "presigned query must UrlEncode ';' in q-sign-time: {url}"
+        );
+    }
+
+    #[test]
+    fn test_get_presigned_url_encodes_query_values() {
+        let cred = Credential::builder()
+            .secret_id("AKID+TEST/ID")
+            .secret_key("SECRET_TEST")
+            .build();
+        let auth_time = AuthTime::builder()
+            .sign_start_time(1557989151)
+            .sign_end_time(1557996351)
+            .key_start_time(1557989151)
+            .key_end_time(1557996351)
+            .build();
+        let mut header = BTreeMap::new();
+        header.insert(
+            "Host".to_string(),
+            "example.cos.ap-guangzhou.myqcloud.com".to_string(),
+        );
+        header.insert("Content-Type".to_string(), "text/plain".to_string());
+        let opt = PresignedURLOptions {
+            header,
+            auth_time: Some(auth_time),
+            ..Default::default()
+        };
+        let url = get_presigned_url(
+            &cred,
+            "GET",
+            "https://example-1250000000.cos.ap-guangzhou.myqcloud.com",
+            "dir/file.txt",
+            Duration::from_secs(3600),
+            Some(&opt),
+        );
+
+        assert!(url.contains("q-ak=AKID%2BTEST%2FID"), "{url}");
+        assert!(url.contains("q-sign-time=1557989151%3B1557996351"), "{url}");
+        assert!(url.contains("q-key-time=1557989151%3B1557996351"), "{url}");
+        assert!(url.contains("q-header-list=content-type%3Bhost"), "{url}");
+        assert!(!url.contains("q-ak=AKID+TEST/ID"), "{url}");
+        assert!(!url.contains("q-sign-time=1557989151;1557996351"), "{url}");
     }
 
     #[test]

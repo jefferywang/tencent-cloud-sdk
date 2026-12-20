@@ -1039,7 +1039,7 @@ pub struct DescribeClusterLevelAttributeRequest {
 pub struct DescribeClusterLevelAttributeResponse {
     /// 总数
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// 集群规模
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub items: Vec<ClusterLevelAttribute>,
@@ -1080,7 +1080,7 @@ pub struct DescribeClusterLevelChangeRecordsRequest {
 pub struct DescribeClusterLevelChangeRecordsResponse {
     /// 总数
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// 集群规模
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub items: Vec<ClusterLevelChangeRecord>,
@@ -1178,7 +1178,7 @@ pub struct DescribeClusterStatusResponse {
     pub cluster_status_set: Vec<ClusterStatus>,
     /// 集群个数
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
 }
 
 /// `DescribeClustersRequest` 请求参数
@@ -1194,11 +1194,11 @@ pub struct DescribeClustersRequest {
     /// 偏移量,默认0
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 最大输出条数，默认20，最大为100
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// · "Name":"ClusterName","Values": \["test"\] 按照【集群名】进行过滤。 类型：String 必选：否 ·
     /// "Name":"ClusterType","Values": \["MANAGED_CLUSTER"\] 按照【集群类型】进行过滤。 类型：String 必选：否 ·
     /// "Name":"ClusterStatus","Values": \["Running"\] 按照【集群状态】进行过滤。 类型：String 必选：否 ·
@@ -1223,7 +1223,7 @@ pub struct DescribeClustersRequest {
 pub struct DescribeClustersResponse {
     /// 集群总个数
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// 集群信息列表
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub clusters: Vec<Cluster>,
@@ -1705,11 +1705,11 @@ pub struct GetUpgradeInstanceProgressRequest {
     /// 最多获取多少个节点的进度
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// 从第几个节点开始获取进度
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
 }
 
 /// `GetUpgradeInstanceProgressResponse` 返回参数

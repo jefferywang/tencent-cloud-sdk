@@ -23,7 +23,7 @@ pub struct DescribeRegionsRequest {}
 pub struct DescribeRegionsResponse {
     /// 地域数量。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// 地域信息列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub region_set: Vec<RegionInfo>,
@@ -55,7 +55,7 @@ pub struct DescribeZonesRequest {
 pub struct DescribeZonesResponse {
     /// 可用区数量
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// 可用区详细信息列表
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub zone_info_set: Vec<ZoneInfo>,

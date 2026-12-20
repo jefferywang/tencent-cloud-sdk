@@ -2,7 +2,13 @@
 
 `tencent-cloud-cos` 内部使用的过程宏 crate，用于从字段标注生成请求构造与响应解析代码。
 
-生成代码引用 `crate::` 下的类型（如 `RequestOptions`、`FromResponseHeaders`、`FromHttpResponse`），因此**仅适用于 `tencent-cloud-cos` crate 内部**，一般不作为独立依赖使用。
+生成代码按使用场景选择 COS crate 路径：
+
+- 在 `tencent-cloud-cos` 内部生成 `crate::` 路径
+- 在外部 crate 中默认生成 `::tencent_cloud_cos::` 路径
+- 可用容器属性 `#[cos(crate = "path::to::cos")]` 显式覆盖，例如重导出场景
+
+业务项目通常无需直接依赖本 crate；若要在外部 crate 中 derive，需同时依赖 `tencent-cloud-cos`。
 
 ## 安装
 

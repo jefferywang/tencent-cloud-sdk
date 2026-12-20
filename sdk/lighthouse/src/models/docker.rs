@@ -24,11 +24,11 @@ pub struct DescribeDockerActivitiesRequest {
     /// 偏移量，默认为 0。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 返回数量，默认为 20，最大值为 100。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// 活动创建时间的起始值，时间戳秒数。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
@@ -47,7 +47,7 @@ pub struct DescribeDockerActivitiesRequest {
 pub struct DescribeDockerActivitiesResponse {
     /// 总数量。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// Docker活动列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub docker_activity_set: Vec<DockerActivity>,
@@ -117,11 +117,11 @@ pub struct DescribeDockerContainersRequest {
     /// 返回数量，默认为 20，最大值为 100。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// 偏移量，默认为 0。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 过滤器列表。 container-id 按照【容器ID】进行过滤。 类型：String 必选：否 container-name 按照【容器名称】进行过滤。 类型：String 必选：否
     /// 每次请求的 Filters 的上限为 10，Filter.Values 的上限为 5。参数不支持同时指定 ContainerIds 和 Filters。
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -137,7 +137,7 @@ pub struct DescribeDockerContainersRequest {
 pub struct DescribeDockerContainersResponse {
     /// 总数量。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// 容器列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub docker_container_set: Vec<DockerContainer>,

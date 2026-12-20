@@ -130,11 +130,11 @@ pub struct DescribeDDoSAttackEventRequest {
     /// 分页查询的限制数目，默认值为20，最大查询条目为1000。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// 分页的偏移量，默认值为0。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 展示攻击详情的参数，若填false，默认只返回攻击次数，不返回攻击详情；若填true，返回攻击详情。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
@@ -208,7 +208,7 @@ pub struct DescribeDDoSAttackTopDataRequest {
     /// 查询前多少个数据，不填默认默认为10， 表示查询前top 10的数据。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// 数据归属地区，取值有： overseas：全球（除中国大陆地区）数据； mainland：中国大陆地区数据。 不填将根据用户所在地智能选择地区。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
@@ -589,7 +589,7 @@ pub struct DescribeTopFunctionAnalysisDataRequest {
     /// 查询前多少个 top 数据，最大值为1000。不填默认为10，表示查询 top10 的数据。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// 过滤条件，Filters.Value 的集合数量上限为20，详细的过滤条件 Key 值如下： domain：按照子域名进行过滤，示例值： www.example.com。
     /// function-name：按照边缘函数名称进行过滤，示例值： test051301-zone-2r2fdoxxxx-130000000。
     /// function-result：按照边缘函数执行结果进行过滤。对应 Value 的可选项如下： success：成功； fail：失败。
@@ -656,7 +656,7 @@ pub struct DescribeTopL7AnalysisDataRequest {
     /// 查询前多少个 top 数据，最大值为1000。不填默认为10，表示查询 top10 的数据。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// 筛选数据时使用的过滤条件，取值参考 [指标分析筛选条件说明](https://cloud.tencent.com/document/product/1552/98219#1aaf1150-55a4-4b4d-b103-3a8317ac7945) 中针对 L7 访问流量、带宽、请求数的可用筛选项。 如需限定站点或内容标识符，请在 `ZoneIds.N` 参数中另行传入对应的值。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
@@ -699,7 +699,7 @@ pub struct DescribeTopL7CacheDataRequest {
     /// 查询前多少个数据，最大值为1000，不填默认为10， 表示查询前top 10的数据。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// 过滤条件，详细的过滤条件如下： domain 按照【 子域名 】进行过滤，子域名形如： test.example.com。 类型：String 必选：否 url 按照【 URL
     /// 】进行过滤，此参数只支持30天的时间范围，URL形如：/content。 类型：String 必选：否 resourceType 按照【 资源类型
     /// 】进行过滤，此参数只支持30天的时间范围，资源类型形如：jpg，png。 类型：String 必选：否 cacheType 按照【 缓存类型 】进行过滤。 类型：String 必选：否

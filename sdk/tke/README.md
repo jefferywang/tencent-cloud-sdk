@@ -43,7 +43,7 @@ let credential = Credential::builder()
 
 let client = Client::new(credential, Region::Guangzhou)?;
 let resp = client
-    .describe_clusters(DescribeClustersRequest::builder().limit(20).build())
+    .describe_clusters(DescribeClustersRequest::builder().limit(20u64).build())
     .await?;
 println!("RequestId: {}, total={}", resp.request_id, resp.total_count);
 # Ok(())

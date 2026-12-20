@@ -13,10 +13,6 @@ pub enum SdkError {
     #[error("Failed to parse sign method: {0}")]
     ParseSignMethodError(String),
 
-    /// 请求方法格式化错误（Failed to parse request method）
-    #[error("Failed to parse request method: {0}")]
-    ParseReqMethodError(String),
-
     /// 协议格式化错误（Failed to parse schema）
     #[error("Failed to parse schema: {0}")]
     ParseSchemaError(String),

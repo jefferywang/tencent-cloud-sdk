@@ -184,7 +184,7 @@ impl SdkClient {
         body: &[u8],
         endpoint: &str,
     ) -> SdkResult<(String, String)> {
-        let http_method = self.http_profile().req_method().to_string();
+        let http_method = "POST";
         let canonical_uri = "/";
         let canonical_query_string = "";
         let canonical_headers = format!(

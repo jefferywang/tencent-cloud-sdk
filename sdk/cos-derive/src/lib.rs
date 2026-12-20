@@ -6,7 +6,7 @@
 //!
 //! # `#[derive(CosOptions)]`：请求选项 → 请求
 //!
-//! 实现 `crate::RequestOptions`，把选项结构体写入请求头 / 查询参数 / 请求体。
+//! 实现 `RequestOptions`，把选项结构体写入请求头 / 查询参数 / 请求体。
 //!
 //! | 标注 | 含义 |
 //! |---|---|
@@ -25,7 +25,7 @@
 //!
 //! # `#[derive(FromResponseHeaders)]`：响应头 → 结构体
 //!
-//! 实现 `crate::FromResponseHeaders`，从响应头中取值构造结构体。
+//! 实现 `FromResponseHeaders`，从响应头中取值构造结构体。
 //!
 //! | 标注 | 含义 |
 //! |---|---|
@@ -40,7 +40,7 @@
 //!
 //! # `#[derive(FromHttpResponse)]`：完整 HTTP 响应 → 结构体
 //!
-//! 实现 `crate::FromHttpResponse`。在结构体上用容器标注指定解析方式：
+//! 实现 `FromHttpResponse`。在结构体上用容器标注指定解析方式：
 //!
 //! | 标注 | 含义 |
 //! |---|---|

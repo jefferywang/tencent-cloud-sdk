@@ -321,11 +321,11 @@ pub struct DescribeLogAnalysisDetailRequest {
     /// 分页查询限制数目，默认值：20，最大值 100。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// 分页查询偏移量，默认为 0。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 原始日志是否按时间排序返回；可选值： asc：升序； desc：降序。 默认为 desc。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
@@ -343,7 +343,7 @@ pub struct DescribeLogAnalysisDetailResponse {
     pub log_detail: Vec<LogItem>,
     /// 符合日志匹配条件的日志总数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
 }
 
 /// `DescribeLogAnalysisDownloadTasksRequest` 请求参数
@@ -371,11 +371,11 @@ pub struct DescribeLogAnalysisDownloadTasksRequest {
     /// 分页查询限制数目，默认值：20，最大值 100。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// 分页查询偏移量，默认为 0。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
 }
 
 /// `DescribeLogAnalysisDownloadTasksResponse` 返回参数
@@ -386,7 +386,7 @@ pub struct DescribeLogAnalysisDownloadTasksRequest {
 pub struct DescribeLogAnalysisDownloadTasksResponse {
     /// 符合日志匹配条件的日志分析下载任务总条数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// 符合日志匹配条件的日志分析下载任务列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub tasks: Vec<LogAnalysisDownloadTask>,
@@ -451,7 +451,7 @@ pub struct DescribeRealtimeLogDeliveryTasksRequest {
     /// 分页查询偏移量。默认值：0。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 分页查询限制数目。默认值：20，最大值：1000。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
@@ -503,11 +503,11 @@ pub struct DownloadL4LogsRequest {
     /// 分页查询的限制数目，默认值为 20，最大查询条目为 300。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// 分页的偏移量，默认值为 0。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
 }
 
 /// `DownloadL4LogsResponse` 返回参数
@@ -546,11 +546,11 @@ pub struct DownloadL7LogsRequest {
     /// 分页查询的限制数目，默认值为 20，最大查询条目为 300。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// 分页的偏移量，默认值为 0。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
 }
 
 /// `DownloadL7LogsResponse` 返回参数
@@ -561,7 +561,7 @@ pub struct DownloadL7LogsRequest {
 pub struct DownloadL7LogsResponse {
     /// 查询结果的总条数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// 七层离线日志数据列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub data: Vec<L7OfflineLog>,

@@ -126,11 +126,11 @@ pub struct DescribeInferenceAPITokensRequest {
     /// 分页查询偏移量。默认值：0。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 分页查询限制数目。默认值：20，最大值：100。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
 }
 
 /// `DescribeInferenceAPITokensResponse` 返回参数
@@ -141,7 +141,7 @@ pub struct DescribeInferenceAPITokensRequest {
 pub struct DescribeInferenceAPITokensResponse {
     /// Token 的总数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// Token 列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub tokens: Vec<InferenceAPIToken>,
@@ -170,11 +170,11 @@ pub struct DescribeInferenceDomainsRequest {
     /// 分页查询偏移量。 默认值：0。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 分页查询限制数目。 默认值：20。 最大值：200。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
 }
 
 /// `DescribeInferenceDomainsResponse` 返回参数
@@ -185,7 +185,7 @@ pub struct DescribeInferenceDomainsRequest {
 pub struct DescribeInferenceDomainsResponse {
     /// 推理服务域名总数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// 推理服务域名列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub domains: Vec<InferenceDomain>,
@@ -247,11 +247,11 @@ pub struct DescribeInferenceServiceDeploymentLogsRequest {
     /// 分页偏移量，默认值：0。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 返回记录条数，默认值：20，最大值：1000。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
 }
 
 /// `DescribeInferenceServiceDeploymentLogsResponse` 返回参数
@@ -262,7 +262,7 @@ pub struct DescribeInferenceServiceDeploymentLogsRequest {
 pub struct DescribeInferenceServiceDeploymentLogsResponse {
     /// 符合条件的部署日志总数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// 部署日志列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub deployment_log_info_set: Vec<InferenceServiceDeploymentLogInfo>,
@@ -291,11 +291,11 @@ pub struct DescribeInferenceServiceDeploymentRecordsRequest {
     /// 分页偏移量，默认值：0。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 返回记录条数，默认值：20，最大值：100。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
 }
 
 /// `DescribeInferenceServiceDeploymentRecordsResponse` 返回参数
@@ -306,7 +306,7 @@ pub struct DescribeInferenceServiceDeploymentRecordsRequest {
 pub struct DescribeInferenceServiceDeploymentRecordsResponse {
     /// 部署历史总数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// 推理服务部署历史列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub record_set: Vec<InferenceServiceDeploymentRecord>,
@@ -353,7 +353,7 @@ pub struct DescribeInferenceServiceMonitorDataRequest {
 pub struct DescribeInferenceServiceMonitorDataResponse {
     /// 查询结果的总条数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// 推理服务监控数据。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub inference_service_monitor_records: Vec<InferenceServiceMonitorRecord>,
@@ -376,11 +376,11 @@ pub struct DescribeInferenceServicesRequest {
     /// 分页查询偏移量。默认值：0。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 分页查询限制数目。默认值：20，最大值：200。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// 可根据该字段对返回结果进行排序，取值有： create-time：创建时间。 不填写时默认按照 create-time 排序。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
@@ -399,7 +399,7 @@ pub struct DescribeInferenceServicesRequest {
 pub struct DescribeInferenceServicesResponse {
     /// 满足条件的服务总数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// 推理服务列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub services: Vec<InferenceService>,

@@ -492,11 +492,11 @@ pub struct DescribeApplicationProxiesRequest {
     /// 分页查询偏移量。默认为0。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 分页查询限制数目。默认值：20，最大值：1000。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
 }
 
 /// `DescribeApplicationProxiesResponse` 返回参数
@@ -530,11 +530,11 @@ pub struct DescribeDefaultCertificatesRequest {
     /// 分页查询偏移量。默认值：0。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 分页查询限制数目。默认值：20，最大值：100。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
 }
 
 /// `DescribeDefaultCertificatesResponse` 返回参数
@@ -545,7 +545,7 @@ pub struct DescribeDefaultCertificatesRequest {
 pub struct DescribeDefaultCertificatesResponse {
     /// 证书总数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// 默认证书列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub default_server_cert_info: Vec<DefaultServerCertInfo>,
@@ -563,11 +563,11 @@ pub struct DescribeHostsSettingRequest {
     /// 分页查询偏移量。默认值： 0，最小值：0。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 分页查询限制数目。默认值： 100，最大值：1000。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// 过滤条件，Filters.Values的上限为20。详细的过滤条件如下： host：按照域名进行过滤。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
@@ -606,11 +606,11 @@ pub struct DescribeOriginProtectionRequest {
     /// 分页查询偏移量，默认为0。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 分页查询限制数目。默认值：20，最大值：1000。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
 }
 
 /// `DescribeOriginProtectionResponse` 返回参数

@@ -343,7 +343,7 @@ pub struct DescribeEKSContainerInstanceEventRequest {
     /// 最大事件数量。默认为50，最大取值100。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
 }
 
 /// `DescribeEKSContainerInstanceEventResponse` 返回参数

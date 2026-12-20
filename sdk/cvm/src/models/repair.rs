@@ -16,10 +16,10 @@ use super::common::*;
 pub struct DescribeTaskInfoRequest {
     /// 返回数量，最大值为100。关于`Limit`的更进一步介绍请参考 API [简介](https://cloud.tencent.com/document/api/213/15688)中的相关小节。
     #[builder(into)]
-    pub limit: i64,
+    pub limit: u64,
     /// 偏移量。关于`Offset`的更进一步介绍请参考 API [简介](https://cloud.tencent.com/document/api/213/15688)中的相关小节。
     #[builder(into)]
-    pub offset: i64,
+    pub offset: u64,
     /// 按照指定的产品类型查询，支持取值： – `CVM`：云服务器 – `CDH`：专用宿主机 – `CPM2.0`：裸金属云服务器 未传入或为空时，默认查询全部产品类型。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
@@ -75,7 +75,7 @@ pub struct DescribeTaskInfoRequest {
 pub struct DescribeTaskInfoResponse {
     /// 查询返回的维修任务总数量。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// 查询返回的维修任务列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub repair_task_info_set: Vec<RepairTaskInfo>,

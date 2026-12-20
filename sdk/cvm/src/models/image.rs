@@ -233,7 +233,7 @@ pub struct DescribeImagesResponse {
     pub image_set: Vec<Image>,
     /// 符合要求的镜像数量。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
 }
 
 /// `DescribeImportImageOsRequest` 请求参数

@@ -138,11 +138,11 @@ pub struct DescribePrefetchOriginLimitRequest {
     /// 分页查询偏移量，默认为 0。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 分页查询限制数目，默认值：20，上限：100。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// 过滤条件，Filters.Values 的上限为 20。详细的过滤条件如下： domain-name：按照域名过滤。domain-name 形如：www.qq.com，不支持模糊查询；
     /// area：按照限制加速区域过滤，不支持模糊查询。可选项： Overseas：全球可用区（不含中国大陆）； MainlandChina：中国大陆可用区。
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -158,7 +158,7 @@ pub struct DescribePrefetchOriginLimitRequest {
 pub struct DescribePrefetchOriginLimitResponse {
     /// 回源限速限制总数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// 回源限速限制详情List。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub limits: Vec<PrefetchOriginLimit>,
@@ -185,11 +185,11 @@ pub struct DescribePrefetchTasksRequest {
     /// 分页查询偏移量，默认为 0。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 分页查询限制数目，默认值：20，上限：1000。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// 过滤条件，Filters.Values 的上限为 20。详细的过滤条件如下： job-id：按照任务 ID 进行过滤。job-id
     /// 形如：1379afjk91u32h，暂不支持多值，不支持模糊查询； target：按照目标资源信息进行过滤。target 形如：<http://www.qq.com/1.txt，暂不支持多值，不支持模糊查询>； domains：按照域名行过滤。domains
     /// 形如：www.qq.com，不支持模糊查询； statuses：按照任务状态进行过滤，不支持模糊查询。可选项： processing：处理中 success：成功 failed：失败
@@ -234,11 +234,11 @@ pub struct DescribePurgeTasksRequest {
     /// 分页查询偏移量，默认为 0。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 分页查询限制数目，默认值：20，最大值：1000。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// 过滤条件，Filters.Values的上限为20。详细的过滤条件如下： job-id：按照任务 ID 进行过滤。job-id
     /// 形如：1379afjk91u32h，暂不支持多值，不支持模糊查询； target：按照目标资源信息进行过滤，target 形如：<http://www.qq.com/1.txt> 或者 tag1，暂不支持多值，支持模糊查询；
     /// domains：按照域名进行过滤，形如：www.qq.com，不支持模糊查询； statuses：按照任务状态进行过滤，不支持模糊查询。可选项： processing：处理中

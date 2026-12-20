@@ -32,11 +32,11 @@ pub struct CallbackStatusStatisticsRequest {
 
     /// 最大上限。注：目前固定设置为 `0`
     #[builder(default = 0)]
-    pub limit: i64,
+    pub limit: u64,
 
     /// 偏移量。注：目前固定设置为 `0`
     #[builder(default = 0)]
-    pub offset: i64,
+    pub offset: u64,
 }
 
 /// 回执数据统计响应包体
@@ -96,11 +96,11 @@ pub struct SendStatusStatisticsRequest {
 
     /// 最大上限。注：目前固定设置为 `0`
     #[builder(default = 0)]
-    pub limit: i64,
+    pub limit: u64,
 
     /// 偏移量。注：目前固定设置为 `0`
     #[builder(default = 0)]
-    pub offset: i64,
+    pub offset: u64,
 }
 
 /// 发送数据统计响应包体
@@ -138,10 +138,10 @@ pub struct SmsPackagesStatisticsRequest {
     pub sms_sdk_app_id: String,
 
     /// 最大上限（需要拉取的套餐包个数）。Limit 默认最大值为 500。示例值：`2`
-    pub limit: i64,
+    pub limit: u64,
 
     /// 偏移量。示例值：`0`
-    pub offset: i64,
+    pub offset: u64,
 
     /// 起始时间，格式 `yyyymmddhh`，精确到小时。
     /// 接口返回 BeginTime 到 EndTime 之间创建的套餐包统计信息。示例值：`"2024050113"`
@@ -289,11 +289,11 @@ pub struct DescribeSmsTemplateListRequest {
 
     /// 最大上限，最多 100。默认为 0，TemplateIdSet 为空时启用。
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
 
     /// 偏移量。默认为 0，TemplateIdSet 为空时启用。
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
 }
 
 /// 短信模板状态信息
@@ -507,11 +507,11 @@ pub struct DescribeSmsSignListRequest {
 
     /// 最大上限，最多 100。默认为 10，仅在 SignIdSet 为空时启用。
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
 
     /// 偏移量。默认为 0，仅在 SignIdSet 为空时启用。
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
 }
 
 /// 签名状态信息
@@ -625,7 +625,7 @@ pub struct ModifySmsSignResponse {
 #[serde(rename_all = "PascalCase")]
 pub struct PullSmsReplyStatusRequest {
     /// 拉取最大条数，最多 100 条。示例值：`100`
-    pub limit: i64,
+    pub limit: u64,
 
     /// 短信 SdkAppId。示例值：`"1400006666"`
     #[builder(into)]
@@ -676,10 +676,10 @@ pub struct PullSmsReplyStatusByPhoneNumberRequest {
 
     /// 偏移量。注：目前固定设置为 `0`
     #[builder(default = 0)]
-    pub offset: i64,
+    pub offset: u64,
 
     /// 拉取最大条数，最多 100。示例值：`2`
-    pub limit: i64,
+    pub limit: u64,
 
     /// 下发目的手机号码（E.164 标准格式）。示例值：`"+8618501234444"`
     #[builder(into)]
@@ -715,7 +715,7 @@ pub struct PullSmsReplyStatusByPhoneNumberResponse {
 #[serde(rename_all = "PascalCase")]
 pub struct PullSmsSendStatusRequest {
     /// 拉取最大条数，最多 100 条。示例值：`100`
-    pub limit: i64,
+    pub limit: u64,
 
     /// 短信 SdkAppId。示例值：`"1400006666"`
     #[builder(into)]
@@ -768,10 +768,10 @@ pub struct PullSmsSendStatusByPhoneNumberRequest {
 
     /// 偏移量。注：目前固定设置为 `0`
     #[builder(default = 0)]
-    pub offset: i64,
+    pub offset: u64,
 
     /// 拉取最大条数，最多 100。示例值：`2`
-    pub limit: i64,
+    pub limit: u64,
 
     /// 下发目的手机号码（E.164 标准格式）。示例值：`"+8618501234444"`
     #[builder(into)]

@@ -104,7 +104,7 @@ impl Client {
     ///
     /// - `region` 为 `None`：使用默认就近节点
     /// - `client_profile` 为 `None`：使用默认 [`ClientProfile`]（语言、签名方式等）
-    /// - `http_profile` 为 `None`：使用默认 [`HttpProfile`]（请求方法、超时等）
+    /// - `http_profile` 为 `None`：使用默认 [`HttpProfile`]（超时、协议等）
     pub fn new_with_params(
         credential: Credential,
         region: Option<Region>,

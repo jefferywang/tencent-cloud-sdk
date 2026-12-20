@@ -164,11 +164,11 @@ pub struct DescribeClusterMaintenanceWindowAndExclusionsRequest {
     /// 偏移量，默认为0
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 最大输出条目数，默认为20
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// 过滤项
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
@@ -186,7 +186,7 @@ pub struct DescribeClusterMaintenanceWindowAndExclusionsResponse {
     pub maintenance_window_and_exclusions: Vec<MaintenanceWindowAndExclusion>,
     /// 总条目数
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
 }
 
 /// `DescribeClusterRollOutSequenceTagsRequest` 请求参数
@@ -198,11 +198,11 @@ pub struct DescribeClusterRollOutSequenceTagsRequest {
     /// 偏移量，默认为0
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 最大输出条目数，默认为20
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// 过滤项
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
@@ -220,7 +220,7 @@ pub struct DescribeClusterRollOutSequenceTagsResponse {
     pub cluster_tags: Vec<ClusterRollOutSequenceTag>,
     /// 总条目数
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
 }
 
 /// `DescribeGlobalMaintenanceWindowAndExclusionsRequest` 请求参数
@@ -232,11 +232,11 @@ pub struct DescribeGlobalMaintenanceWindowAndExclusionsRequest {
     /// 偏移量，默认为0
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 最大输出条目数，默认为20
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// 筛选项，支持按照以下字段过滤： – "ID"：维护窗口ID，如：10
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
@@ -251,7 +251,7 @@ pub struct DescribeGlobalMaintenanceWindowAndExclusionsRequest {
 pub struct DescribeGlobalMaintenanceWindowAndExclusionsResponse {
     /// 总条目数
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// 维护时间窗口
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub maintenance_window_and_exclusions: Vec<GlobalMaintenanceWindowAndExclusion>,
@@ -266,11 +266,11 @@ pub struct DescribeRollOutSequencesRequest {
     /// 偏移量，默认为0
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 最大输出条目数，默认为20
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
 }
 
 /// `DescribeRollOutSequencesResponse` 返回参数
@@ -284,7 +284,7 @@ pub struct DescribeRollOutSequencesResponse {
     pub sequences: Vec<RollOutSequence>,
     /// 总条目数
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
 }
 
 /// `DescribeUpgradeTaskDetailRequest` 请求参数
@@ -299,11 +299,11 @@ pub struct DescribeUpgradeTaskDetailRequest {
     /// 偏移量，默认为0
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 最大输出条目数，默认为20
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
 }
 
 /// `DescribeUpgradeTaskDetailResponse` 返回参数
@@ -317,7 +317,7 @@ pub struct DescribeUpgradeTaskDetailResponse {
     pub upgrade_plans: Vec<UpgradePlan>,
     /// 总条目数
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
 }
 
 /// `DescribeUpgradeTasksRequest` 请求参数
@@ -329,11 +329,11 @@ pub struct DescribeUpgradeTasksRequest {
     /// 偏移量，默认为0
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 最大输出条目数，默认为20
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
 }
 
 /// `DescribeUpgradeTasksResponse` 返回参数
@@ -347,7 +347,7 @@ pub struct DescribeUpgradeTasksResponse {
     pub upgrade_tasks: Vec<UpgradeTask>,
     /// 总条目数
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
 }
 
 /// 全局维护时间窗口和排除项

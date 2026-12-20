@@ -116,11 +116,11 @@ pub struct CheckInstancesUpgradeAbleRequest {
     /// 偏移量，默认为0。关于 Offset 的更进一步介绍请参考 API [简介](https://cloud.tencent.com/document/api/213/15688)中的相关小节。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 返回数量，默认为20，最大值为100。关于Limit的更进一步介绍请参考 API [简介](https://cloud.tencent.com/document/api/213/15688)中的相关小节。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// 过滤条件列表，Name 可选值为ip、instanceId、hostname、label – Name 为 ip 时，Value 为待查询节点 ip – Name 为 hostname
     /// 时，Value 为待查询节点名称 – Name 为 label 时，Value 为待查询 K8S 节点 label – Name 为 instanceId 时，Value 为 待查询节点 id
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -235,11 +235,11 @@ pub struct DescribeClusterInstancesRequest {
     /// 偏移量，默认为0。关于Offset的更进一步介绍请参考 API [简介](https://cloud.tencent.com/document/api/213/15688)中的相关小节。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 返回数量，默认为20，最大值为100。关于Limit的更进一步介绍请参考 API [简介](https://cloud.tencent.com/document/api/213/15688)中的相关小节。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// 需要获取的节点实例 ID 列表。如果为空，表示拉取集群下所有节点实例。普通节点用 CVM ID（如 ins-1cghhuuu ），原生节点用节点池内机器 ID （如
     /// np-1ade4uid-0a2dc ）。
     #[serde(skip_serializing_if = "Option::is_none")]

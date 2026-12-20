@@ -16,7 +16,7 @@ async fn main() -> Result<()> {
 
     let client = Client::new(credential)?;
     let resp = client
-        .describe_zones(DescribeZonesRequest::builder().limit(20).build())
+        .describe_zones(DescribeZonesRequest::builder().limit(20u64).build())
         .await?;
 
     println!("RequestId: {}", resp.request_id);

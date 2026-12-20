@@ -128,7 +128,7 @@ pub struct DescribeClusterRouteTablesRequest {}
 pub struct DescribeClusterRouteTablesResponse {
     /// 符合条件的实例数量。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// 集群路由表对象。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub route_table_set: Vec<RouteTableInfo>,
@@ -157,7 +157,7 @@ pub struct DescribeClusterRoutesRequest {
 pub struct DescribeClusterRoutesResponse {
     /// 符合条件的实例数量。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// 集群路由对象。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub route_set: Vec<RouteInfo>,
@@ -277,7 +277,7 @@ pub struct DescribeVpcCniPodLimitsRequest {
 pub struct DescribeVpcCniPodLimitsResponse {
     /// 机型数据数量
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// 机型信息及其可支持的最大VPC-CNI模式Pod数量信息
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub pod_limits_instance_set: Vec<PodLimitsInstance>,

@@ -129,7 +129,7 @@ pub struct DescribeBlueprintInstancesRequest {
 pub struct DescribeBlueprintInstancesResponse {
     /// 符合条件的镜像实例数量。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// 镜像实例列表信息。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub blueprint_instance_set: Vec<BlueprintInstance>,
@@ -148,11 +148,11 @@ pub struct DescribeBlueprintsRequest {
     /// 偏移量，默认为 0。关于`Offset`的更进一步介绍请参考 API [简介](https://cloud.tencent.com/document/product/1207/47578)中的相关小节。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 返回数量，默认为 20，最大值为 100。关于`Limit`的更进一步介绍请参考 API [简介](https://cloud.tencent.com/document/product/1207/47578)中的相关小节。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// 过滤器列表。 blueprint-id 按照【镜像 ID】进行过滤。 类型：String 必选：否 镜像 ID ，可通过[DescribeBlueprints](https://cloud.tencent.com/document/product/1207/47689)接口返回值字段BlueprintSet获取。
     /// blueprint-type 按照【镜像类型】进行过滤。 取值：APP_OS（应用镜像
     /// ）；PURE_OS（系统镜像）；DOCKER（Docker容器镜像）；PRIVATE（自定义镜像）；SHARED（共享镜像）。 类型：String 必选：否 platform-type
@@ -175,7 +175,7 @@ pub struct DescribeBlueprintsRequest {
 pub struct DescribeBlueprintsResponse {
     /// 符合条件的镜像数量。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// 镜像详细信息列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub blueprint_set: Vec<Blueprint>,
@@ -193,11 +193,11 @@ pub struct DescribeBlueprintsShareAcrossAccountInfosRequest {
     /// 偏移量，默认为 0。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 返回数量，默认为 20，最大值为 100。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// 过滤器列表。 account-id 按照【[账号 ID](https://console.cloud.tencent.com/developer)】进行过滤。 类型：String 必选：否 每次请求的 Filters 的上限为 10，Filter.Values 的上限为 5。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
@@ -212,7 +212,7 @@ pub struct DescribeBlueprintsShareAcrossAccountInfosRequest {
 pub struct DescribeBlueprintsShareAcrossAccountInfosResponse {
     /// 符合条件的镜像共享信息数量。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// 镜像共享信息列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub blueprint_share_across_account_info_set: Vec<BlueprintShareAcrossAccountInfo>,
@@ -231,11 +231,11 @@ pub struct DescribeImagesToShareRequest {
     /// 偏移量，默认为 0。关于`Offset`的更进一步介绍请参考 API [简介](https://cloud.tencent.com/document/product/1207/47578)中的相关小节。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 返回数量，默认为 20，最大值为 100。关于`Limit`的更进一步介绍请参考 API [简介](https://cloud.tencent.com/document/product/1207/47578)中的相关小节。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// 过滤器列表。 image-id 按照【CVM镜像ID】进行过滤。 类型：String 必选：否 image-name 按照【CVM镜像名称】进行过滤。 类型：String 必选：否
     /// image-type 按照【CVM镜像类型】进行过滤。 类型：String 必选：否 取值范围： PRIVATE_IMAGE: 私有镜像 (本账户创建的镜像) PUBLIC_IMAGE:
     /// 公共镜像 (腾讯云官方镜像) SHARED_IMAGE: 共享镜像(其他账户共享给本账户的镜像) 。 每次请求的 Filters 的上限为 10，Filter.Values 的上限为 5。
@@ -253,7 +253,7 @@ pub struct DescribeImagesToShareRequest {
 pub struct DescribeImagesToShareResponse {
     /// 符合条件的镜像数量。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// CVM镜像详细信息列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub image_set: Vec<Image>,

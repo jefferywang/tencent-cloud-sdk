@@ -16,7 +16,7 @@ async fn main() -> Result<()> {
 
     let client = Client::new(credential, Region::Beijing)?;
     let resp = client
-        .describe_instances(DescribeInstancesRequest::builder().limit(20).build())
+        .describe_instances(DescribeInstancesRequest::builder().limit(20u64).build())
         .await?;
 
     println!("RequestId: {}", resp.request_id);

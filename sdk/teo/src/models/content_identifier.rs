@@ -82,11 +82,11 @@ pub struct DescribeContentIdentifiersRequest {
     /// 分页查询偏移量。默认值：0。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 分页查询限制数目。默认值：20，最大值：100。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// 过滤条件，Filters 的上限为 20，Filters.Values 的上限为 20。该参数不填写时，默认返回当前 AppId 下有权限的内容标识符。详细的过滤条件如下：
     /// description：按照内容标识符描述批量进行过滤；例如：test； content-id：按照内容标识符 ID 批量进行过滤；例如：eocontent-2noz78a8ev6k；
     /// tag-key：按照标签键进行过滤； tag-value： 按照标签值进行过滤； status：按照内容标识符状态进行过滤，取值有：active：生效中；deleted：已删除。 仅支持按照
@@ -104,7 +104,7 @@ pub struct DescribeContentIdentifiersRequest {
 pub struct DescribeContentIdentifiersResponse {
     /// 符合过滤条件的内容标识符总数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// 内容标识符详细内容列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub content_identifiers: Vec<ContentIdentifier>,

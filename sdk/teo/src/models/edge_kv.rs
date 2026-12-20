@@ -71,11 +71,11 @@ pub struct DescribeEdgeKVNamespacesRequest {
     /// 分页查询偏移量。默认值：0。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 分页查询限制数目。默认值：20，最大值：1000。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// 排序依据，取值有： created-on：创建时间； updated-on：更新时间。 默认值为 created-on。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
@@ -99,7 +99,7 @@ pub struct DescribeEdgeKVNamespacesRequest {
 pub struct DescribeEdgeKVNamespacesResponse {
     /// 符合条件的命名空间总数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// KV 命名空间信息列表。若无符合条件的命名空间，则返回空数组。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub kv_namespaces: Vec<KVNamespace>,
@@ -173,7 +173,7 @@ pub struct EdgeKVListRequest {
     /// 返回的键名数量。默认值：20，最大值：1000。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
 }
 
 /// `EdgeKVListResponse` 返回参数

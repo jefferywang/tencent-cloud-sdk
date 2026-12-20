@@ -141,11 +141,11 @@ pub struct DescribeSecurityAPIResourceRequest {
     /// 分页查询限制数目。默认值：20，最大值：100。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// 分页查询偏移量。默认值：0。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
 }
 
 /// `DescribeSecurityAPIResourceResponse` 返回参数
@@ -156,7 +156,7 @@ pub struct DescribeSecurityAPIResourceRequest {
 pub struct DescribeSecurityAPIResourceResponse {
     /// API 资源总数量。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// API 资源列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub api_resources: Vec<APIResource>,
@@ -174,11 +174,11 @@ pub struct DescribeSecurityAPIServiceRequest {
     /// 分页查询限制数目。默认值：20，最大值：100。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// 分页查询偏移量。默认值：0。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
 }
 
 /// `DescribeSecurityAPIServiceResponse` 返回参数
@@ -189,7 +189,7 @@ pub struct DescribeSecurityAPIServiceRequest {
 pub struct DescribeSecurityAPIServiceResponse {
     /// API 服务总数量。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// API 服务列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub api_services: Vec<APIService>,

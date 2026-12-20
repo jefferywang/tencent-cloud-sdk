@@ -86,11 +86,11 @@ pub struct DescribeDnsRecordsRequest {
     /// 分页查询偏移量，默认为 0。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 分页查询限制数目，默认值：20，上限：1000。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// 过滤条件，Filters.Values 的上限为20。详细的过滤条件如下： id： 按照 DNS 记录 ID 进行过滤，支持模糊查询； name：按照 DNS 记录名称进行过滤，支持模糊查询；
     /// content：按照 DNS 记录内容进行过滤，支持模糊查询； type：按照 DNS 记录类型进行过滤，不支持模糊查询。可选项： A：将域名指向一个外网 IPv4 地址，如 8.8.8.8；
     /// AAAA：将域名指向一个外网 IPv6 地址； CNAME：将域名指向另一个域名，再由该域名解析出最终 IP 地址； TXT：对域名进行标识和说明，常用于域名验证和 SPF
@@ -122,7 +122,7 @@ pub struct DescribeDnsRecordsRequest {
 pub struct DescribeDnsRecordsResponse {
     /// DNS 记录总数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// DNS 记录列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub dns_records: Vec<DnsRecord>,

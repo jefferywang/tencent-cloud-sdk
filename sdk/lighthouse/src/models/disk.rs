@@ -198,11 +198,11 @@ pub struct DescribeDisksRequest {
     /// 返回数量，默认为20，最大值为100。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// 偏移量，默认为0。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 云硬盘列表排序的依据字段。取值范围："CREATED_TIME"：依据云硬盘的创建时间排序。
     /// "EXPIRED_TIME"：依据云硬盘的到期时间排序。"DISK_SIZE"：依据云硬盘的大小排序。默认按云硬盘创建时间排序。
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -225,7 +225,7 @@ pub struct DescribeDisksResponse {
     pub disk_set: Vec<Disk>,
     /// 符合条件的云硬盘信息数量。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
 }
 
 /// `DescribeDisksReturnableRequest` 请求参数
@@ -241,11 +241,11 @@ pub struct DescribeDisksReturnableRequest {
     /// 返回数量，默认为20，最大值为100。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// 偏移量，默认为0。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
 }
 
 /// `DescribeDisksReturnableResponse` 返回参数
@@ -259,7 +259,7 @@ pub struct DescribeDisksReturnableResponse {
     pub disk_returnable_set: Vec<DiskReturnable>,
     /// 符合条件的云硬盘数量。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
 }
 
 /// `DetachDisksRequest` 请求参数

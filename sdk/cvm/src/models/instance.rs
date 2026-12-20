@@ -253,7 +253,7 @@ pub struct DescribeInstancesModificationRequest {
 pub struct DescribeInstancesModificationResponse {
     /// 实例调整的机型配置的数量。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// 实例支持调整的机型配置列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub instance_type_config_status_set: Vec<InstanceTypeConfigStatus>,
@@ -317,11 +317,11 @@ pub struct DescribeInstancesRequest {
     /// 偏移量，默认为0。关于`Offset`的更进一步介绍请参考 API [简介](https://cloud.tencent.com/document/api/213/15688)中的相关小节。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 返回数量，默认为20，最大值为100。关于`Limit`的更进一步介绍请参考 API [简介](https://cloud.tencent.com/document/api/213/15688)中的相关小节。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
 }
 
 /// `DescribeInstancesResponse` 返回参数
@@ -332,7 +332,7 @@ pub struct DescribeInstancesRequest {
 pub struct DescribeInstancesResponse {
     /// 符合条件的实例数量。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// 实例详细信息列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub instance_set: Vec<Instance>,
@@ -351,11 +351,11 @@ pub struct DescribeInstancesStatusRequest {
     /// 偏移量，默认为0。关于`Offset`的更进一步介绍请参考 API [简介](https://cloud.tencent.com/document/api/213/15688)中的相关小节。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 返回数量，默认为20，最大值为100。关于`Limit`的更进一步介绍请参考 API [简介](https://cloud.tencent.com/document/api/213/15688)中的相关小节。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
 }
 
 /// `DescribeInstancesStatusResponse` 返回参数
@@ -366,7 +366,7 @@ pub struct DescribeInstancesStatusRequest {
 pub struct DescribeInstancesStatusResponse {
     /// 符合条件的实例状态数量。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// [实例状态](https://cloud.tencent.com/document/api/213/15753#InstanceStatus) 列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub instance_status_set: Vec<InstanceStatus>,

@@ -1,8 +1,13 @@
+//! COS CRC 校验。
+//!
+//! 响应头名为 `x-cos-hash-crc64ecma`。本地计算使用 CRC-64/XZ
+//!（[`crc::CRC_64_XZ`]：多项式 `0x42F0E1EBA9EA3693`，init 与 xorout 为全 1，输入输出反射）。
+
 use tokio::io::AsyncReadExt;
 
 use crate::{CosError, CosResult};
 
-static CRC64_ECMA: crc::Crc<u64> = crc::Crc::<u64>::new(&crc::CRC_64_XZ);
+static CRC64_XZ: crc::Crc<u64> = crc::Crc::<u64>::new(&crc::CRC_64_XZ);
 
 /// 计算 IEEE CRC32（COS Select 事件流使用）
 pub(crate) fn cal_crc32(data: &[u8]) -> u32 {
@@ -10,12 +15,12 @@ pub(crate) fn cal_crc32(data: &[u8]) -> u32 {
     CRC32_IEEE.checksum(data)
 }
 
-/// 计算数据的 CRC64-ECMA 校验值
+/// 计算数据的 CRC-64/XZ 校验值，对应 COS 响应头 `x-cos-hash-crc64ecma`
 pub fn cal_crc64(data: &[u8]) -> u64 {
-    CRC64_ECMA.checksum(data)
+    CRC64_XZ.checksum(data)
 }
 
-/// 流式 CRC64-ECMA 计算器（用于边读边校验下载内容）
+/// 流式 CRC-64/XZ 计算器（用于边读边校验下载内容）
 pub(crate) struct Crc64Hasher {
     digest: crc::Digest<'static, u64>,
 }
@@ -24,7 +29,7 @@ impl Crc64Hasher {
     /// 创建新的流式计算器
     pub(crate) fn new() -> Self {
         Self {
-            digest: CRC64_ECMA.digest(),
+            digest: CRC64_XZ.digest(),
         }
     }
 
@@ -63,7 +68,7 @@ pub(crate) fn verify_crc64(enable: bool, server_crc: Option<u64>, local_crc: u64
 
 const CRC_FILE_BUF_SIZE: usize = 256 * 1024; // 256KB
 
-/// 计算文件的 CRC64-ECMA 校验值（异步，流式读取）
+/// 计算文件的 CRC-64/XZ 校验值（异步，流式读取）
 pub async fn cal_crc64_file(path: impl AsRef<std::path::Path>) -> std::io::Result<u64> {
     let mut hasher = Crc64Hasher::new();
     let mut file = tokio::fs::File::open(path).await?;
@@ -78,7 +83,7 @@ pub async fn cal_crc64_file(path: impl AsRef<std::path::Path>) -> std::io::Resul
     Ok(hasher.finalize())
 }
 
-/// 计算文件某一字节区间的 CRC64-ECMA（异步，流式读取）
+/// 计算文件某一字节区间的 CRC-64/XZ（异步，流式读取）
 pub(crate) async fn cal_crc64_file_range(
     path: impl AsRef<std::path::Path>,
     offset: u64,
@@ -100,7 +105,7 @@ pub(crate) async fn cal_crc64_file_range(
     Ok(hasher.finalize())
 }
 
-/// 合并两个 CRC64 值（适用于 CRC64-ECMA 反射算法）
+/// 合并两个 CRC-64/XZ 值
 ///
 /// crc1 是前一段数据的 CRC64，crc2 是后一段数据的 CRC64，len2 是后一段数据的长度。
 /// 用于 [`ObjectService::complete_multipart_upload`](crate::ObjectService::complete_multipart_upload)
@@ -110,7 +115,7 @@ pub fn crc64_combine(crc1: u64, crc2: u64, len2: u64) -> u64 {
         return crc1;
     }
 
-    // CRC64-ECMA reflected polynomial
+    // CRC-64/XZ reflected polynomial
     const POLY: u64 = 0xC96C5795D7870F42;
 
     let mut even = [0u64; 64];
@@ -186,6 +191,8 @@ mod tests {
 
     #[test]
     fn test_cal_crc64() {
+        // CRC-64/XZ("123456789") = 0x995DC9BBDF1939FA
+        assert_eq!(cal_crc64(b"123456789"), 0x995D_C9BB_DF19_39FA);
         let crc = cal_crc64(b"hello");
         assert_ne!(crc, 0);
         // 空数据

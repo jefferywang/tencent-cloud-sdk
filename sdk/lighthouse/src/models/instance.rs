@@ -188,7 +188,7 @@ pub struct DescribeInstancesDiskNumResponse {
     pub attach_detail_set: Vec<AttachDetail>,
     /// 挂载信息数量
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
 }
 
 /// `DescribeInstancesRequest` 请求参数
@@ -213,11 +213,11 @@ pub struct DescribeInstancesRequest {
     /// 偏移量，默认为 0。关于`Offset`的更进一步介绍请参考 API [简介](https://cloud.tencent.com/document/product/1207/47578)中的相关小节。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 返回数量，默认为 20，最大值为 100。关于`Limit`的更进一步介绍请参考 API [简介](https://cloud.tencent.com/document/product/1207/47578)中的相关小节。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// 指定排序字段 。取值范围： "EXPIRED_TIME"：依据实例的到期时间排序。 不传入此字段时, 优先返回实例状态为“待回收”的实例, 其余实例以“创建时间”倒序返回。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
@@ -236,7 +236,7 @@ pub struct DescribeInstancesRequest {
 pub struct DescribeInstancesResponse {
     /// 符合条件的实例数量。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// 实例详细信息列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub instance_set: Vec<Instance>,
@@ -255,11 +255,11 @@ pub struct DescribeInstancesReturnableRequest {
     /// 偏移量，默认为 0。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 返回数量，默认为 20，最大值为 100。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
 }
 
 /// `DescribeInstancesReturnableResponse` 返回参数
@@ -270,7 +270,7 @@ pub struct DescribeInstancesReturnableRequest {
 pub struct DescribeInstancesReturnableResponse {
     /// 符合条件的实例数量。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// 可退还实例详细信息列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub instance_returnable_set: Vec<InstanceReturnable>,
@@ -289,11 +289,11 @@ pub struct DescribeInstancesTrafficPackagesRequest {
     /// 偏移量，默认为 0。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 返回数量，默认为 20，最大值为 100。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
 }
 
 /// `DescribeInstancesTrafficPackagesResponse` 返回参数
@@ -304,7 +304,7 @@ pub struct DescribeInstancesTrafficPackagesRequest {
 pub struct DescribeInstancesTrafficPackagesResponse {
     /// 符合条件的实例流量包详情数量。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// 实例流量包详情列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub instance_traffic_package_set: Vec<InstanceTrafficPackage>,
@@ -332,11 +332,11 @@ pub struct DescribeModifyInstanceBundlesRequest {
     /// 偏移量，默认为 0。关于`Offset`的更进一步介绍请参考 API [简介](https://cloud.tencent.com/document/product/1207/47578)中的相关小节。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 返回数量，默认为 20，最大值为 100。关于`Limit`的更进一步介绍请参考 API [简介](https://cloud.tencent.com/document/product/1207/47578)中的相关小节。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
 }
 
 /// `DescribeModifyInstanceBundlesResponse` 返回参数
@@ -347,7 +347,7 @@ pub struct DescribeModifyInstanceBundlesRequest {
 pub struct DescribeModifyInstanceBundlesResponse {
     /// 符合条件的套餐数量。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// 变更套餐详细信息。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub modify_bundle_set: Vec<ModifyBundle>,
@@ -365,11 +365,11 @@ pub struct DescribeResetInstanceBlueprintsRequest {
     /// 偏移量，默认为 0。关于`Offset`的更进一步介绍请参考 API [简介](https://cloud.tencent.com/document/product/1207/47578)中的相关小节。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 返回数量，默认为 20，最大值为 100。关于`Limit`的更进一步介绍请参考 API [简介](https://cloud.tencent.com/document/product/1207/47578)中的相关小节。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// 过滤器列表。 blueprint-id 按照【镜像 ID】进行过滤。 类型：String 必选：否 可通过 DescribeBlueprints 接口返回值中的 BlueprintId 获取。
     /// blueprint-type 按照【镜像类型】进行过滤。 取值： APP_OS（应用镜像 ）；PURE_OS（
     /// 系统镜像）；PRIVATE（自定义镜像）;DOCKER（Docker容器镜像）；SHARED（共享镜像）。 类型：String 必选：否 platform-type
@@ -390,7 +390,7 @@ pub struct DescribeResetInstanceBlueprintsRequest {
 pub struct DescribeResetInstanceBlueprintsResponse {
     /// 符合条件的镜像数量。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// 镜像重置信息列表
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub reset_instance_blueprint_set: Vec<ResetInstanceBlueprint>,

@@ -111,11 +111,11 @@ pub struct DescribeClusterPendingReleasesRequest {
     /// 返回数量限制，默认20，最大100
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// 偏移量，默认0
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 集群类型，支持传入tke（标准集群），eks（Serverless集群)，external（注册集群）
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
@@ -132,9 +132,9 @@ pub struct DescribeClusterPendingReleasesResponse {
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub release_set: Vec<PendingRelease>,
     /// 每页返回数量限制
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// 页偏移量
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 总数量
     pub total: Option<i64>,
 }
@@ -216,11 +216,11 @@ pub struct DescribeClusterReleasesRequest {
     /// 每页数量限制，默认值为20
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// 页偏移量，默认值为0
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 集群类型，传入 tke(标准集群)，eks(Serverless集群)，external(注册集群）
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
@@ -246,9 +246,9 @@ pub struct DescribeClusterReleasesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeClusterReleasesResponse {
     /// 数量限制
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// 偏移量
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 已安装应用列表
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub release_set: Vec<Release>,

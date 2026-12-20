@@ -104,11 +104,11 @@ pub struct DescribeJustInTimeTranscodeTemplatesRequest {
     /// 分页偏移量，默认值：0。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 返回记录条数，默认值：20，最大值：1000。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
 }
 
 /// `DescribeJustInTimeTranscodeTemplatesResponse` 返回参数

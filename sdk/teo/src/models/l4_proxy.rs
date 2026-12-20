@@ -164,7 +164,7 @@ pub struct DescribeL4ProxyRulesRequest {
     pub offset: u64,
     /// 分页查询限制数目。默认值：20，最大值：1000。
     #[builder(into)]
-    pub limit: i64,
+    pub limit: u64,
     /// 过滤条件，Filters.Values的上限为20。不填写时返回当前四层实例下所有的规则信息，详细的过滤条件如下： rule-id：按照规则 ID 对四层代理实例下的规则进行过滤。规则 ID
     /// 形如：rule-31vv7qig0vjy； rule-tag：按照规则标签对四层代理实例下的规则进行过滤。
     #[serde(skip_serializing_if = "Option::is_none")]

@@ -192,10 +192,10 @@ pub struct CancelDataKeyDeletionResponse {
 pub struct ListDataKeysRequest {
     /// 偏移量，缺省 `0`
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 本次最多返回条数，缺省 `10`，最大 `200`
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// `0` 用户自建，`1` 云产品自动创建
     #[serde(skip_serializing_if = "Option::is_none")]
     pub role: Option<i64>,
@@ -214,7 +214,7 @@ pub struct ListDataKeysResponse {
     /// 数据密钥 ID 列表
     pub data_keys: Vec<DataKey>,
     /// 总数
-    pub total_count: i64,
+    pub total_count: u64,
 }
 
 /// 获取数据密钥列表详情请求
@@ -224,9 +224,9 @@ pub struct ListDataKeysResponse {
 #[serde(rename_all = "PascalCase")]
 pub struct ListDataKeyDetailRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub role: Option<i64>,
     /// `0` 降序，`1` 升序
@@ -270,7 +270,7 @@ pub struct ListDataKeyDetailResponse {
     /// 属性列表
     pub data_key_metadatas: Vec<DataKeyMetadata>,
     /// 总数
-    pub total_count: i64,
+    pub total_count: u64,
 }
 
 /// 导入数据密钥请求
@@ -669,9 +669,9 @@ pub struct ReEncryptResponse {
 #[serde(rename_all = "PascalCase")]
 pub struct ListKeysRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub role: Option<i64>,
     #[serde(skip_serializing_if = "skip_empty_str")]
@@ -688,7 +688,7 @@ pub struct ListKeysResponse {
     /// CMK ID 列表
     pub keys: Vec<Key>,
     /// 总数
-    pub total_count: i64,
+    pub total_count: u64,
 }
 
 /// 获取主密钥列表详情请求
@@ -698,9 +698,9 @@ pub struct ListKeysResponse {
 #[serde(rename_all = "PascalCase")]
 pub struct ListKeyDetailRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub role: Option<i64>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -735,7 +735,7 @@ pub struct ListKeyDetailRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct ListKeyDetailResponse {
     /// 总数
-    pub total_count: i64,
+    pub total_count: u64,
     /// CMK 属性列表
     pub key_metadatas: Vec<KeyMetadata>,
 }
@@ -1677,10 +1677,10 @@ pub struct DescribeWhiteBoxKeyDetailsRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub key_status: Option<i64>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 缺省 `0` 表示不分页
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[builder(default)]
     pub tag_filters: Vec<TagFilter>,
@@ -1695,7 +1695,7 @@ pub struct DescribeWhiteBoxKeyDetailsResponse {
     /// 白盒密钥信息列表
     pub key_infos: Vec<WhiteboxKeyInfo>,
     /// 总数
-    pub total_count: i64,
+    pub total_count: u64,
 }
 
 /// 展示白盒密钥信息请求
@@ -1914,8 +1914,8 @@ mod tests {
     #[test]
     fn test_list_key_detail_tag_filters() -> Result<()> {
         let req = ListKeyDetailRequest::builder()
-            .offset(0)
-            .limit(10)
+            .offset(0u64)
+            .limit(10u64)
             .origin("TENCENT_KMS")
             .tag_filters(vec![
                 TagFilter::builder()

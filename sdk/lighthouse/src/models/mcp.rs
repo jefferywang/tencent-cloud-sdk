@@ -62,11 +62,11 @@ pub struct DescribeMcpServerTemplatesRequest {
     /// 返回数量，默认为 20，最大值为 100。关于`Limit`的更进一步介绍请参考 API [简介](https://cloud.tencent.com/document/product/1207/47578)中的相关小节。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// 偏移量，默认为 0。关于`Offset`的更进一步介绍请参考 API [简介](https://cloud.tencent.com/document/product/1207/47578)中的相关小节。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
 }
 
 /// `DescribeMcpServerTemplatesResponse` 返回参数
@@ -80,7 +80,7 @@ pub struct DescribeMcpServerTemplatesResponse {
     pub mcp_server_template_set: Vec<McpServerTemplate>,
     /// 符合条件的MCP Server模板数量。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
 }
 
 /// `DescribeMcpServersRequest` 请求参数
@@ -99,11 +99,11 @@ pub struct DescribeMcpServersRequest {
     /// 返回数量，默认为 20，最大值为 100。关于`Limit`的更进一步介绍请参考 API [简介](https://cloud.tencent.com/document/product/1207/47578)中的相关小节。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// 偏移量，默认为 0。关于`Offset`的更进一步介绍请参考 API [简介](https://cloud.tencent.com/document/product/1207/47578)中的相关小节。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
 }
 
 /// `DescribeMcpServersResponse` 返回参数
@@ -117,7 +117,7 @@ pub struct DescribeMcpServersResponse {
     pub mcp_server_set: Vec<McpServer>,
     /// 符合条件的MCP Server数量。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// 实例 ID。
     pub instance_id: Option<String>,
     /// 实例名称。

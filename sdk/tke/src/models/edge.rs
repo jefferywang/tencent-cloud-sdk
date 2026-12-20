@@ -357,7 +357,7 @@ pub struct DescribeECMInstancesRequest {
 pub struct DescribeECMInstancesResponse {
     /// 返回的实例相关信息列表的长度
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// 返回的实例相关信息列表
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub instance_info_set: Vec<String>,
@@ -386,7 +386,7 @@ pub struct DescribeEdgeCVMInstancesRequest {
 pub struct DescribeEdgeCVMInstancesResponse {
     /// 返回的实例相关信息列表的长度
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// 返回的实例相关信息列表
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub instance_info_set: Vec<String>,
@@ -403,10 +403,10 @@ pub struct DescribeEdgeClusterInstancesRequest {
     pub cluster_id: String,
     /// 查询总数
     #[builder(into)]
-    pub limit: i64,
+    pub limit: u64,
     /// 偏移量
     #[builder(into)]
-    pub offset: i64,
+    pub offset: u64,
     /// 过滤条件，仅支持NodeName过滤
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
@@ -421,7 +421,7 @@ pub struct DescribeEdgeClusterInstancesRequest {
 pub struct DescribeEdgeClusterInstancesResponse {
     /// 该集群总数
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// 节点信息集合
     pub instance_info_set: Option<String>,
 }

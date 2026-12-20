@@ -64,11 +64,11 @@ pub struct DescribeAvailableCustomActionsForRuleEngineRequest {
     /// 分页查询限制数目。 取值范围：\[0, 1000\] 默认值：20
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// 分页偏移量。 默认值：0
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 排序字段，取值有： action-id：按照定制配置唯一标识 ID 排序； create-time：按照定制配置创建时间排序。 默认值： action-id 。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
@@ -87,7 +87,7 @@ pub struct DescribeAvailableCustomActionsForRuleEngineRequest {
 pub struct DescribeAvailableCustomActionsForRuleEngineResponse {
     /// 符合条件的规则引擎定制配置的总数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// 符合条件的规则引擎定制配置的列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub custom_action_set: Vec<RuleEngineCustomAction>,
@@ -109,11 +109,11 @@ pub struct DescribeL7AccRulesRequest {
     /// 分页查询限制数目，默认值：20，上限：1000。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// 分页查询偏移量，默认为 0。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
 }
 
 /// `DescribeL7AccRulesResponse` 返回参数
@@ -124,7 +124,7 @@ pub struct DescribeL7AccRulesRequest {
 pub struct DescribeL7AccRulesResponse {
     /// 规则总数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// 规则列表，规则按照从上到下的顺序执行，详情参考[规则生效优先级](https://cloud.tencent.com/document/product/1552/70901#.E4.BC.98.E5.85.88.E7.BA.A7)。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub rules: Vec<RuleEngineItem>,

@@ -11,7 +11,7 @@
 //! - **默认凭证链**：[`Credential::from_env`] 读取环境变量；[`load_default_credentials`] 依次尝试环境变量、
 //!   配置文件、CVM 实例角色和 TKE OIDC。CVM / OIDC 临时密钥会在到期前自动刷新。
 //! - **统一响应与错误**：[`SdkResponse`] 保留 `request_id` 并实现 `Deref`/`DerefMut` 透传业务数据；[`SdkError`] 统一封装网络、HTTP 状态码、反序列化与云 API 业务错误，并提供 [`SdkError::request_id`] / [`SdkError::is_retryable`]。
-//! - **公共枚举**：[`Region`]、[`Language`]、[`ReqMethod`]、[`Schema`]、[`SignMethod`]。
+//! - **公共枚举**：[`Region`]、[`Language`]、[`Schema`]、[`SignMethod`]。
 //!
 //! ## Feature Flags
 //!
@@ -28,8 +28,8 @@ mod error;
 mod http;
 mod language;
 mod macros;
-mod method;
 mod models;
+mod paginate;
 mod profile;
 mod provider;
 mod refresh;
@@ -47,8 +47,11 @@ pub use credential::{Credential, CredentialHandle, IntoCredentialHandle};
 pub use error::SdkError;
 pub use http::{ApiError, ApiResponse, BaseResponse, SdkRequest, SdkResponse};
 pub use language::Language;
-pub use method::ReqMethod;
 pub use models::{EmptyData, null_to_default};
+pub use paginate::{
+    OffsetLimitPage, OffsetLimitPaginator, OffsetLimitRequest, TokenPage, TokenPaginator,
+    TokenRequest,
+};
 pub use profile::{ClientProfile, HttpProfile};
 pub use provider::{
     CredentialSource, LoadedCredential, load_default_credential_handle, load_default_credentials,

@@ -81,9 +81,8 @@ impl<'a> ObjectService<'a> {
     }
 
     /// 获取对象 URL（不包含签名）
-    pub async fn get_object_url(&self, key: impl Into<String>) -> CosResult<Url> {
-        let url = self.client.make_bucket_url(&key.into())?;
-        Ok(url)
+    pub fn get_object_url(&self, key: impl Into<String>) -> CosResult<Url> {
+        self.client.make_bucket_url(&key.into())
     }
 
     /// 追加上传对象
@@ -923,6 +922,16 @@ mod tests {
             )
             .build()
             .unwrap()
+    }
+
+    #[test]
+    fn test_get_object_url_builds_unsigned_url() {
+        let client = test_client(Credential::new("AKID_TEST", "SECRET_TEST"));
+        let url = client.object().get_object_url("dir/file.txt").unwrap();
+        assert_eq!(
+            url.as_str(),
+            "https://examplebucket-1250000000.cos.ap-guangzhou.myqcloud.com/dir/file.txt"
+        );
     }
 
     #[test]

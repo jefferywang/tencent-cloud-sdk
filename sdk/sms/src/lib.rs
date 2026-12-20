@@ -112,6 +112,7 @@ mod api;
 mod client;
 mod domain;
 mod models;
+mod paginate;
 
 pub use client::*;
 pub use models::*;

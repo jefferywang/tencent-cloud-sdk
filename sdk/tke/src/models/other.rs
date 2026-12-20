@@ -145,11 +145,11 @@ pub struct DescribeLogConfigsRequest {
     /// 偏移量,默认0
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 最大输出条数，默认20，最大为100
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
 }
 
 /// `DescribeLogConfigsResponse` 返回参数

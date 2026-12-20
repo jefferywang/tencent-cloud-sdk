@@ -21,11 +21,11 @@ pub struct DescribeAllScenesRequest {
     /// 偏移量，默认为 0。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 返回数量，默认为 20，最大值为 100。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
 }
 
 /// `DescribeAllScenesResponse` 返回参数
@@ -39,7 +39,7 @@ pub struct DescribeAllScenesResponse {
     pub scene_info_set: Vec<SceneInfo>,
     /// 使用场景详细信息总数量。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
 }
 
 /// `DescribeScenesRequest` 请求参数
@@ -55,11 +55,11 @@ pub struct DescribeScenesRequest {
     /// 偏移量，默认为 0。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 返回数量，默认为 20，最大值为 100。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
 }
 
 /// `DescribeScenesResponse` 返回参数
@@ -73,7 +73,7 @@ pub struct DescribeScenesResponse {
     pub scene_set: Vec<Scene>,
     /// 使用场景总数量。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
 }
 
 /// 使用场景信息

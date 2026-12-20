@@ -71,7 +71,7 @@ pub struct DescribeAvailableOriginACLFamilyRequest {
 pub struct DescribeAvailableOriginACLFamilyResponse {
     /// 源站防护 IP 段详细信息总数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// 回源 IP 网段详细信息列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub origin_acl_family_infos: Vec<OriginACLFamilyInfo>,

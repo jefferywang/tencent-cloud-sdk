@@ -107,11 +107,11 @@ pub struct DescribeSnapshotsRequest {
     /// 偏移量，默认为 0。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 返回数量，默认为 20，最大值为 100。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
 }
 
 /// `DescribeSnapshotsResponse` 返回参数
@@ -122,7 +122,7 @@ pub struct DescribeSnapshotsRequest {
 pub struct DescribeSnapshotsResponse {
     /// 快照的数量。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// 快照的详情列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub snapshot_set: Vec<Snapshot>,

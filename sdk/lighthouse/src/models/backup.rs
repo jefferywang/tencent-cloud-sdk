@@ -106,11 +106,11 @@ pub struct DescribeDiskBackupsRequest {
     /// 偏移量，默认为 0。关于`Offset`的更进一步介绍请参考 API [简介](https://cloud.tencent.com/document/product/1207/47578)中的相关小节。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 返回数量，默认为 20，最大值为 100。关于`Limit`的更进一步介绍请参考 API [简介](https://cloud.tencent.com/document/product/1207/47578)中的相关小节。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
 }
 
 /// `DescribeDiskBackupsResponse` 返回参数
@@ -121,7 +121,7 @@ pub struct DescribeDiskBackupsRequest {
 pub struct DescribeDiskBackupsResponse {
     /// 云硬盘备份点的数量。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// 云硬盘备份点信息列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub disk_backup_set: Vec<DiskBackup>,

@@ -31,7 +31,7 @@
 //!
 //!     let client = Client::new(credential, Region::Guangzhou)?;
 //!     let resp = client
-//!         .describe_instances(DescribeInstancesRequest::builder().limit(20).build())
+//!         .describe_instances(DescribeInstancesRequest::builder().limit(20u64).build())
 //!         .await?;
 //!     println!("RequestId: {}, total={}", resp.request_id, resp.total_count);
 //!     Ok(())
@@ -76,6 +76,7 @@ mod api;
 mod client;
 mod domain;
 mod models;
+mod paginate;
 
 pub use client::*;
 pub use models::*;
@@ -107,7 +108,7 @@ mod tests {
     fn new_sdk_request_fills_service_version_action() {
         let req = new_sdk_request(
             "DescribeInstances",
-            DescribeInstancesRequest::builder().limit(20).build(),
+            DescribeInstancesRequest::builder().limit(20u64).build(),
         );
         assert_eq!(req.action, "DescribeInstances");
         assert_eq!(req.service, "cvm");
@@ -159,6 +160,17 @@ mod tests {
         .unwrap();
         assert_eq!(extra.total_count, 1);
         assert_eq!(extra.instance_set[0].instance_id.as_deref(), Some("ins-1"));
+    }
+
+    #[test]
+    fn describe_instances_pages_keeps_request_pagination() {
+        let client = Client::new(
+            tencent_cloud_common::Credential::new("id", "key"),
+            tencent_cloud_common::Region::Guangzhou,
+        )
+        .unwrap();
+        let request = DescribeInstancesRequest::builder().limit(20u64).build();
+        let _pages = client.describe_instances_pages(request);
     }
 
     #[test]

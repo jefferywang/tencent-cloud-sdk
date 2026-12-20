@@ -168,11 +168,11 @@ pub struct DescribeFunctionComponentBindingsRequest {
     /// 分页查询偏移量。默认值：0。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 分页查询限制数目。默认值：20，最大值：1000。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// 过滤条件，Filters.Values 的上限为 20。详细的过滤条件如下： name：按照绑定的变量名进行过滤，支持模糊查询； type：按照绑定类型进行过滤，不支持模糊查询。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
@@ -187,7 +187,7 @@ pub struct DescribeFunctionComponentBindingsRequest {
 pub struct DescribeFunctionComponentBindingsResponse {
     /// 符合条件的函数绑定总数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// 函数组件绑定列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub function_component_bindings: Vec<FunctionComponentBinding>,
@@ -208,11 +208,11 @@ pub struct DescribeFunctionReplicasRequest {
     /// 分页查询偏移量。默认值：0。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 分页查询限制数目。默认值：20，最大值：200。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// 排序依据，取值有： created-on：创建时间。 默认根据 created-on 属性排序。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
@@ -235,7 +235,7 @@ pub struct DescribeFunctionReplicasRequest {
 pub struct DescribeFunctionReplicasResponse {
     /// 边缘函数副本总数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// 边缘函数副本列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub function_replicas: Vec<FunctionReplica>,
@@ -313,11 +313,11 @@ pub struct DescribeFunctionsRequest {
     /// 分页查询偏移量。默认值：0。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 分页查询限制数目。默认值：20，最大值：200。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
 }
 
 /// `DescribeFunctionsResponse` 返回参数
@@ -328,7 +328,7 @@ pub struct DescribeFunctionsRequest {
 pub struct DescribeFunctionsResponse {
     /// 符合查询条件的函数总数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// 符合查询条件的所有函数信息。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub functions: Vec<Function>,

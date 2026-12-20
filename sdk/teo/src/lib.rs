@@ -29,7 +29,7 @@
 //!
 //!     let client = Client::new(credential)?;
 //!     let resp = client
-//!         .describe_zones(DescribeZonesRequest::builder().limit(20).build())
+//!         .describe_zones(DescribeZonesRequest::builder().limit(20u64).build())
 //!         .await?;
 //!     println!("RequestId: {}, total={}", resp.request_id, resp.total_count);
 //!     Ok(())
@@ -74,6 +74,7 @@ mod api;
 mod client;
 mod domain;
 mod models;
+mod paginate;
 
 pub use client::*;
 pub use models::*;
@@ -105,7 +106,7 @@ mod tests {
     fn new_sdk_request_fills_service_version_action() {
         let req = new_sdk_request(
             "DescribeZones",
-            DescribeZonesRequest::builder().limit(20).build(),
+            DescribeZonesRequest::builder().limit(20u64).build(),
         );
         assert_eq!(req.action, "DescribeZones");
         assert_eq!(req.service, "teo");

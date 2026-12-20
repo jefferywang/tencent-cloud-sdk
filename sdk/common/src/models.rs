@@ -22,7 +22,7 @@ mod tests {
     #[derive(Debug, Deserialize, PartialEq)]
     struct Sample {
         #[serde(default, deserialize_with = "null_to_default")]
-        total_count: i64,
+        total_count: u64,
         #[serde(default, deserialize_with = "null_to_default")]
         instance_set: Vec<String>,
     }

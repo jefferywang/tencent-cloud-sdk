@@ -66,11 +66,11 @@ pub struct DescribeBlueprintBundlesRequest {
     /// 返回数量，默认为 20，最大值为 100。关于Limit的更进一步介绍请参考 API 简介中的相关小节。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// 偏移量，默认为 0。关于Offset的更进一步介绍请参考 API 简介中的相关小节。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
 }
 
 /// `DescribeBlueprintBundlesResponse` 返回参数
@@ -84,7 +84,7 @@ pub struct DescribeBlueprintBundlesResponse {
     pub blueprint_bundle_set: Vec<BlueprintBundle>,
     /// 符合要求的套餐总数，用于分页展示。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
 }
 
 /// `DescribeBundleDiscountRequest` 请求参数
@@ -124,11 +124,11 @@ pub struct DescribeBundlesRequest {
     /// 偏移量，默认为 0。关于 Offset 的更进一步介绍请参考 API 简介 中的相关小节。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 返回数量，默认为 20，最大值为 100。关于 Limit 的更进一步介绍请参考 API 简介 中的相关小节。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// 过滤器列表。 bundle-id 按照【套餐 ID】进行过滤。类型：String必选：否 support-platform-type 按照【系统类型】进行过滤。取值：
     /// LINUX_UNIX(Linux/Unix系统) ;WINDOWS(Windows 系统)类型：String必选：否 bundle-type 按照
     /// 【套餐类型进行过滤】。取值：GENERAL_BUNDLE (通用型套餐); STORAGE_BUNDLE(存储型套餐);ENTERPRISE_BUNDLE(
@@ -159,5 +159,5 @@ pub struct DescribeBundlesResponse {
     pub bundle_set: Vec<Bundle>,
     /// 符合要求的套餐总数，用于分页展示。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
 }

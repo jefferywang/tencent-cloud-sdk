@@ -149,11 +149,11 @@ pub struct DescribeIdentificationsRequest {
     /// 分页查询偏移量。默认值：0。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 分页查询限制数目。默认值：20，最大值：1000。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
 }
 
 /// `DescribeIdentificationsResponse` 返回参数
@@ -164,7 +164,7 @@ pub struct DescribeIdentificationsRequest {
 pub struct DescribeIdentificationsResponse {
     /// 符合条件的站点个数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// 站点验证信息列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub identifications: Vec<Identification>,
@@ -211,11 +211,11 @@ pub struct DescribeZonesRequest {
     /// 分页查询偏移量。默认值：0。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
     /// 分页查询限制数目。默认值：20，最大值：100。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// 过滤条件，Filters.Values 的上限为 20。该参数不填写时，返回当前 appid 下有权限的所有站点信息。详细的过滤条件如下： zone-name：按照站点名称进行过滤；
     /// zone-type：按照站点类型进行过滤。可选项： full：NS 接入类型； partial：CNAME 接入类型； partialComposite：无域名接入类型；
     /// dnsPodAccess：DNSPod 托管接入类型； pages：Pages 接入类型； ai：边缘推理接入类型。 zone-id：按照站点 ID 进行过滤，站点 ID
@@ -244,7 +244,7 @@ pub struct DescribeZonesRequest {
 pub struct DescribeZonesResponse {
     /// 符合条件的站点个数。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub total_count: i64,
+    pub total_count: u64,
     /// 站点列表详情。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub zones: Vec<Zone>,
