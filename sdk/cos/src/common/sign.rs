@@ -406,11 +406,143 @@ pub fn get_presigned_url(
 mod tests {
     use super::*;
 
+    const TEST_SECRET_ID: &str = "AKIDEXAMPLE";
+    const TEST_SECRET_KEY: &str = "SECRETKEYEXAMPLE";
+
+    fn test_credential() -> Credential {
+        Credential::new(TEST_SECRET_ID, TEST_SECRET_KEY)
+    }
+
+    fn fixed_auth_time(start: i64, end: i64) -> AuthTime {
+        AuthTime::builder()
+            .sign_start_time(start)
+            .sign_end_time(end)
+            .key_start_time(start)
+            .key_end_time(end)
+            .build()
+    }
+
     #[test]
     fn test_cal_sign_key() {
-        let sign_key = cal_sign_key("test_secret_key", "1557989151;1557996351");
-        assert!(!sign_key.is_empty());
-        assert_eq!(sign_key.len(), 40);
+        let sign_key = cal_sign_key(TEST_SECRET_KEY, "1557989151;1557996351");
+        assert_eq!(sign_key, "e179cbd60d493e47864bda9c0dccf63222825e3b");
+    }
+
+    /// 对齐官方「上传对象」示例：<https://cloud.tencent.com/document/product/436/7778>
+    ///
+    /// 官方 HttpString 含 Date。SDK 按 [`NEED_SIGN_HEADERS`] 筛选签名头，Date 不参与签名，
+    /// 因此 `new_authorization` 的黄金向量按 SDK 实际签名头锁定。
+    #[test]
+    fn official_put_object_signature_vector() {
+        let official_http_string = "put\n/exampleobject(腾讯云)\n\ncontent-length=13&content-md5=mQ%2FfVh815F3k6TAUm8m0eg%3D%3D&content-type=text%2Fplain&date=Thu%2C%2016%20May%202019%2006%3A45%3A51%20GMT&host=examplebucket-1250000000.cos.ap-beijing.myqcloud.com&x-cos-acl=private&x-cos-grant-read=uin%3D%22100000000011%22\n";
+        assert_eq!(
+            sha1_hex(official_http_string.as_bytes()),
+            "8b2751e77f43a0995d6e9eb9477f4b685cca4172"
+        );
+
+        let mut headers = BTreeMap::new();
+        headers.insert(
+            "Date".to_string(),
+            "Thu, 16 May 2019 06:45:51 GMT".to_string(),
+        );
+        headers.insert(
+            "Host".to_string(),
+            "examplebucket-1250000000.cos.ap-beijing.myqcloud.com".to_string(),
+        );
+        headers.insert("Content-Type".to_string(), "text/plain".to_string());
+        headers.insert("Content-Length".to_string(), "13".to_string());
+        headers.insert(
+            "Content-MD5".to_string(),
+            "mQ/fVh815F3k6TAUm8m0eg==".to_string(),
+        );
+        headers.insert("x-cos-acl".to_string(), "private".to_string());
+        headers.insert(
+            "x-cos-grant-read".to_string(),
+            "uin=\"100000000011\"".to_string(),
+        );
+
+        let (formatted, header_list) = gen_format_headers(&headers);
+        assert_eq!(
+            header_list,
+            "content-length;content-md5;content-type;host;x-cos-acl;x-cos-grant-read"
+        );
+        assert_eq!(
+            formatted,
+            "content-length=13&content-md5=mQ%2FfVh815F3k6TAUm8m0eg%3D%3D&content-type=text%2Fplain&host=examplebucket-1250000000.cos.ap-beijing.myqcloud.com&x-cos-acl=private&x-cos-grant-read=uin%3D%22100000000011%22"
+        );
+
+        let auth = new_authorization(
+            &test_credential(),
+            "PUT",
+            "/exampleobject(腾讯云)",
+            &headers,
+            &BTreeMap::new(),
+            &fixed_auth_time(1557989151, 1557996351),
+        );
+        assert_eq!(
+            auth,
+            "q-sign-algorithm=sha1&q-ak=AKIDEXAMPLE&q-sign-time=1557989151;1557996351&q-key-time=1557989151;1557996351&q-header-list=content-length;content-md5;content-type;host;x-cos-acl;x-cos-grant-read&q-url-param-list=&q-signature=1bf631974fcb4efff473ccdb8e74d378af07b510"
+        );
+    }
+
+    /// 对齐官方「下载对象」示例：查询参数参与签名。
+    #[test]
+    fn official_get_object_signature_vector() {
+        let mut headers = BTreeMap::new();
+        headers.insert(
+            "Date".to_string(),
+            "Thu, 16 May 2019 06:55:53 GMT".to_string(),
+        );
+        headers.insert(
+            "Host".to_string(),
+            "examplebucket-1250000000.cos.ap-beijing.myqcloud.com".to_string(),
+        );
+        let mut params = BTreeMap::new();
+        params.insert(
+            "response-content-type".to_string(),
+            "application/octet-stream".to_string(),
+        );
+        params.insert(
+            "response-cache-control".to_string(),
+            "max-age=600".to_string(),
+        );
+
+        let (formatted_params, param_list) = gen_format_parameters(&params);
+        assert_eq!(param_list, "response-cache-control;response-content-type");
+        assert_eq!(
+            formatted_params,
+            "response-cache-control=max-age%3D600&response-content-type=application%2Foctet-stream"
+        );
+
+        let official_http_string = "get\n/exampleobject(腾讯云)\nresponse-cache-control=max-age%3D600&response-content-type=application%2Foctet-stream\ndate=Thu%2C%2016%20May%202019%2006%3A55%3A53%20GMT&host=examplebucket-1250000000.cos.ap-beijing.myqcloud.com\n";
+        assert_eq!(
+            sha1_hex(official_http_string.as_bytes()),
+            "54ecfe22f59d3514fdc764b87a32d8133ea611e6"
+        );
+
+        let (formatted_headers, header_list) = gen_format_headers(&headers);
+        assert_eq!(header_list, "host");
+        assert_eq!(
+            formatted_headers,
+            "host=examplebucket-1250000000.cos.ap-beijing.myqcloud.com"
+        );
+        assert_eq!(
+            cal_sign_key(TEST_SECRET_KEY, "1557989753;1557996953"),
+            "43228d2a1435f6061bf6f2543d65d7b87cda6519"
+        );
+
+        let auth = new_authorization(
+            &test_credential(),
+            "GET",
+            "/exampleobject(腾讯云)",
+            &headers,
+            &params,
+            &fixed_auth_time(1557989753, 1557996953),
+        );
+        assert_eq!(
+            auth,
+            "q-sign-algorithm=sha1&q-ak=AKIDEXAMPLE&q-sign-time=1557989753;1557996953&q-key-time=1557989753;1557996953&q-header-list=host&q-url-param-list=response-cache-control;response-content-type&q-signature=006e7c491f42ae519225434876c04672642d22d1"
+        );
     }
 
     #[test]
@@ -566,13 +698,88 @@ mod tests {
 
         let auth = new_authorization(&credential, "GET", "/", &headers, &params, &auth_time);
 
-        assert!(auth.starts_with("q-sign-algorithm=sha1"));
-        assert!(auth.contains("q-ak=AKIDEXAMPLE"));
-        assert!(auth.contains("q-sign-time=1557989151;1557996351"));
-        assert!(auth.contains("q-key-time=1557989151;1557996351"));
-        assert!(auth.contains("q-header-list="));
-        assert!(auth.contains("q-url-param-list="));
-        assert!(auth.contains("q-signature="));
+        assert_eq!(
+            auth,
+            "q-sign-algorithm=sha1&q-ak=AKIDEXAMPLE&q-sign-time=1557989151;1557996351&q-key-time=1557989151;1557996351&q-header-list=host&q-url-param-list=&q-signature=4c3ac24590e5a892842e723a56c8d326da763aa7"
+        );
+    }
+
+    #[test]
+    fn session_token_does_not_change_authorization_signature() {
+        let auth_time = AuthTime::builder()
+            .sign_start_time(1557989151)
+            .sign_end_time(1557996351)
+            .key_start_time(1557989151)
+            .key_end_time(1557996351)
+            .build();
+        let mut headers = BTreeMap::new();
+        headers.insert(
+            "host".to_string(),
+            "example.cos.ap-guangzhou.myqcloud.com".to_string(),
+        );
+        let permanent = Credential::new("AKIDEXAMPLE", "SECRETKEYEXAMPLE");
+        let temporary = Credential::builder()
+            .secret_id("AKIDEXAMPLE")
+            .secret_key("SECRETKEYEXAMPLE")
+            .token("SESSION_TOKEN")
+            .build();
+
+        let permanent_auth = new_authorization(
+            &permanent,
+            "GET",
+            "/",
+            &headers,
+            &BTreeMap::new(),
+            &auth_time,
+        );
+        let temporary_auth = new_authorization(
+            &temporary,
+            "GET",
+            "/",
+            &headers,
+            &BTreeMap::new(),
+            &auth_time,
+        );
+        assert_eq!(permanent_auth, temporary_auth);
+        assert!(!temporary_auth.contains("SESSION_TOKEN"));
+        assert!(!temporary_auth.contains("x-cos-security-token"));
+    }
+
+    #[test]
+    fn presigned_url_golden_signature() {
+        let cred = Credential::builder()
+            .secret_id("AKID+TEST/ID")
+            .secret_key("SECRET_TEST")
+            .build();
+        let auth_time = AuthTime::builder()
+            .sign_start_time(1557989151)
+            .sign_end_time(1557996351)
+            .key_start_time(1557989151)
+            .key_end_time(1557996351)
+            .build();
+        let mut header = BTreeMap::new();
+        header.insert(
+            "Host".to_string(),
+            "example.cos.ap-guangzhou.myqcloud.com".to_string(),
+        );
+        header.insert("Content-Type".to_string(), "text/plain".to_string());
+        let opt = PresignedURLOptions {
+            header,
+            auth_time: Some(auth_time),
+            ..Default::default()
+        };
+        let url = get_presigned_url(
+            &cred,
+            "GET",
+            "https://example-1250000000.cos.ap-guangzhou.myqcloud.com",
+            "dir/file.txt",
+            Duration::from_secs(3600),
+            Some(&opt),
+        );
+        assert_eq!(
+            url,
+            "https://example-1250000000.cos.ap-guangzhou.myqcloud.com/dir/file.txt?q-sign-algorithm=sha1&q-ak=AKID%2BTEST%2FID&q-sign-time=1557989151%3B1557996351&q-key-time=1557989151%3B1557996351&q-header-list=content-type%3Bhost&q-url-param-list=&q-signature=3950f86062ed658babaabc09e85ea64d396b43a1"
+        );
     }
 
     #[test]
