@@ -22,7 +22,7 @@ impl Client {
         self.execute_no_data(req).await
     }
 
-    /// CreateKeyPair 本接口 (CreateKeyPair) 用于创建一个 &#96;OpenSSH RSA&#96; 密钥对，可以用于登录 `Linux` 实例。
+    /// CreateKeyPair 本接口 (CreateKeyPair) 用于创建一个 `OpenSSH RSA` 密钥对，可以用于登录 `Linux` 实例。
     /// 开发者只需指定密钥对名称，即可由系统自动创建密钥对，并返回所生成的密钥对的 `ID` 及其公钥、私钥的内容。 密钥对名称不能和已经存在的密钥对的名称重复。 私钥的内容可以保存到文件中作为
     /// `SSH` 的一种认证方式。 腾讯云不会保存用户的私钥，请妥善保管。
     /// 官方文档：<https://cloud.tencent.com/document/product/213/15702>

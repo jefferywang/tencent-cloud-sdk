@@ -1381,6 +1381,8 @@ impl Client {
         })
     }
 
+    #[deprecated(note = "接口已废弃，请改用 describe_security_ip_group")]
+    #[allow(deprecated)]
     pub fn describe_security_ip_group_info_pages(
         &self,
         request: DescribeSecurityIPGroupInfoRequest,
@@ -1409,6 +1411,8 @@ impl Client {
         })
     }
 
+    #[deprecated(note = "旧版接口，请改用 describe_l4_proxy 与 describe_l4_proxy_rules")]
+    #[allow(deprecated)]
     pub fn describe_application_proxies_pages(
         &self,
         request: DescribeApplicationProxiesRequest,
@@ -1423,6 +1427,8 @@ impl Client {
         })
     }
 
+    #[deprecated(note = "旧版接口，请改用 describe_acceleration_domains")]
+    #[allow(deprecated)]
     pub fn describe_default_certificates_pages(
         &self,
         request: DescribeDefaultCertificatesRequest,
@@ -1437,6 +1443,8 @@ impl Client {
         })
     }
 
+    #[deprecated(note = "旧版接口，请改用 describe_l7_acc_setting 与 describe_l7_acc_rules")]
+    #[allow(deprecated)]
     pub fn describe_hosts_setting_pages(
         &self,
         request: DescribeHostsSettingRequest,
@@ -1451,6 +1459,8 @@ impl Client {
         })
     }
 
+    #[deprecated(note = "旧版接口，请改用 describe_origin_acl")]
+    #[allow(deprecated)]
     pub fn describe_origin_protection_pages(
         &self,
         request: DescribeOriginProtectionRequest,
@@ -1701,7 +1711,7 @@ impl Client {
         })
     }
 
-    pub fn describe_d_do_s_attack_event_pages(
+    pub fn describe_ddos_attack_event_pages(
         &self,
         request: DescribeDDoSAttackEventRequest,
     ) -> tencent_cloud_common::OffsetLimitPaginator<
@@ -1711,7 +1721,7 @@ impl Client {
         let client = self.clone();
         tencent_cloud_common::OffsetLimitPaginator::new(request, move |request| {
             let client = client.clone();
-            async move { client.describe_d_do_s_attack_event(request).await }
+            async move { client.describe_ddos_attack_event(request).await }
         })
     }
 

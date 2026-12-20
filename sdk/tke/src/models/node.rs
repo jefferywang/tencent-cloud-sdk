@@ -362,8 +362,12 @@ pub struct ExistedInstance {
     /// CDHPAID：CDH付费，即只对CDH计费，不对CDH上的实例计费。
     pub instance_charge_type: Option<String>,
     /// 实例的IPv6地址。
-    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub i_pv6_addresses: Vec<String>,
+    #[serde(
+        rename = "IPv6Addresses",
+        default,
+        deserialize_with = "tencent_cloud_common::null_to_default"
+    )]
+    pub ipv6_addresses: Vec<String>,
 }
 
 /// 集群的实例信息

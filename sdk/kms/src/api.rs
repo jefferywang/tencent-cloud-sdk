@@ -1,23 +1,19 @@
 use tencent_cloud_common::{SdkResponse, SdkResult};
 
 use crate::{
-    BindCloudResourceRequest, BindCloudResourceResponse, CancelDataKeyDeletionRequest,
-    CancelDataKeyDeletionResponse, Client, DeleteImportedKeyMaterialRequest,
-    DeleteImportedKeyMaterialResponse, DescribeDataKeyRequest, DescribeDataKeyResponse,
+    BindCloudResourceRequest, CancelDataKeyDeletionRequest, CancelDataKeyDeletionResponse, Client,
+    DeleteImportedKeyMaterialRequest, DescribeDataKeyRequest, DescribeDataKeyResponse,
     DescribeDataKeysRequest, DescribeDataKeysResponse, DisableDataKeyRequest,
-    DisableDataKeyResponse, DisableDataKeysRequest, DisableDataKeysResponse, EnableDataKeyRequest,
-    EnableDataKeyResponse, EnableDataKeysRequest, EnableDataKeysResponse, GenerateRandomRequest,
+    DisableDataKeysRequest, EnableDataKeyRequest, EnableDataKeysRequest, GenerateRandomRequest,
     GenerateRandomResponse, GetDataKeyCiphertextBlobRequest, GetDataKeyCiphertextBlobResponse,
     GetDataKeyPlaintextRequest, GetDataKeyPlaintextResponse, GetParametersForImportRequest,
     GetParametersForImportResponse, ImportDataKeyRequest, ImportDataKeyResponse,
-    ImportKeyMaterialRequest, ImportKeyMaterialResponse, ListDataKeyDetailRequest,
-    ListDataKeyDetailResponse, ListDataKeysRequest, ListDataKeysResponse, ListKeyDetailRequest,
-    ListKeyDetailResponse, ListKeysRequest, ListKeysResponse, ReEncryptRequest, ReEncryptResponse,
-    RotateKeyRequest, RotateKeyResponse, ScheduleDataKeyDeletionRequest,
-    ScheduleDataKeyDeletionResponse, UnbindCloudResourceRequest, UnbindCloudResourceResponse,
-    UpdateAliasRequest, UpdateAliasResponse, UpdateDataKeyDescriptionRequest,
-    UpdateDataKeyDescriptionResponse, UpdateDataKeyNameRequest, UpdateDataKeyNameResponse,
-    UpdateKeyDescriptionRequest, UpdateKeyDescriptionResponse, new_sdk_request,
+    ImportKeyMaterialRequest, ListDataKeyDetailRequest, ListDataKeyDetailResponse,
+    ListDataKeysRequest, ListDataKeysResponse, ListKeyDetailRequest, ListKeyDetailResponse,
+    ListKeysRequest, ListKeysResponse, ReEncryptRequest, ReEncryptResponse, RotateKeyRequest,
+    RotateKeyResponse, ScheduleDataKeyDeletionRequest, ScheduleDataKeyDeletionResponse,
+    UnbindCloudResourceRequest, UpdateAliasRequest, UpdateDataKeyDescriptionRequest,
+    UpdateDataKeyNameRequest, UpdateKeyDescriptionRequest, new_sdk_request,
 };
 
 impl Client {
@@ -39,9 +35,9 @@ impl Client {
     pub async fn unbind_cloud_resource(
         &self,
         request: UnbindCloudResourceRequest,
-    ) -> SdkResult<SdkResponse<UnbindCloudResourceResponse>> {
+    ) -> SdkResult<SdkResponse<()>> {
         let req = new_sdk_request("UnbindCloudResource", request);
-        self.execute(req).await
+        self.execute_no_data(req).await
     }
 
     /// 绑定密钥和云产品资源
@@ -50,9 +46,9 @@ impl Client {
     pub async fn bind_cloud_resource(
         &self,
         request: BindCloudResourceRequest,
-    ) -> SdkResult<SdkResponse<BindCloudResourceResponse>> {
+    ) -> SdkResult<SdkResponse<()>> {
         let req = new_sdk_request("BindCloudResource", request);
-        self.execute(req).await
+        self.execute_no_data(req).await
     }
 
     /// 修改数据密钥名称
@@ -61,9 +57,9 @@ impl Client {
     pub async fn update_data_key_name(
         &self,
         request: UpdateDataKeyNameRequest,
-    ) -> SdkResult<SdkResponse<UpdateDataKeyNameResponse>> {
+    ) -> SdkResult<SdkResponse<()>> {
         let req = new_sdk_request("UpdateDataKeyName", request);
-        self.execute(req).await
+        self.execute_no_data(req).await
     }
 
     /// 修改数据密钥描述
@@ -72,9 +68,9 @@ impl Client {
     pub async fn update_data_key_description(
         &self,
         request: UpdateDataKeyDescriptionRequest,
-    ) -> SdkResult<SdkResponse<UpdateDataKeyDescriptionResponse>> {
+    ) -> SdkResult<SdkResponse<()>> {
         let req = new_sdk_request("UpdateDataKeyDescription", request);
-        self.execute(req).await
+        self.execute_no_data(req).await
     }
 
     /// 计划删除数据密钥
@@ -150,9 +146,9 @@ impl Client {
     pub async fn enable_data_keys(
         &self,
         request: EnableDataKeysRequest,
-    ) -> SdkResult<SdkResponse<EnableDataKeysResponse>> {
+    ) -> SdkResult<SdkResponse<()>> {
         let req = new_sdk_request("EnableDataKeys", request);
-        self.execute(req).await
+        self.execute_no_data(req).await
     }
 
     /// 启用数据密钥
@@ -161,9 +157,9 @@ impl Client {
     pub async fn enable_data_key(
         &self,
         request: EnableDataKeyRequest,
-    ) -> SdkResult<SdkResponse<EnableDataKeyResponse>> {
+    ) -> SdkResult<SdkResponse<()>> {
         let req = new_sdk_request("EnableDataKey", request);
-        self.execute(req).await
+        self.execute_no_data(req).await
     }
 
     /// 批量禁用数据密钥
@@ -172,9 +168,9 @@ impl Client {
     pub async fn disable_data_keys(
         &self,
         request: DisableDataKeysRequest,
-    ) -> SdkResult<SdkResponse<DisableDataKeysResponse>> {
+    ) -> SdkResult<SdkResponse<()>> {
         let req = new_sdk_request("DisableDataKeys", request);
-        self.execute(req).await
+        self.execute_no_data(req).await
     }
 
     /// 禁用数据密钥
@@ -183,9 +179,9 @@ impl Client {
     pub async fn disable_data_key(
         &self,
         request: DisableDataKeyRequest,
-    ) -> SdkResult<SdkResponse<DisableDataKeyResponse>> {
+    ) -> SdkResult<SdkResponse<()>> {
         let req = new_sdk_request("DisableDataKey", request);
-        self.execute(req).await
+        self.execute_no_data(req).await
     }
 
     /// 导入密钥材料
@@ -194,9 +190,9 @@ impl Client {
     pub async fn import_key_material(
         &self,
         request: ImportKeyMaterialRequest,
-    ) -> SdkResult<SdkResponse<ImportKeyMaterialResponse>> {
+    ) -> SdkResult<SdkResponse<()>> {
         let req = new_sdk_request("ImportKeyMaterial", request);
-        self.execute(req).await
+        self.execute_no_data(req).await
     }
 
     /// 获取导入主密钥材料参数
@@ -227,9 +223,9 @@ impl Client {
     pub async fn delete_imported_key_material(
         &self,
         request: DeleteImportedKeyMaterialRequest,
-    ) -> SdkResult<SdkResponse<DeleteImportedKeyMaterialResponse>> {
+    ) -> SdkResult<SdkResponse<()>> {
         let req = new_sdk_request("DeleteImportedKeyMaterial", request);
-        self.execute(req).await
+        self.execute_no_data(req).await
     }
 
     /// 取消计划删除数据密钥
@@ -271,21 +267,18 @@ impl Client {
     pub async fn update_key_description(
         &self,
         request: UpdateKeyDescriptionRequest,
-    ) -> SdkResult<SdkResponse<UpdateKeyDescriptionResponse>> {
+    ) -> SdkResult<SdkResponse<()>> {
         let req = new_sdk_request("UpdateKeyDescription", request);
-        self.execute(req).await
+        self.execute_no_data(req).await
     }
 
     /// 修改别名
     ///
     /// 官方文档：<https://cloud.tencent.com/document/product/573/34413>
-    pub async fn update_alias(
-        &self,
-        request: UpdateAliasRequest,
-    ) -> SdkResult<SdkResponse<UpdateAliasResponse>> {
+    pub async fn update_alias(&self, request: UpdateAliasRequest) -> SdkResult<SdkResponse<()>> {
         request.validate()?;
         let req = new_sdk_request("UpdateAlias", request);
-        self.execute(req).await
+        self.execute_no_data(req).await
     }
 
     /// 密文刷新（使用目标 CMK 重新加密）
@@ -327,9 +320,9 @@ impl Client {
     pub async fn cancel_key_archive(
         &self,
         request: crate::CancelKeyArchiveRequest,
-    ) -> SdkResult<SdkResponse<crate::CancelKeyArchiveResponse>> {
+    ) -> SdkResult<SdkResponse<()>> {
         let req = new_sdk_request("CancelKeyArchive", request);
-        self.execute(req).await
+        self.execute_no_data(req).await
     }
 
     /// 查询服务状态
@@ -349,9 +342,9 @@ impl Client {
     pub async fn archive_key(
         &self,
         request: crate::ArchiveKeyRequest,
-    ) -> SdkResult<SdkResponse<crate::ArchiveKeyResponse>> {
+    ) -> SdkResult<SdkResponse<()>> {
         let req = new_sdk_request("ArchiveKey", request);
-        self.execute(req).await
+        self.execute_no_data(req).await
     }
 
     /// 查询密钥轮换状态
@@ -405,9 +398,9 @@ impl Client {
     pub async fn enable_keys(
         &self,
         request: crate::EnableKeysRequest,
-    ) -> SdkResult<SdkResponse<crate::EnableKeysResponse>> {
+    ) -> SdkResult<SdkResponse<()>> {
         let req = new_sdk_request("EnableKeys", request);
-        self.execute(req).await
+        self.execute_no_data(req).await
     }
 
     /// 后量子密码算法解密
@@ -427,20 +420,17 @@ impl Client {
     pub async fn enable_key_rotation(
         &self,
         request: crate::EnableKeyRotationRequest,
-    ) -> SdkResult<SdkResponse<crate::EnableKeyRotationResponse>> {
+    ) -> SdkResult<SdkResponse<()>> {
         let req = new_sdk_request("EnableKeyRotation", request);
-        self.execute(req).await
+        self.execute_no_data(req).await
     }
 
     /// 启用主密钥
     ///
     /// 官方文档：<https://cloud.tencent.com/document/product/573/34423>
-    pub async fn enable_key(
-        &self,
-        request: crate::EnableKeyRequest,
-    ) -> SdkResult<SdkResponse<crate::EnableKeyResponse>> {
+    pub async fn enable_key(&self, request: crate::EnableKeyRequest) -> SdkResult<SdkResponse<()>> {
         let req = new_sdk_request("EnableKey", request);
-        self.execute(req).await
+        self.execute_no_data(req).await
     }
 
     /// 批量禁用主密钥
@@ -449,9 +439,9 @@ impl Client {
     pub async fn disable_keys(
         &self,
         request: crate::DisableKeysRequest,
-    ) -> SdkResult<SdkResponse<crate::DisableKeysResponse>> {
+    ) -> SdkResult<SdkResponse<()>> {
         let req = new_sdk_request("DisableKeys", request);
-        self.execute(req).await
+        self.execute_no_data(req).await
     }
 
     /// 禁止密钥轮换
@@ -460,9 +450,9 @@ impl Client {
     pub async fn disable_key_rotation(
         &self,
         request: crate::DisableKeyRotationRequest,
-    ) -> SdkResult<SdkResponse<crate::DisableKeyRotationResponse>> {
+    ) -> SdkResult<SdkResponse<()>> {
         let req = new_sdk_request("DisableKeyRotation", request);
-        self.execute(req).await
+        self.execute_no_data(req).await
     }
 
     /// 禁用主密钥
@@ -471,9 +461,9 @@ impl Client {
     pub async fn disable_key(
         &self,
         request: crate::DisableKeyRequest,
-    ) -> SdkResult<SdkResponse<crate::DisableKeyResponse>> {
+    ) -> SdkResult<SdkResponse<()>> {
         let req = new_sdk_request("DisableKey", request);
-        self.execute(req).await
+        self.execute_no_data(req).await
     }
 
     /// 获取多个主密钥属性
@@ -660,9 +650,9 @@ impl Client {
     pub async fn enable_white_box_keys(
         &self,
         request: crate::EnableWhiteBoxKeysRequest,
-    ) -> SdkResult<SdkResponse<crate::EnableWhiteBoxKeysResponse>> {
+    ) -> SdkResult<SdkResponse<()>> {
         let req = new_sdk_request("EnableWhiteBoxKeys", request);
-        self.execute(req).await
+        self.execute_no_data(req).await
     }
 
     /// 启用白盒密钥
@@ -671,9 +661,9 @@ impl Client {
     pub async fn enable_white_box_key(
         &self,
         request: crate::EnableWhiteBoxKeyRequest,
-    ) -> SdkResult<SdkResponse<crate::EnableWhiteBoxKeyResponse>> {
+    ) -> SdkResult<SdkResponse<()>> {
         let req = new_sdk_request("EnableWhiteBoxKey", request);
-        self.execute(req).await
+        self.execute_no_data(req).await
     }
 
     /// 批量禁用白盒密钥
@@ -682,9 +672,9 @@ impl Client {
     pub async fn disable_white_box_keys(
         &self,
         request: crate::DisableWhiteBoxKeysRequest,
-    ) -> SdkResult<SdkResponse<crate::DisableWhiteBoxKeysResponse>> {
+    ) -> SdkResult<SdkResponse<()>> {
         let req = new_sdk_request("DisableWhiteBoxKeys", request);
-        self.execute(req).await
+        self.execute_no_data(req).await
     }
 
     /// 禁用白盒密钥
@@ -693,9 +683,9 @@ impl Client {
     pub async fn disable_white_box_key(
         &self,
         request: crate::DisableWhiteBoxKeyRequest,
-    ) -> SdkResult<SdkResponse<crate::DisableWhiteBoxKeyResponse>> {
+    ) -> SdkResult<SdkResponse<()>> {
         let req = new_sdk_request("DisableWhiteBoxKey", request);
-        self.execute(req).await
+        self.execute_no_data(req).await
     }
 
     /// 获取白盒密钥服务状态
@@ -748,9 +738,9 @@ impl Client {
     pub async fn delete_white_box_key(
         &self,
         request: crate::DeleteWhiteBoxKeyRequest,
-    ) -> SdkResult<SdkResponse<crate::DeleteWhiteBoxKeyResponse>> {
+    ) -> SdkResult<SdkResponse<()>> {
         let req = new_sdk_request("DeleteWhiteBoxKey", request);
-        self.execute(req).await
+        self.execute_no_data(req).await
     }
 
     /// 创建白盒密钥
@@ -771,9 +761,9 @@ impl Client {
     pub async fn overwrite_white_box_device_fingerprints(
         &self,
         request: crate::OverwriteWhiteBoxDeviceFingerprintsRequest,
-    ) -> SdkResult<SdkResponse<crate::OverwriteWhiteBoxDeviceFingerprintsResponse>> {
+    ) -> SdkResult<SdkResponse<()>> {
         let req = new_sdk_request("OverwriteWhiteBoxDeviceFingerprints", request);
-        self.execute(req).await
+        self.execute_no_data(req).await
     }
 
     /// 获取白盒密钥设备指纹列表

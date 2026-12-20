@@ -368,7 +368,7 @@ pub struct ModifyChcAttributeRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub bmc_user: Option<String>,
-    /// 密码8-16位字符, 允许数字，字母， 和特殊字符()&#96;~!@#$%^&*-+=_|{}\[\]:;'<\>,.?/
+    /// 密码8-16位字符, 允许数字，字母， 和特殊字符()\`~!@#$%^&*-+=_|{}\[\]:;'<\>,.?/
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub password: Option<String>,

@@ -61,9 +61,6 @@ pub struct UnbindCloudResourceRequest {
     pub resource_id: String,
 }
 
-/// 解绑 CMK 与云资源关联返回
-pub type UnbindCloudResourceResponse = EmptyResponse;
-
 /// 绑定密钥和云产品资源请求
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/573/46918>
@@ -80,9 +77,6 @@ pub struct BindCloudResourceRequest {
     #[builder(into)]
     pub resource_id: String,
 }
-
-/// 绑定密钥和云产品资源返回
-pub type BindCloudResourceResponse = EmptyResponse;
 
 // ============================================================================
 // DataKey：名称 / 描述 / 删除计划
@@ -105,9 +99,6 @@ pub struct UpdateDataKeyNameRequest {
     pub member_account: Option<MemberAccount>,
 }
 
-/// 修改数据密钥名称返回
-pub type UpdateDataKeyNameResponse = EmptyResponse;
-
 /// 修改数据密钥描述请求
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/573/120149>
@@ -124,9 +115,6 @@ pub struct UpdateDataKeyDescriptionRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub member_account: Option<MemberAccount>,
 }
-
-/// 修改数据密钥描述返回
-pub type UpdateDataKeyDescriptionResponse = EmptyResponse;
 
 /// 计划删除数据密钥请求
 ///
@@ -384,9 +372,6 @@ pub struct EnableDataKeysRequest {
     pub member_account: Option<MemberAccount>,
 }
 
-/// 批量启用数据密钥返回
-pub type EnableDataKeysResponse = EmptyResponse;
-
 /// 启用数据密钥请求
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/573/120157>
@@ -400,9 +385,6 @@ pub struct EnableDataKeyRequest {
     pub member_account: Option<MemberAccount>,
 }
 
-/// 启用数据密钥返回
-pub type EnableDataKeyResponse = EmptyResponse;
-
 /// 批量禁用数据密钥请求
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/573/120158>
@@ -414,9 +396,6 @@ pub struct DisableDataKeysRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub member_account: Option<MemberAccount>,
 }
-
-/// 批量禁用数据密钥返回
-pub type DisableDataKeysResponse = EmptyResponse;
 
 /// 禁用数据密钥请求
 ///
@@ -430,9 +409,6 @@ pub struct DisableDataKeyRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub member_account: Option<MemberAccount>,
 }
-
-/// 禁用数据密钥返回
-pub type DisableDataKeyResponse = EmptyResponse;
 
 /// 批量获取数据密钥详情请求
 ///
@@ -505,9 +481,6 @@ pub struct ImportKeyMaterialRequest {
     pub valid_to: Option<i64>,
 }
 
-/// 导入密钥材料返回
-pub type ImportKeyMaterialResponse = EmptyResponse;
-
 /// 获取导入 CMK 材料参数请求
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/573/38497>
@@ -553,9 +526,6 @@ pub struct DeleteImportedKeyMaterialRequest {
     pub key_id: String,
 }
 
-/// 删除导入的密钥材料返回
-pub type DeleteImportedKeyMaterialResponse = EmptyResponse;
-
 // ============================================================================
 // CMK：轮转 / 描述 / 别名 / 重加密 / 列表
 // ============================================================================
@@ -599,9 +569,6 @@ pub struct UpdateKeyDescriptionRequest {
     pub member_account: Option<MemberAccount>,
 }
 
-/// 修改主密钥描述返回
-pub type UpdateKeyDescriptionResponse = EmptyResponse;
-
 /// 修改别名请求
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/573/34413>
@@ -617,9 +584,6 @@ pub struct UpdateAliasRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub member_account: Option<MemberAccount>,
 }
-
-/// 修改别名返回
-pub type UpdateAliasResponse = EmptyResponse;
 
 /// 密文刷新（重加密）请求
 ///
@@ -757,9 +721,6 @@ pub struct CancelKeyArchiveRequest {
     pub member_account: Option<MemberAccount>,
 }
 
-/// 取消密钥归档返回
-pub type CancelKeyArchiveResponse = EmptyResponse;
-
 /// 密钥归档请求
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/573/47985>
@@ -772,9 +733,6 @@ pub struct ArchiveKeyRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub member_account: Option<MemberAccount>,
 }
-
-/// 密钥归档返回
-pub type ArchiveKeyResponse = EmptyResponse;
 
 /// 查询服务状态请求（无业务参数）
 ///
@@ -1081,9 +1039,6 @@ pub struct EnableKeysRequest {
     pub member_account: Option<MemberAccount>,
 }
 
-/// 批量启用主密钥返回
-pub type EnableKeysResponse = EmptyResponse;
-
 /// 启用主密钥请求
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/573/34423>
@@ -1096,9 +1051,6 @@ pub struct EnableKeyRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub member_account: Option<MemberAccount>,
 }
-
-/// 启用主密钥返回
-pub type EnableKeyResponse = EmptyResponse;
 
 /// 开启密钥轮换请求
 ///
@@ -1116,9 +1068,6 @@ pub struct EnableKeyRotationRequest {
     pub member_account: Option<MemberAccount>,
 }
 
-/// 开启密钥轮换返回
-pub type EnableKeyRotationResponse = EmptyResponse;
-
 /// 批量禁用主密钥请求
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/573/34424>
@@ -1130,9 +1079,6 @@ pub struct DisableKeysRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub member_account: Option<MemberAccount>,
 }
-
-/// 批量禁用主密钥返回
-pub type DisableKeysResponse = EmptyResponse;
 
 /// 禁用主密钥请求
 ///
@@ -1147,9 +1093,6 @@ pub struct DisableKeyRequest {
     pub member_account: Option<MemberAccount>,
 }
 
-/// 禁用主密钥返回
-pub type DisableKeyResponse = EmptyResponse;
-
 /// 禁止密钥轮换请求
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/573/34425>
@@ -1162,9 +1105,6 @@ pub struct DisableKeyRotationRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub member_account: Option<MemberAccount>,
 }
-
-/// 禁止密钥轮换返回
-pub type DisableKeyRotationResponse = EmptyResponse;
 
 // ============================================================================
 // CMK：创建 / 查询 / 计划删除 / 算法与地域
@@ -1606,9 +1546,6 @@ pub struct EnableWhiteBoxKeysRequest {
     pub key_ids: Vec<String>,
 }
 
-/// 批量启用白盒密钥返回
-pub type EnableWhiteBoxKeysResponse = EmptyResponse;
-
 /// 启用白盒密钥请求
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/573/43435>
@@ -1620,9 +1557,6 @@ pub struct EnableWhiteBoxKeyRequest {
     pub key_id: String,
 }
 
-/// 启用白盒密钥返回
-pub type EnableWhiteBoxKeyResponse = EmptyResponse;
-
 /// 批量禁用白盒密钥请求
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/573/43436>
@@ -1632,9 +1566,6 @@ pub struct DisableWhiteBoxKeysRequest {
     /// 白盒密钥 ID 列表，最多 50
     pub key_ids: Vec<String>,
 }
-
-/// 批量禁用白盒密钥返回
-pub type DisableWhiteBoxKeysResponse = EmptyResponse;
 
 /// 禁用白盒密钥请求
 ///
@@ -1646,9 +1577,6 @@ pub struct DisableWhiteBoxKeyRequest {
     #[builder(into)]
     pub key_id: String,
 }
-
-/// 禁用白盒密钥返回
-pub type DisableWhiteBoxKeyResponse = EmptyResponse;
 
 /// 获取白盒密钥服务状态请求（无业务参数）
 ///
@@ -1751,9 +1679,6 @@ pub struct DeleteWhiteBoxKeyRequest {
     pub key_id: String,
 }
 
-/// 删除白盒密钥返回
-pub type DeleteWhiteBoxKeyResponse = EmptyResponse;
-
 /// 创建白盒密钥请求
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/573/43443>
@@ -1805,9 +1730,6 @@ pub struct OverwriteWhiteBoxDeviceFingerprintsRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub device_fingerprints: Option<Vec<DeviceFingerprint>>,
 }
-
-/// 覆盖白盒密钥设备指纹返回
-pub type OverwriteWhiteBoxDeviceFingerprintsResponse = EmptyResponse;
 
 /// 获取白盒密钥设备指纹列表请求
 ///

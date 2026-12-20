@@ -1,4 +1,4 @@
-//! 其他接口
+//! 高性能计算集群相关接口
 //!
 //! 官方概览：<https://cloud.tencent.com/document/product/213/15689>
 

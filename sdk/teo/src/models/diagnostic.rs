@@ -16,7 +16,8 @@ use super::common::*;
 pub struct DescribeIPRegionRequest {
     /// 待查询的 IP 列表，支持 IPV4 和 IPV6，最大可查询 100 条。
     #[builder(into)]
-    pub i_ps: Vec<String>,
+    #[serde(rename = "IPs")]
+    pub ips: Vec<String>,
 }
 
 /// `DescribeIPRegionResponse` 返回参数

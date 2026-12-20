@@ -125,11 +125,19 @@ pub struct AdaptiveFrequencyControl {
 #[serde(rename_all = "PascalCase", default)]
 pub struct Addresses {
     /// IPv4 网段列表。
-    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub i_pv4: Vec<String>,
+    #[serde(
+        rename = "IPv4",
+        default,
+        deserialize_with = "tencent_cloud_common::null_to_default"
+    )]
+    pub ipv4: Vec<String>,
     /// IPv6 网段列表。
-    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub i_pv6: Vec<String>,
+    #[serde(
+        rename = "IPv6",
+        default,
+        deserialize_with = "tencent_cloud_common::null_to_default"
+    )]
+    pub ipv6: Vec<String>,
 }
 
 /// 描述键值对过滤器，用于条件过滤查询，支持模糊查询。例如过滤ID、名称、状态等。 若存在多个Filter时，Filter间的关系为逻辑与（AND）关系。
@@ -2250,7 +2258,8 @@ pub struct SecurityPolicy {
     pub managed_rules: Option<ManagedRules>,
     /// HTTP DDOS 防护配置。
     #[builder(into)]
-    pub http_d_do_s_protection: Option<HttpDDoSProtection>,
+    #[serde(rename = "HttpDDoSProtection")]
+    pub http_ddos_protection: Option<HttpDDoSProtection>,
     /// 速率限制规则配置。
     #[builder(into)]
     pub rate_limiting_rules: Option<RateLimitingRules>,
@@ -2781,7 +2790,8 @@ pub struct ZoneConfig {
     pub upstream_http2: Option<UpstreamHTTP2Parameters>,
     /// IPv6 访问配置。
     #[builder(into)]
-    pub i_pv6: Option<IPv6Parameters>,
+    #[serde(rename = "IPv6")]
+    pub ipv6: Option<IPv6Parameters>,
     /// WebSocket 配置。
     #[builder(into)]
     pub web_socket: Option<WebSocketParameters>,

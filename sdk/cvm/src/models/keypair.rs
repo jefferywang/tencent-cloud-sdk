@@ -37,8 +37,8 @@ pub struct CreateKeyPairRequest {
     /// 密钥对名称，可由数字、字母和下划线组成，长度不超过25个字符。密钥对名称不能和已经存在的密钥对名称重复。
     #[builder(into)]
     pub key_name: String,
-    /// 密钥对创建后所属的项目ID，ProjectId为0表示默认项目。 可以通过以下方式获取项目ID： 通过项目列表查询项目ID。 通过调用接口 [DescribeProjects](https://cloud.tencent.com/document/api/651/78725)，取返回信息中的&#96;projectId
-    /// &#96;获取项目ID。
+    /// 密钥对创建后所属的项目ID，ProjectId为0表示默认项目。 可以通过以下方式获取项目ID： 通过项目列表查询项目ID。 通过调用接口 [DescribeProjects](https://cloud.tencent.com/document/api/651/78725)，取返回信息中的`projectId
+    /// `获取项目ID。
     #[builder(into)]
     pub project_id: i64,
     /// 标签描述列表。通过指定该参数可以同时绑定标签到密钥对。
@@ -75,7 +75,7 @@ pub struct DeleteKeyPairsRequest {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeKeyPairsRequest {
-    /// 密钥对ID，密钥对ID形如：&#96;skey-11112222&#96;（此接口支持同时传入多个ID进行过滤。此参数的具体格式可参考 API [简介](https://cloud.tencent.com/document/api/213/15688)的 `id.N`
+    /// 密钥对ID，密钥对ID形如：`skey-11112222`（此接口支持同时传入多个ID进行过滤。此参数的具体格式可参考 API [简介](https://cloud.tencent.com/document/api/213/15688)的 `id.N`
     /// 一节）。参数不支持同时指定 `KeyIds` 和 `Filters`。密钥对ID可以通过登录[控制台](https://console.cloud.tencent.com/cvm/index)查询。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
@@ -139,11 +139,11 @@ pub struct ImportKeyPairRequest {
     /// 密钥对名称，可由数字，字母和下划线组成，长度不超过25个字符。
     #[builder(into)]
     pub key_name: String,
-    /// 密钥对创建后所属的[项目](https://cloud.tencent.com/document/product/378/10861)ID。 可以通过以下方式获取项目ID： 通过[项目列表](https://console.cloud.tencent.com/project)查询项目ID。 通过调用接口 [DescribeProjects](https://cloud.tencent.com/document/api/651/78725)，取返回信息中的 &#96;projectId &#96; 获取项目ID。
+    /// 密钥对创建后所属的[项目](https://cloud.tencent.com/document/product/378/10861)ID。 可以通过以下方式获取项目ID： 通过[项目列表](https://console.cloud.tencent.com/project)查询项目ID。 通过调用接口 [DescribeProjects](https://cloud.tencent.com/document/api/651/78725)，取返回信息中的 `projectId ` 获取项目ID。
     /// 如果是默认项目，直接填0就可以。
     #[builder(into)]
     pub project_id: i64,
-    /// 密钥对的公钥内容，&#96;OpenSSH RSA&#96; 格式。
+    /// 密钥对的公钥内容，`OpenSSH RSA` 格式。
     #[builder(into)]
     pub public_key: String,
     /// 标签描述列表。通过指定该参数可以同时绑定标签到密钥对。
@@ -181,7 +181,7 @@ pub struct KeyPair {
     /// 密钥关联的实例`ID`列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub associated_instance_ids: Vec<String>,
-    /// 创建时间。按照`ISO8601`标准表示，并且使用`UTC`时间。格式为：&#96;YYYY-MM-DDThh:mm:ssZ&#96;。
+    /// 创建时间。按照`ISO8601`标准表示，并且使用`UTC`时间。格式为：`YYYY-MM-DDThh:mm:ssZ`。
     pub created_time: Option<String>,
     /// 密钥关联的标签列表。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]

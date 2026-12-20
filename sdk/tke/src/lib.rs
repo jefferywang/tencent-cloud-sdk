@@ -148,4 +148,54 @@ mod tests {
         assert_eq!(body["ClusterId"], serde_json::json!("cls-a"));
         assert_eq!(body["InstanceDeleteMode"], serde_json::json!("terminate"));
     }
+
+    #[test]
+    fn acronym_fields_keep_official_json_names() {
+        let instance: ExistedInstance =
+            serde_json::from_str(r#"{"IPv6Addresses":["2402:4e00::1"]}"#).unwrap();
+        assert_eq!(instance.ipv6_addresses, vec!["2402:4e00::1".to_string()]);
+    }
+
+    #[test]
+    fn describe_clusters_response_treats_missing_and_null_lists_as_empty() {
+        let missing: DescribeClustersResponse = serde_json::from_str("{}").unwrap();
+        assert_eq!(missing.total_count, 0);
+        assert!(missing.clusters.is_empty());
+
+        let nulls: DescribeClustersResponse =
+            serde_json::from_str(r#"{"TotalCount":null,"Clusters":null}"#).unwrap();
+        assert_eq!(nulls.total_count, 0);
+        assert!(nulls.clusters.is_empty());
+
+        let extra: DescribeClustersResponse = serde_json::from_str(
+            r#"{"TotalCount":1,"Clusters":[{"ClusterId":"cls-1"}],"FutureField":true}"#,
+        )
+        .unwrap();
+        assert_eq!(extra.total_count, 1);
+        assert_eq!(extra.clusters[0].cluster_id.as_deref(), Some("cls-1"));
+    }
+
+    #[test]
+    fn describe_clusters_pages_keeps_request_pagination() {
+        let client = Client::new(
+            tencent_cloud_common::Credential::new("id", "key"),
+            tencent_cloud_common::Region::Guangzhou,
+        )
+        .unwrap();
+        let request = DescribeClustersRequest::builder().limit(20u64).build();
+        let _pages = client.describe_clusters_pages(request);
+    }
+
+    #[test]
+    fn nested_filter_supports_builder() {
+        let filter = Filter::builder()
+            .name("ClusterName")
+            .values(vec!["demo".to_string()])
+            .build();
+        assert_eq!(filter.name.as_deref(), Some("ClusterName"));
+        assert_eq!(
+            filter.values.as_deref(),
+            Some(["demo".to_string()].as_slice())
+        );
+    }
 }

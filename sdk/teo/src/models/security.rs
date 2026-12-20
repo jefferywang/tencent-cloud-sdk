@@ -636,10 +636,12 @@ pub struct DDoSProtection {
     /// 时：若 DomainDDoSProtections 传空，停用站点下全部域名的独立 DDoS 防护；若 DomainDDoSProtections 不为空，参数中指定的域名停用或保持独立
     /// DDoS 防护，其余未列出的域名统一停用独立 DDoS 防护。
     #[builder(into)]
-    pub domain_d_do_s_protections: Option<Vec<DomainDDoSProtection>>,
+    #[serde(rename = "DomainDDoSProtections")]
+    pub domain_ddos_protections: Option<Vec<DomainDDoSProtection>>,
     /// 共享 CNAME 的独立 DDoS 防护配置。仅作为出参使用。
     #[builder(into)]
-    pub shared_cnamed_do_s_protections: Option<Vec<DomainDDoSProtection>>,
+    #[serde(rename = "SharedCNAMEDDoSProtections")]
+    pub shared_cname_ddos_protections: Option<Vec<DomainDDoSProtection>>,
 }
 
 /// `DeleteCustomGroupRequest` 请求参数
@@ -849,7 +851,8 @@ pub struct DescribeDDoSProtectionRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeDDoSProtectionResponse {
     /// 独立 DDoS 防护配置。用于控制独立 DDoS 防护的生效范围。
-    pub d_do_s_protection: Option<DDoSProtection>,
+    #[serde(rename = "DDoSProtection")]
+    pub ddos_protection: Option<DDoSProtection>,
 }
 
 /// `DescribeIPGroupReferencesRequest` 请求参数
@@ -1557,7 +1560,8 @@ pub struct ModifyDDoSProtectionRequest {
     pub zone_id: String,
     /// 独立 DDoS 防护配置。
     #[builder(into)]
-    pub d_do_s_protection: DDoSProtection,
+    #[serde(rename = "DDoSProtection")]
+    pub ddos_protection: DDoSProtection,
 }
 
 /// `ModifySecurityClientAttesterRequest` 请求参数

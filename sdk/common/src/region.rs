@@ -1,4 +1,3 @@
-use std::convert::Infallible;
 use std::fmt::{self, Display};
 use std::hash::{Hash, Hasher};
 use std::str::FromStr;
@@ -6,12 +5,15 @@ use std::str::FromStr;
 use serde::de::{self, Visitor};
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
+use crate::{SdkError, SdkResult};
+
 /// 腾讯云地域（Region）
 ///
 /// 统一覆盖云 API（TC3）与 COS 公有云/金融云地域。
 /// 未在枚举中列出的地域可用 [`Region::Custom`] 承载任意标识。
 ///
-/// - `FromStr::Err = Infallible`，并实现 `From<&str>` / `From<String>`。
+/// - `FromStr` 会去掉首尾空白、转小写，并把 `_` 换成 `-`；空字符串返回错误。
+/// - 仍实现 `From<&str>` / `From<String>`，便于已知合法标识的转换。
 /// - `PartialEq` / `Eq` / `Hash` 按规范地域字符串比较，因此
 ///   `Region::Custom("ap-beijing".into()) == Region::Beijing` 且哈希一致。
 #[derive(Debug, Clone, Default)]
@@ -105,10 +107,20 @@ impl Region {
         }
     }
 
-    fn parse_str(s: &str) -> Self {
+    fn normalize(s: &str) -> String {
+        s.trim().to_ascii_lowercase().replace('_', "-")
+    }
+
+    fn parse_str(s: &str) -> SdkResult<Self> {
         // 大小写不敏感，并兼容下划线写法（例如 `ap_beijing`）。
-        let normalized = s.trim().to_ascii_lowercase().replace('_', "-");
-        match normalized.as_str() {
+        let normalized = Self::normalize(s);
+        if normalized.is_empty() {
+            return Err(SdkError::InvalidParameter {
+                field: "region".into(),
+                message: "region must not be empty".into(),
+            });
+        }
+        Ok(match normalized.as_str() {
             "ap-bangkok" => Region::Bangkok,
             "ap-beijing" => Region::Beijing,
             "ap-beijing-1" => Region::Beijing1,
@@ -134,8 +146,12 @@ impl Region {
             "na-siliconvalley" => Region::SiliconValley,
             "na-toronto" => Region::Toronto,
             "sa-saopaulo" => Region::SaoPaulo,
-            _ => Region::Custom(s.trim().to_string()),
-        }
+            _ => Region::Custom(normalized),
+        })
+    }
+
+    fn from_normalized(s: &str) -> Self {
+        Self::parse_str(s).unwrap_or_else(|_| Region::Custom(Self::normalize(s)))
     }
 }
 
@@ -166,28 +182,28 @@ impl Hash for Region {
 }
 
 impl FromStr for Region {
-    type Err = Infallible;
+    type Err = SdkError;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
-        Ok(Self::parse_str(s))
+        Self::parse_str(s)
     }
 }
 
 impl From<&str> for Region {
     fn from(value: &str) -> Self {
-        Self::parse_str(value)
+        Self::from_normalized(value)
     }
 }
 
 impl From<String> for Region {
     fn from(value: String) -> Self {
-        Self::parse_str(&value)
+        Self::from_normalized(&value)
     }
 }
 
 impl From<&String> for Region {
     fn from(value: &String) -> Self {
-        Self::parse_str(value)
+        Self::from_normalized(value)
     }
 }
 
@@ -202,7 +218,7 @@ impl Serialize for Region {
 }
 
 impl<'de> Deserialize<'de> for Region {
-    /// 从地域标识字符串反序列化，大小写不敏感、未知标识归入 [`Region::Custom`]。
+    /// 从地域标识字符串反序列化：大小写不敏感，未知标识归入 [`Region::Custom`]，空字符串报错。
     fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
     where
         D: Deserializer<'de>,
@@ -220,7 +236,7 @@ impl<'de> Deserialize<'de> for Region {
             where
                 E: de::Error,
             {
-                Ok(Region::parse_str(v))
+                Region::parse_str(v).map_err(E::custom)
             }
         }
 
@@ -306,6 +322,26 @@ mod tests {
         assert_eq!(region.as_str(), "ap-mars");
         assert_eq!(region.to_string(), "ap-mars");
         assert_eq!(region.as_ref(), "ap-mars");
+    }
+
+    #[test]
+    fn parse_unknown_normalizes_case_and_underscore() {
+        let region: Region = "  AP_Mars  ".parse().unwrap();
+        assert_eq!(region, Region::Custom("ap-mars".to_string()));
+        assert_eq!(region.as_str(), "ap-mars");
+    }
+
+    #[test]
+    fn parse_empty_region_is_rejected() {
+        assert!(matches!(
+            "".parse::<Region>(),
+            Err(SdkError::InvalidParameter { field, .. }) if field == "region"
+        ));
+        assert!(matches!(
+            "   ".parse::<Region>(),
+            Err(SdkError::InvalidParameter { field, .. }) if field == "region"
+        ));
+        assert!(serde_json::from_str::<Region>(r#""""#).is_err());
     }
 
     #[test]

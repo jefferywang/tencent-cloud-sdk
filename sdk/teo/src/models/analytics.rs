@@ -33,11 +33,19 @@ pub struct DDoSAttackEvent {
     /// 攻击事件所属地区。 枚举值： overseas： 全球（除中国大陆地区）数据； mainland： 中国大陆地区数据。
     pub area: Option<String>,
     /// 封禁解封信息。
-    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub d_do_s_block_data: Vec<DDoSBlockData>,
+    #[serde(
+        rename = "DDoSBlockData",
+        default,
+        deserialize_with = "tencent_cloud_common::null_to_default"
+    )]
+    pub ddos_block_data: Vec<DDoSBlockData>,
     /// 被 DDoS 攻击的目的 IP 列表。
-    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub d_do_s_attack_dips: Vec<String>,
+    #[serde(
+        rename = "DDoSAttackDips",
+        default,
+        deserialize_with = "tencent_cloud_common::null_to_default"
+    )]
+    pub ddos_attack_dips: Vec<String>,
 }
 
 /// DDoS封禁解封信息
@@ -122,7 +130,7 @@ pub struct DescribeDDoSAttackEventRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub policy_ids: Option<Vec<i64>>,
-    /// 站点 ID 集合，此参数将于2024年05月30日后由可选改为必填，详见公告：[【腾讯云 EdgeOne】云 API 变更通知](https://cloud.tencent.com/document/product/1552/104902)。最多传入 100 个站点 ID。若需查询腾讯云主账号下所有站点数据，请用 &#96;*&#96;
+    /// 站点 ID 集合，此参数将于2024年05月30日后由可选改为必填，详见公告：[【腾讯云 EdgeOne】云 API 变更通知](https://cloud.tencent.com/document/product/1552/104902)。最多传入 100 个站点 ID。若需查询腾讯云主账号下所有站点数据，请用 `*`
     /// 代替，查询账号级别数据需具备本接口全部站点资源权限。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
@@ -184,7 +192,7 @@ pub struct DescribeDDoSAttackTopDataRequest {
     /// ddos_attackFlux_sip：按攻击源IP的攻击数量排行； ddos_attackFlux_sregion：按攻击源地区的攻击数量排行。
     #[builder(into)]
     pub metric_name: String,
-    /// 站点 ID 集合，此参数将于2024年05月30日后由可选改为必填，详见公告：[【腾讯云 EdgeOne】云 API 变更通知](https://cloud.tencent.com/document/product/1552/104902)。最多传入 100 个站点 ID。若需查询腾讯云主账号下所有站点数据，请用 &#96;*&#96;
+    /// 站点 ID 集合，此参数将于2024年05月30日后由可选改为必填，详见公告：[【腾讯云 EdgeOne】云 API 变更通知](https://cloud.tencent.com/document/product/1552/104902)。最多传入 100 个站点 ID。若需查询腾讯云主账号下所有站点数据，请用 `*`
     /// 代替，查询账号级别数据需具备本接口全部站点资源权限。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
@@ -250,6 +258,11 @@ pub struct DescribeOverviewL7DataRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub zone_ids: Option<Vec<String>>,
+    /// 查询的域名集合，此参数已经废弃。
+    #[deprecated(note = "此参数已经废弃，请改用 filters 中的 domain 过滤条件")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[builder(into)]
+    pub domains: Option<Vec<String>>,
     /// 查询的协议类型，取值有： http: http协议； https: https协议； http2: http2协议； all: 所有协议。 不填默认为all，此参数暂未生效。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
@@ -354,7 +367,7 @@ pub struct DescribeTimingL4DataRequest {
     /// Data.N.TypeValue 返回对应时序数据； Float 值类型的指标将从 Data.N.FloatTypeValue 返回对应时序数据。
     #[builder(into)]
     pub metric_names: Vec<String>,
-    /// 站点ID，此参数将于2024年05月30日后由可选改为必填，详见公告：[【腾讯云 EdgeOne】云 API 变更通知](https://cloud.tencent.com/document/product/1552/104902)。 最多传入 100 个站点 ID。若需查询腾讯云主账号下所有站点数据，请用 &#96;*&#96;
+    /// 站点ID，此参数将于2024年05月30日后由可选改为必填，详见公告：[【腾讯云 EdgeOne】云 API 变更通知](https://cloud.tencent.com/document/product/1552/104902)。 最多传入 100 个站点 ID。若需查询腾讯云主账号下所有站点数据，请用 `*`
     /// 代替，查询账号级别数据需具备本接口全部站点资源权限。
     #[builder(into)]
     pub zone_ids: Vec<String>,
@@ -514,7 +527,7 @@ pub struct DescribeTimingL7CacheDataResponse {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeTimingL7OriginPullDataRequest {
-    /// 站点 ID 集合，此参数必填。最多传入 100 个站点 ID。若需查询腾讯云主账号下所有站点数据，请用 &#96;*&#96; 代替，查询账号级别数据需具备本接口全部站点资源权限。
+    /// 站点 ID 集合，此参数必填。最多传入 100 个站点 ID。若需查询腾讯云主账号下所有站点数据，请用 `*` 代替，查询账号级别数据需具备本接口全部站点资源权限。
     #[builder(into)]
     pub zone_ids: Vec<String>,
     /// 指标列表，取值有: l7Flow_outFlux_hy: EdgeOne 节点至源站方向的请求流量，单位：Byte； l7Flow_outBandwidth_hy: EdgeOne
@@ -649,7 +662,7 @@ pub struct DescribeTopL7AnalysisDataRequest {
     /// l7Flow_request_ua_os：按操作系统类型维度统计 L7 访问请求数指标； l7Flow_request_ua：按 User-Agent 维度统计 L7 访问请求数指标。
     #[builder(into)]
     pub metric_name: String,
-    /// 站点 ID 集合，此参数将于2024年05月30日后由可选改为必填，详见公告：[【腾讯云 EdgeOne】云 API 变更通知](https://cloud.tencent.com/document/product/1552/104902)。最多传入 100 个站点 ID。若需查询腾讯云主账号下所有站点数据，请用 &#96;*&#96;
+    /// 站点 ID 集合，此参数将于2024年05月30日后由可选改为必填，详见公告：[【腾讯云 EdgeOne】云 API 变更通知](https://cloud.tencent.com/document/product/1552/104902)。最多传入 100 个站点 ID。若需查询腾讯云主账号下所有站点数据，请用 `*`
     /// 代替，查询账号级别数据需具备本接口全部站点资源权限。
     #[builder(into)]
     pub zone_ids: Vec<String>,

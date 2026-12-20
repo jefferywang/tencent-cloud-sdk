@@ -11,6 +11,7 @@ pub enum SignMethod {
 }
 
 impl SignMethod {
+    /// 返回签名算法名，当前为 `TC3-HMAC-SHA256`。
     pub fn as_str(&self) -> &'static str {
         match self {
             SignMethod::Tc3HmacSha256 => "TC3-HMAC-SHA256",

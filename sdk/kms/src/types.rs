@@ -5,11 +5,6 @@
 use bon::Builder;
 use serde::{Deserialize, Serialize};
 
-/// 仅返回公共 `RequestId` 的接口响应。
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
-#[serde(rename_all = "PascalCase", default)]
-pub struct EmptyResponse {}
-
 /// 共享成员账号信息
 #[derive(Debug, Clone, Default, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]

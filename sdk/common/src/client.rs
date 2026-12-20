@@ -9,8 +9,8 @@ use serde::Serialize;
 use serde::de::DeserializeOwned;
 
 use crate::{
-    BaseResponse, ClientProfile, Credential, CredentialHandle, HttpProfile, IntoCredentialHandle,
-    Region, SdkRequest, SdkResponse, SdkResult,
+    BaseResponse, ClientProfile, Credential, CredentialHandle, EmptyData, HttpProfile,
+    IntoCredentialHandle, Region, SdkRequest, SdkResponse, SdkResult,
     backoff::{parse_retry_after, retry_delay},
     breaker::{RegionBreaker, breaker_backup_endpoint, is_breaker_success},
     error::{is_rate_limit_code, request_id_from_headers, request_id_from_response},
@@ -52,13 +52,24 @@ use crate::{
 /// 返回 [`SdkError::MissingCredential`](crate::SdkError::MissingCredential)。
 #[derive(Debug, Clone, Builder, Getters)]
 #[getset(get = "pub(crate)")]
-#[builder(finish_fn = build_internal)]
+#[builder(finish_fn = build_internal, builder_type(doc {
+    /// [`SdkClient`] 构建器。
+    ///
+    /// 通过 [`SdkClient::builder`] 创建。必填 `endpoint` 与 `client_name`。
+    /// 未注入 `http_client` 时，[`build`](Self::build) 会按 [`HttpProfile::proxy`] 创建默认客户端。
+    /// 注入自定义 `http_client` 时不要再设置 [`HttpProfile::proxy`]。
+}))]
 #[allow(dead_code)]
 pub struct SdkClient {
     /// 默认区域(Region)：当请求未指定 region 时使用
     region: Option<Region>,
 
-    /// http 客户端（未显式注入时在 `build()` 中根据 `http_profile.proxy` 构建）
+    /// http 客户端。
+    ///
+    /// 未显式注入时，在 `build()` 中根据 [`HttpProfile::proxy`] 构建。
+    /// 注入自定义客户端后，proxy / TLS / 连接池由该客户端负责；此时再设置
+    /// [`HttpProfile::proxy`] 会在 `build()` 返回 [`SdkError::InvalidParameter`]。
+    /// 每次请求仍会应用 [`HttpProfile::req_timeout`]，并覆盖该客户端自身的 timeout。
     http_client: Option<reqwest::Client>,
 
     #[builder(default)]
@@ -89,8 +100,8 @@ pub struct SdkClient {
     region_breaker: Option<Arc<Mutex<RegionBreaker>>>,
 }
 
-/// 默认 reqwest HTTP 客户端
-pub fn default_http_client() -> reqwest::Client {
+/// 默认 reqwest HTTP 客户端。仅在 [`SdkClientBuilder::build`] 未注入 `http_client` 且未设置 proxy 时使用。
+pub(crate) fn default_http_client() -> reqwest::Client {
     reqwest::Client::new()
 }
 
@@ -179,6 +190,18 @@ impl SdkClient {
         let res = self.execute_raw(request).await?;
 
         res.into()
+    }
+
+    /// 执行无业务返回字段的请求。
+    ///
+    /// 成功响应仍可能包含 `RequestId` 等元数据，因此先按 [`EmptyData`] 解析，
+    /// 再对外返回 [`SdkResponse<()>`]。
+    pub async fn execute_no_data<T>(&self, request: SdkRequest<T>) -> SdkResult<SdkResponse<()>>
+    where
+        T: Serialize + Send,
+    {
+        let resp: SdkResponse<EmptyData> = self.execute(request).await?;
+        Ok(SdkResponse::new((), resp.request_id))
     }
 
     /// 执行请求（支持按 `ClientProfile` 配置进行网络/限流重试及 `backup_endpoint` 故障切换）
@@ -637,6 +660,12 @@ impl<S: sdk_client_builder::State> SdkClientBuilder<S> {
 
 // 自定义 build：在 bon 的 build_internal 之后做后处理
 impl<S: sdk_client_builder::IsComplete> SdkClientBuilder<S> {
+    /// 构建 [`SdkClient`]。
+    ///
+    /// 未注入 `http_client` 时，按 [`HttpProfile::proxy`] 创建默认客户端。
+    /// 若同时注入自定义 `http_client` 并设置 `HttpProfile::proxy`，返回
+    /// [`SdkError::InvalidParameter`](crate::SdkError::InvalidParameter)。
+    /// 每次请求仍应用 [`HttpProfile::req_timeout`]，并覆盖自定义客户端自身的 timeout。
     pub fn build(self) -> SdkResult<SdkClient> {
         let mut client = self.build_internal();
 
@@ -649,11 +678,19 @@ impl<S: sdk_client_builder::IsComplete> SdkClientBuilder<S> {
             *apigw = get_host(apigw)?;
         }
 
-        // 若未显式注入 http_client，则按 http_profile.proxy 构建默认客户端
         if !*client.client_profile.disable_region_breaker() {
             client.region_breaker = Some(Arc::new(Mutex::new(RegionBreaker::default())));
         }
 
+        // 自定义 http_client 建好后无法再改 proxy；同时设置会静默丢代理，因此直接拒绝。
+        if client.http_client.is_some() && client.http_profile.proxy().is_some() {
+            return Err(crate::SdkError::InvalidParameter {
+                field: "http_profile.proxy".into(),
+                message: "cannot be combined with a custom http_client; configure the proxy on the injected client".into(),
+            });
+        }
+
+        // 若未显式注入 http_client，则按 http_profile.proxy 构建默认客户端
         if client.http_client.is_none() {
             let built = if let Some(proxy_url) = client.http_profile.proxy() {
                 reqwest::Client::builder()
@@ -1537,5 +1574,51 @@ mod tests {
             "Retry-After: 0 should skip the 8s configured backoff, elapsed={:?}",
             started.elapsed()
         );
+    }
+
+    #[test]
+    fn custom_http_client_rejects_http_profile_proxy() {
+        let err = SdkClient::builder()
+            .endpoint("cvm.tencentcloudapi.com")
+            .client_name(get_sdk_client_name!())
+            .http_client(reqwest::Client::new())
+            .http_profile(
+                HttpProfile::builder()
+                    .proxy("http://127.0.0.1:8080")
+                    .build(),
+            )
+            .build()
+            .unwrap_err();
+        match err {
+            SdkError::InvalidParameter { field, message } => {
+                assert_eq!(field, "http_profile.proxy");
+                assert!(message.contains("custom http_client"), "{message}");
+            }
+            other => panic!("expected InvalidParameter, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn http_profile_proxy_builds_default_client() {
+        SdkClient::builder()
+            .endpoint("cvm.tencentcloudapi.com")
+            .client_name(get_sdk_client_name!())
+            .http_profile(
+                HttpProfile::builder()
+                    .proxy("http://127.0.0.1:8080")
+                    .build(),
+            )
+            .build()
+            .expect("proxy without custom client should build");
+    }
+
+    #[test]
+    fn custom_http_client_without_proxy_builds() {
+        SdkClient::builder()
+            .endpoint("cvm.tencentcloudapi.com")
+            .client_name(get_sdk_client_name!())
+            .http_client(reqwest::Client::new())
+            .build()
+            .expect("custom client without proxy should build");
     }
 }

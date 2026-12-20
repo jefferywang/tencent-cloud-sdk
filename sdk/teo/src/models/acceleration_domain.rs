@@ -21,7 +21,8 @@ pub struct AccelerationDomain {
     /// CNAME 地址。
     pub cname: Option<String>,
     /// IPv6 状态，取值有： follow：遵循站点IPv6配置； on：开启状态； off：关闭状态。
-    pub i_pv6_status: Option<String>,
+    #[serde(rename = "IPv6Status")]
+    pub ipv6_status: Option<String>,
     /// 加速域名归属权验证状态，取值有： pending：待验证； finished：已完成验证。
     pub identification_status: Option<String>,
     /// 加速域名需进行归属权验证才能继续提供服务时，该对象会携带对应验证方式所需要的信息。
@@ -122,9 +123,9 @@ pub struct CreateAccelerationDomainRequest {
     #[builder(into)]
     pub https_origin_port: Option<u64>,
     /// IPv6 状态，取值有： follow：遵循站点 IPv6 配置； on：开启状态； off：关闭状态。 不填默认为：follow。
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "IPv6Status", skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub i_pv6_status: Option<String>,
+    pub ipv6_status: Option<String>,
     /// 指定域名绑定的共享 CNAME 地址，不传时使用默认 CNAME。 绑定共享 CNAME 要求所有域名的调度策略保持一致，以下配置将影响调度策略，在不一致时绑定共享 CNAME
     /// 将按照以下方式处理： – IPv6 访问：不允许创建域名，请修改 IPv6Status 已保持与共享 CNAME 绑定的其余域名配置一致； – DDoS 防护：如果选择的共享 CNAME
     /// 已启用 DDoS 防护，则创建域名时，将默认为该域名启用 DDoS 防护。 – 中国大陆网络优化（国际加速）：不允许创建域名，请保持当前域名的中国大陆网络优化（国际加速）配置与共享 CNAME
@@ -153,8 +154,8 @@ pub struct CreateSharedCNAMERequest {
     /// 共享 CNAME 所属站点的 ID。
     #[builder(into)]
     pub zone_id: String,
-    /// 共享 CNAME 前缀。请输入合法的域名前缀，例如"test-api"、"test-api.com"，限制输入 50 个字符。 共享 CNAME 完整格式为：&#96;<自定义前缀\>+
-    /// +share.dnse\[0-5\].com&#96;。 例如前缀传入 example.com，EO 会为您创建共享
+    /// 共享 CNAME 前缀。请输入合法的域名前缀，例如"test-api"、"test-api.com"，限制输入 50 个字符。 共享 CNAME 完整格式为：`<自定义前缀\>+
+    /// +share.dnse\[0-5\].com`。 例如前缀传入 example.com，EO 会为您创建共享
     /// CNAME：example.com.sai2ig51kaa5.share.dnse2.com。
     #[builder(into)]
     pub shared_cname_prefix: String,
@@ -170,7 +171,7 @@ pub struct CreateSharedCNAMERequest {
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct CreateSharedCNAMEResponse {
-    /// 共享 CNAME。格式为：&#96;<自定义前缀\>+ +share.dnse\[0-5\].com&#96;。
+    /// 共享 CNAME。格式为：`<自定义前缀\>+ +share.dnse\[0-5\].com`。
     pub shared_cname: Option<String>,
 }
 
@@ -361,9 +362,9 @@ pub struct ModifyAccelerationDomainRequest {
     #[builder(into)]
     pub https_origin_port: Option<u64>,
     /// IPv6状态，取值有： follow：遵循站点IPv6配置； on：开启状态； off：关闭状态。 不填保持原有配置。
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "IPv6Status", skip_serializing_if = "Option::is_none")]
     #[builder(into)]
-    pub i_pv6_status: Option<String>,
+    pub ipv6_status: Option<String>,
 }
 
 /// `ModifyAccelerationDomainStatusesRequest` 请求参数

@@ -115,6 +115,7 @@ impl Client {
     ///
     /// 支持自定义 `endpoint`（如内网域名或测试地址）、注入自定义 [`reqwest::Client`]，
     /// 以及省略 `credential` 构建匿名客户端（用于 `AssumeRoleWithSAML` / `AssumeRoleWithWebIdentity`）。
+    /// 注入自定义客户端时不要再设置 [`HttpProfile::proxy`]，代理应配在该客户端上。
     ///
     /// `credential` 接受 [`Credential`]（创建独立句柄）或已有 [`CredentialHandle`]（共享热更新）。
     /// 共享场景也可调用 [`ClientBuilder::credential_handle`]。匿名客户端不要设置凭证。

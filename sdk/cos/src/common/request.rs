@@ -167,8 +167,17 @@ fn sign_uri_path(url: &Url) -> CosResult<String> {
 impl TryFrom<&CosRequest> for reqwest::Request {
     type Error = CosError;
 
-    /// `Url`、`HeaderMap` 为浅层克隆，`Bytes` 克隆仅增加引用计数，开销很小
+    /// `Url`、`HeaderMap` 为浅层克隆，`Bytes` 克隆仅增加引用计数，开销很小。
+    ///
+    /// 流式 `stream` 无法从 `&CosRequest` 克隆，遇到时直接报错，避免静默发出空 body。
+    /// 带 stream 的请求必须走 [`CosRequest::into_signed_request`]。
     fn try_from(req: &CosRequest) -> Result<Self, Self::Error> {
+        if req.stream.is_some() {
+            return Err(CosError::InvalidParameter(
+                "streaming body cannot be cloned; send with into_signed_request".into(),
+            ));
+        }
+
         let mut url = req.url.clone();
         apply_query_pairs(&mut url, &req.query);
 
@@ -284,5 +293,59 @@ mod tests {
             Duration::from_secs(60),
         )
         .unwrap();
+    }
+
+    #[test]
+    fn try_from_copies_memory_body() {
+        let req = CosRequest::builder()
+            .url(Url::parse(BASE).unwrap())
+            .method(Method::PUT)
+            .body(Bytes::from_static(b"hello"))
+            .build();
+        let request = reqwest::Request::try_from(&req).unwrap();
+        assert_eq!(
+            request.body().and_then(|b| b.as_bytes()),
+            Some(&b"hello"[..])
+        );
+    }
+
+    #[test]
+    fn try_from_rejects_streaming_body() {
+        let req = CosRequest::builder()
+            .url(Url::parse(BASE).unwrap())
+            .method(Method::PUT)
+            .stream(reqwest::Body::from("hello"))
+            .build();
+        let err = reqwest::Request::try_from(&req).unwrap_err();
+        match err {
+            CosError::InvalidParameter(msg) => {
+                assert!(msg.contains("streaming body"), "{msg}");
+            }
+            other => panic!("expected InvalidParameter, got {other:?}"),
+        }
+
+        let err = req
+            .to_signed_request(
+                &tencent_cloud_common::Credential::new("id", "key"),
+                Duration::from_secs(60),
+            )
+            .unwrap_err();
+        assert!(matches!(err, CosError::InvalidParameter(_)));
+    }
+
+    #[test]
+    fn into_signed_request_keeps_streaming_body() {
+        let req = CosRequest::builder()
+            .url(Url::parse(BASE).unwrap())
+            .method(Method::PUT)
+            .stream(reqwest::Body::from("hello"))
+            .build();
+        let request = req
+            .into_signed_request(
+                &tencent_cloud_common::Credential::new("id", "key"),
+                Duration::from_secs(60),
+            )
+            .unwrap();
+        assert!(request.body().is_some());
     }
 }

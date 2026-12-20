@@ -23,6 +23,7 @@ pub struct ClusterExternalConfig {
     #[builder(into)]
     pub cluster_cidr: Option<String>,
     /// 【已废弃】是否开启专线连接能力
+    #[deprecated(note = "已废弃，开启注册节点池支持时无需再传入")]
     #[builder(into)]
     pub enabled: Option<bool>,
     /// ProxyCLBMode 枚举值： Dedicated： 默认，独立专属 CLB 元素 Shared： 复用支撑面 CLB 默认值：Dedicated

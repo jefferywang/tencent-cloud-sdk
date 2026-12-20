@@ -290,7 +290,7 @@ pub struct DescribeInstancesOperationLimitResponse {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeInstancesRequest {
-    /// 按照一个或者多个实例ID查询。实例ID例如：&#96;ins-xxxxxxxx&#96;。（此参数的具体格式可参考API[简介](https://cloud.tencent.com/document/api/213/15688)的`ids.N`一节）。每次请求的实例的上限为100。参数不支持同时指定`InstanceIds`和`Filters`。
+    /// 按照一个或者多个实例ID查询。实例ID例如：`ins-xxxxxxxx`。（此参数的具体格式可参考API[简介](https://cloud.tencent.com/document/api/213/15688)的`ids.N`一节）。每次请求的实例的上限为100。参数不支持同时指定`InstanceIds`和`Filters`。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub instance_ids: Option<Vec<String>>,
@@ -344,7 +344,7 @@ pub struct DescribeInstancesResponse {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeInstancesStatusRequest {
-    /// 按照一个或者多个实例ID查询。实例ID形如：&#96;ins-dyzp06q6&#96;。此参数的具体格式可参考API[简介](https://cloud.tencent.com/document/api/213/15688)的`ids.N`一节）。每次请求的实例的上限为100。
+    /// 按照一个或者多个实例ID查询。实例ID形如：`ins-dyzp06q6`。此参数的具体格式可参考API[简介](https://cloud.tencent.com/document/api/213/15688)的`ids.N`一节）。每次请求的实例的上限为100。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub instance_ids: Option<Vec<String>>,
@@ -509,9 +509,9 @@ pub struct EnterRescueModeRequest {
     /// 需要进入救援模式的实例ID。可通过 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728) 接口返回值中的`InstanceId`获取。
     #[builder(into)]
     pub instance_id: String,
-    /// 救援模式下系统密码。不同操作系统类型密码复杂度限制不一样，具体如下： Linux实例密码必须8到30位，至少包括两项\[a-z\]，\[A-Z\]、\[0-9\] 和 \[( ) \&#96;
+    /// 救援模式下系统密码。不同操作系统类型密码复杂度限制不一样，具体如下： Linux实例密码必须8到30位，至少包括两项\[a-z\]，\[A-Z\]、\[0-9\] 和 \[( ) \`
     /// ~ ! @ # $ % ^ & – = | { } \[ \] : ; ' , . ? / \]中的特殊符号。
-    /// Windows实例密码必须12到30位，至少包括三项\[a-z\]，\[A-Z\]，\[0-9\] 和 \[( ) \&#96; ~ ! @ # $ % ^ & – = | { } \[ \]
+    /// Windows实例密码必须12到30位，至少包括三项\[a-z\]，\[A-Z\]，\[0-9\] 和 \[( ) \` ~ ! @ # $ % ^ & – = | { } \[ \]
     /// : ; ' , . ? /\]中的特殊符号。
     #[builder(into)]
     pub password: String,
@@ -687,8 +687,8 @@ pub struct InquiryPriceResetInstanceRequest {
     /// 实例ID。可通过 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728) API返回值中的`InstanceId`获取。
     #[builder(into)]
     pub instance_id: String,
-    /// 指定有效的[镜像](/document/product/213/4940)ID，格式形如&#96;img-xxx&#96;。镜像类型分为四种： 公共镜像 自定义镜像 共享镜像 服务市场镜像 可通过以下方式获取可用的镜像ID：
-    /// &#96;公共镜像&#96;、&#96;自定义镜像&#96;、&#96;共享镜像&#96;的镜像ID可通过登录[控制台](https://console.cloud.tencent.com/cvm/image?rid=1&imageType=PUBLIC_IMAGE)查询；&#96;服务镜像市场&#96;的镜像ID可通过[云市场](https://market.cloud.tencent.com/list)查询。
+    /// 指定有效的[镜像](/document/product/213/4940)ID，格式形如`img-xxx`。镜像类型分为四种： 公共镜像 自定义镜像 共享镜像 服务市场镜像 可通过以下方式获取可用的镜像ID：
+    /// `公共镜像`、`自定义镜像`、`共享镜像`的镜像ID可通过登录[控制台](https://console.cloud.tencent.com/cvm/image?rid=1&imageType=PUBLIC_IMAGE)查询；`服务镜像市场`的镜像ID可通过[云市场](https://market.cloud.tencent.com/list)查询。
     /// 通过调用接口 [DescribeImages](https://cloud.tencent.com/document/api/213/15715) ，取返回信息中的`ImageId`字段。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
@@ -994,8 +994,12 @@ pub struct Instance {
     /// 实例最新操作的唯一请求 ID。
     pub latest_operation_request_id: Option<String>,
     /// 实例的IPv6地址。
-    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub i_pv6_addresses: Vec<String>,
+    #[serde(
+        rename = "IPv6Addresses",
+        default,
+        deserialize_with = "tencent_cloud_common::null_to_default"
+    )]
+    pub ipv6_addresses: Vec<String>,
     /// CAM角色名。
     pub cam_role_name: Option<String>,
     /// 高性能计算集群 ID 。
@@ -1030,8 +1034,12 @@ pub struct Instance {
     /// 自定义metadata，本参数对应创建 CVM时指定的Metadata 信息。 注：内测中 。
     pub metadata: Option<Metadata>,
     /// 实例绑定的公网IPv6地址。
-    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub public_i_pv6_addresses: Vec<String>,
+    #[serde(
+        rename = "PublicIPv6Addresses",
+        default,
+        deserialize_with = "tencent_cloud_common::null_to_default"
+    )]
+    pub public_ipv6_addresses: Vec<String>,
     /// 描述了实例CPU拓扑结构的相关信息。
     pub cpu_topology: Option<CpuTopology>,
     /// 分区置放群组的分区号，具体取决于所选置放群组的分区数量(功能灰度中)
@@ -1133,7 +1141,7 @@ pub struct InstanceTypeQuotaItem {
     /// 实例机型。
     pub instance_type: Option<String>,
     /// 实例计费模式。取值范围： PREPAID：表示预付费，即包年包月 POSTPAID_BY_HOUR：表示后付费，即按量计费
-    /// CDHPAID：表示[专用宿主机](https://cloud.tencent.com/document/product/416)付费，即只对&#96;专用宿主机&#96;计费，不对&#96;专用宿主机&#96;上的实例计费。 SPOTPAID：表示竞价实例付费。
+    /// CDHPAID：表示[专用宿主机](https://cloud.tencent.com/document/product/416)付费，即只对`专用宿主机`计费，不对`专用宿主机`上的实例计费。 SPOTPAID：表示竞价实例付费。
     pub instance_charge_type: Option<String>,
     /// 网卡类型，例如：25代表25G网卡
     pub network_card: Option<i64>,
@@ -1563,9 +1571,9 @@ pub struct ResetInstancesPasswordRequest {
     #[builder(into)]
     pub instance_ids: Vec<String>,
     /// 重置后的实例登录密码。不同操作系统类型密码复杂度限制不一样，具体如下：Linux 实例密码必须8-30位，推荐使用12位以上密码，不能以“/”开头，至少包含以下字符中的三种不同字符，字符种类：
-    /// 小写字母：\[a-z\] 大写字母：\[A-Z\] 数字：0-9 特殊字符： ()\&#96;\~!@#$%^&\*-+=\_|{}\[\]:;'<\>,.?/Windows
+    /// 小写字母：\[a-z\] 大写字母：\[A-Z\] 数字：0-9 特殊字符： ()\`\~!@#$%^&\*-+=\_|{}\[\]:;'<\>,.?/Windows
     /// 实例密码必须12\~30位，不能以“/”开头且不包括用户名，至少包含以下字符中的三种不同字符 小写字母：\[a-z\] 大写字母：\[A-Z\] 数字： 0-9
-    /// 特殊字符：()\&#96;\~!@#$%^&\*-+=\_|{}\[\]:;' <\>,.?/ 如果实例即包含 `Linux` 实例又包含 `Windows` 实例，则密码复杂度限制按照
+    /// 特殊字符：()\`\~!@#$%^&\*-+=\_|{}\[\]:;' <\>,.?/ 如果实例即包含 `Linux` 实例又包含 `Windows` 实例，则密码复杂度限制按照
     /// `Windows` 实例的限制。
     #[builder(into)]
     pub password: String,
@@ -1675,9 +1683,9 @@ pub struct ResourcePoolPack {
     /// 自动续费标识。 返回项：NOTIFY_AND_AUTO_RENEW (通知且自动续费) | NOTIFY_AND_MANUAL_RENEW (通知不自动续费) |
     /// DISABLE_NOTIFY_AND_MANUAL_RENEW (不通知不自动续费)。
     pub renew_flag: Option<String>,
-    /// 实例资源池预扣包创建时间。按照`ISO8601`标准表示，并且使用`UTC`时间。格式为：&#96;YYYY-MM-DDThh:mm:ssZ&#96;。
+    /// 实例资源池预扣包创建时间。按照`ISO8601`标准表示，并且使用`UTC`时间。格式为：`YYYY-MM-DDThh:mm:ssZ`。
     pub start_time: Option<String>,
-    /// 实例资源池到期时间。按照`ISO8601`标准表示，并且使用`UTC`时间。格式为：&#96;YYYY-MM-DDThh:mm:ssZ&#96;。
+    /// 实例资源池到期时间。按照`ISO8601`标准表示，并且使用`UTC`时间。格式为：`YYYY-MM-DDThh:mm:ssZ`。
     pub end_time: Option<String>,
 }
 

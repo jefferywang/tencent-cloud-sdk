@@ -105,7 +105,7 @@ pub struct Externals {
 /// 描述键值对过滤器，用于条件过滤查询。例如过滤ID、名称、状态等 – 若存在多个`Filter`时，`Filter`间的关系为逻辑与（`AND`）关系。 –
 /// 若同一个`Filter`存在多个`Values`，同一`Filter`下`Values`间的关系为逻辑或（`OR`）关系。 以
 /// DescribeInstances接口的`Filter`为例。若我们需要查询可用区（`zone`）为广州六区 并且
-/// 实例计费模式（&#96;instance-charge-type&#96;）为包年包月 或者 按量计费的实例时，可如下实现：
+/// 实例计费模式（`instance-charge-type`）为包年包月 或者 按量计费的实例时，可如下实现：
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct Filter {
@@ -171,14 +171,17 @@ pub struct InternetAccessible {
     /// 公网 IP 类型。 WanIP：普通公网IP。 HighQualityEIP：精品 IP。仅新加坡和中国香港支持精品IP。 AntiDDoSEIP：高防
     /// IP。仅部分地域支持高防IP，详情可见[弹性公网IP产品概述](https://cloud.tencent.com/document/product/1199/41646)。 如需为资源分配公网IPv4地址，请指定公网IPv4地址类型。 此功能仅部分地区灰度开放，如需使用[请提交工单咨询](https://console.cloud.tencent.com/workorder/category)
     #[builder(into)]
-    pub i_pv4_address_type: Option<String>,
+    #[serde(rename = "IPv4AddressType")]
+    pub ipv4_address_type: Option<String>,
     /// 弹性公网 IPv6 类型。 EIPv6：弹性公网 IPv6。 HighQualityEIPv6：精品 IPv6。仅中国香港支持精品IPv6。
     /// 如需为资源分配IPv6地址，请指定弹性公网IPv6类型。 此功能仅部分地区灰度开放，如需使用[请提交工单咨询](https://console.cloud.tencent.com/workorder/category)
     #[builder(into)]
-    pub i_pv6_address_type: Option<String>,
+    #[serde(rename = "IPv6AddressType")]
+    pub ipv6_address_type: Option<String>,
     /// 高防包唯一ID，申请高防IP时，该字段必传。
     #[builder(into)]
-    pub anti_d_do_s_package_id: Option<String>,
+    #[serde(rename = "AntiDDoSPackageId")]
+    pub anti_ddos_package_id: Option<String>,
 }
 
 /// 描述了单项的价格信息
@@ -233,9 +236,9 @@ pub struct ItemPrice {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct LoginSettings {
-    /// 实例登录密码。不同操作系统类型密码复杂度限制不一样，具体如下： Linux实例密码必须8到30位，至少包括两项\[a-z\]，\[A-Z\]、\[0-9\] 和 \[( ) \&#96; ~
+    /// 实例登录密码。不同操作系统类型密码复杂度限制不一样，具体如下： Linux实例密码必须8到30位，至少包括两项\[a-z\]，\[A-Z\]、\[0-9\] 和 \[( ) \` ~
     /// ! @ # $ % ^ & – = | { } \[ \] : ; ' , . ? / \]中的特殊符号。
-    /// Windows实例密码必须12到30位，至少包括三项\[a-z\]，\[A-Z\]，\[0-9\] 和 \[( ) \&#96; ~ ! @ # $ % ^ & – = | { } \[ \]
+    /// Windows实例密码必须12到30位，至少包括三项\[a-z\]，\[A-Z\]，\[0-9\] 和 \[( ) \` ~ ! @ # $ % ^ & – = | { } \[ \]
     /// : ; ' , . ? /\]中的特殊符号。 若不指定该参数，则由系统随机生成密码，并通过站内信方式通知到用户。
     #[builder(into)]
     pub password: Option<String>,

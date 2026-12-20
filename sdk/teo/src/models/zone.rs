@@ -509,7 +509,8 @@ pub struct VanityNameServersIps {
     /// 自定义名字服务器名称。
     pub name: Option<String>,
     /// 自定义名字服务器 IPv4 地址。
-    pub i_pv4: Option<String>,
+    #[serde(rename = "IPv4")]
+    pub ipv4: Option<String>,
 }
 
 /// 站点详情。

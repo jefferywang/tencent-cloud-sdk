@@ -55,6 +55,7 @@ impl Client {
     /// 使用 Builder 模式构造 Captcha 客户端。
     ///
     /// 支持自定义 `endpoint`（如内网域名或测试地址）与注入自定义 [`reqwest::Client`]。
+    /// 注入自定义客户端时不要再设置 [`HttpProfile::proxy`]，代理应配在该客户端上。
     ///
     /// `credential` 接受 [`Credential`]（创建独立句柄）或已有 [`CredentialHandle`]（共享热更新）。
     /// 共享场景也可调用 [`ClientBuilder::credential_handle`]。
@@ -178,7 +179,6 @@ impl Client {
     /// 执行**不带数据**的 Captcha 请求（如修改/删除类）。
     ///
     /// 成功时只关心 `CaptchaCode`，不解析任何业务字段。
-    #[allow(dead_code)]
     pub(crate) async fn execute_no_data<T>(&self, req: SdkRequest<T>) -> SdkResult<SdkResponse<()>>
     where
         T: Serialize + Send,

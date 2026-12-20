@@ -91,6 +91,7 @@ impl Client {
     /// 使用 Builder 模式构造 SMS 客户端。
     ///
     /// 支持自定义 `endpoint`（如内网域名或测试地址）与注入自定义 [`reqwest::Client`]。
+    /// 注入自定义客户端时不要再设置 [`HttpProfile::proxy`]，代理应配在该客户端上。
     ///
     /// `credential` 接受 [`Credential`]（创建独立句柄）或已有 [`CredentialHandle`]（共享热更新）。
     /// 共享场景也可调用 [`ClientBuilder::credential_handle`]。
@@ -236,5 +237,47 @@ impl<S: client_builder::State> ClientBuilder<S> {
         S::Credential: client_builder::IsUnset,
     {
         self.credential(handle)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::sync::Arc;
+
+    use super::*;
+
+    #[test]
+    fn client_binds_business_region() {
+        let client = Client::new(Credential::new("id", "key"), Region::Guangzhou).unwrap();
+        assert_eq!(client.region().as_str(), "ap-guangzhou");
+    }
+
+    #[test]
+    fn client_forwards_credential_hot_reload() {
+        let client = Client::new(Credential::new("id-1", "key-1"), Region::Guangzhou).unwrap();
+        let handle = client.credential_handle().expect("handle");
+        client
+            .set_credential(Credential::new("id-2", "key-2"))
+            .unwrap();
+        let snapshot = handle.read().unwrap();
+        assert_eq!(snapshot.secret_id(), "id-2");
+    }
+
+    #[test]
+    fn builder_accepts_shared_credential_handle() {
+        let handle = Credential::new("id-1", "key-1").into_handle();
+        let a = Client::builder()
+            .credential_handle(Arc::clone(&handle))
+            .region(Region::Guangzhou)
+            .build()
+            .unwrap();
+        let b = Client::builder()
+            .credential_handle(handle)
+            .region(Region::Shanghai)
+            .build()
+            .unwrap();
+        a.set_credential(Credential::new("id-2", "key-2")).unwrap();
+        let snapshot = b.credential_handle().unwrap();
+        assert_eq!(snapshot.read().unwrap().secret_id(), "id-2");
     }
 }

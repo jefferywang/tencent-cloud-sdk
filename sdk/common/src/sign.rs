@@ -234,6 +234,12 @@ impl SdkClient {
         headers.insert(CONTENT_TYPE, CONTENT_TYPE_JSON.try_into()?);
         headers.insert("X-TC-Action", request.action().try_into()?);
         if let Some(region) = request.region().as_ref().or(self.region().as_ref()) {
+            if region.as_str().trim().is_empty() {
+                return Err(crate::SdkError::InvalidParameter {
+                    field: "region".into(),
+                    message: "region must not be empty".into(),
+                });
+            }
             headers.insert("X-TC-Region", region.to_string().try_into()?);
         }
         headers.insert("X-TC-Timestamp", timestamp.try_into()?);
@@ -441,11 +447,10 @@ e1005524ea095c3336443cb1480843cab56ee836081866460a1e7d34b92dc5e6"#;
         assert!(matches!(err, SdkError::InvalidHeaderValue(_)));
     }
 
-    /// 空字符串 Custom region 当前被 SDK 接受，由服务端做最终校验。
-    /// 此测试用于锁定当前行为：若未来 SDK 引入了主动校验，请同步更新此测试。
+    /// 空字符串 Custom region 在本地拒绝，不发往服务端。
     #[test]
-    fn test_custom_region_empty_string_passthrough() -> Result<()> {
-        use crate::Region;
+    fn test_custom_region_empty_string_rejected() {
+        use crate::{Region, SdkError};
 
         let client = get_client();
         let request = SdkRequest::builder()
@@ -456,10 +461,13 @@ e1005524ea095c3336443cb1480843cab56ee836081866460a1e7d34b92dc5e6"#;
             .payload(DemoRequest {})
             .build();
 
-        let headers =
-            client.get_default_headers(&request, TIMESTAMP.as_second().to_string().as_str())?;
-        assert_eq!(headers.get("X-TC-Region").unwrap(), "");
-        Ok(())
+        let err = client
+            .get_default_headers(&request, TIMESTAMP.as_second().to_string().as_str())
+            .expect_err("empty region should be rejected");
+        assert!(matches!(
+            err,
+            SdkError::InvalidParameter { field, .. } if field == "region"
+        ));
     }
 
     #[test]

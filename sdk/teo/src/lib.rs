@@ -148,4 +148,94 @@ mod tests {
         assert_eq!(body["PlanId"], "edgeone-xxxxx");
         assert!(body.get("AliasZoneName").is_none());
     }
+
+    #[test]
+    fn acronym_fields_keep_official_json_names() {
+        let addresses = Addresses {
+            ipv4: vec!["1.1.1.1".into()],
+            ipv6: vec!["2402:4e00::1".into()],
+        };
+        let body = serde_json::to_value(&addresses).unwrap();
+        assert_eq!(body["IPv4"], serde_json::json!(["1.1.1.1"]));
+        assert_eq!(body["IPv6"], serde_json::json!(["2402:4e00::1"]));
+        assert!(body.get("Ipv4").is_none());
+        assert!(body.get("Ipv6").is_none());
+
+        let req = DescribeIPRegionRequest::builder()
+            .ips(vec!["1.1.1.1".into()])
+            .build();
+        let body = serde_json::to_value(&req).unwrap();
+        assert_eq!(body["IPs"], serde_json::json!(["1.1.1.1"]));
+        assert!(body.get("Ips").is_none());
+
+        let protection: DDoSProtection = serde_json::from_str(
+            r#"{
+                "ProtectionOption":"protect_specified_domains",
+                "DomainDDoSProtections":[{"Domain":"www.example.com","Switch":"on"}],
+                "SharedCNAMEDDoSProtections":[{"Domain":"a.example.com","Switch":"off"}]
+            }"#,
+        )
+        .unwrap();
+        assert_eq!(
+            protection.protection_option.as_deref(),
+            Some("protect_specified_domains")
+        );
+        assert_eq!(
+            protection.domain_ddos_protections.as_ref().unwrap()[0]
+                .domain
+                .as_deref(),
+            Some("www.example.com")
+        );
+        assert_eq!(
+            protection.shared_cname_ddos_protections.as_ref().unwrap()[0]
+                .domain
+                .as_deref(),
+            Some("a.example.com")
+        );
+
+        let legacy: DetailHost =
+            serde_json::from_str(r#"{"DDoS":{"Switch":"on"},"Ipv6":{"Switch":"off"}}"#).unwrap();
+        assert_eq!(legacy.ddos.unwrap().switch.as_deref(), Some("on"));
+        assert_eq!(legacy.ipv6.unwrap().switch.as_deref(), Some("off"));
+    }
+
+    #[test]
+    fn describe_zones_response_treats_missing_and_null_lists_as_empty() {
+        let missing: DescribeZonesResponse = serde_json::from_str("{}").unwrap();
+        assert_eq!(missing.total_count, 0);
+        assert!(missing.zones.is_empty());
+
+        let nulls: DescribeZonesResponse =
+            serde_json::from_str(r#"{"TotalCount":null,"Zones":null}"#).unwrap();
+        assert_eq!(nulls.total_count, 0);
+        assert!(nulls.zones.is_empty());
+
+        let extra: DescribeZonesResponse = serde_json::from_str(
+            r#"{"TotalCount":1,"Zones":[{"ZoneId":"zone-1","ZoneName":"example.com"}],"FutureField":true}"#,
+        )
+        .unwrap();
+        assert_eq!(extra.total_count, 1);
+        assert_eq!(extra.zones[0].zone_id.as_deref(), Some("zone-1"));
+        assert_eq!(extra.zones[0].zone_name.as_deref(), Some("example.com"));
+    }
+
+    #[test]
+    fn describe_zones_pages_keeps_request_pagination() {
+        let client = Client::new(tencent_cloud_common::Credential::new("id", "key")).unwrap();
+        let request = DescribeZonesRequest::builder().limit(20u64).build();
+        let _pages = client.describe_zones_pages(request);
+    }
+
+    #[test]
+    fn nested_advanced_filter_supports_builder() {
+        let filter = AdvancedFilter::builder()
+            .name("zone-name")
+            .values(vec!["example.com".to_string()])
+            .build();
+        assert_eq!(filter.name.as_deref(), Some("zone-name"));
+        assert_eq!(
+            filter.values.as_deref(),
+            Some(["example.com".to_string()].as_slice())
+        );
+    }
 }

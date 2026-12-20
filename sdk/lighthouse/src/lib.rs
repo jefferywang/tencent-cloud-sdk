@@ -144,4 +144,50 @@ mod tests {
             serde_json::json!(["lhins-a", "lhins-b"])
         );
     }
+
+    #[test]
+    fn describe_instances_response_treats_missing_and_null_lists_as_empty() {
+        let missing: DescribeInstancesResponse = serde_json::from_str("{}").unwrap();
+        assert_eq!(missing.total_count, 0);
+        assert!(missing.instance_set.is_empty());
+
+        let nulls: DescribeInstancesResponse =
+            serde_json::from_str(r#"{"TotalCount":null,"InstanceSet":null}"#).unwrap();
+        assert_eq!(nulls.total_count, 0);
+        assert!(nulls.instance_set.is_empty());
+
+        let extra: DescribeInstancesResponse = serde_json::from_str(
+            r#"{"TotalCount":1,"InstanceSet":[{"InstanceId":"lhins-1"}],"FutureField":true}"#,
+        )
+        .unwrap();
+        assert_eq!(extra.total_count, 1);
+        assert_eq!(
+            extra.instance_set[0].instance_id.as_deref(),
+            Some("lhins-1")
+        );
+    }
+
+    #[test]
+    fn describe_instances_pages_keeps_request_pagination() {
+        let client = Client::new(
+            tencent_cloud_common::Credential::new("id", "key"),
+            tencent_cloud_common::Region::Guangzhou,
+        )
+        .unwrap();
+        let request = DescribeInstancesRequest::builder().limit(20u64).build();
+        let _pages = client.describe_instances_pages(request);
+    }
+
+    #[test]
+    fn nested_filter_supports_builder() {
+        let filter = Filter::builder()
+            .name("instance-name")
+            .values(vec!["demo".to_string()])
+            .build();
+        assert_eq!(filter.name.as_deref(), Some("instance-name"));
+        assert_eq!(
+            filter.values.as_deref(),
+            Some(["demo".to_string()].as_slice())
+        );
+    }
 }

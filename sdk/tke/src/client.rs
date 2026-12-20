@@ -1,5 +1,5 @@
 use bon::bon;
-use serde::{Deserialize, Serialize, de::DeserializeOwned};
+use serde::{Serialize, de::DeserializeOwned};
 use tencent_cloud_common::{
     BaseResponse, ClientProfile, Credential, CredentialHandle, HttpProfile, IntoCredentialHandle,
     Region, SdkClient, SdkRequest, SdkResponse, SdkResult, get_sdk_client_name, reqwest,
@@ -77,6 +77,8 @@ pub struct Client {
 #[bon]
 impl Client {
     /// 使用 Builder 模式构造 TKE 客户端。
+    ///
+    /// 注入自定义 [`reqwest::Client`] 时不要再设置 [`HttpProfile::proxy`]，代理应配在该客户端上。
     ///
     /// `credential` 接受 [`Credential`]（创建独立句柄）或已有 [`CredentialHandle`]（共享热更新）。
     /// 共享场景也可调用 [`ClientBuilder::credential_handle`]。
@@ -192,16 +194,9 @@ impl Client {
         T: Serialize + Send,
     {
         bind_request_region(&mut req, &self.region);
-        let base: BaseResponse<EmptyBody> = self.inner.execute_raw(req).await?;
-        let resp: SdkResult<SdkResponse<EmptyBody>> = base.into();
-        let resp = resp?;
-        Ok(SdkResponse::new((), resp.request_id))
+        self.inner.execute_no_data(req).await
     }
 }
-
-#[derive(Debug, Deserialize, Default)]
-#[serde(rename_all = "PascalCase")]
-struct EmptyBody;
 
 pub(crate) fn bind_request_region<T: Serialize>(req: &mut SdkRequest<T>, region: &Region) {
     req.region = Some(region.clone());

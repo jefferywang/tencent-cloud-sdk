@@ -1,6 +1,9 @@
 use serde::{Deserialize, Deserializer, Serialize};
 
-#[derive(Default, Serialize, Deserialize)]
+/// 空 JSON 对象 `{}`。
+///
+/// 用作无业务字段的请求 payload。空响应反序列化时也会忽略 `RequestId` 等多余字段。
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct EmptyData {}
 
 /// 将 JSON `null` 反序列化为 [`Default`]，字段缺失仍走 `#[serde(default)]`。

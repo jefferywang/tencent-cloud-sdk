@@ -65,6 +65,8 @@ pub struct ClientProfile {
 #[getset(get = "pub")]
 pub struct HttpProfile {
     /// 请求超时时间(Request Timeout)
+    ///
+    /// 每次请求都会带上该超时，并覆盖注入的 [`reqwest::Client`] 自身 timeout。
     #[builder(default = Duration::from_secs(60))]
     req_timeout: Duration,
 
@@ -73,6 +75,10 @@ pub struct HttpProfile {
     schema: Schema,
 
     /// 代理(Proxy)
+    ///
+    /// 仅在 SDK 自行构建 HTTP 客户端时生效。若同时注入自定义 `http_client`，
+    /// [`SdkClient::builder`](crate::SdkClient) 的 `build()` 会返回参数错误。
+    /// 自定义客户端请直接在该 `reqwest::Client` 上配置代理。
     #[builder(into)]
     proxy: Option<String>,
 }

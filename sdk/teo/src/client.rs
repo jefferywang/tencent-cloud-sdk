@@ -1,5 +1,5 @@
 use bon::bon;
-use serde::{Deserialize, Serialize, de::DeserializeOwned};
+use serde::{Serialize, de::DeserializeOwned};
 use tencent_cloud_common::{
     BaseResponse, ClientProfile, Credential, CredentialHandle, HttpProfile, IntoCredentialHandle,
     Region, SdkClient, SdkRequest, SdkResponse, SdkResult, get_sdk_client_name, reqwest,
@@ -69,6 +69,7 @@ impl Client {
     /// 使用 Builder 模式构造 TEO 客户端。
     ///
     /// 支持自定义 `endpoint`（如内网域名或测试地址）与注入自定义 [`reqwest::Client`]。
+    /// 注入自定义客户端时不要再设置 [`HttpProfile::proxy`]，代理应配在该客户端上。
     ///
     /// - `region`：写入每次请求的 `X-TC-Region`（可选）
     /// - `endpoint_region`：仅影响接入域名；为 `None` 时使用就近节点
@@ -180,7 +181,6 @@ impl Client {
     /// 执行无业务返回字段的 TEO 请求。
     ///
     /// 成功时仅保留 `RequestId`，对外返回 [`SdkResponse<()>`]。
-    /// （不能直接反序列化为 `()`：响应体仍含 `RequestId` 等字段。）
     pub(crate) async fn execute_no_data<T>(
         &self,
         mut req: SdkRequest<T>,
@@ -191,17 +191,9 @@ impl Client {
         if req.region.is_none() {
             req.region = self.region.clone();
         }
-        let base: BaseResponse<EmptyBody> = self.inner.execute_raw(req).await?;
-        let resp: SdkResult<SdkResponse<EmptyBody>> = base.into();
-        let resp = resp?;
-        Ok(SdkResponse::new((), resp.request_id))
+        self.inner.execute_no_data(req).await
     }
 }
-
-/// 仅用于吞掉「无业务字段」响应体中的 `RequestId` 等元数据。
-#[derive(Debug, Deserialize, Default)]
-#[serde(rename_all = "PascalCase")]
-struct EmptyBody;
 
 /// 将业务 region 写入请求（供单测使用）。
 #[cfg(test)]

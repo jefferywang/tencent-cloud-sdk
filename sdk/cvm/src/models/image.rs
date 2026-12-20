@@ -190,7 +190,7 @@ pub struct DescribeImageSharePermissionResponse {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase")]
 pub struct DescribeImagesRequest {
-    /// 镜像ID列表 。镜像ID如：&#96;img-gvbnzy6f&#96;。array型参数的格式可以参考[API简介](https://cloud.tencent.com/document/api/213/15688)。镜像ID可以通过如下方式获取： 通过[DescribeImages](https://cloud.tencent.com/document/api/213/15715)接口返回的`ImageId`获取。
+    /// 镜像ID列表 。镜像ID如：`img-gvbnzy6f`。array型参数的格式可以参考[API简介](https://cloud.tencent.com/document/api/213/15688)。镜像ID可以通过如下方式获取： 通过[DescribeImages](https://cloud.tencent.com/document/api/213/15715)接口返回的`ImageId`获取。
     /// 通过[镜像控制台](https://console.cloud.tencent.com/cvm/image)获取。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
@@ -416,7 +416,7 @@ pub struct ImportImageRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub license_type: Option<String>,
-    /// 启动模式。 取值范围：&#96;Legacy BIOS&#96;、`UEFI` 默认值：Legacy BIOS
+    /// 启动模式。 取值范围：`Legacy BIOS`、`UEFI` 默认值：Legacy BIOS
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub boot_mode: Option<String>,
@@ -446,7 +446,7 @@ pub struct ImportImageResponse {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct ModifyImageAttributeRequest {
-    /// 镜像ID，形如&#96;img-gvbnzy6f&#96;。镜像ID可以通过如下方式获取： 通过[DescribeImages](https://cloud.tencent.com/document/api/213/15715)接口返回的`ImageId`获取。 通过[镜像控制台](https://console.cloud.tencent.com/cvm/image)获取。
+    /// 镜像ID，形如`img-gvbnzy6f`。镜像ID可以通过如下方式获取： 通过[DescribeImages](https://cloud.tencent.com/document/api/213/15715)接口返回的`ImageId`获取。 通过[镜像控制台](https://console.cloud.tencent.com/cvm/image)获取。
     #[builder(into)]
     pub image_id: String,
     /// 设置新的镜像名称；必须满足下列限制 不得超过60个字符。 镜像名称不能与已有镜像重复。
@@ -473,7 +473,7 @@ pub struct ModifyImageAttributeRequest {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct ModifyImageSharePermissionRequest {
-    /// 镜像ID，形如&#96;img-gvbnzy6f&#96;。镜像Id可以通过如下方式获取： 通过[DescribeImages](https://cloud.tencent.com/document/api/213/15715)接口返回的`ImageId`获取。 通过[镜像控制台](https://console.cloud.tencent.com/cvm/image)获取。
+    /// 镜像ID，形如`img-gvbnzy6f`。镜像Id可以通过如下方式获取： 通过[DescribeImages](https://cloud.tencent.com/document/api/213/15715)接口返回的`ImageId`获取。 通过[镜像控制台](https://console.cloud.tencent.com/cvm/image)获取。
     /// 镜像ID必须指定为状态为`NORMAL`的镜像。镜像状态请参考[镜像数据表](https://cloud.tencent.com/document/product/213/15753#Image)。
     #[builder(into)]
     pub image_id: String,

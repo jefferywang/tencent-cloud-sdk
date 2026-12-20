@@ -104,10 +104,10 @@ pub struct ApplicationProxyRule {
     /// 源站类型，取值有： custom：手动添加； loadbalancer：负载均衡； origins：源站组。
     #[builder(into)]
     pub origin_type: Option<String>,
-    /// 源站信息： 当 OriginType 为 custom 时，表示一个或多个源站，如&#96;\["8.8.8.8","9.9.9.9"\]&#96; 或
-    /// &#96;OriginValue=\["test.com"\]&#96;； 当 OriginType 为 loadbalancer
-    /// 时，表示一个负载均衡，如&#96;\["lb-3pbiw4d9iqz0"\]&#96;； 当 OriginType 为 origins
-    /// 时，要求有且仅有一个元素，表示源站组ID，如&#96;\["origin-537f5b41-162a-11ed-abaa-525400c5da15"\]&#96;。
+    /// 源站信息： 当 OriginType 为 custom 时，表示一个或多个源站，如`\["8.8.8.8","9.9.9.9"\]` 或
+    /// `OriginValue=\["test.com"\]`； 当 OriginType 为 loadbalancer
+    /// 时，表示一个负载均衡，如`\["lb-3pbiw4d9iqz0"\]`； 当 OriginType 为 origins
+    /// 时，要求有且仅有一个元素，表示源站组ID，如`\["origin-537f5b41-162a-11ed-abaa-525400c5da15"\]`。
     #[builder(into)]
     pub origin_value: Option<Vec<String>>,
     /// 规则ID。
@@ -320,10 +320,10 @@ pub struct CreateApplicationProxyRuleRequest {
     /// 源站类型，取值有： custom：手动添加； loadbalancer：负载均衡； origins：源站组。
     #[builder(into)]
     pub origin_type: String,
-    /// 源站信息： 当 OriginType 为 custom 时，表示一个或多个源站，如&#96;\["8.8.8.8","9.9.9.9"\]&#96; 或
-    /// &#96;OriginValue=\["test.com"\]&#96;； 当 OriginType 为 loadbalancer
-    /// 时，表示一个负载均衡，如&#96;\["lb-xdffsfasdfs"\]&#96;； 当 OriginType 为 origins
-    /// 时，要求有且仅有一个元素，表示源站组ID，如&#96;\["origin-537f5b41-162a-11ed-abaa-525400c5da15"\]&#96;。
+    /// 源站信息： 当 OriginType 为 custom 时，表示一个或多个源站，如`\["8.8.8.8","9.9.9.9"\]` 或
+    /// `OriginValue=\["test.com"\]`； 当 OriginType 为 loadbalancer
+    /// 时，表示一个负载均衡，如`\["lb-xdffsfasdfs"\]`； 当 OriginType 为 origins
+    /// 时，要求有且仅有一个元素，表示源站组ID，如`\["origin-537f5b41-162a-11ed-abaa-525400c5da15"\]`。
     #[builder(into)]
     pub origin_value: Vec<String>,
     /// 传递客户端IP，取值有： TOA：TOA（仅Proto=TCP时可选）； PPV1：Proxy Protocol传递，协议版本V1（仅Proto=TCP时可选）； PPV2：Proxy
@@ -734,7 +734,8 @@ pub struct DetailHost {
     /// CC防护配置项。
     pub cc: Option<CC>,
     /// DDoS防护配置。
-    pub d_do_s: Option<DDoS>,
+    #[serde(rename = "DDoS")]
+    pub ddos: Option<DDoS>,
     /// 智能路由配置项。
     pub smart_routing: Option<SmartRouting>,
     /// Ipv6访问配置项。
@@ -830,11 +831,19 @@ pub struct Https {
 #[serde(rename_all = "PascalCase", default)]
 pub struct IPWhitelist {
     /// IPv4列表。
-    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub i_pv4: Vec<String>,
+    #[serde(
+        rename = "IPv4",
+        default,
+        deserialize_with = "tencent_cloud_common::null_to_default"
+    )]
+    pub ipv4: Vec<String>,
     /// IPv6列表。
-    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
-    pub i_pv6: Vec<String>,
+    #[serde(
+        rename = "IPv6",
+        default,
+        deserialize_with = "tencent_cloud_common::null_to_default"
+    )]
+    pub ipv6: Vec<String>,
 }
 
 /// 图片优化配置。
@@ -934,9 +943,9 @@ pub struct ModifyApplicationProxyRuleRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub proto: Option<String>,
-    /// 源站信息： 当 OriginType 为 custom 时，表示一个或多个源站，如&#96;\["8.8.8.8","9.9.9.9"\]&#96; 或
-    /// &#96;OriginValue=\["test.com"\]&#96;； 当 OriginType 为 origins
-    /// 时，要求有且仅有一个元素，表示源站组ID，如&#96;\["origin-537f5b41-162a-11ed-abaa-525400c5da15"\]&#96;。 不填保持原有值。
+    /// 源站信息： 当 OriginType 为 custom 时，表示一个或多个源站，如`\["8.8.8.8","9.9.9.9"\]` 或
+    /// `OriginValue=\["test.com"\]`； 当 OriginType 为 origins
+    /// 时，要求有且仅有一个元素，表示源站组ID，如`\["origin-537f5b41-162a-11ed-abaa-525400c5da15"\]`。 不填保持原有值。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub origin_value: Option<Vec<String>>,

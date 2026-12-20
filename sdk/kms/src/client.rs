@@ -86,6 +86,7 @@ impl Client {
     ///
     /// 支持自定义 `endpoint`（如内网域名 `kms.internal.tencentcloudapi.com` 或测试地址）
     /// 与注入自定义 [`reqwest::Client`]。
+    /// 注入自定义客户端时不要再设置 [`HttpProfile::proxy`]，代理应配在该客户端上。
     ///
     /// `credential` 接受 [`Credential`]（创建独立句柄）或已有 [`CredentialHandle`]（共享热更新）。
     /// 共享场景也可调用 [`ClientBuilder::credential_handle`]。
@@ -203,6 +204,20 @@ impl Client {
         bind_request_region(&mut req, &self.region);
         let base: BaseResponse<R> = self.inner.execute_raw(req).await?;
         base.into()
+    }
+
+    /// 执行无业务返回字段的 KMS 请求。
+    ///
+    /// 成功时仅保留 `RequestId`，对外返回 [`SdkResponse<()>`]。
+    pub(crate) async fn execute_no_data<T>(
+        &self,
+        mut req: SdkRequest<T>,
+    ) -> SdkResult<SdkResponse<()>>
+    where
+        T: Serialize + Send,
+    {
+        bind_request_region(&mut req, &self.region);
+        self.inner.execute_no_data(req).await
     }
 }
 

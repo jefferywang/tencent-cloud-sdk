@@ -165,7 +165,7 @@ impl Client {
 
     /// DescribeDDoSProtection 获取站点的独立 DDoS 防护信息。
     /// 官方文档：<https://cloud.tencent.com/document/product/1552/121631>
-    pub async fn describe_d_do_s_protection(
+    pub async fn describe_ddos_protection(
         &self,
         request: crate::DescribeDDoSProtectionRequest,
     ) -> SdkResult<SdkResponse<crate::DescribeDDoSProtectionResponse>> {
@@ -218,6 +218,7 @@ impl Client {
     /// DescribeSecurityIPGroupInfo 接口已废弃，将于 2024 年 6 月 30 日停止服务。请使用 [查询安全 IP 组 ](https://cloud.tencent.com/document/product/1552/105866) 接口。 查询 IP 组的配置信息，包括 IP 组名称、 IP
     /// 组内容、 IP 组归属站点。
     /// 官方文档：<https://cloud.tencent.com/document/product/1552/104305>
+    #[deprecated(note = "接口已废弃，请改用 describe_security_ip_group")]
     pub async fn describe_security_ip_group_info(
         &self,
         request: crate::DescribeSecurityIPGroupInfoRequest,
@@ -292,7 +293,7 @@ impl Client {
     /// 官方文档：<https://cloud.tencent.com/document/product/1552/121630>
     ///
     /// 本接口无业务返回字段，成功时仅携带 `RequestId`。
-    pub async fn modify_d_do_s_protection(
+    pub async fn modify_ddos_protection(
         &self,
         request: crate::ModifyDDoSProtectionRequest,
     ) -> SdkResult<SdkResponse<()>> {

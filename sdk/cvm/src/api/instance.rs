@@ -40,7 +40,7 @@ impl Client {
     }
 
     /// DescribeInstanceTypeConfigs 本接口 (DescribeInstanceTypeConfigs) 用于查询实例机型配置。
-    /// 可以根据`zone`、&#96;instance-family&#96;、&#96;instance-type&#96;来查询实例机型配置。过滤条件详见过滤器[`Filter`](https://cloud.tencent.com/document/api/213/15753#Filter)。
+    /// 可以根据`zone`、`instance-family`、`instance-type`来查询实例机型配置。过滤条件详见过滤器[`Filter`](https://cloud.tencent.com/document/api/213/15753#Filter)。
     /// 如果参数为空，返回指定地域的所有实例机型配置。
     /// 官方文档：<https://cloud.tencent.com/document/product/213/15749>
     pub async fn describe_instance_type_configs(
@@ -53,8 +53,8 @@ impl Client {
 
     /// DescribeInstanceVncUrl 本接口 ( DescribeInstanceVncUrl ) 用于查询实例管理终端地址，获取的地址可用于实例的 VNC 登录。 处于
     /// `STOPPED` 状态的机器无法使用此功能。 管理终端地址的有效期为 15 秒，调用接口成功后如果 15 秒内不使用该链接进行访问，管理终端地址自动失效，您需要重新查询。
-    /// 管理终端地址一旦被访问，将自动失效，您需要重新查询。 如果连接断开，每分钟内重新连接的次数不能超过 30 次。 获取到 `InstanceVncUrl` 后，您需要在链接 &#96;<https://img.qcloud.com/qcloud/app/active_vnc/index.html?&#96;>
-    /// 末尾加上参数 &#96;InstanceVncUrl=xxxx&#96;。 – 参数 `InstanceVncUrl` ：调用接口成功后会返回的 `InstanceVncUrl` 的值。
+    /// 管理终端地址一旦被访问，将自动失效，您需要重新查询。 如果连接断开，每分钟内重新连接的次数不能超过 30 次。 获取到 `InstanceVncUrl` 后，您需要在链接 `<https://img.qcloud.com/qcloud/app/active_vnc/index.html?`>
+    /// 末尾加上参数 `InstanceVncUrl=xxxx`。 – 参数 `InstanceVncUrl` ：调用接口成功后会返回的 `InstanceVncUrl` 的值。
     /// 最后组成的 URL 格式如下： <https://img.qcloud.com/qcloud/app/active_vnc/index.html?InstanceVncUrl=wss%3A%2F%2Fbjvnc.qcloud.com%3A26789%2Fvnc%3Fs%3DaHpjWnRVMFNhYmxKdDM5MjRHNlVTSVQwajNUSW0wb2tBbmFtREFCTmFrcy8vUUNPMG0wSHZNOUUxRm5PMmUzWmFDcWlOdDJIbUJxSTZDL0RXcHZxYnZZMmRkWWZWcEZia2lyb09XMzdKNmM9>
     /// 官方文档：<https://cloud.tencent.com/document/product/213/18150>
     pub async fn describe_instance_vnc_url(
@@ -218,7 +218,7 @@ impl Client {
     }
 
     /// InquiryPriceModifyInstancesChargeType 本接口 (InquiryPriceModifyInstancesChargeType) 用于切换实例的计费模式询价。
-    /// 关机不收费的实例、&#96;批量计算型BC1&#96;和&#96;批量计算型BS1&#96;机型族的实例、设置定时销毁的实例、竞价实例不支持该操作。
+    /// 关机不收费的实例、`批量计算型BC1`和`批量计算型BS1`机型族的实例、设置定时销毁的实例、竞价实例不支持该操作。
     /// 官方文档：<https://cloud.tencent.com/document/product/213/17965>
     pub async fn inquiry_price_modify_instances_charge_type(
         &self,
@@ -239,8 +239,8 @@ impl Client {
     }
 
     /// InquiryPriceResetInstance 本接口 (InquiryPriceResetInstance) 用于重装实例询价。
-    /// 如果指定了`ImageId`参数，则使用指定的镜像进行重装询价；否则按照当前实例使用的镜像进行重装询价。 目前只支持[系统盘类型](https://cloud.tencent.com/document/api/213/15753#SystemDisk)是&#96;CLOUD_BSSD
-    /// &#96;、`CLOUD_PREMIUM`、`CLOUD_SSD`类型的实例使用该接口实现`Linux`和`Windows`操作系统切换的重装询价。
+    /// 如果指定了`ImageId`参数，则使用指定的镜像进行重装询价；否则按照当前实例使用的镜像进行重装询价。 目前只支持[系统盘类型](https://cloud.tencent.com/document/api/213/15753#SystemDisk)是`CLOUD_BSSD
+    /// `、`CLOUD_PREMIUM`、`CLOUD_SSD`类型的实例使用该接口实现`Linux`和`Windows`操作系统切换的重装询价。
     /// 目前不支持境外地域的实例使用该接口实现`Linux`和`Windows`操作系统切换的重装询价。
     /// 官方文档：<https://cloud.tencent.com/document/product/213/15747>
     pub async fn inquiry_price_reset_instance(
@@ -325,7 +325,7 @@ impl Client {
     }
 
     /// ModifyInstancesChargeType 本接口 (ModifyInstancesChargeType) 用于切换实例的计费模式。
-    /// 关机不收费的实例、&#96;批量计算型BC1&#96;和&#96;批量计算型BS1&#96;机型族的实例、设置定时销毁的实例不支持该操作。 实例操作结果可以通过调用 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728)
+    /// 关机不收费的实例、`批量计算型BC1`和`批量计算型BS1`机型族的实例、设置定时销毁的实例不支持该操作。 实例操作结果可以通过调用 [DescribeInstances](https://cloud.tencent.com/document/api/213/15728)
     /// 接口查询，如果实例的最新操作状态(LatestOperationState)为“SUCCESS”，则代表操作成功。
     /// 官方文档：<https://cloud.tencent.com/document/product/213/17964>
     ///

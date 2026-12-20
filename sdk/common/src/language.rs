@@ -1,7 +1,10 @@
 use std::convert::Infallible;
-use std::fmt::Display;
+use std::fmt::{self, Display};
 use std::hash::{Hash, Hasher};
 use std::str::FromStr;
+
+use serde::de::{self, Visitor};
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 /// 语言（Language）
 ///
@@ -23,6 +26,7 @@ pub enum Language {
 }
 
 impl Language {
+    /// 返回语言标识，例如 `zh-CN`、`en-US`。
     pub fn as_str(&self) -> &str {
         match self {
             Language::ZhCN => "zh-CN",
@@ -94,6 +98,43 @@ impl From<&String> for Language {
     }
 }
 
+impl Serialize for Language {
+    /// 序列化为扁平的语言标识字符串，如 [`Language::ZhCN`] -> `"zh-CN"`。
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: Serializer,
+    {
+        serializer.serialize_str(self.as_str())
+    }
+}
+
+impl<'de> Deserialize<'de> for Language {
+    /// 从语言标识字符串反序列化，大小写不敏感、未知标识归入 [`Language::Custom`]。
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: Deserializer<'de>,
+    {
+        struct LanguageVisitor;
+
+        impl Visitor<'_> for LanguageVisitor {
+            type Value = Language;
+
+            fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+                f.write_str("a Tencent Cloud language identifier string, e.g. \"zh-CN\"")
+            }
+
+            fn visit_str<E>(self, v: &str) -> Result<Self::Value, E>
+            where
+                E: de::Error,
+            {
+                Ok(Language::parse_str(v))
+            }
+        }
+
+        deserializer.deserialize_str(LanguageVisitor)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -152,5 +193,29 @@ mod tests {
         // Custom 与已知变体比较语义一致
         assert_eq!(Language::Custom("zh-CN".to_string()), Language::ZhCN);
         assert_eq!(Language::Custom("en-US".to_string()), Language::EnUS);
+    }
+
+    #[test]
+    fn serde_round_trip() {
+        assert_eq!(
+            serde_json::to_string(&Language::ZhCN).unwrap(),
+            r#""zh-CN""#
+        );
+        assert_eq!(
+            serde_json::from_str::<Language>(r#""zh-CN""#).unwrap(),
+            Language::ZhCN
+        );
+        assert_eq!(
+            serde_json::from_str::<Language>(r#""EN_us""#).unwrap(),
+            Language::EnUS
+        );
+        assert_eq!(
+            serde_json::to_string(&Language::Custom("zh-TW".into())).unwrap(),
+            r#""zh-TW""#
+        );
+        assert_eq!(
+            serde_json::from_str::<Language>(r#""zh-TW""#).unwrap(),
+            Language::Custom("zh-TW".into())
+        );
     }
 }

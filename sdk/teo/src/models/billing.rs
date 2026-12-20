@@ -148,7 +148,7 @@ pub struct DescribeBillingDataRequest {
     /// 结束时间。查询时间范围（`EndTime` – `StartTime`）需小于等于 31 天。
     #[builder(into)]
     pub end_time: String,
-    /// 站点 ID 集合，此参数必填。最多传入 100 个站点 ID。若需查询腾讯云主账号下所有站点数据，请用 &#96;*&#96; 代替，查询账号级别数据需具备本接口全部站点资源权限。
+    /// 站点 ID 集合，此参数必填。最多传入 100 个站点 ID。若需查询腾讯云主账号下所有站点数据，请用 `*` 代替，查询账号级别数据需具备本接口全部站点资源权限。
     #[builder(into)]
     pub zone_ids: Vec<String>,
     /// 指标列表，取值如下： 四/七层加速流量： acc_flux: 内容加速流量，单位为 Byte； smt_flux: 智能加速流量，单位为 Byte； l4_flux: 四层加速流量，单位为
@@ -328,7 +328,8 @@ pub struct Plan {
     /// 套餐内智能加速流量规格，单位：字节。
     pub smart_traffic_capacity: Option<i64>,
     /// 套餐内DDoS防护流量规格，单位：字节。
-    pub d_do_s_traffic_capacity: Option<i64>,
+    #[serde(rename = "DDoSTrafficCapacity")]
+    pub ddos_traffic_capacity: Option<i64>,
     /// 套餐内安全流量规格，单位：字节。
     pub sec_traffic_capacity: Option<i64>,
     /// 套餐内安全请求数规格，单位：次。

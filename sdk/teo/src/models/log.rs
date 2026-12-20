@@ -819,13 +819,13 @@ pub struct RealtimeLogDeliveryTask {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct S3 {
-    /// 不包含存储桶名称或路径的 URL，例如：&#96;<https://storage.googleapis.com&#96;、&#96;https://s3.ap-northeast-2.amazonaws.com&#96;、&#96;https://cos.ap-nanjing.myqcloud.com&#96;>。
+    /// 不包含存储桶名称或路径的 URL，例如：`<https://storage.googleapis.com`、`https://s3.ap-northeast-2.amazonaws.com`、`https://cos.ap-nanjing.myqcloud.com`>。
     #[builder(into)]
     pub endpoint: Option<String>,
-    /// 存储桶所在的地域，例如：&#96;ap-northeast-2&#96;。
+    /// 存储桶所在的地域，例如：`ap-northeast-2`。
     #[builder(into)]
     pub region: Option<String>,
-    /// 存储桶名称和日志存储目录，例如：&#96;your_bucket_name/EO-logs/&#96;。如果存储桶中无此目录则会自动创建。
+    /// 存储桶名称和日志存储目录，例如：`your_bucket_name/EO-logs/`。如果存储桶中无此目录则会自动创建。
     #[builder(into)]
     pub bucket: Option<String>,
     /// 访问存储桶使用的 Access Key ID。

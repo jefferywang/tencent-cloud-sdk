@@ -34,7 +34,7 @@ impl Client {
     /// CreateRealtimeLogDeliveryTask 本接口用于创建实时日志投递任务。 **限制规则** 同一实体（七层域名、四层代理实例、边缘函数实例）在同一 `LogType`
     /// `Area` 组合下，每种 `TaskType` 仅允许创建一个任务。不同 `LogType` 的互斥规则如下： | LogType | 互斥的 TaskType | | --- | ---
     /// | | 四层代理日志、边缘函数运行日志 | `custom_endpoint`、`s3`、`aws_s3` 三选一 | 当 `TaskType` 为 `log_analysis` 时： –
-    /// 仅支持 `LogType` 为 &#96;l7-access-logs&#96; 或 &#96;web-attack&#96;。 – 同一 `ZoneId` `Area` 下，每种
+    /// 仅支持 `LogType` 为 `l7-access-logs` 或 `web-attack`。 – 同一 `ZoneId` `Area` 下，每种
     /// `LogType` 仅允许创建一个任务。 **建议**：创建前先通过 [DescribeRealtimeLogDeliveryTasks](https://cloud.tencent.com/document/product/1552/104110) 接口查询已有任务，避免重复添加。
     /// 官方文档：<https://cloud.tencent.com/document/product/1552/104112>
     pub async fn create_realtime_log_delivery_task(

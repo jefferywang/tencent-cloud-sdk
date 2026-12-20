@@ -2,10 +2,14 @@ use hmac::digest::InvalidLength;
 use reqwest::header::{HeaderMap, InvalidHeaderValue, ToStrError};
 use thiserror::Error;
 
-/// SDK error
+/// SDK 统一错误。
+///
+/// 产品 crate 的 API 均返回 [`crate::SdkResult`]。可用 [`SdkError::request_id`]
+/// 取出已知 `RequestId`，用 [`SdkError::is_retryable`] 判断是否属于默认可重试类别。
 #[derive(Debug, Error)]
 #[non_exhaustive]
 pub enum SdkError {
+    /// 无法归入其他变体的错误，例如响应缺少业务数据。
     #[error("Unknown error: {0}")]
     Unknown(String),
 
@@ -17,45 +21,61 @@ pub enum SdkError {
     #[error("Failed to parse schema: {0}")]
     ParseSchemaError(String),
 
+    /// HTTP 头值非法，无法写入请求。
     #[error("Invalid header value: {0}")]
     InvalidHeaderValue(#[from] InvalidHeaderValue),
 
+    /// HTTP 头值无法转成字符串。
     #[error("Failed to convert header value to string: {0}")]
     HeaderValueToStrError(#[from] ToStrError),
 
     /// JSON 编解码失败。HTTP 200 但业务字段缺失时，会尽量带上响应里的 `RequestId`。
     #[error("JSON error: {source}")]
     JsonError {
+        /// serde_json 原始错误。
         #[source]
         source: serde_json::Error,
+        /// 若响应里能解析到 `RequestId`，则一并带上。
         request_id: Option<String>,
     },
 
+    /// HMAC 密钥长度非法。
     #[error("Digest invalid length: {0}")]
     DigestInvalidLength(#[from] InvalidLength),
 
     /// 传输层错误（连接、超时、读响应体失败等）。
     #[error("HTTP error: {source}")]
     HttpError {
+        /// reqwest 原始错误。
         #[source]
         source: reqwest::Error,
+        /// 若响应头或响应体里能解析到 `RequestId`，则一并带上。
         request_id: Option<String>,
     },
 
     /// 非 2xx HTTP 状态码错误
     #[error("HTTP status error {status}: {body}")]
     HttpStatus {
+        /// HTTP 状态码。
         status: u16,
+        /// 响应体原文。
         body: String,
+        /// 若响应头或响应体里能解析到 `RequestId`，则一并带上。
         request_id: Option<String>,
     },
 
+    /// 接入域名非法，例如缺少 host 或含有无法解析的字符。
     #[error("Invalid endpoint: {0}")]
     InvalidEndpoint(String),
 
     /// 本地参数校验失败（未发往服务端）
     #[error("Invalid parameter `{field}`: {message}")]
-    InvalidParameter { field: String, message: String },
+    InvalidParameter {
+        /// 出错的参数名。
+        field: String,
+        /// 失败原因。
+        message: String,
+    },
 
     /// 签名请求缺少访问凭证
     #[error("Missing credential for signed request")]
@@ -72,8 +92,11 @@ pub enum SdkError {
     /// API错误（TencentCloudAPIError）
     #[error("[TencentCloudAPIError] Code={code}, Message={message}, RequestId={request_id}")]
     ApiError {
+        /// 腾讯云业务错误码，例如 `AuthFailure.SignatureFailure`。
         code: String,
+        /// 腾讯云业务错误信息。
         message: String,
+        /// 服务端 `RequestId`，提交工单时需要带上。
         request_id: String,
     },
 }

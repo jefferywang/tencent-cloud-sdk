@@ -14,6 +14,7 @@ pub enum Schema {
 }
 
 impl Schema {
+    /// 返回协议字符串：`http` 或 `https`。
     pub fn as_str(&self) -> &'static str {
         match self {
             Schema::Http => "http",

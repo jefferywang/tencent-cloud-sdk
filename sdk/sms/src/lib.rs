@@ -137,3 +137,94 @@ pub(crate) fn new_sdk_request<T: Serialize>(action: &str, payload: T) -> SdkRequ
         .payload(payload)
         .build()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tencent_cloud_common::Region;
+
+    #[test]
+    fn new_sdk_request_fills_service_version_action() {
+        let req = new_sdk_request(
+            "SendSms",
+            SendSmsRequest::builder()
+                .phone_number_set(vec!["+8618501234444".to_string()])
+                .sms_sdk_app_id("1400006666")
+                .template_id("1110")
+                .build(),
+        );
+        assert_eq!(req.action, "SendSms");
+        assert_eq!(req.service, "sms");
+        assert_eq!(req.version, "2021-01-11");
+        assert!(req.region.is_none());
+        assert!(req.payload.is_some());
+    }
+
+    #[test]
+    fn send_sms_request_matches_official_sample_shape() {
+        let req = SendSmsRequest::builder()
+            .phone_number_set(vec!["+8618501234444".to_string()])
+            .sms_sdk_app_id("1400006666")
+            .sign_name("腾讯云")
+            .template_id("1110")
+            .template_param_set(vec!["4370".to_string()])
+            .build();
+        let envelope = new_sdk_request("SendSms", req);
+        let body = serde_json::to_value(envelope.payload.as_ref().unwrap()).unwrap();
+        assert_eq!(
+            body["PhoneNumberSet"],
+            serde_json::json!(["+8618501234444"])
+        );
+        assert_eq!(body["SmsSdkAppId"], "1400006666");
+        assert_eq!(body["SignName"], "腾讯云");
+        assert_eq!(body["TemplateId"], "1110");
+        assert_eq!(body["TemplateParamSet"], serde_json::json!(["4370"]));
+        assert!(body.get("SenderId").is_none());
+        assert!(body.get("ExtendCode").is_none());
+    }
+
+    #[test]
+    fn send_sms_response_treats_missing_lists_as_empty() {
+        let missing: SendSmsResponse = serde_json::from_str("{}").unwrap();
+        assert!(missing.send_status_set.is_empty());
+
+        let extra: SendSmsResponse = serde_json::from_str(
+            r#"{"SendStatusSet":[{"SerialNo":"s1","PhoneNumber":"+8618501234444","Fee":1,"Code":"Ok","Message":"send success","IsoCode":"CN"}],"FutureField":true}"#,
+        )
+        .unwrap();
+        assert_eq!(extra.send_status_set.len(), 1);
+        assert_eq!(extra.send_status_set[0].code, "Ok");
+        assert_eq!(extra.send_status_set[0].phone_number, "+8618501234444");
+    }
+
+    #[test]
+    fn describe_sms_template_list_response_treats_missing_list_as_empty() {
+        let missing: DescribeSmsTemplateListResponse = serde_json::from_str("{}").unwrap();
+        assert!(missing.describe_template_status_set.is_empty());
+
+        let extra: DescribeSmsTemplateListResponse = serde_json::from_str(
+            r#"{"DescribeTemplateStatusSet":[{"TemplateName":"验证码","TemplateId":1110,"StatusCode":0}],"FutureField":true}"#,
+        )
+        .unwrap();
+        assert_eq!(extra.describe_template_status_set.len(), 1);
+        assert_eq!(extra.describe_template_status_set[0].template_id, 1110);
+        assert_eq!(
+            extra.describe_template_status_set[0].template_name,
+            "验证码"
+        );
+    }
+
+    #[test]
+    fn describe_sms_template_list_pages_keeps_request_pagination() {
+        let client = Client::new(
+            tencent_cloud_common::Credential::new("id", "key"),
+            Region::Guangzhou,
+        )
+        .unwrap();
+        let request = DescribeSmsTemplateListRequest::builder()
+            .international(0)
+            .limit(20u64)
+            .build();
+        let _pages = client.describe_sms_template_list_pages(request);
+    }
+}

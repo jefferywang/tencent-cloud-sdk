@@ -217,8 +217,8 @@ pub struct DockerContainerVolume {
 
 /// 描述键值对过滤器，用于条件过滤查询。例如过滤名称等 – 若存在多个`Filter`时，`Filter`间的关系为逻辑与（`AND`）关系。 –
 /// 若同一个`Filter`存在多个`Values`，同一`Filter`下`Values`间的关系为逻辑或（`OR`）关系。
-/// 以DescribeInstances接口的`Filter`为例。若我们需要查询实例名称（&#96;instance-name&#96;）为test 并且
-/// 实例内网IP（&#96;private-ip-address&#96;）为10.10.10.10的实例时，可如下实现：
+/// 以DescribeInstances接口的`Filter`为例。若我们需要查询实例名称（`instance-name`）为test 并且
+/// 实例内网IP（`private-ip-address`）为10.10.10.10的实例时，可如下实现：
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct Filter {

@@ -28,8 +28,8 @@ tencent-cloud-common = { path = "sdk/common" }
 | `Credential`                    | SecretId / SecretKey / 可选临时 Token；可用 `Credential::from_env` |
 | `CredentialHandle`              | 可跨客户端共享并热更新的凭证句柄                                   |
 | `load_default_credentials`      | 默认凭证链：环境变量 → 配置文件 → CVM 角色 → TKE OIDC              |
-| `SdkClient`                     | 带 TC3 签名的异步 HTTP 客户端                                      |
-| `ClientProfile` / `HttpProfile` | 超时、endpoint、协议等配置                                         |
+| `SdkClient` / `SdkClientBuilder` | 带 TC3 签名的异步 HTTP 客户端及其构建器                            |
+| `ClientProfile` / `HttpProfile` | 超时、协议、代理等配置。`HttpProfile::proxy` 仅在 SDK 自建 HTTP 客户端时生效；注入自定义 `http_client` 时请把代理配在该客户端上，二者同时设置会在 `build()` 报错 |
 | `Region`                        | 常用地域枚举                                                       |
 | `SdkRequest`                    | Action / Service / Version / Payload                               |
 | `SdkResult` / `SdkError`        | 统一结果与错误（含 `ApiError`、`HttpError` 等）                    |
@@ -37,8 +37,23 @@ tencent-cloud-common = { path = "sdk/common" }
 
 ## 快速开始
 
+业务侧一般直接使用 `tencent-cloud-sms` / `sts` / `cvm` 等产品客户端。下面示例展示如何用本库直接调用云 API：
+
 ```rust,no_run
-use tencent_cloud_common::{Credential, Region, SdkClient};
+use serde::Deserialize;
+use tencent_cloud_common::{Credential, Region, SdkClient, SdkRequest};
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "PascalCase")]
+struct DescribeRegionsResponse {
+    region_set: Vec<RegionInfo>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "PascalCase")]
+struct RegionInfo {
+    region: String,
+}
 
 # async fn example() -> tencent_cloud_common::SdkResult<()> {
 let credential = Credential::builder()
@@ -46,10 +61,25 @@ let credential = Credential::builder()
     .secret_key("xxxxxxxx")
     .build();
 
-// 产品 crate 内部会基于 Credential 构造 SdkClient；
-// 业务侧一般直接使用 tencent-cloud-sms / sts / captcha 等客户端。
-let _region = Region::Guangzhou;
-let _ = credential;
+let client = SdkClient::builder()
+    .credential(credential)
+    .endpoint("cvm.tencentcloudapi.com")
+    .client_name("tencent-cloud-rust-sdk/common/0.1.1")
+    .region(Region::Guangzhou)
+    .build()?;
+
+let request = SdkRequest::<()>::builder()
+    .service("cvm")
+    .action("DescribeRegions")
+    .version("2017-03-12")
+    .build();
+
+let resp = client.execute::<(), DescribeRegionsResponse>(request).await?;
+println!(
+    "RequestId: {}, regions={}",
+    resp.request_id(),
+    resp.region_set.len()
+);
 # Ok(())
 # }
 ```

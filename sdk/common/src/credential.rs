@@ -86,6 +86,7 @@ pub struct Credential {
 }
 
 impl Credential {
+    /// 用永久密钥构造凭证。临时密钥请再用 builder 设置 `token`。
     pub fn new(secret_id: impl Into<String>, secret_key: impl Into<String>) -> Self {
         Self::builder()
             .secret_id(secret_id)

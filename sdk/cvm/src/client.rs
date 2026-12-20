@@ -1,5 +1,5 @@
 use bon::bon;
-use serde::{Deserialize, Serialize, de::DeserializeOwned};
+use serde::{Serialize, de::DeserializeOwned};
 use tencent_cloud_common::{
     BaseResponse, ClientProfile, Credential, CredentialHandle, HttpProfile, IntoCredentialHandle,
     Region, SdkClient, SdkRequest, SdkResponse, SdkResult, get_sdk_client_name, reqwest,
@@ -85,6 +85,7 @@ impl Client {
     /// 使用 Builder 模式构造 CVM 客户端。
     ///
     /// 支持自定义 `endpoint`（如内网域名或测试地址）与注入自定义 [`reqwest::Client`]。
+    /// 注入自定义客户端时不要再设置 [`HttpProfile::proxy`]，代理应配在该客户端上。
     ///
     /// `credential` 接受 [`Credential`]（创建独立句柄）或已有 [`CredentialHandle`]（共享热更新）。
     /// 共享场景也可调用 [`ClientBuilder::credential_handle`]。
@@ -216,17 +217,9 @@ impl Client {
         T: Serialize + Send,
     {
         bind_request_region(&mut req, &self.region);
-        let base: BaseResponse<EmptyBody> = self.inner.execute_raw(req).await?;
-        let resp: SdkResult<SdkResponse<EmptyBody>> = base.into();
-        let resp = resp?;
-        Ok(SdkResponse::new((), resp.request_id))
+        self.inner.execute_no_data(req).await
     }
 }
-
-/// 仅用于吞掉「无业务字段」响应体中的 `RequestId` 等元数据。
-#[derive(Debug, Deserialize, Default)]
-#[serde(rename_all = "PascalCase")]
-struct EmptyBody;
 
 /// 将客户端绑定的业务 [`Region`] 写入请求（对应公共参数 / `X-TC-Region`）。
 pub(crate) fn bind_request_region<T: Serialize>(req: &mut SdkRequest<T>, region: &Region) {

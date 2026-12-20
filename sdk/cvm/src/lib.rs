@@ -192,4 +192,29 @@ mod tests {
         assert_eq!(disk.disk_size, Some(50));
         assert_eq!(disk.disk_type.as_deref(), Some("CLOUD_PREMIUM"));
     }
+
+    #[test]
+    fn acronym_fields_keep_official_json_names() {
+        let accessible = InternetAccessible::builder()
+            .ipv4_address_type("WanIP")
+            .ipv6_address_type("EIPv6")
+            .anti_ddos_package_id("bgp-xxxxx")
+            .build();
+        let body = serde_json::to_value(&accessible).unwrap();
+        assert_eq!(body["IPv4AddressType"], "WanIP");
+        assert_eq!(body["IPv6AddressType"], "EIPv6");
+        assert_eq!(body["AntiDDoSPackageId"], "bgp-xxxxx");
+        assert!(body.get("Ipv4AddressType").is_none());
+        assert!(body.get("AntiDdosPackageId").is_none());
+
+        let instance: Instance = serde_json::from_str(
+            r#"{"IPv6Addresses":["2402:4e00::1"],"PublicIPv6Addresses":["2402:4e00::2"]}"#,
+        )
+        .unwrap();
+        assert_eq!(instance.ipv6_addresses, vec!["2402:4e00::1".to_string()]);
+        assert_eq!(
+            instance.public_ipv6_addresses,
+            vec!["2402:4e00::2".to_string()]
+        );
+    }
 }

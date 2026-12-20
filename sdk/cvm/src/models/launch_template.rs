@@ -477,7 +477,7 @@ pub struct LaunchTemplateVersionData {
     /// 实例名称。
     pub instance_name: Option<String>,
     /// 实例计费模式。取值范围： `PREPAID`：表示预付费，即包年包月 `POSTPAID_BY_HOUR`：表示后付费，即按量计费
-    /// `CDHPAID`：&#96;专用宿主机&#96;付费，即只对&#96;专用宿主机&#96;计费，不对&#96;专用宿主机&#96;上的实例计费。 `SPOTPAID`：表示竞价实例付费。
+    /// `CDHPAID`：`专用宿主机`付费，即只对`专用宿主机`计费，不对`专用宿主机`上的实例计费。 `SPOTPAID`：表示竞价实例付费。
     pub instance_charge_type: Option<String>,
     /// 实例系统盘信息。
     pub system_disk: Option<SystemDisk>,
@@ -553,7 +553,7 @@ pub struct LaunchTemplateVersionInfo {
 #[derive(Debug, Clone, Serialize, Deserialize, Builder)]
 #[serde(rename_all = "PascalCase")]
 pub struct ModifyLaunchTemplateDefaultVersionRequest {
-    /// 启动模板ID。可通过 [DescribeLaunchTemplates](https://cloud.tencent.com/document/api/213/66322) 接口返回值中的&#96;LaunchTemplateId &#96;获取。
+    /// 启动模板ID。可通过 [DescribeLaunchTemplates](https://cloud.tencent.com/document/api/213/66322) 接口返回值中的`LaunchTemplateId `获取。
     #[builder(into)]
     pub launch_template_id: String,
     /// 待设置的默认版本号。可通过 [DescribeLaunchTemplateVersions](https://cloud.tencent.com/document/api/213/66323) 接口返回值中的`LaunchTemplateVersion`获取。

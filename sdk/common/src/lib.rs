@@ -2,7 +2,45 @@
 //!
 //! 本 crate 为各腾讯云产品 SDK 提供统一的底层能力：
 //!
-//! - **TC3-HMAC-SHA256 签名与请求执行**：[`SdkClient`] 支持 `ClientToken` 请求的网络 / 5xx 重试、
+//! 业务侧一般直接使用 SMS、STS、CVM 等产品 crate。需要自行调用云 API 时，可用
+//! [`SdkClient`] 发送 [`SdkRequest`]：
+//!
+//! ```no_run
+//! use serde::Deserialize;
+//! use tencent_cloud_common::{Credential, Region, SdkClient, SdkRequest};
+//!
+//! #[derive(Debug, Deserialize)]
+//! #[serde(rename_all = "PascalCase")]
+//! struct DescribeRegionsResponse {
+//!     region_set: Vec<RegionInfo>,
+//! }
+//!
+//! #[derive(Debug, Deserialize)]
+//! #[serde(rename_all = "PascalCase")]
+//! struct RegionInfo {
+//!     region: String,
+//! }
+//!
+//! # async fn example() -> tencent_cloud_common::SdkResult<()> {
+//! let client = SdkClient::builder()
+//!     .credential(Credential::new("AKIDxxxxxxxx", "xxxxxxxx"))
+//!     .endpoint("cvm.tencentcloudapi.com")
+//!     .client_name("tencent-cloud-rust-sdk/common/0.1.1")
+//!     .region(Region::Guangzhou)
+//!     .build()?;
+//!
+//! let request = SdkRequest::<()>::builder()
+//!     .service("cvm")
+//!     .action("DescribeRegions")
+//!     .version("2017-03-12")
+//!     .build();
+//! let resp = client.execute::<(), DescribeRegionsResponse>(request).await?;
+//! println!("RequestId: {}, regions={}", resp.request_id(), resp.region_set.len());
+//! # Ok(())
+//! # }
+//! ```
+//!
+//! - **TC3-HMAC-SHA256 签名与请求执行**：[`SdkClient`]（由 [`SdkClientBuilder`] 构造）支持 `ClientToken` 请求的网络 / 5xx 重试、
 //!   连接失败重放、限流（429 / `RequestLimitExceeded*`）退避重试（优先 `Retry-After`）、`backup_endpoint` 故障切换、
 //!   可选地域熔断、`apigw_endpoint`、`unsigned_payload`、`HttpProfile::proxy` 以及默认 [`Region`] 回退。
 //! - **共享热更新凭证**：用 [`Credential`] 创建客户端后，通过 `credential_handle()` 取出
@@ -19,6 +57,8 @@
 //! - `native-tls`：使用系统原生 TLS 后端（需配合 `default-features = false`）。
 //! - `tracing`：在 [`SdkClient::execute_raw`] 请求发送链路产生脱敏后的 `tracing` span 与事件；
 //!   默认关闭，零开销。使用方需自行初始化 subscriber（如 `tracing-subscriber`）。
+
+#![warn(missing_docs)]
 
 mod backoff;
 mod breaker;
@@ -42,7 +82,7 @@ mod telemetry;
 mod utils;
 
 pub use backoff::{BackoffFn, constant_backoff, exponential_backoff};
-pub use client::SdkClient;
+pub use client::{SdkClient, SdkClientBuilder};
 pub use credential::{Credential, CredentialHandle, IntoCredentialHandle};
 pub use error::SdkError;
 pub use http::{ApiError, ApiResponse, BaseResponse, SdkRequest, SdkResponse};
@@ -62,10 +102,10 @@ pub use reqwest;
 pub use schema::Schema;
 pub use sign_method::SignMethod;
 
-/// SDK Result 结果(Result type for all SDK operations)
+/// SDK 统一结果类型。成功时为业务数据，失败时为 [`SdkError`]。
 pub type SdkResult<T> = Result<T, SdkError>;
 
-/// Convert `BaseResponse` to `SdkResult<SdkResponse<T>>`
+/// 将 [`BaseResponse`] 转为 [`SdkResult`]：有 `Error` 则失败，否则取出业务数据。
 impl<T> From<BaseResponse<T>> for SdkResult<SdkResponse<T>> {
     fn from(response: BaseResponse<T>) -> Self {
         let inner = response.response;
@@ -132,5 +172,26 @@ mod tests {
         let err = serde_json::from_str::<BaseResponse<TestResponse>>(json).unwrap_err();
         assert!(err.to_string().contains("TotalCount"));
         Ok(())
+    }
+
+    #[test]
+    fn empty_data_ignores_request_id_only_response() -> Result<()> {
+        let json = r#"{"Response":{"RequestId":"00000000-0000-0000-0000-000000000000"}}"#;
+        let response: BaseResponse<EmptyData> = serde_json::from_str(json)?;
+        let result: SdkResult<SdkResponse<EmptyData>> = response.into();
+        let resp = result?;
+        assert_eq!(resp.request_id(), "00000000-0000-0000-0000-000000000000");
+        Ok(())
+    }
+
+    /// `SdkClientBuilder` 必须能从 crate 根命名，rustdoc 才能把它当成独立类型链接。
+    #[test]
+    fn sdk_client_builder_is_exported() {
+        let builder: SdkClientBuilder = SdkClient::builder();
+        builder
+            .endpoint("cvm.tencentcloudapi.com")
+            .client_name("SDK_RUST_TEST")
+            .build()
+            .expect("exported builder should construct SdkClient");
     }
 }

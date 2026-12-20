@@ -9,7 +9,7 @@ use crate::{Client, new_sdk_request};
 impl Client {
     /// DescribeDDoSAttackData 本接口（DescribeDDoSAttackData）用于查询DDoS攻击时序数据。
     /// 官方文档：<https://cloud.tencent.com/document/product/1552/80660>
-    pub async fn describe_d_do_s_attack_data(
+    pub async fn describe_ddos_attack_data(
         &self,
         request: crate::DescribeDDoSAttackDataRequest,
     ) -> SdkResult<SdkResponse<crate::DescribeDDoSAttackDataResponse>> {
@@ -19,7 +19,7 @@ impl Client {
 
     /// DescribeDDoSAttackEvent 本接口（DescribeDDoSAttackEvent）用于查询DDoS攻击事件列表。
     /// 官方文档：<https://cloud.tencent.com/document/product/1552/80659>
-    pub async fn describe_d_do_s_attack_event(
+    pub async fn describe_ddos_attack_event(
         &self,
         request: crate::DescribeDDoSAttackEventRequest,
     ) -> SdkResult<SdkResponse<crate::DescribeDDoSAttackEventResponse>> {
@@ -29,7 +29,7 @@ impl Client {
 
     /// DescribeDDoSAttackTopData 本接口（DescribeDDoSAttackTopData）用于查询DDoS攻击Top数据。
     /// 官方文档：<https://cloud.tencent.com/document/product/1552/80656>
-    pub async fn describe_d_do_s_attack_top_data(
+    pub async fn describe_ddos_attack_top_data(
         &self,
         request: crate::DescribeDDoSAttackTopDataRequest,
     ) -> SdkResult<SdkResponse<crate::DescribeDDoSAttackTopDataResponse>> {
@@ -40,6 +40,7 @@ impl Client {
     /// DescribeOverviewL7Data 本接口（DescribeOverviewL7Data）用于查询七层监控类时序流量数据。此接口待废弃，请使用
     /// DescribeTimingL7AnalysisData 接口。
     /// 官方文档：<https://cloud.tencent.com/document/product/1552/80651>
+    #[deprecated(note = "接口待废弃，请改用 describe_timing_l7_analysis_data")]
     pub async fn describe_overview_l7_data(
         &self,
         request: crate::DescribeOverviewL7DataRequest,
@@ -81,6 +82,7 @@ impl Client {
 
     /// DescribeTimingL7CacheData 本接口用于查询七层缓存分析时序类流量数据。此接口待废弃，请使用 DescribeTimingL7AnalysisData 接口。
     /// 官方文档：<https://cloud.tencent.com/document/product/1552/80647>
+    #[deprecated(note = "接口待废弃，请改用 describe_timing_l7_analysis_data")]
     pub async fn describe_timing_l7_cache_data(
         &self,
         request: crate::DescribeTimingL7CacheDataRequest,
@@ -124,6 +126,7 @@ impl Client {
 
     /// DescribeTopL7CacheData 本接口用于查询七层缓存分析 topN 数据。此接口待废弃，请使用 DescribeTopL7AnalysisData 接口。
     /// 官方文档：<https://cloud.tencent.com/document/product/1552/80645>
+    #[deprecated(note = "接口待废弃，请改用 describe_top_l7_analysis_data")]
     pub async fn describe_top_l7_cache_data(
         &self,
         request: crate::DescribeTopL7CacheDataRequest,
