@@ -243,8 +243,6 @@ impl<S: client_builder::State> ClientBuilder<S> {
 
 #[cfg(test)]
 mod tests {
-    use std::sync::Arc;
-
     use super::*;
 
     #[test]
@@ -254,7 +252,7 @@ mod tests {
         client
             .set_credential(Credential::new("id-2", "key-2"))
             .unwrap();
-        let snapshot = handle.read().unwrap();
+        let snapshot = handle.snapshot();
         assert_eq!(snapshot.secret_id(), "id-2");
     }
 
@@ -262,7 +260,7 @@ mod tests {
     fn builder_accepts_shared_credential_handle() {
         let handle = Credential::new("id-1", "key-1").into_handle();
         let a = Client::builder()
-            .credential_handle(Arc::clone(&handle))
+            .credential_handle(handle.clone())
             .region(Region::Guangzhou)
             .build()
             .unwrap();
@@ -273,6 +271,6 @@ mod tests {
             .unwrap();
         a.set_credential(Credential::new("id-2", "key-2")).unwrap();
         let snapshot = b.credential_handle().unwrap();
-        assert_eq!(snapshot.read().unwrap().secret_id(), "id-2");
+        assert_eq!(snapshot.snapshot().secret_id(), "id-2");
     }
 }

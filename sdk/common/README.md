@@ -114,6 +114,8 @@ CVM 角色与 TKE OIDC 返回的临时密钥会在到期前自动刷新到 `load
 3. 其他客户端通过 builder 的 `credential_handle(...)` 或 `credential(...)` 注入同一句柄。
 4. 任意一方 `set_credential` 后，共享方的后续请求都会使用新凭证。
 
+`CredentialHandle` 不暴露内部锁。读取当前凭证用 `handle.snapshot()`，直接改共享槽用 `handle.replace(...)`。
+
 `Clone` 客户端也会共享同一句柄。两次独立的 `Client::new(credential.clone(), ...)` 会各自创建新句柄，彼此不会同步。签名时只读取一次快照，因此热更新不会让进行中的请求混用新旧密钥。
 
 ```rust

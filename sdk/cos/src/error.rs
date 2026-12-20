@@ -92,6 +92,28 @@ pub enum CosError {
     /// 内部错误（如 task join 失败等）
     #[error("Internal error: {0}")]
     Internal(String),
+
+    /// 调用腾讯云 KMS 失败。
+    ///
+    /// `source` 保留原始 [`SdkError`](tencent_cloud_common::SdkError)，可用
+    /// [`SdkError::request_id`](tencent_cloud_common::SdkError::request_id) 取出
+    /// `RequestId`，业务错误码仍在 [`SdkError::ApiError`](tencent_cloud_common::SdkError::ApiError) 中。
+    #[error("KMS {operation} failed: {source}")]
+    Kms {
+        /// 失败的 KMS 操作，例如 `Encrypt`、`Decrypt`、`NewClient`。
+        operation: &'static str,
+        /// 原始 KMS / Cloud API 错误。
+        #[source]
+        source: tencent_cloud_common::SdkError,
+    },
+}
+
+/// 若错误来自 KMS 调用，返回原始 [`SdkError`](tencent_cloud_common::SdkError)。
+pub fn kms_source(err: &CosError) -> Option<&tencent_cloud_common::SdkError> {
+    match err {
+        CosError::Kms { source, .. } => Some(source),
+        _ => None,
+    }
 }
 
 /// 读取 XML 根元素的本地名；无法识别时返回 `None`。
@@ -421,6 +443,23 @@ mod tests {
         let err = CosError::InvalidConfig("Unknown".to_string());
         assert!(is_cos_error(&err).is_none());
         assert!(!is_not_found_error(&err));
+        assert!(kms_source(&err).is_none());
+    }
+
+    #[test]
+    fn kms_source_exposes_request_id() {
+        let err = CosError::Kms {
+            operation: "Decrypt",
+            source: tencent_cloud_common::SdkError::ApiError {
+                code: "InvalidParameter".into(),
+                message: "bad blob".into(),
+                request_id: "rid-decrypt".into(),
+            },
+        };
+        assert_eq!(
+            kms_source(&err).and_then(tencent_cloud_common::SdkError::request_id),
+            Some("rid-decrypt")
+        );
     }
 
     #[test]

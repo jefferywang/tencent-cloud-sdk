@@ -1,4 +1,3 @@
-use std::sync::{Arc, RwLock};
 use std::time::Duration;
 
 use http::{HeaderMap, Method, StatusCode};
@@ -28,7 +27,7 @@ pub use tencent_cloud_common::CredentialHandle;
 /// # 凭证热更新
 ///
 /// 构造时传入 [`Credential`]（内部包装为独立 [`CredentialHandle`]），或传入已有 handle 以便共享。
-/// [`Clone`] 仅增加内部 `Arc` 引用计数；克隆后的客户端与原实例共享同一凭证槽。
+/// [`Clone`] 后的客户端与原实例共享同一凭证槽。
 ///
 /// ```
 /// use tencent_cloud_cos::{CosClient, Credential};
@@ -75,7 +74,7 @@ impl CosClientBuilder {
     ///
     /// 若要与其他客户端共享热更新，请改用 [`credential_handle`](Self::credential_handle)。
     pub fn credential(mut self, credential: Credential) -> Self {
-        self.credential = Some(Arc::new(RwLock::new(credential)));
+        self.credential = Some(credential.into_handle());
         self
     }
 
@@ -327,11 +326,7 @@ impl CosClient {
     /// 共享同一句柄的客户端，都会在后续请求中使用新凭证。
     /// 已经发出的请求继续使用签名当时的快照。
     pub fn set_credential(&self, credential: Credential) -> CosResult<()> {
-        let mut guard = self
-            .credential
-            .write()
-            .map_err(|e| CosError::Internal(format!("credential lock poisoned: {e}")))?;
-        *guard = credential;
+        self.credential.replace(credential);
         Ok(())
     }
 
@@ -345,15 +340,12 @@ impl CosClient {
     /// 可交给另一个 [`CosClientBuilder::credential_handle`](crate::CosClientBuilder::credential_handle)，
     /// 之后任意一方 [`set_credential`](Self::set_credential)，共享方的后续请求都会使用新凭证。
     pub fn credential_handle(&self) -> CredentialHandle {
-        Arc::clone(&self.credential)
+        self.credential.clone()
     }
 
     /// 读取当前凭证快照，供签名使用
     fn credential_snapshot(&self) -> CosResult<Credential> {
-        self.credential
-            .read()
-            .map(|guard| guard.clone())
-            .map_err(|e| CosError::Internal(format!("credential lock poisoned: {e}")))
+        Ok(self.credential.snapshot())
     }
 
     /// 更新 Bucket URL（同时更新 CI / Fetch / Vector URL）
@@ -896,21 +888,22 @@ mod tests {
 
         assert_eq!(cloned.credential().unwrap().secret_id(), "id-2");
         assert_eq!(cloned.credential().unwrap().secret_key(), "key-2");
-        assert!(Arc::ptr_eq(
-            &client.credential_handle(),
-            &cloned.credential_handle()
-        ));
+        assert!(
+            client
+                .credential_handle()
+                .is_same_slot(&cloned.credential_handle())
+        );
     }
 
     #[test]
     fn test_builder_credential_handle_shares_slot() {
-        let handle = Arc::new(RwLock::new(Credential::new("id-1", "key-1")));
+        let handle = Credential::new("id-1", "key-1").into_handle();
         let a = CosClient::builder()
-            .credential_handle(Arc::clone(&handle))
+            .credential_handle(handle.clone())
             .build()
             .unwrap();
         let b = CosClient::builder()
-            .credential_handle(Arc::clone(&handle))
+            .credential_handle(handle)
             .build()
             .unwrap();
 

@@ -1,8 +1,8 @@
 //! 列出账号下的存储桶。
 //!
 //! 运行前设置：
-//! - `TENCENT_SECRET_ID`
-//! - `TENCENT_SECRET_KEY`
+//! - `TENCENTCLOUD_SECRET_ID`
+//! - `TENCENTCLOUD_SECRET_KEY`
 //!
 //! ```bash
 //! cargo run -p tencent-cloud-cos --example list_buckets
@@ -15,8 +15,8 @@ use tencent_cloud_cos::{BaseUrl, CosClient, Credential};
 #[tokio::main]
 async fn main() -> Result<()> {
     let credential = Credential::builder()
-        .secret_id(std::env::var("TENCENT_SECRET_ID").context("TENCENT_SECRET_ID")?)
-        .secret_key(std::env::var("TENCENT_SECRET_KEY").context("TENCENT_SECRET_KEY")?)
+        .secret_id(std::env::var("TENCENTCLOUD_SECRET_ID").context("TENCENTCLOUD_SECRET_ID")?)
+        .secret_key(std::env::var("TENCENTCLOUD_SECRET_KEY").context("TENCENTCLOUD_SECRET_KEY")?)
         .build();
 
     let client = CosClient::builder()

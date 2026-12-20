@@ -311,6 +311,6 @@ mod tests {
             .set_credential(Credential::new("id-2", "key-2"))
             .unwrap();
         let handle = client.credential_handle().unwrap();
-        assert_eq!(handle.read().unwrap().secret_id(), "id-2");
+        assert_eq!(handle.snapshot().secret_id(), "id-2");
     }
 }

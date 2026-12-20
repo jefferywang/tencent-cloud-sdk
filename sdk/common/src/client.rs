@@ -71,6 +71,7 @@ pub struct SdkClient {
     /// 注入自定义客户端后，proxy / TLS / 连接池由该客户端负责；此时再设置
     /// [`HttpProfile::proxy`] 会在 `build()` 返回 [`SdkError::InvalidParameter`]。
     /// 每次请求仍会应用 [`HttpProfile::req_timeout`]，并覆盖该客户端自身的 timeout。
+    /// [`SdkClientBuilder::build`] 成功后该字段一定为 `Some`。
     http_client: Option<reqwest::Client>,
 
     #[builder(default)]
@@ -132,16 +133,12 @@ impl SdkClient {
     /// # }
     /// ```
     pub fn credential_handle(&self) -> Option<CredentialHandle> {
-        self.credential.as_ref().map(Arc::clone)
+        self.credential.clone()
     }
 
     /// 获取当前生效凭证的快照（匿名客户端返回 `None`）。
     pub(crate) fn current_credential(&self) -> Option<Credential> {
-        self.credential.as_ref().map(|slot| {
-            slot.read()
-                .unwrap_or_else(|poisoned| poisoned.into_inner())
-                .clone()
-        })
+        self.credential.as_ref().map(CredentialHandle::snapshot)
     }
 
     /// 热更新客户端凭证；共享同一 [`CredentialHandle`] 的客户端会同步生效。
@@ -175,11 +172,20 @@ impl SdkClient {
             .credential
             .as_ref()
             .ok_or(crate::SdkError::MissingCredential)?;
-        let mut guard = slot
-            .write()
-            .unwrap_or_else(|poisoned| poisoned.into_inner());
-        *guard = credential;
+        slot.replace(credential);
         Ok(())
+    }
+
+    /// 返回已初始化的 HTTP 客户端。
+    ///
+    /// [`SdkClientBuilder::build`] 成功后应始终存在；若缺失则返回错误，避免发送路径 panic。
+    fn require_http_client(&self) -> SdkResult<&reqwest::Client> {
+        self.http_client.as_ref().ok_or_else(|| {
+            crate::SdkError::Unknown(
+                "http_client is not initialized; construct SdkClient with SdkClientBuilder::build"
+                    .into(),
+            )
+        })
     }
 
     /// 执行请求
@@ -274,9 +280,7 @@ impl SdkClient {
             }
 
             let send_res = self
-                .http_client
-                .as_ref()
-                .expect("http_client initialized in SdkClientBuilder::build")
+                .require_http_client()?
                 .post(url)
                 .headers(headers)
                 .body(body.clone())
@@ -703,6 +707,12 @@ impl<S: sdk_client_builder::IsComplete> SdkClientBuilder<S> {
                 default_http_client()
             };
             client.http_client = Some(built);
+        }
+
+        if client.http_client.is_none() {
+            return Err(crate::SdkError::Unknown(
+                "http_client is not initialized after SdkClientBuilder::build".into(),
+            ));
         }
 
         Ok(client)
@@ -1327,7 +1337,7 @@ mod tests {
     fn builder_accepts_shared_credential_handle() {
         let handle = Credential::new("id-1", "key-1").into_handle();
         let a = SdkClient::builder()
-            .credential_handle(std::sync::Arc::clone(&handle))
+            .credential_handle(handle.clone())
             .endpoint("cvm.tencentcloudapi.com")
             .client_name("SDK_RUST_TEST")
             .build()
@@ -1346,10 +1356,11 @@ mod tests {
             "id-2",
             "共享句柄的客户端应看到热更新后的凭证"
         );
-        assert!(std::sync::Arc::ptr_eq(
-            &a.credential_handle().unwrap(),
-            &b.credential_handle().unwrap()
-        ));
+        assert!(
+            a.credential_handle()
+                .unwrap()
+                .is_same_slot(&b.credential_handle().unwrap())
+        );
     }
 
     #[test]
@@ -1623,5 +1634,30 @@ mod tests {
             .http_client(reqwest::Client::new())
             .build()
             .expect("custom client without proxy should build");
+    }
+
+    #[test]
+    fn build_initializes_http_client() {
+        let client = SdkClient::builder()
+            .endpoint("cvm.tencentcloudapi.com")
+            .client_name(get_sdk_client_name!())
+            .build()
+            .expect("build");
+        assert!(client.http_client().is_some());
+        assert!(client.require_http_client().is_ok());
+    }
+
+    #[test]
+    fn require_http_client_returns_error_when_missing() {
+        let mut client = SdkClient::builder()
+            .endpoint("cvm.tencentcloudapi.com")
+            .client_name(get_sdk_client_name!())
+            .build()
+            .expect("build");
+        client.http_client = None;
+        let err = client
+            .require_http_client()
+            .expect_err("missing http_client should be an error");
+        assert!(matches!(err, SdkError::Unknown(_)));
     }
 }

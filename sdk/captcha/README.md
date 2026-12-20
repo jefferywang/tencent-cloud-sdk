@@ -74,7 +74,7 @@ println!("{resp:?}");
 
 | 变体 | 场景 |
 |------|------|
-| `SdkError::ApiError` | 云 API `Error` 字段或业务层错误（`CaptchaCode` 非成功） |
+| `SdkError::ApiError` | 云 API `Error` 字段，或业务层错误。业务层 `code` 为 `Captcha.<CaptchaCode>`，可用 `parse_captcha_error_code` 还原数字码 |
 | `SdkError::HttpStatus` | 非 2xx 且无法解析为云 API 错误 |
 | `SdkError::JsonError` | JSON 编解码失败 |
 | `SdkError::HttpError` | 网络 / 超时 / 连接错误 |

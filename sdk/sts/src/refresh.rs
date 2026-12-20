@@ -36,15 +36,12 @@ pub struct RefreshingCredential {
 impl RefreshingCredential {
     /// 当前共享句柄，可注入其他产品客户端。
     pub fn handle(&self) -> CredentialHandle {
-        std::sync::Arc::clone(&self.handle)
+        self.handle.clone()
     }
 
     /// 当前凭证快照。
     pub fn credential(&self) -> Credential {
-        self.handle
-            .read()
-            .unwrap_or_else(|poisoned| poisoned.into_inner())
-            .clone()
+        self.handle.snapshot()
     }
 
     /// 最近一次成功申请时的过期时间（Unix 秒）。

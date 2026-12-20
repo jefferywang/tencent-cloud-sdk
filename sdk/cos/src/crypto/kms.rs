@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 use secrecy::ExposeSecret;
-use tencent_cloud_common::{Credential, Region};
+use tencent_cloud_common::{Credential, Region, SdkError};
 use tencent_cloud_kms::{Client as KmsClient, DecryptRequest, EncryptRequest};
 
 use super::cipher_data::WRAP_ALG_KMS;
@@ -50,7 +50,7 @@ impl KmsMasterCipher {
         }
         let region = Region::from(region.as_ref());
         let client = KmsClient::new_with_endpoint(credential, region, endpoint.into())
-            .map_err(|e| CosError::InvalidConfig(format!("kms client: {e}")))?;
+            .map_err(|source| kms_error("NewClient", source))?;
         Ok(Self {
             client: Arc::new(client),
             key_id,
@@ -77,7 +77,7 @@ impl KmsMasterCipher {
             .client
             .encrypt(request)
             .await
-            .map_err(|e| CosError::Internal(format!("kms Encrypt: {e}")))?;
+            .map_err(|source| kms_error("Encrypt", source))?;
         Ok(resp
             .into_inner()
             .ciphertext_blob
@@ -97,8 +97,51 @@ impl KmsMasterCipher {
             .client
             .decrypt(request)
             .await
-            .map_err(|e| CosError::Internal(format!("kms Decrypt: {e}")))?;
+            .map_err(|source| kms_error("Decrypt", source))?;
         resp.plaintext_bytes()
-            .map_err(|e| CosError::Internal(format!("kms Decrypt plaintext: {e}")))
+            .map_err(|source| kms_error("DecryptPlaintext", source))
+    }
+}
+
+fn kms_error(operation: &'static str, source: SdkError) -> CosError {
+    CosError::Kms { operation, source }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::kms_source;
+
+    #[test]
+    fn kms_error_keeps_api_code_and_request_id() {
+        let err = kms_error(
+            "Encrypt",
+            SdkError::ApiError {
+                code: "AuthFailure.SignatureFailure".into(),
+                message: "bad sign".into(),
+                request_id: "rid-kms".into(),
+            },
+        );
+        match &err {
+            CosError::Kms { operation, source } => {
+                assert_eq!(*operation, "Encrypt");
+                assert_eq!(source.request_id(), Some("rid-kms"));
+                match source {
+                    SdkError::ApiError { code, .. } => {
+                        assert_eq!(code, "AuthFailure.SignatureFailure");
+                    }
+                    other => panic!("expected ApiError, got {other:?}"),
+                }
+            }
+            other => panic!("expected CosError::Kms, got {other:?}"),
+        }
+        assert_eq!(
+            kms_source(&err).and_then(SdkError::request_id),
+            Some("rid-kms")
+        );
+        let display = err.to_string();
+        assert!(display.contains("KMS Encrypt failed"));
+        assert!(display.contains("rid-kms"));
+        assert!(display.contains("AuthFailure.SignatureFailure"));
     }
 }

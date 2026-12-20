@@ -11,7 +11,7 @@
 tencent-cloud-cos = { path = "sdk/cos" }
 ```
 
-发布到 crates.io 后改为版本号即可。本 crate 重新导出 `Credential`、`CredentialHandle`、`Region`，与 `tencent-cloud-common` 中的定义是同一类型。只使用 COS 时无需再单独依赖 common。同时使用多个产品时，可依赖 `tencent-cloud` 并启用 `cos`；COS 可选模块对应门面 feature `cos-ci`、`cos-vector`、`cos-batch`、`cos-crypto`、`cos-crypto-kms`、`cos-full`。
+发布到 crates.io 后改为版本号即可。本 crate 重新导出 `Credential`、`CredentialHandle`、`Region`、`SdkError`，与 `tencent-cloud-common` 中的定义是同一类型。只使用 COS 时无需再单独依赖 common。同时使用多个产品时，可依赖 `tencent-cloud` 并启用 `cos`；COS 可选模块对应门面 feature `cos-ci`、`cos-vector`、`cos-batch`、`cos-crypto`、`cos-crypto-kms`、`cos-full`。
 
 可选 feature：
 
@@ -231,7 +231,7 @@ println!("state={:?}", resp.data.jobs_detail[0].state);
 
 - **Builder + Validate**：复杂请求体多用 `bon::Builder`，调用前可做参数校验。
 - **多 Host**：`BaseUrl` 分别维护 service / bucket / ci / batch / vector 域名（构造器返回 `CosResult` 不对外部输入 panic）；Rapid 桶用 `from_rapid_bucket_info` / `rapid_service_only`（`*.cosrapid.{region}.myqcloud.com`）。
-- **统一错误**：公开 API 返回 `CosResult` / `CosError`（`#[non_exhaustive]`）。
+- **统一错误**：公开 API 返回 `CosResult` / `CosError`（`#[non_exhaustive]`）。启用 `crypto-kms` 后，KMS 调用失败返回 `CosError::Kms`，可用 `kms_source` 取出原始 `SdkError`、错误码和 `RequestId`。
 - **CRC64 与流式传输**：默认开启对象上传 / 下载校验（可在 `CosClientBuilder::enable_crc` 关闭）；支持 `put_file` 边读边算 CRC64 与 `ObjectGetResponse::into_bytes_stream` 流式校验。
 - **重试与断点续传**：内置 429/`Retry-After`、幂等性区分与 jitter 重试；断点续传采用临时文件 + `rename` 原子写并在服务端分片失效时自动降级重传。
 - **凭证热更新**：`Clone` 后共享同一凭证槽。跨客户端共享时，用 `CosClient::credential_handle` 取出 handle，再交给 `CosClientBuilder::credential_handle`。随后任意一方 `set_credential`，共享方的后续请求都会使用新凭证。两次分别传入 `Credential` 会得到两份独立 handle。

@@ -104,6 +104,8 @@ pub use error::*;
 pub use helper::{decode_uri_component, format_range, url_safe_base64};
 /// 重新导出 common 凭证类型。与 [`tencent_cloud_common::Credential`] 是同一类型。
 pub use tencent_cloud_common::Credential;
+/// 重新导出 common 错误类型。`CosError::Kms` 会保留该类型，便于读取错误码和 `RequestId`。
+pub use tencent_cloud_common::SdkError;
 
 pub(crate) use common::{from_xml_response, header_string, is_json_media_type, is_xml_media_type};
 pub(crate) use error::{is_cos_error_xml, reject_cos_error_xml, xml_root_is};
@@ -126,7 +128,7 @@ mod tests {
 
         let credential = same_credential(Credential::new("id", "key"));
         let _ = same_region(Region::Guangzhou);
-        let _ = same_handle(std::sync::Arc::new(std::sync::RwLock::new(credential)));
+        let _ = same_handle(credential.into_handle());
         assert_eq!(
             std::any::TypeId::of::<Credential>(),
             std::any::TypeId::of::<tencent_cloud_common::Credential>()

@@ -65,7 +65,7 @@
 //!
 //! | 错误变体 | 触发场景 |
 //! |---|---|
-//! | [`SdkError::ApiError`](tencent_cloud_common::SdkError::ApiError) | 云 API `Error` 字段或验证码业务层错误（`CaptchaCode != 0` 且 `CaptchaCode != 1`），带 `RequestId` |
+//! | [`SdkError::ApiError`](tencent_cloud_common::SdkError::ApiError) | 云 API `Error` 字段，或验证码业务层错误。业务层 `code` 为 `Captcha.<CaptchaCode>`，可用 [`parse_captcha_error_code`] 还原数字码 |
 //! | [`SdkError::HttpStatus`](tencent_cloud_common::SdkError::HttpStatus) | 非 2xx HTTP 状态码，且响应无法解析为云 API 错误（含响应体） |
 //! | [`SdkError::JsonError`](tencent_cloud_common::SdkError::JsonError) | 请求或响应 JSON 编解码失败；响应侧会尽量带上 `RequestId` |
 //! | [`SdkError::HttpError`](tencent_cloud_common::SdkError::HttpError) | 网络 / 超时 / 连接 / 读响应体失败 |
@@ -78,9 +78,14 @@
 mod api;
 mod client;
 mod domain;
+mod error;
 mod models;
 
 pub use client::*;
+pub use error::{
+    CAPTCHA_ERROR_CODE_PREFIX, captcha_code_from_error, captcha_error_code,
+    parse_captcha_error_code,
+};
 pub use models::*;
 /// 重新导出 common 公共类型。这些类型与 [`tencent_cloud_common`] 中的定义是同一类型。
 pub use tencent_cloud_common::{
@@ -225,6 +230,16 @@ mod tests {
         let body = serde_json::to_value(&req).unwrap();
         assert_eq!(body["CaptchaAppId"], 196783454);
         assert!(body.get("CaptchaAppID").is_none());
+    }
+
+    #[test]
+    fn captcha_business_error_code_is_namespaced() {
+        assert_eq!(captcha_error_code(7), "Captcha.7");
+        assert_eq!(parse_captcha_error_code("Captcha.7"), Some(7));
+        assert_eq!(
+            parse_captcha_error_code("AuthFailure.SignatureFailure"),
+            None
+        );
     }
 
     #[test]

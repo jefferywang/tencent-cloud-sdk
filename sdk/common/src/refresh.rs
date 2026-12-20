@@ -2,7 +2,6 @@
 
 use std::{
     future::Future,
-    sync::Arc,
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
 
@@ -23,7 +22,7 @@ where
     let Ok(runtime) = tokio::runtime::Handle::try_current() else {
         return;
     };
-    let weak = Arc::downgrade(handle);
+    let weak = handle.downgrade();
     runtime.spawn(async move {
         let mut expired_time = expired_time;
         loop {
@@ -34,10 +33,7 @@ where
             };
             match fetcher().await {
                 Ok((credential, next_expired)) => {
-                    let mut guard = handle
-                        .write()
-                        .unwrap_or_else(|poisoned| poisoned.into_inner());
-                    *guard = credential;
+                    handle.replace(credential);
                     expired_time = next_expired;
                 }
                 Err(_) => {

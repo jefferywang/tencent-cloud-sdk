@@ -1,4 +1,7 @@
-use std::sync::{Arc, RwLock};
+use std::{
+    fmt,
+    sync::{Arc, RwLock, Weak},
+};
 
 use bon::Builder;
 use getset::Getters;
@@ -59,7 +62,73 @@ use secrecy::{ExposeSecret, SecretString};
 /// # Ok(())
 /// # }
 /// ```
-pub type CredentialHandle = Arc<RwLock<Credential>>;
+///
+/// 句柄本身不暴露内部锁。读取当前凭证用 [`CredentialHandle::snapshot`]，
+/// 热更新用 [`CredentialHandle::replace`]，或直接调用客户端的 `set_credential`。
+#[derive(Clone)]
+pub struct CredentialHandle {
+    inner: Arc<RwLock<Credential>>,
+}
+
+impl CredentialHandle {
+    /// 用一份凭证创建独立共享槽。
+    pub fn new(credential: Credential) -> Self {
+        Self {
+            inner: Arc::new(RwLock::new(credential)),
+        }
+    }
+
+    /// 读取当前凭证快照。
+    ///
+    /// 返回克隆后的 [`Credential`]。签名路径也使用快照，因此热更新不会让
+    /// 进行中的请求混用新旧密钥。
+    pub fn snapshot(&self) -> Credential {
+        self.inner
+            .read()
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
+            .clone()
+    }
+
+    /// 写入新凭证。共享该句柄的客户端会在下一次签名时使用新凭证。
+    pub fn replace(&self, credential: Credential) {
+        let mut guard = self
+            .inner
+            .write()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        *guard = credential;
+    }
+
+    /// 两个句柄是否指向同一共享槽。
+    pub fn is_same_slot(&self, other: &Self) -> bool {
+        Arc::ptr_eq(&self.inner, &other.inner)
+    }
+
+    pub(crate) fn downgrade(&self) -> WeakCredentialHandle {
+        WeakCredentialHandle {
+            inner: Arc::downgrade(&self.inner),
+        }
+    }
+}
+
+impl fmt::Debug for CredentialHandle {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("CredentialHandle")
+            .field("credential", &self.snapshot())
+            .finish()
+    }
+}
+
+/// [`CredentialHandle`] 的弱引用，供后台刷新任务在句柄全部释放后退出。
+#[derive(Clone)]
+pub(crate) struct WeakCredentialHandle {
+    inner: Weak<RwLock<Credential>>,
+}
+
+impl WeakCredentialHandle {
+    pub(crate) fn upgrade(&self) -> Option<CredentialHandle> {
+        self.inner.upgrade().map(|inner| CredentialHandle { inner })
+    }
+}
 
 /// 腾讯云 API 请求凭证。
 ///
@@ -137,7 +206,7 @@ impl Credential {
     /// # let _ = shared;
     /// ```
     pub fn into_handle(self) -> CredentialHandle {
-        Arc::new(RwLock::new(self))
+        CredentialHandle::new(self)
     }
 }
 
@@ -168,7 +237,7 @@ impl IntoCredentialHandle for CredentialHandle {
 
 impl IntoCredentialHandle for &CredentialHandle {
     fn into_credential_handle(self) -> CredentialHandle {
-        Arc::clone(self)
+        self.clone()
     }
 }
 
@@ -222,13 +291,22 @@ mod tests {
     #[test]
     fn credential_converts_into_new_handle() {
         let handle = Credential::new("id", "key").into_credential_handle();
-        assert_eq!(handle.read().unwrap().secret_id(), "id");
+        assert_eq!(handle.snapshot().secret_id(), "id");
     }
 
     #[test]
     fn handle_reference_shares_slot() {
         let handle = Credential::new("id", "key").into_handle();
         let shared = (&handle).into_credential_handle();
-        assert!(Arc::ptr_eq(&handle, &shared));
+        assert!(handle.is_same_slot(&shared));
+    }
+
+    #[test]
+    fn replace_updates_shared_snapshot() {
+        let handle = Credential::new("id-1", "key-1").into_handle();
+        let shared = handle.clone();
+        handle.replace(Credential::new("id-2", "key-2"));
+        assert_eq!(shared.snapshot().secret_id(), "id-2");
+        assert_eq!(shared.snapshot().secret_key(), "key-2");
     }
 }

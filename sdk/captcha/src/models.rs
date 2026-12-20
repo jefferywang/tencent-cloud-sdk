@@ -10,7 +10,10 @@ use serde::{Deserialize, Serialize};
 #[serde(rename_all = "PascalCase")]
 #[non_exhaustive]
 pub struct CaptchaResponse<T> {
-    /// 验证码返回码（`0` 或 `1` 表示成功，其它为失败）
+    /// 验证码返回码（`0` 或 `1` 表示成功，其它为失败）。
+    ///
+    /// 失败时 SDK 会转成 [`tencent_cloud_common::SdkError::ApiError`]，
+    /// `code` 为 `Captcha.<CaptchaCode>`。
     pub captcha_code: i64,
 
     /// 验证码返回信息描述

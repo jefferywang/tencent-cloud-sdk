@@ -5,7 +5,7 @@ use tencent_cloud_common::{
     SdkClient, SdkError, SdkRequest, SdkResponse, SdkResult, get_sdk_client_name, reqwest,
 };
 
-use crate::{CaptchaResponse, domain::get_domain};
+use crate::{CaptchaResponse, domain::get_domain, error::captcha_error_code};
 
 /// 验证码 API 客户端。
 ///
@@ -149,6 +149,7 @@ impl Client {
     /// 执行**带数据**的 Captcha 请求（如查询类）。
     ///
     /// 响应必须包含业务数据，否则返回 [`SdkError::Unknown`]。
+    /// 业务层失败时返回 [`SdkError::ApiError`]，`code` 为 `Captcha.<CaptchaCode>`。
     pub(crate) async fn execute<T, R>(&self, req: SdkRequest<T>) -> SdkResult<SdkResponse<R>>
     where
         T: Serialize + Send,
@@ -156,14 +157,7 @@ impl Client {
     {
         let base = self.inner.execute_raw::<T, CaptchaResponse<R>>(req).await?;
         let (captcha, request_id) = base.into_inner_with_request_id()?;
-
-        if captcha.captcha_code != 0 && captcha.captcha_code != 1 {
-            return Err(SdkError::ApiError {
-                code: captcha.captcha_code.to_string(),
-                message: captcha.captcha_msg,
-                request_id,
-            });
-        }
+        reject_captcha_business_error(&captcha, &request_id)?;
 
         captcha
             .data
@@ -178,6 +172,7 @@ impl Client {
     /// 执行**不带数据**的 Captcha 请求（如修改/删除类）。
     ///
     /// 成功时只关心 `CaptchaCode`，不解析任何业务字段。
+    /// 业务层失败时返回 [`SdkError::ApiError`]，`code` 为 `Captcha.<CaptchaCode>`。
     pub(crate) async fn execute_no_data<T>(&self, req: SdkRequest<T>) -> SdkResult<SdkResponse<()>>
     where
         T: Serialize + Send,
@@ -187,14 +182,7 @@ impl Client {
             .execute_raw::<T, CaptchaResponse<()>>(req)
             .await?;
         let (captcha, request_id) = base.into_inner_with_request_id()?;
-
-        if captcha.captcha_code != 0 && captcha.captcha_code != 1 {
-            return Err(SdkError::ApiError {
-                code: captcha.captcha_code.to_string(),
-                message: captcha.captcha_msg,
-                request_id,
-            });
-        }
+        reject_captcha_business_error(&captcha, &request_id)?;
         Ok(SdkResponse::new((), request_id))
     }
 }
@@ -212,5 +200,56 @@ impl<S: client_builder::State> ClientBuilder<S> {
         S::Credential: client_builder::IsUnset,
     {
         self.credential(handle)
+    }
+}
+
+fn reject_captcha_business_error<T>(
+    captcha: &CaptchaResponse<T>,
+    request_id: &str,
+) -> SdkResult<()> {
+    if captcha.captcha_code != 0 && captcha.captcha_code != 1 {
+        return Err(SdkError::ApiError {
+            code: captcha_error_code(captcha.captcha_code),
+            message: captcha.captcha_msg.clone(),
+            request_id: request_id.to_owned(),
+        });
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn response(code: i64, msg: &str) -> CaptchaResponse<()> {
+        CaptchaResponse {
+            captcha_code: code,
+            captcha_msg: msg.into(),
+            data: None,
+        }
+    }
+
+    #[test]
+    fn success_codes_are_accepted() {
+        reject_captcha_business_error(&response(0, "OK"), "rid-0").unwrap();
+        reject_captcha_business_error(&response(1, "OK"), "rid-1").unwrap();
+    }
+
+    #[test]
+    fn business_error_uses_namespaced_code() {
+        let err = reject_captcha_business_error(&response(7, "captcha no match"), "rid-7")
+            .expect_err("CaptchaCode 7 should fail");
+        match err {
+            SdkError::ApiError {
+                code,
+                message,
+                request_id,
+            } => {
+                assert_eq!(code, "Captcha.7");
+                assert_eq!(message, "captcha no match");
+                assert_eq!(request_id, "rid-7");
+            }
+            other => panic!("expected ApiError, got {other:?}"),
+        }
     }
 }
