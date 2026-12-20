@@ -46,9 +46,11 @@ pub struct DescribeDockerActivitiesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeDockerActivitiesResponse {
     /// 总数量。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// Docker活动列表。
-    pub docker_activity_set: Option<Vec<DockerActivity>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub docker_activity_set: Vec<DockerActivity>,
 }
 
 /// `DescribeDockerContainerConfigurationRequest` 请求参数
@@ -134,9 +136,11 @@ pub struct DescribeDockerContainersRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeDockerContainersResponse {
     /// 总数量。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// 容器列表。
-    pub docker_container_set: Option<Vec<DockerContainer>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub docker_container_set: Vec<DockerContainer>,
 }
 
 /// Docker活动信息
@@ -152,7 +156,8 @@ pub struct DockerActivity {
     /// 活动执行的命令输出，以base64编码。
     pub activity_command_output: Option<String>,
     /// 容器ID列表。
-    pub container_ids: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub container_ids: Vec<String>,
     /// 创建时间。按照 ISO8601 标准表示，并且使用 UTC 时间。
     pub created_time: Option<String>,
     /// 结束时间。按照 ISO8601 标准表示，并且使用 UTC 时间。
@@ -176,9 +181,11 @@ pub struct DockerContainer {
     /// 容器状态，和docker的容器状态保持一致，当前取值有：created（已创建）、restarting（重启中）、running（运行中）、removing（迁移中）、paused（暂停）、exited（停止）和dead（死亡）
     pub state: Option<String>,
     /// 容器端口主机端口映射列表
-    pub publish_port_set: Option<Vec<DockerContainerPublishPort>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub publish_port_set: Vec<DockerContainerPublishPort>,
     /// 容器挂载本地卷列表
-    pub volume_set: Option<Vec<DockerContainerVolume>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub volume_set: Vec<DockerContainerVolume>,
     /// 创建时间。按照 ISO8601 标准表示，并且使用 UTC 时间。
     pub created_time: Option<String>,
 }
@@ -352,7 +359,8 @@ pub struct RunDockerContainersRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct RunDockerContainersResponse {
     /// Docker活动ID列表。
-    pub docker_activity_set: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub docker_activity_set: Vec<String>,
 }
 
 /// `StartDockerContainersRequest` 请求参数

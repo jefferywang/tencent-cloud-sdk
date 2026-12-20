@@ -70,9 +70,11 @@ pub struct DescribeAvailableOriginACLFamilyRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeAvailableOriginACLFamilyResponse {
     /// 源站防护 IP 段详细信息总数。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// 回源 IP 网段详细信息列表。
-    pub origin_acl_family_infos: Option<Vec<OriginACLFamilyInfo>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub origin_acl_family_infos: Vec<OriginACLFamilyInfo>,
 }
 
 /// `DescribeOriginACLRequest` 请求参数
@@ -239,12 +241,14 @@ pub struct OriginACLInfo {
     /// specific：指定加入防护模式，仅防护已绑定的七层加速域名。
     pub l7_enable_mode: Option<String>,
     /// 启用了特定回源 IP 网段回源的七层加速域名列表。源站防护未开启时为空。
-    pub l7_hosts: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub l7_hosts: Vec<String>,
     /// 四层代理实例源站防护模式，取值有： all：自动纳入防护模式，站点内所有四层代理实例已纳入源站防护列表，包含后续新增的四层代理实例；
     /// specific：指定加入防护模式，仅防护已绑定的四层代理实例。
     pub l4_enable_mode: Option<String>,
     /// 启用了特定回源 IP 网段回源的四层代理实例列表。源站防护未开启时为空。
-    pub l4_proxy_ids: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub l4_proxy_ids: Vec<String>,
     /// 当前生效的回源 IP 网段。源站防护未开启时为空。
     pub current_origin_acl: Option<CurrentOriginACL>,
     /// 当回源 IP 网段发生更新时，该字段会返回下一个版本将要生效的回源 IP 网段，包含与当前回源 IP 网段的对比。无更新或者源站防护未开启时该字段为空。

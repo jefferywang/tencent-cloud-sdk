@@ -26,7 +26,8 @@ pub struct DescribeInstanceInternetBandwidthConfigsRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeInstanceInternetBandwidthConfigsResponse {
     /// 带宽配置信息列表。
-    pub internet_bandwidth_config_set: Option<Vec<InternetBandwidthConfig>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub internet_bandwidth_config_set: Vec<InternetBandwidthConfig>,
 }
 
 /// `DescribeInternetChargeTypeConfigsRequest` 请求参数
@@ -43,7 +44,8 @@ pub struct DescribeInternetChargeTypeConfigsRequest {}
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeInternetChargeTypeConfigsResponse {
     /// 网络计费类型配置。
-    pub internet_charge_type_config_set: Option<Vec<InternetChargeTypeConfig>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub internet_charge_type_config_set: Vec<InternetChargeTypeConfig>,
 }
 
 /// `InquiryPriceResetInstancesInternetMaxBandwidthRequest` 请求参数

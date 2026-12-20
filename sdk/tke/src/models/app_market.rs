@@ -129,7 +129,8 @@ pub struct DescribeClusterPendingReleasesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeClusterPendingReleasesResponse {
     /// 正在安装中应用列表
-    pub release_set: Option<Vec<PendingRelease>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub release_set: Vec<PendingRelease>,
     /// 每页返回数量限制
     pub limit: Option<i64>,
     /// 页偏移量
@@ -197,7 +198,8 @@ pub struct DescribeClusterReleaseHistoryRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeClusterReleaseHistoryResponse {
     /// 已安装应用版本历史
-    pub release_history_set: Option<Vec<ReleaseHistory>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub release_history_set: Vec<ReleaseHistory>,
     /// 总数量
     pub total: Option<i64>,
 }
@@ -248,7 +250,8 @@ pub struct DescribeClusterReleasesResponse {
     /// 偏移量
     pub offset: Option<i64>,
     /// 已安装应用列表
-    pub release_set: Option<Vec<Release>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub release_set: Vec<Release>,
     /// 已安装应用总数量
     pub total: Option<i64>,
 }

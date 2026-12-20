@@ -26,14 +26,12 @@ async fn main() -> Result<()> {
         .await?;
 
     println!("RequestId: {}", resp.request_id);
-    println!("TotalCount: {:?}", resp.total_count);
-    if let Some(instances) = &resp.instance_set {
-        for ins in instances {
-            println!(
-                "  {:?} ({:?}) state={:?}",
-                ins.instance_name, ins.instance_id, ins.instance_state
-            );
-        }
+    println!("TotalCount: {}", resp.total_count);
+    for ins in &resp.instance_set {
+        println!(
+            "  {:?} ({:?}) state={:?}",
+            ins.instance_name, ins.instance_id, ins.instance_state
+        );
     }
     Ok(())
 }

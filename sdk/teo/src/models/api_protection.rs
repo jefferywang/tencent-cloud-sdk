@@ -60,7 +60,8 @@ pub struct CreateSecurityAPIResourceRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct CreateSecurityAPIResourceResponse {
     /// API 资源 ID 列表。
-    pub api_resource_ids: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub api_resource_ids: Vec<String>,
 }
 
 /// `CreateSecurityAPIServiceRequest` 请求参数
@@ -85,7 +86,8 @@ pub struct CreateSecurityAPIServiceRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct CreateSecurityAPIServiceResponse {
     /// API 服务 ID 列表。
-    pub api_service_ids: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub api_service_ids: Vec<String>,
 }
 
 /// `DeleteSecurityAPIResourceRequest` 请求参数
@@ -144,9 +146,11 @@ pub struct DescribeSecurityAPIResourceRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeSecurityAPIResourceResponse {
     /// API 资源总数量。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// API 资源列表。
-    pub api_resources: Option<Vec<APIResource>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub api_resources: Vec<APIResource>,
 }
 
 /// `DescribeSecurityAPIServiceRequest` 请求参数
@@ -175,9 +179,11 @@ pub struct DescribeSecurityAPIServiceRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeSecurityAPIServiceResponse {
     /// API 服务总数量。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// API 服务列表。
-    pub api_services: Option<Vec<APIService>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub api_services: Vec<APIService>,
 }
 
 /// `ModifySecurityAPIResourceRequest` 请求参数

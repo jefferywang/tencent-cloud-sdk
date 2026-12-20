@@ -47,13 +47,15 @@ pub struct Blueprint {
     /// 指导文章Url。
     pub guide_url: Option<String>,
     /// 镜像关联使用场景Id列表。
-    pub scene_id_set: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub scene_id_set: Vec<String>,
     /// Docker版本号。
     pub docker_version: Option<String>,
     /// 镜像是否已共享。
     pub blueprint_shared: Option<bool>,
     /// 镜像绑定的标签列表。
-    pub tags: Option<Vec<Tag>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub tags: Vec<Tag>,
 }
 
 /// 套餐信息。
@@ -238,7 +240,8 @@ pub struct InstancePrice {
     /// 价格货币单位。取值范围CNY:人民币。USD:美元。
     pub currency: Option<String>,
     /// 计费项目明细。
-    pub detail_prices: Option<Vec<DetailPrice>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub detail_prices: Vec<DetailPrice>,
 }
 
 /// 折扣详情信息。

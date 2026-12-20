@@ -30,7 +30,8 @@ pub struct ClusterAsGroup {
     /// 节点是否设置成不可调度
     pub is_unschedulable: Option<bool>,
     /// 伸缩组的label列表
-    pub labels: Option<Vec<Label>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub labels: Vec<Label>,
     /// 创建时间
     pub created_time: Option<String>,
 }
@@ -95,9 +96,11 @@ pub struct DescribeClusterAsGroupsRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeClusterAsGroupsResponse {
     /// 集群关联的伸缩组总数
-    pub total_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: u64,
     /// 集群关联的伸缩组列表
-    pub cluster_as_group_set: Option<Vec<ClusterAsGroup>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub cluster_as_group_set: Vec<ClusterAsGroup>,
 }
 
 /// `ModifyClusterAsGroupAttributeRequest` 请求参数

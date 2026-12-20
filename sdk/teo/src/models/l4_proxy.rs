@@ -74,7 +74,8 @@ pub struct CreateL4ProxyRulesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct CreateL4ProxyRulesResponse {
     /// 新增转发规则的 ID，以数组的形式返回。
-    pub l4_proxy_rule_ids: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub l4_proxy_rule_ids: Vec<String>,
 }
 
 /// `DeleteL4ProxyRequest` 请求参数
@@ -139,9 +140,11 @@ pub struct DescribeL4ProxyRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeL4ProxyResponse {
     /// 四层代理实例的数量。
-    pub total_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: u64,
     /// 四层代理实例列表。
-    pub l4_proxies: Option<Vec<L4Proxy>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub l4_proxies: Vec<L4Proxy>,
 }
 
 /// `DescribeL4ProxyRulesRequest` 请求参数
@@ -176,9 +179,11 @@ pub struct DescribeL4ProxyRulesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeL4ProxyRulesResponse {
     /// 转发规则总数。
-    pub total_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: u64,
     /// 转发规则列表。
-    pub l4_proxy_rules: Option<Vec<L4ProxyRule>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub l4_proxy_rules: Vec<L4ProxyRule>,
 }
 
 /// 四层代理实例。
@@ -196,7 +201,8 @@ pub struct L4Proxy {
     /// 接入 CNAME。
     pub cname: Option<String>,
     /// 开启固定 IP 后，该值会返回对应的接入 IP；未开启时，该值为空。
-    pub ips: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub ips: Vec<String>,
     /// 四层代理实例状态。 online：已启用； offline：已停用； progress：部署中； stopping：停用中； banned：已封禁； fail：部署失败/停用失败。
     pub status: Option<String>,
     /// 是否开启 IPv6 访问。 on：开启； off：关闭。
@@ -206,7 +212,8 @@ pub struct L4Proxy {
     /// 是否开启中国大陆网络优化。 on：开启 off：关闭
     pub accelerate_mainland: Option<String>,
     /// 四层代理实例下的转发规则数量。
-    pub l4_proxy_rule_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub l4_proxy_rule_count: i64,
     /// 最新变更时间。
     pub update_time: Option<String>,
 }

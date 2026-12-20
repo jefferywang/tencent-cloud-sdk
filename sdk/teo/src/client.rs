@@ -32,7 +32,7 @@ use crate::domain::get_domain;
 /// let resp = client
 ///     .describe_zones(DescribeZonesRequest::builder().limit(20).build())
 ///     .await?;
-/// println!("total={}", resp.total_count.unwrap_or_default());
+/// println!("total={}", resp.total_count);
 /// # Ok(())
 /// # }
 /// ```

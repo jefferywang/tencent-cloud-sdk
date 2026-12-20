@@ -48,7 +48,7 @@ pub use error::SdkError;
 pub use http::{ApiError, ApiResponse, BaseResponse, SdkRequest, SdkResponse};
 pub use language::Language;
 pub use method::ReqMethod;
-pub use models::EmptyData;
+pub use models::{EmptyData, null_to_default};
 pub use profile::{ClientProfile, HttpProfile};
 pub use provider::{
     CredentialSource, LoadedCredential, load_default_credential_handle, load_default_credentials,

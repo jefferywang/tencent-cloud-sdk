@@ -149,7 +149,8 @@ pub struct DescribeEKSClusterCredentialRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeEKSClusterCredentialResponse {
     /// 集群的接入地址信息
-    pub addresses: Option<Vec<IPAddress>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub addresses: Vec<IPAddress>,
     /// 集群的认证信息（token只有请求是主账号才返回，子账户请使用返回的kubeconfig）
     pub credential: Option<ClusterCredential>,
     /// 集群的公网访问信息
@@ -193,9 +194,11 @@ pub struct DescribeEKSClustersRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeEKSClustersResponse {
     /// 集群总个数
-    pub total_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: u64,
     /// 集群信息列表
-    pub clusters: Option<Vec<EksCluster>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub clusters: Vec<EksCluster>,
 }
 
 /// `DescribePostNodeResourcesRequest` 请求参数
@@ -220,9 +223,11 @@ pub struct DescribePostNodeResourcesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribePostNodeResourcesResponse {
     /// Pod详情
-    pub pod_set: Option<Vec<SuperNodeResource>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub pod_set: Vec<SuperNodeResource>,
     /// 预留券详情
-    pub reserved_instance_set: Option<Vec<SuperNodeResource>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub reserved_instance_set: Vec<SuperNodeResource>,
 }
 
 /// Eks 自定义域名服务器 配置
@@ -246,7 +251,8 @@ pub struct EksCluster {
     /// Vpc Id
     pub vpc_id: Option<String>,
     /// 子网列表
-    pub subnet_ids: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub subnet_ids: Vec<String>,
     /// k8s 版本号
     pub k8_s_version: Option<String>,
     /// 集群状态(running 运行中，initializing 初始化中，Failed 异常，Idling 空闲中，Activating 激活中，Terminating 删除中)
@@ -258,13 +264,15 @@ pub struct EksCluster {
     /// Service 子网Id
     pub service_subnet_id: Option<String>,
     /// 集群的自定义dns 服务器信息
-    pub dns_servers: Option<Vec<DnsServerConf>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub dns_servers: Vec<DnsServerConf>,
     /// 将来删除集群时是否要删除cbs。默认为 FALSE
     pub need_delete_cbs: Option<bool>,
     /// 是否在用户集群内开启Dns。默认为TRUE
     pub enable_vpc_core_dns: Option<bool>,
     /// 标签描述列表。
-    pub tag_specification: Option<Vec<TagSpecification>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub tag_specification: Vec<TagSpecification>,
 }
 
 /// `EnableEksEventPersistenceRequest` 请求参数

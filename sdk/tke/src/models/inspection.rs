@@ -31,11 +31,14 @@ pub struct DescribeClusterInspectionResultsOverviewRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeClusterInspectionResultsOverviewResponse {
     /// 诊断结果统计
-    pub statistics: Option<Vec<KubeJarvisStateStatistic>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub statistics: Vec<KubeJarvisStateStatistic>,
     /// 诊断结果概览
-    pub diagnostics: Option<Vec<KubeJarvisStateDiagnosticOverview>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub diagnostics: Vec<KubeJarvisStateDiagnosticOverview>,
     /// 集群诊断结果概览
-    pub inspection_overview: Option<Vec<KubeJarvisStateInspectionOverview>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub inspection_overview: Vec<KubeJarvisStateInspectionOverview>,
 }
 
 /// 集群巡检诊断的默认目录类型
@@ -57,7 +60,8 @@ pub struct KubeJarvisStateDiagnostic {
     /// 诊断结束时间
     pub end_time: Option<String>,
     /// 诊断目录
-    pub catalogues: Option<Vec<KubeJarvisStateCatalogue>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub catalogues: Vec<KubeJarvisStateCatalogue>,
     /// 诊断类型
     pub r#type: Option<String>,
     /// 诊断名称
@@ -65,9 +69,11 @@ pub struct KubeJarvisStateDiagnostic {
     /// 诊断描述
     pub desc: Option<String>,
     /// 诊断结果列表
-    pub results: Option<Vec<KubeJarvisStateResultsItem>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub results: Vec<KubeJarvisStateResultsItem>,
     /// 诊断结果统计
-    pub statistics: Option<Vec<KubeJarvisStateStatistic>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub statistics: Vec<KubeJarvisStateStatistic>,
 }
 
 /// 集群巡检诊断概览
@@ -75,9 +81,11 @@ pub struct KubeJarvisStateDiagnostic {
 #[serde(rename_all = "PascalCase", default)]
 pub struct KubeJarvisStateDiagnosticOverview {
     /// 诊断目录
-    pub catalogues: Option<Vec<KubeJarvisStateCatalogue>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub catalogues: Vec<KubeJarvisStateCatalogue>,
     /// 诊断结果统计
-    pub statistics: Option<Vec<KubeJarvisStateStatistic>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub statistics: Vec<KubeJarvisStateStatistic>,
 }
 
 /// 集群巡检检查结果概览
@@ -87,9 +95,11 @@ pub struct KubeJarvisStateInspectionOverview {
     /// 集群ID
     pub cluster_id: Option<String>,
     /// 诊断结果统计
-    pub statistics: Option<Vec<KubeJarvisStateStatistic>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub statistics: Vec<KubeJarvisStateStatistic>,
     /// 诊断结果详情
-    pub diagnostics: Option<Vec<KubeJarvisStateDiagnosticOverview>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub diagnostics: Vec<KubeJarvisStateDiagnosticOverview>,
 }
 
 /// 集群巡检检查结果
@@ -103,9 +113,11 @@ pub struct KubeJarvisStateInspectionResult {
     /// 诊断结束时间
     pub end_time: Option<String>,
     /// 诊断结果统计
-    pub statistics: Option<Vec<KubeJarvisStateStatistic>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub statistics: Vec<KubeJarvisStateStatistic>,
     /// 诊断结果详情
-    pub diagnostics: Option<Vec<KubeJarvisStateDiagnostic>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub diagnostics: Vec<KubeJarvisStateDiagnostic>,
     /// 查询巡检报告相关报错
     pub error: Option<String>,
 }
@@ -117,7 +129,8 @@ pub struct KubeJarvisStateInspectionResultsItem {
     /// 巡检结果名称
     pub name: Option<String>,
     /// 诊断结果统计
-    pub statistics: Option<Vec<KubeJarvisStateStatistic>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub statistics: Vec<KubeJarvisStateStatistic>,
     /// 诊断数据开始时间
     pub start_time: Option<String>,
     /// 诊断数据结束时间
@@ -143,7 +156,8 @@ pub struct KubeJarvisStateResultsItem {
     /// 诊断对象名
     pub obj_name: Option<String>,
     /// 诊断对象信息
-    pub obj_info: Option<Vec<KubeJarvisStateResultObjInfo>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub obj_info: Vec<KubeJarvisStateResultObjInfo>,
     /// 诊断项标题
     pub title: Option<String>,
     /// 诊断项描述
@@ -192,7 +206,8 @@ pub struct ListClusterInspectionResultsItemsRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct ListClusterInspectionResultsItemsResponse {
     /// 巡检结果历史列表
-    pub inspection_results_items: Option<Vec<KubeJarvisStateInspectionResultsItem>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub inspection_results_items: Vec<KubeJarvisStateInspectionResultsItem>,
 }
 
 /// `ListClusterInspectionResultsRequest` 请求参数
@@ -222,5 +237,6 @@ pub struct ListClusterInspectionResultsRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct ListClusterInspectionResultsResponse {
     /// 集群诊断结果列表
-    pub inspection_results: Option<Vec<KubeJarvisStateInspectionResult>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub inspection_results: Vec<KubeJarvisStateInspectionResult>,
 }

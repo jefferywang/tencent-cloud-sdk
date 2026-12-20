@@ -365,7 +365,8 @@ pub struct DescribePrometheusAgentInstancesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribePrometheusAgentInstancesResponse {
     /// 关联该集群的实例列表
-    pub instances: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub instances: Vec<String>,
 }
 
 /// `DescribePrometheusAgentsRequest` 请求参数
@@ -394,7 +395,8 @@ pub struct DescribePrometheusAgentsRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribePrometheusAgentsResponse {
     /// 被关联集群信息
-    pub agents: Option<Vec<PrometheusAgentOverview>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub agents: Vec<PrometheusAgentOverview>,
     /// 被关联集群总量
     pub total: Option<u64>,
 }
@@ -441,7 +443,8 @@ pub struct DescribePrometheusAlertHistoryRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribePrometheusAlertHistoryResponse {
     /// 告警历史
-    pub items: Option<Vec<PrometheusAlertHistoryItem>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub items: Vec<PrometheusAlertHistoryItem>,
     /// 总数
     pub total: Option<u64>,
 }
@@ -476,7 +479,8 @@ pub struct DescribePrometheusAlertPolicyRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribePrometheusAlertPolicyResponse {
     /// 告警详情
-    pub alert_rules: Option<Vec<PrometheusAlertPolicyItem>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub alert_rules: Vec<PrometheusAlertPolicyItem>,
     /// 总数
     pub total: Option<u64>,
 }
@@ -511,7 +515,8 @@ pub struct DescribePrometheusAlertRuleRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribePrometheusAlertRuleResponse {
     /// 告警详情
-    pub alert_rules: Option<Vec<PrometheusAlertRuleDetail>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub alert_rules: Vec<PrometheusAlertRuleDetail>,
     /// 总数
     pub total: Option<u64>,
 }
@@ -542,7 +547,8 @@ pub struct DescribePrometheusClusterAgentsRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribePrometheusClusterAgentsResponse {
     /// 被关联集群信息
-    pub agents: Option<Vec<PrometheusAgentOverview>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub agents: Vec<PrometheusAgentOverview>,
     /// 被关联集群总量
     pub total: Option<u64>,
 }
@@ -573,13 +579,17 @@ pub struct DescribePrometheusConfigResponse {
     /// 全局配置
     pub config: Option<String>,
     /// ServiceMonitor配置
-    pub service_monitors: Option<Vec<PrometheusConfigItem>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub service_monitors: Vec<PrometheusConfigItem>,
     /// PodMonitor配置
-    pub pod_monitors: Option<Vec<PrometheusConfigItem>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub pod_monitors: Vec<PrometheusConfigItem>,
     /// 原生Job
-    pub raw_jobs: Option<Vec<PrometheusConfigItem>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub raw_jobs: Vec<PrometheusConfigItem>,
     /// Probe配置
-    pub probes: Option<Vec<PrometheusConfigItem>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub probes: Vec<PrometheusConfigItem>,
 }
 
 /// `DescribePrometheusGlobalConfigRequest` 请求参数
@@ -606,11 +616,14 @@ pub struct DescribePrometheusGlobalConfigResponse {
     /// 配置内容
     pub config: Option<String>,
     /// ServiceMonitors列表以及对应targets信息
-    pub service_monitors: Option<Vec<PrometheusConfigItem>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub service_monitors: Vec<PrometheusConfigItem>,
     /// PodMonitors列表以及对应targets信息
-    pub pod_monitors: Option<Vec<PrometheusConfigItem>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub pod_monitors: Vec<PrometheusConfigItem>,
     /// RawJobs列表以及对应targets信息
-    pub raw_jobs: Option<Vec<PrometheusConfigItem>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub raw_jobs: Vec<PrometheusConfigItem>,
 }
 
 /// `DescribePrometheusGlobalNotificationRequest` 请求参数
@@ -654,7 +667,8 @@ pub struct DescribePrometheusInstanceInitStatusResponse {
     /// 实例初始化状态，取值： uninitialized 未初始化 initializing 初始化中 running 初始化完成，运行中
     pub status: Option<String>,
     /// 初始化任务步骤
-    pub steps: Option<Vec<TaskStepInfo>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub steps: Vec<TaskStepInfo>,
     /// 实例eks集群ID
     pub eks_cluster_id: Option<String>,
 }
@@ -721,7 +735,8 @@ pub struct DescribePrometheusInstancesOverviewRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribePrometheusInstancesOverviewResponse {
     /// 实例列表
-    pub instances: Option<Vec<PrometheusInstancesOverview>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub instances: Vec<PrometheusInstancesOverview>,
     /// 实例总数
     pub total: Option<u64>,
 }
@@ -753,7 +768,8 @@ pub struct DescribePrometheusOverviewsRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribePrometheusOverviewsResponse {
     /// 实例列表
-    pub instances: Option<Vec<PrometheusInstanceOverview>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub instances: Vec<PrometheusInstanceOverview>,
     /// 实例总数
     pub total: Option<u64>,
 }
@@ -788,7 +804,8 @@ pub struct DescribePrometheusRecordRulesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribePrometheusRecordRulesResponse {
     /// 聚合规则
-    pub records: Option<Vec<PrometheusRecordRuleYamlItem>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub records: Vec<PrometheusRecordRuleYamlItem>,
     /// 总数
     pub total: Option<u64>,
 }
@@ -821,7 +838,8 @@ pub struct DescribePrometheusTargetsRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribePrometheusTargetsResponse {
     /// 所有Job的targets信息
-    pub jobs: Option<Vec<PrometheusJobTargets>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub jobs: Vec<PrometheusJobTargets>,
 }
 
 /// `DescribePrometheusTempRequest` 请求参数
@@ -851,7 +869,8 @@ pub struct DescribePrometheusTempRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribePrometheusTempResponse {
     /// 模板列表
-    pub templates: Option<Vec<PrometheusTemp>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub templates: Vec<PrometheusTemp>,
     /// 总数
     pub total: Option<u64>,
 }
@@ -874,7 +893,8 @@ pub struct DescribePrometheusTempSyncRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribePrometheusTempSyncResponse {
     /// 同步目标详情
-    pub targets: Option<Vec<PrometheusTemplateSyncTarget>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub targets: Vec<PrometheusTemplateSyncTarget>,
 }
 
 /// `DescribePrometheusTemplateSyncRequest` 请求参数
@@ -895,7 +915,8 @@ pub struct DescribePrometheusTemplateSyncRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribePrometheusTemplateSyncResponse {
     /// 同步目标详情
-    pub targets: Option<Vec<PrometheusTemplateSyncTarget>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub targets: Vec<PrometheusTemplateSyncTarget>,
 }
 
 /// `DescribePrometheusTemplatesRequest` 请求参数
@@ -925,7 +946,8 @@ pub struct DescribePrometheusTemplatesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribePrometheusTemplatesResponse {
     /// 模板列表
-    pub templates: Option<Vec<PrometheusTemplate>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub templates: Vec<PrometheusTemplate>,
     /// 总数
     pub total: Option<u64>,
 }
@@ -1094,7 +1116,8 @@ pub struct PrometheusAgentOverview {
     /// 集群名称
     pub cluster_name: Option<String>,
     /// 额外labels 本集群的所有指标都会带上这几个label
-    pub external_labels: Option<Vec<Label>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub external_labels: Vec<Label>,
     /// 集群所在地域
     pub region: Option<String>,
     /// 集群所在VPC ID
@@ -1324,7 +1347,8 @@ pub struct PrometheusInstancesOverview {
 #[serde(rename_all = "PascalCase", default)]
 pub struct PrometheusJobTargets {
     /// 该Job的targets列表
-    pub targets: Option<Vec<PrometheusTarget>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub targets: Vec<PrometheusTarget>,
     /// job的名称
     pub job_name: Option<String>,
     /// targets总数
@@ -1424,7 +1448,8 @@ pub struct PrometheusTarget {
     /// target当前状态,当前支持 up = 健康 down = 不健康 unknown = 未知
     pub state: Option<String>,
     /// target的元label
-    pub labels: Option<Vec<Label>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub labels: Vec<Label>,
     /// 上一次抓取的时间
     pub last_scrape: Option<String>,
     /// 上一次抓取的耗时，单位是s

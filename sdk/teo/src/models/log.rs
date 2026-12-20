@@ -318,9 +318,11 @@ pub struct DescribeLogAnalysisDetailRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeLogAnalysisDetailResponse {
     /// 符合日志匹配条件的日志详情列表。
-    pub log_detail: Option<Vec<LogItem>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub log_detail: Vec<LogItem>,
     /// 符合日志匹配条件的日志总数。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
 }
 
 /// `DescribeLogAnalysisDownloadTasksRequest` 请求参数
@@ -362,9 +364,11 @@ pub struct DescribeLogAnalysisDownloadTasksRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeLogAnalysisDownloadTasksResponse {
     /// 符合日志匹配条件的日志分析下载任务总条数。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// 符合日志匹配条件的日志分析下载任务列表。
-    pub tasks: Option<Vec<LogAnalysisDownloadTask>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub tasks: Vec<LogAnalysisDownloadTask>,
 }
 
 /// `DescribeLogAnalysisStatisticsRequest` 请求参数
@@ -406,10 +410,12 @@ pub struct DescribeLogAnalysisStatisticsResponse {
     /// 日志分析统计结果的列名，对应入参 Query 中 SQL 部分 SELECT 的字段。 示例： 入参 Query = ${EdgeCacheStatus} in
     /// \['miss','other'\] | select EdgeCacheStatus as status, count(*) as cnt group by status limit 2
     /// 出参 Columns = \["status","cnt"\]
-    pub columns: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub columns: Vec<String>,
     /// 日志分析统计结果的数据行，每行值下标与列下标一一对应。 示例： Columns = \["status","cnt"\] Records =
     /// \[\["miss","9695"\],\["other","278"\]\]
-    pub records: Option<Vec<StatisticsRecord>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub records: Vec<StatisticsRecord>,
 }
 
 /// `DescribeRealtimeLogDeliveryTasksRequest` 请求参数
@@ -447,9 +453,11 @@ pub struct DescribeRealtimeLogDeliveryTasksRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeRealtimeLogDeliveryTasksResponse {
     /// 符合查询条件的实时日志投递任务个数。
-    pub total_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: u64,
     /// 符合查询条件的所有实时日志投递任务列表。
-    pub realtime_log_delivery_tasks: Option<Vec<RealtimeLogDeliveryTask>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub realtime_log_delivery_tasks: Vec<RealtimeLogDeliveryTask>,
 }
 
 /// `DownloadL4LogsRequest` 请求参数
@@ -488,9 +496,11 @@ pub struct DownloadL4LogsRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DownloadL4LogsResponse {
     /// 查询结果的总条数。
-    pub total_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: u64,
     /// 四层离线日志数据列表。
-    pub data: Option<Vec<L4OfflineLog>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub data: Vec<L4OfflineLog>,
 }
 
 /// `DownloadL7LogsRequest` 请求参数
@@ -529,9 +539,11 @@ pub struct DownloadL7LogsRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DownloadL7LogsResponse {
     /// 查询结果的总条数。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// 七层离线日志数据列表。
-    pub data: Option<Vec<L7OfflineLog>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub data: Vec<L7OfflineLog>,
 }
 
 /// 离线日志详细信息
@@ -732,20 +744,25 @@ pub struct RealtimeLogDeliveryTask {
     /// log_analysis：推送到 EdgeOne 日志分析。
     pub task_type: Option<String>,
     /// 实时日志投递任务对应的实体（七层域名或者四层代理实例）列表。取值示例如下： 七层域名：domain.example.com； 四层代理实例：sid-2s69eb5wcms7。
-    pub entity_list: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub entity_list: Vec<String>,
     /// 数据投递类型，取值有： l7-access-logs：七层访问日志； application：四层代理日志； function：边缘函数运行日志； web-attack：托管规则日志；
     /// domain：站点加速日志； web-rateLiming：速率限制和 CC 攻击防护日志； web-rule：自定义规则日志； web-bot：Bot 管理日志。
     pub log_type: Option<String>,
     /// 数据投递区域，取值有： mainland：中国大陆境内； overseas：全球（不含中国大陆）。
     pub area: Option<String>,
     /// 投递的预设字段列表。
-    pub fields: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub fields: Vec<String>,
     /// 投递的自定义字段列表。
-    pub custom_fields: Option<Vec<CustomField>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub custom_fields: Vec<CustomField>,
     /// 投递的自定义表达式字段列表。
-    pub custom_expression_fields: Option<Vec<CustomExpressionField>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub custom_expression_fields: Vec<CustomExpressionField>,
     /// 日志投递的过滤条件。
-    pub delivery_conditions: Option<Vec<DeliveryCondition>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub delivery_conditions: Vec<DeliveryCondition>,
     /// 采样比例，采用千分制，取值范围为1-1000，例如：605 表示采样比例为 60.5%。
     pub sample: Option<u64>,
     /// 日志投递的输出格式。出参为 null 时表示为默认格式，默认格式逻辑如下： 当 TaskType 取值为 custom_endpoint 时，默认格式为多个 JSON 对象组成的数组，每个
@@ -790,5 +807,6 @@ pub struct S3 {
 #[serde(rename_all = "PascalCase", default)]
 pub struct StatisticsRecord {
     /// 列表单行记录。
-    pub record: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub record: Vec<String>,
 }

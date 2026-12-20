@@ -33,7 +33,7 @@
 //!     let resp = client
 //!         .describe_instances(DescribeInstancesRequest::builder().limit(20).build())
 //!         .await?;
-//!     println!("RequestId: {}, total={:?}", resp.request_id, resp.total_count);
+//!     println!("RequestId: {}, total={}", resp.request_id, resp.total_count);
 //!     Ok(())
 //! }
 //! ```
@@ -135,5 +135,24 @@ mod tests {
         let envelope = new_sdk_request("StartInstances", req);
         let body = serde_json::to_value(envelope.payload.as_ref().unwrap()).unwrap();
         assert_eq!(body["InstanceIds"], serde_json::json!(["ins-a", "ins-b"]));
+    }
+
+    #[test]
+    fn describe_instances_response_treats_missing_and_null_lists_as_empty() {
+        let missing: DescribeInstancesResponse = serde_json::from_str("{}").unwrap();
+        assert_eq!(missing.total_count, 0);
+        assert!(missing.instance_set.is_empty());
+
+        let nulls: DescribeInstancesResponse =
+            serde_json::from_str(r#"{"TotalCount":null,"InstanceSet":null}"#).unwrap();
+        assert_eq!(nulls.total_count, 0);
+        assert!(nulls.instance_set.is_empty());
+
+        let extra: DescribeInstancesResponse = serde_json::from_str(
+            r#"{"TotalCount":1,"InstanceSet":[{"InstanceId":"ins-1"}],"FutureField":true}"#,
+        )
+        .unwrap();
+        assert_eq!(extra.total_count, 1);
+        assert_eq!(extra.instance_set[0].instance_id.as_deref(), Some("ins-1"));
     }
 }

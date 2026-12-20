@@ -15,7 +15,8 @@ pub struct BlueprintInstance {
     /// 镜像信息。
     pub blueprint: Option<Blueprint>,
     /// 软件列表。
-    pub software_set: Option<Vec<Software>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub software_set: Vec<Software>,
     /// 实例 ID。
     pub instance_id: Option<String>,
 }
@@ -127,9 +128,11 @@ pub struct DescribeBlueprintInstancesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeBlueprintInstancesResponse {
     /// 符合条件的镜像实例数量。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// 镜像实例列表信息。
-    pub blueprint_instance_set: Option<Vec<BlueprintInstance>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub blueprint_instance_set: Vec<BlueprintInstance>,
 }
 
 /// `DescribeBlueprintsRequest` 请求参数
@@ -171,9 +174,11 @@ pub struct DescribeBlueprintsRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeBlueprintsResponse {
     /// 符合条件的镜像数量。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// 镜像详细信息列表。
-    pub blueprint_set: Option<Vec<Blueprint>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub blueprint_set: Vec<Blueprint>,
 }
 
 /// `DescribeBlueprintsShareAcrossAccountInfosRequest` 请求参数
@@ -206,9 +211,11 @@ pub struct DescribeBlueprintsShareAcrossAccountInfosRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeBlueprintsShareAcrossAccountInfosResponse {
     /// 符合条件的镜像共享信息数量。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// 镜像共享信息列表。
-    pub blueprint_share_across_account_info_set: Option<Vec<BlueprintShareAcrossAccountInfo>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub blueprint_share_across_account_info_set: Vec<BlueprintShareAcrossAccountInfo>,
 }
 
 /// `DescribeImagesToShareRequest` 请求参数
@@ -245,9 +252,11 @@ pub struct DescribeImagesToShareRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeImagesToShareResponse {
     /// 符合条件的镜像数量。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// CVM镜像详细信息列表。
-    pub image_set: Option<Vec<Image>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub image_set: Vec<Image>,
 }
 
 /// 目标地域镜像信息。
@@ -387,7 +396,8 @@ pub struct Software {
     /// 软件安装目录。
     pub install_dir: Option<String>,
     /// 软件详情列表。
-    pub detail_set: Option<Vec<SoftwareDetail>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub detail_set: Vec<SoftwareDetail>,
 }
 
 /// 描述镜像软件详细信息。
@@ -423,5 +433,6 @@ pub struct SyncBlueprintRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct SyncBlueprintResponse {
     /// 目标地域镜像信息。
-    pub destination_region_blueprint_set: Option<Vec<DestinationRegionBlueprint>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub destination_region_blueprint_set: Vec<DestinationRegionBlueprint>,
 }

@@ -44,7 +44,7 @@ let client = Client::new(credential)?;
 let resp = client
     .describe_zones(DescribeZonesRequest::builder().limit(20).build())
     .await?;
-println!("RequestId: {}, total={:?}", resp.request_id, resp.total_count);
+println!("RequestId: {}, total={}", resp.request_id, resp.total_count);
 # Ok(())
 # }
 ```

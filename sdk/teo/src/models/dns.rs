@@ -121,9 +121,11 @@ pub struct DescribeDnsRecordsRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeDnsRecordsResponse {
     /// DNS 记录总数。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// DNS 记录列表。
-    pub dns_records: Option<Vec<DnsRecord>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub dns_records: Vec<DnsRecord>,
 }
 
 /// DNS 记录

@@ -177,9 +177,11 @@ pub struct DescribeClusterVirtualNodePoolsRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeClusterVirtualNodePoolsResponse {
     /// 节点池总数
-    pub total_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: u64,
     /// 虚拟节点池列表
-    pub node_pool_set: Option<Vec<VirtualNodePool>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub node_pool_set: Vec<VirtualNodePool>,
 }
 
 /// `DescribeClusterVirtualNodeRequest` 请求参数
@@ -208,9 +210,11 @@ pub struct DescribeClusterVirtualNodeRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeClusterVirtualNodeResponse {
     /// 节点列表
-    pub nodes: Option<Vec<VirtualNode>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub nodes: Vec<VirtualNode>,
     /// 节点总数
-    pub total_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: u64,
 }
 
 /// `DescribePodChargeInfoRequest` 请求参数
@@ -243,7 +247,8 @@ pub struct DescribePodChargeInfoRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribePodChargeInfoResponse {
     /// Pod计费信息
-    pub charge_info_set: Option<Vec<PodChargeInfo>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub charge_info_set: Vec<PodChargeInfo>,
 }
 
 /// `DrainClusterVirtualNodeRequest` 请求参数
@@ -361,15 +366,18 @@ pub struct VirtualNodePool {
     /// 节点池ID
     pub node_pool_id: Option<String>,
     /// 子网列表
-    pub subnet_ids: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub subnet_ids: Vec<String>,
     /// 节点池名称
     pub name: Option<String>,
     /// 节点池生命周期 creating：创建中 normal：正常 updating：更新中
     pub life_state: Option<String>,
     /// 虚拟节点label
-    pub labels: Option<Vec<Label>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub labels: Vec<Label>,
     /// 虚拟节点taint
-    pub taints: Option<Vec<Taint>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub taints: Vec<Taint>,
     /// 子网分配策略
     pub subnet_allocation_policy: Option<SubnetAllocationPolicy>,
 }

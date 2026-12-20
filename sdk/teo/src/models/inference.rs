@@ -140,9 +140,11 @@ pub struct DescribeInferenceAPITokensRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeInferenceAPITokensResponse {
     /// Token 的总数。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// Token 列表。
-    pub tokens: Option<Vec<InferenceAPIToken>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub tokens: Vec<InferenceAPIToken>,
 }
 
 /// `DescribeInferenceDomainsRequest` 请求参数
@@ -182,9 +184,11 @@ pub struct DescribeInferenceDomainsRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeInferenceDomainsResponse {
     /// 推理服务域名总数。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// 推理服务域名列表。
-    pub domains: Option<Vec<InferenceDomain>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub domains: Vec<InferenceDomain>,
 }
 
 /// `DescribeInferenceHardwareSpecificationsRequest` 请求参数
@@ -205,7 +209,8 @@ pub struct DescribeInferenceHardwareSpecificationsRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeInferenceHardwareSpecificationsResponse {
     /// 硬件规格列表。
-    pub hardware_specifications: Option<Vec<InferenceHardwareSpecification>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub hardware_specifications: Vec<InferenceHardwareSpecification>,
 }
 
 /// `DescribeInferenceServiceDeploymentLogsRequest` 请求参数
@@ -256,9 +261,11 @@ pub struct DescribeInferenceServiceDeploymentLogsRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeInferenceServiceDeploymentLogsResponse {
     /// 符合条件的部署日志总数。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// 部署日志列表。
-    pub deployment_log_info_set: Option<Vec<InferenceServiceDeploymentLogInfo>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub deployment_log_info_set: Vec<InferenceServiceDeploymentLogInfo>,
 }
 
 /// `DescribeInferenceServiceDeploymentRecordsRequest` 请求参数
@@ -298,9 +305,11 @@ pub struct DescribeInferenceServiceDeploymentRecordsRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeInferenceServiceDeploymentRecordsResponse {
     /// 部署历史总数。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// 推理服务部署历史列表。
-    pub record_set: Option<Vec<InferenceServiceDeploymentRecord>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub record_set: Vec<InferenceServiceDeploymentRecord>,
 }
 
 /// `DescribeInferenceServiceMonitorDataRequest` 请求参数
@@ -343,9 +352,11 @@ pub struct DescribeInferenceServiceMonitorDataRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeInferenceServiceMonitorDataResponse {
     /// 查询结果的总条数。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// 推理服务监控数据。
-    pub inference_service_monitor_records: Option<Vec<InferenceServiceMonitorRecord>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub inference_service_monitor_records: Vec<InferenceServiceMonitorRecord>,
 }
 
 /// `DescribeInferenceServicesRequest` 请求参数
@@ -387,9 +398,11 @@ pub struct DescribeInferenceServicesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeInferenceServicesResponse {
     /// 满足条件的服务总数。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// 推理服务列表。
-    pub services: Option<Vec<InferenceService>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub services: Vec<InferenceService>,
 }
 
 /// https 服务端证书配置
@@ -421,7 +434,8 @@ pub struct HostsCertificate {
     /// 配置证书的模式，取值有： disable：不配置证书； eofreecert：配置 EdgeOne 免费证书； sslcert：配置 SSL 证书；
     pub mode: Option<String>,
     /// 服务端证书配置。
-    pub host_cert_info: Option<Vec<HostCertInfo>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub host_cert_info: Vec<HostCertInfo>,
 }
 
 /// 推理 API Token 信息。
@@ -571,7 +585,8 @@ pub struct InferenceHardwareSpecification {
     /// 规格默认分配的磁盘大小。 单位：MB
     pub disk_size: Option<i64>,
     /// 规格当前支持的 GPU 卡数列表。 若不填充或填充空数组，则仅支持规格默认分配的 GPU 卡数。
-    pub allowed_gpu_nums: Option<Vec<f64>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub allowed_gpu_nums: Vec<f64>,
 }
 
 /// 边缘推理健康检查配置。
@@ -741,9 +756,11 @@ pub struct InferenceService {
     /// 模型服务监听端口。 取值范围：\[1024, 9999\]
     pub listen_port: Option<i64>,
     /// 推理服务的请求路径列表。最多支持 20 个路径。
-    pub request_paths: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub request_paths: Vec<String>,
     /// 推理服务的容器配置。
-    pub containers: Option<Vec<InferenceContainerConfig>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub containers: Vec<InferenceContainerConfig>,
     /// 推理服务的资源配置。
     pub resource_config: Option<InferenceResourceConfig>,
     /// 推理服务亲和性配置。
@@ -754,7 +771,8 @@ pub struct InferenceService {
     /// 伸缩状态。取值有： Normal：稳定运行，无进行中的伸缩操作； ScalingOut：扩容中； ScalingIn：缩容中。
     pub scaling_status: Option<String>,
     /// 当前运行中的实例数量。
-    pub current_instance_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub current_instance_count: i64,
     /// 推理访问地址，可通过链接访问底层模型进行推理。
     pub inference_url: Option<String>,
     /// 创建时间，使用 ISO 日期格式 。
@@ -770,9 +788,11 @@ pub struct InferenceServiceConfig {
     /// 模型服务需要监听的端口。
     pub listen_port: Option<i64>,
     /// 推理服务的请求路径列表。
-    pub request_paths: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub request_paths: Vec<String>,
     /// 推理服务的容器配置。
-    pub containers: Option<Vec<InferenceContainerConfig>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub containers: Vec<InferenceContainerConfig>,
     /// 推理服务的资源配置。
     pub resource_config: Option<InferenceResourceConfig>,
     /// 推理服务亲和性配置。
@@ -828,7 +848,8 @@ pub struct InferenceServiceMonitorRecord {
     /// 指标名称。
     pub metric_name: Option<String>,
     /// 详细推理服务监控数据。
-    pub inference_service_monitor_items: Option<Vec<InferenceServiceMonitorItem>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub inference_service_monitor_items: Vec<InferenceServiceMonitorItem>,
 }
 
 /// 推理的 TCR 镜像仓库配置。

@@ -76,9 +76,11 @@ pub struct DescribeMcpServerTemplatesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeMcpServerTemplatesResponse {
     /// MCP Server模板列表。
-    pub mcp_server_template_set: Option<Vec<McpServerTemplate>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub mcp_server_template_set: Vec<McpServerTemplate>,
     /// 符合条件的MCP Server模板数量。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
 }
 
 /// `DescribeMcpServersRequest` 请求参数
@@ -111,9 +113,11 @@ pub struct DescribeMcpServersRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeMcpServersResponse {
     /// MCP Server列表。
-    pub mcp_server_set: Option<Vec<McpServer>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub mcp_server_set: Vec<McpServer>,
     /// 符合条件的MCP Server数量。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// 实例 ID。
     pub instance_id: Option<String>,
     /// 实例名称。
@@ -148,7 +152,8 @@ pub struct McpServer {
     /// MCP Server修改时间。按照 ISO8601 标准表示，并且使用 UTC 时间。 格式为： YYYY-MM-DDThh:mm:ssZ。
     pub updated_time: Option<String>,
     /// MCP Server环境变量
-    pub env_set: Option<Vec<McpServerEnv>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub env_set: Vec<McpServerEnv>,
     /// 传输类型。枚举值如下： STREAMABLE_HTTP：HTTP协议的流式传输方式 SSE：Server-Sent Events，服务器发送事件
     pub transport_type: Option<String>,
 }
@@ -179,7 +184,8 @@ pub struct McpServerTemplate {
     /// MCP Server关联的开发平台地址或开放平台地址
     pub platform_url: Option<String>,
     /// MCP Server环境变量
-    pub env_set: Option<Vec<McpServerTemplateEnv>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub env_set: Vec<McpServerTemplateEnv>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]

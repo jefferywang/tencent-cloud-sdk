@@ -20,14 +20,12 @@ async fn main() -> Result<()> {
         .await?;
 
     println!("RequestId: {}", resp.request_id);
-    println!("TotalCount: {:?}", resp.total_count);
-    if let Some(zones) = &resp.zones {
-        for zone in zones {
-            println!(
-                "  {:?} ({:?}) status={:?}",
-                zone.zone_name, zone.zone_id, zone.status
-            );
-        }
+    println!("TotalCount: {}", resp.total_count);
+    for zone in &resp.zones {
+        println!(
+            "  {:?} ({:?}) status={:?}",
+            zone.zone_name, zone.zone_id, zone.status
+        );
     }
     Ok(())
 }

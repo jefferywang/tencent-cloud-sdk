@@ -111,9 +111,11 @@ pub struct DescribeKeyPairsRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeKeyPairsResponse {
     /// 符合条件的密钥对数量。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// 密钥对详细信息列表。
-    pub key_pair_set: Option<Vec<KeyPair>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub key_pair_set: Vec<KeyPair>,
 }
 
 /// `DisassociateInstancesKeyPairsRequest` 请求参数
@@ -178,13 +180,16 @@ pub struct KeyPair {
     /// 密钥对的纯文本公钥。
     pub public_key: Option<String>,
     /// 密钥对关联的实例 ID 列表。
-    pub associated_instance_ids: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub associated_instance_ids: Vec<String>,
     /// 密钥对关联的实例列表。
-    pub associated_instance_set: Option<Vec<AssociatedInstanceInfo>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub associated_instance_set: Vec<AssociatedInstanceInfo>,
     /// 创建时间。按照 ISO8601 标准表示，并且使用 UTC 时间。格式为：YYYY-MM-DDThh:mm:ssZ
     pub created_time: Option<String>,
     /// 密钥对私钥。
     pub private_key: Option<String>,
     /// 密钥对绑定的标签列表。
-    pub tags: Option<Vec<Tag>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub tags: Vec<Tag>,
 }

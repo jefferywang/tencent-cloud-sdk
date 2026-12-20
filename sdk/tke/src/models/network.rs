@@ -127,9 +127,11 @@ pub struct DescribeClusterRouteTablesRequest {}
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeClusterRouteTablesResponse {
     /// 符合条件的实例数量。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// 集群路由表对象。
-    pub route_table_set: Option<Vec<RouteTableInfo>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub route_table_set: Vec<RouteTableInfo>,
 }
 
 /// `DescribeClusterRoutesRequest` 请求参数
@@ -154,9 +156,11 @@ pub struct DescribeClusterRoutesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeClusterRoutesResponse {
     /// 符合条件的实例数量。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// 集群路由对象。
-    pub route_set: Option<Vec<RouteInfo>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub route_set: Vec<RouteInfo>,
 }
 
 /// `DescribeEnableVpcCniProgressRequest` 请求参数
@@ -210,7 +214,8 @@ pub struct DescribeIPAMDResponse {
     /// 错误信息，已安装eniipamd组件且状态为非running才会有错误信息
     pub reason: Option<String>,
     /// 子网信息，已安装eniipamd组件才会有值
-    pub subnet_ids: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub subnet_ids: Vec<String>,
     /// 固定ip回收时间，已安装eniipamd组件才会有值
     pub claim_expired_duration: Option<String>,
     /// 是否开启了中继网卡模式
@@ -240,7 +245,8 @@ pub struct DescribeRouteTableConflictsResponse {
     /// 路由表是否冲突。
     pub has_conflict: Option<bool>,
     /// 路由表冲突列表。
-    pub route_table_conflict_set: Option<Vec<RouteTableConflict>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub route_table_conflict_set: Vec<RouteTableConflict>,
 }
 
 /// `DescribeVpcCniPodLimitsRequest` 请求参数
@@ -270,9 +276,11 @@ pub struct DescribeVpcCniPodLimitsRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeVpcCniPodLimitsResponse {
     /// 机型数据数量
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// 机型信息及其可支持的最大VPC-CNI模式Pod数量信息
-    pub pod_limits_instance_set: Option<Vec<PodLimitsInstance>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub pod_limits_instance_set: Vec<PodLimitsInstance>,
 }
 
 /// `DisableVpcCniNetworkTypeRequest` 请求参数

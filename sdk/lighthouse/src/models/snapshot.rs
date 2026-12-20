@@ -81,7 +81,8 @@ pub struct DescribeSnapshotsDeniedActionsRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeSnapshotsDeniedActionsResponse {
     /// 快照操作限制列表详细信息。
-    pub snapshot_denied_action_set: Option<Vec<SnapshotDeniedActions>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub snapshot_denied_action_set: Vec<SnapshotDeniedActions>,
 }
 
 /// `DescribeSnapshotsRequest` 请求参数
@@ -120,9 +121,11 @@ pub struct DescribeSnapshotsRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeSnapshotsResponse {
     /// 快照的数量。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// 快照的详情列表。
-    pub snapshot_set: Option<Vec<Snapshot>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub snapshot_set: Vec<Snapshot>,
 }
 
 /// `ModifySnapshotAttributeRequest` 请求参数
@@ -167,7 +170,8 @@ pub struct Snapshot {
     /// 快照的创建时间。
     pub created_time: Option<String>,
     /// 快照绑定的标签列表。
-    pub tags: Option<Vec<Tag>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub tags: Vec<Tag>,
 }
 
 /// 快照操作限制列表。
@@ -177,5 +181,6 @@ pub struct SnapshotDeniedActions {
     /// 快照 ID。
     pub snapshot_id: Option<String>,
     /// 操作限制列表。
-    pub denied_actions: Option<Vec<DeniedAction>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub denied_actions: Vec<DeniedAction>,
 }

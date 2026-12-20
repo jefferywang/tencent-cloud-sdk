@@ -220,7 +220,8 @@ pub struct DescribeMultiPathGatewayRegionsRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeMultiPathGatewayRegionsResponse {
     /// 网关可用地域列表。
-    pub gateway_regions: Option<Vec<GatewayRegion>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub gateway_regions: Vec<GatewayRegion>,
 }
 
 /// `DescribeMultiPathGatewayRequest` 请求参数
@@ -299,9 +300,11 @@ pub struct DescribeMultiPathGatewaysRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeMultiPathGatewaysResponse {
     /// 网关详情。
-    pub gateways: Option<Vec<MultiPathGateway>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub gateways: Vec<MultiPathGateway>,
     /// 总条数。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
 }
 
 /// 多通道安全网关可用地域
@@ -429,7 +432,8 @@ pub struct MultiPathGateway {
     /// 网关地域 Id，可以从接口 DescribeMultiPathGatewayRegions 获取 RegionId 列表。
     pub region_id: Option<String>,
     /// 线路信息，当查询网关信息详情 DescribeMultiPathGateway 的时候会返回，当查询网关列表 DescribeMultiPathGateways 的时候不会返回。
-    pub lines: Option<Vec<MultiPathGatewayLine>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub lines: Vec<MultiPathGatewayLine>,
     /// 网关回源 IP 列表发生了变化是否需要重新确认，取值有： true：回源 IP 列表发生了变化，需要确认； false：回源 IP 列表未发生变化，无需确认。
     pub need_confirm: Option<String>,
 }

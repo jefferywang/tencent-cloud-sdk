@@ -33,7 +33,8 @@ pub struct DescribeGeneralResourceQuotasRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeGeneralResourceQuotasResponse {
     /// 通用资源配额详细信息列表。
-    pub general_resource_quota_set: Option<Vec<GeneralResourceQuota>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub general_resource_quota_set: Vec<GeneralResourceQuota>,
 }
 
 /// 描述通用资源配额信息。

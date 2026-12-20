@@ -244,9 +244,11 @@ pub struct DescribeClusterNodePoolsRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeClusterNodePoolsResponse {
     /// NodePools（节点池列表）
-    pub node_pool_set: Option<Vec<NodePool>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub node_pool_set: Vec<NodePool>,
     /// 资源总数
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
 }
 
 /// 手动加入的节点
@@ -424,11 +426,14 @@ pub struct NodePool {
     /// AutoscalingGroupId 分组id
     pub autoscaling_group_id: Option<String>,
     /// Labels 标签
-    pub labels: Option<Vec<Label>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub labels: Vec<Label>,
     /// Taints 污点标记
-    pub taints: Option<Vec<Taint>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub taints: Vec<Taint>,
     /// 节点 Annotation 列表
-    pub annotations: Option<Vec<AnnotationValue>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub annotations: Vec<AnnotationValue>,
     /// NodeCountSummary 节点列表
     pub node_count_summary: Option<NodeCountSummary>,
     /// 状态信息
@@ -452,7 +457,8 @@ pub struct NodePool {
     /// 用户自定义脚本
     pub user_script: Option<String>,
     /// 资源标签
-    pub tags: Option<Vec<Tag>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub tags: Vec<Tag>,
     /// 删除保护开关
     pub deletion_protection: Option<bool>,
     /// 节点配置
@@ -464,7 +470,8 @@ pub struct NodePool {
     /// 多盘数据盘挂载信息：新建节点时请确保购买CVM的参数传递了购买多个数据盘的信息，如CreateClusterInstances
     /// API的RunInstancesPara下的DataDisks也需要设置购买多个数据盘,
     /// 具体可以参考CreateClusterInstances接口的添加集群节点(多块数据盘)样例；添加已有节点时，请确保填写的分区信息在节点上真实存在
-    pub data_disks: Option<Vec<DataDisk>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub data_disks: Vec<DataDisk>,
     /// 是否不可调度
     pub unschedulable: Option<i64>,
     /// 用户自定义脚本,在UserScript前执行
@@ -515,7 +522,9 @@ pub struct SetNodePoolNodeProtectionRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct SetNodePoolNodeProtectionResponse {
     /// 成功设置的节点id
-    pub succeed_instance_ids: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub succeed_instance_ids: Vec<String>,
     /// 没有成功设置的节点id
-    pub failed_instance_ids: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub failed_instance_ids: Vec<String>,
 }

@@ -83,13 +83,17 @@ pub struct AddExistedInstancesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct AddExistedInstancesResponse {
     /// 失败的节点ID
-    pub failed_instance_ids: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub failed_instance_ids: Vec<String>,
     /// 成功的节点ID
-    pub succ_instance_ids: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub succ_instance_ids: Vec<String>,
     /// 超时未返回出来节点的ID(可能失败，也可能成功)
-    pub timeout_instance_ids: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub timeout_instance_ids: Vec<String>,
     /// 失败的节点的失败原因
-    pub failed_reasons: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub failed_reasons: Vec<String>,
 }
 
 /// `CheckInstancesUpgradeAbleRequest` 请求参数
@@ -135,11 +139,13 @@ pub struct CheckInstancesUpgradeAbleResponse {
     /// 集群master对应的大版本目前最新小版本
     pub latest_version: Option<String>,
     /// 可升级节点列表
-    pub upgrade_able_instances: Option<Vec<UpgradeAbleInstancesItem>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub upgrade_able_instances: Vec<UpgradeAbleInstancesItem>,
     /// 总数
     pub total: Option<i64>,
     /// 不可升级原因
-    pub unavailable_version_reason: Option<Vec<UnavailableReason>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub unavailable_version_reason: Vec<UnavailableReason>,
 }
 
 /// `CreateClusterInstancesRequest` 请求参数
@@ -171,7 +177,8 @@ pub struct CreateClusterInstancesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct CreateClusterInstancesResponse {
     /// 节点实例ID
-    pub instance_id_set: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub instance_id_set: Vec<String>,
 }
 
 /// `DeleteClusterInstancesRequest` 请求参数
@@ -206,11 +213,14 @@ pub struct DeleteClusterInstancesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DeleteClusterInstancesResponse {
     /// 删除成功的实例ID列表
-    pub succ_instance_ids: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub succ_instance_ids: Vec<String>,
     /// 删除失败的实例ID列表
-    pub failed_instance_ids: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub failed_instance_ids: Vec<String>,
     /// 未匹配到的实例ID列表
-    pub not_found_instance_ids: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub not_found_instance_ids: Vec<String>,
 }
 
 /// `DescribeClusterInstancesRequest` 请求参数
@@ -254,9 +264,11 @@ pub struct DescribeClusterInstancesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeClusterInstancesResponse {
     /// 集群中实例总数
-    pub total_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: u64,
     /// 集群中实例列表
-    pub instance_set: Option<Vec<Instance>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub instance_set: Vec<Instance>,
 }
 
 /// `DescribeExistedInstancesRequest` 请求参数
@@ -307,9 +319,11 @@ pub struct DescribeExistedInstancesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeExistedInstancesResponse {
     /// 已经存在的实例信息数组。
-    pub existed_instance_set: Option<Vec<ExistedInstance>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub existed_instance_set: Vec<ExistedInstance>,
     /// 符合条件的实例数量。
-    pub total_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: u64,
 }
 
 /// 已经存在的实例信息
@@ -327,9 +341,11 @@ pub struct ExistedInstance {
     /// 实例名称。
     pub instance_name: Option<String>,
     /// 实例主网卡的内网IP列表。
-    pub private_ip_addresses: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub private_ip_addresses: Vec<String>,
     /// 实例主网卡的公网IP列表。
-    pub public_ip_addresses: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub public_ip_addresses: Vec<String>,
     /// 创建时间。按照ISO8601标准表示，并且使用UTC时间。格式为：YYYY-MM-DDThh:mm:ssZ。
     pub created_time: Option<String>,
     /// 实例的CPU核数，单位：核。
@@ -346,7 +362,8 @@ pub struct ExistedInstance {
     /// CDHPAID：CDH付费，即只对CDH计费，不对CDH上的实例计费。
     pub instance_charge_type: Option<String>,
     /// 实例的IPv6地址。
-    pub i_pv6_addresses: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub i_pv6_addresses: Vec<String>,
 }
 
 /// 集群的实例信息

@@ -72,7 +72,8 @@ pub struct ApplicationProxy {
     /// 封禁状态，取值有： banned：已封禁; banning：封禁中； recover：已解封； recovering：解封禁中。
     pub ban_status: Option<String>,
     /// 调度信息。
-    pub schedule_value: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub schedule_value: Vec<String>,
     /// 当ProxyType=hostname时： 表示代理加速唯一标识。
     pub host_id: Option<String>,
     /// Ipv6访问配置。
@@ -80,7 +81,8 @@ pub struct ApplicationProxy {
     /// 更新时间。
     pub update_time: Option<String>,
     /// 规则列表。
-    pub application_proxy_rules: Option<Vec<ApplicationProxyRule>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub application_proxy_rules: Vec<ApplicationProxyRule>,
     /// 中国大陆加速优化配置。
     pub accelerate_mainland: Option<AccelerateMainland>,
 }
@@ -383,7 +385,8 @@ pub struct DefaultServerCertInfo {
     /// 证书公用名。
     pub common_name: Option<String>,
     /// 证书SAN域名。
-    pub subject_alt_name: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub subject_alt_name: Vec<String>,
     /// 部署状态，取值有： processing: 部署中； deployed: 已部署； failed: 部署失败。
     pub status: Option<String>,
     /// Status为失败时,此字段返回失败原因。
@@ -470,9 +473,11 @@ pub struct DescribeApplicationProxiesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeApplicationProxiesResponse {
     /// 应用代理列表。
-    pub application_proxies: Option<Vec<ApplicationProxy>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub application_proxies: Vec<ApplicationProxy>,
     /// 记录总数。
-    pub total_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: u64,
 }
 
 /// `DescribeDefaultCertificatesRequest` 请求参数
@@ -506,9 +511,11 @@ pub struct DescribeDefaultCertificatesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeDefaultCertificatesResponse {
     /// 证书总数。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// 默认证书列表。
-    pub default_server_cert_info: Option<Vec<DefaultServerCertInfo>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub default_server_cert_info: Vec<DefaultServerCertInfo>,
 }
 
 /// `DescribeHostsSettingRequest` 请求参数
@@ -541,7 +548,8 @@ pub struct DescribeHostsSettingRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeHostsSettingResponse {
     /// 域名列表。
-    pub detail_hosts: Option<Vec<DetailHost>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub detail_hosts: Vec<DetailHost>,
     /// 域名数量。
     pub total_number: Option<i64>,
 }
@@ -579,7 +587,8 @@ pub struct DescribeOriginProtectionRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeOriginProtectionResponse {
     /// 源站防护信息。
-    pub origin_protection_info: Option<Vec<OriginProtectionInfo>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub origin_protection_info: Vec<OriginProtectionInfo>,
 }
 
 /// `DescribeRulesRequest` 请求参数
@@ -606,7 +615,8 @@ pub struct DescribeRulesResponse {
     /// 站点 ID。
     pub zone_id: Option<String>,
     /// 规则列表，按规则执行顺序从先往后排序。
-    pub rule_items: Option<Vec<RuleItem>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub rule_items: Vec<RuleItem>,
 }
 
 /// `DescribeRulesSettingRequest` 请求参数
@@ -623,7 +633,8 @@ pub struct DescribeRulesSettingRequest {}
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeRulesSettingResponse {
     /// 规则引擎可应用匹配请求的设置列表及其详细建议配置信息。
-    pub actions: Option<Vec<RulesSettingAction>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub actions: Vec<RulesSettingAction>,
 }
 
 /// `DescribeZoneSettingRequest` 请求参数
@@ -772,9 +783,11 @@ pub struct Https {
 #[serde(rename_all = "PascalCase", default)]
 pub struct IPWhitelist {
     /// IPv4列表。
-    pub i_pv4: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub i_pv4: Vec<String>,
     /// IPv6列表。
-    pub i_pv6: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub i_pv6: Vec<String>,
 }
 
 /// 图片优化配置。
@@ -1118,9 +1131,11 @@ pub struct OriginProtectionInfo {
     /// 站点ID。
     pub zone_id: Option<String>,
     /// 域名列表。
-    pub hosts: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub hosts: Vec<String>,
     /// 代理ID列表。
-    pub proxy_ids: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub proxy_ids: Vec<String>,
     /// 当前版本的IP白名单。
     pub current_ip_whitelist: Option<IPWhitelist>,
     /// 该站点是否需要更新源站白名单，取值有： true ：需要更新IP白名单 ； false ：无需更新IP白名单。
@@ -1203,7 +1218,8 @@ pub struct RuleChoicePropertiesItem {
     /// CUSTOM_NUM：参数值用户自定义，整型类型； CUSTOM_STRING：参数值用户自定义，字符串类型。
     pub r#type: Option<String>,
     /// 参数值的可选值。 注意：若参数值为用户自定义则该数组为空数组。
-    pub choices_value: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub choices_value: Vec<String>,
     /// 数值参数的最小值，非数值参数或 Min 和 Max 值都为 0 则此项无意义。
     pub min: Option<i64>,
     /// 数值参数的最大值，非数值参数或 Min 和 Max 值都为 0 则此项无意义。
@@ -1239,7 +1255,8 @@ pub struct RuleExtraParameter {
     /// 参数值类型。 CHOICE：参数值只能在 Values 中选择； CUSTOM_NUM：参数值用户自定义，整型类型； CUSTOM_STRING：参数值用户自定义，字符串类型。
     pub r#type: Option<String>,
     /// 可选参数值。 注意：当 Id 的值为 StatusCode 时数组中的值为整型，填写参数值时请填写字符串的整型数值。
-    pub choices: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub choices: Vec<String>,
 }
 
 /// 规则引擎规则详情
@@ -1253,11 +1270,13 @@ pub struct RuleItem {
     /// 规则状态，取值有: enable: 启用； disable: 未启用。
     pub status: Option<String>,
     /// 规则内容。
-    pub rules: Option<Vec<Rule>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub rules: Vec<Rule>,
     /// 规则优先级, 值越大优先级越高，最小为 1。
     pub rule_priority: Option<i64>,
     /// 规则标签。
-    pub tags: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub tags: Vec<String>,
 }
 
 /// 规则引擎条件常规动作参数
@@ -1291,7 +1310,8 @@ pub struct RulesProperties {
     /// 数值参数的最小值，非数值参数或 Min 和 Max 值都为 0 则此项无意义。
     pub min: Option<i64>,
     /// 参数值的可选值。 注意：若参数值为用户自定义则该数组为空数组。
-    pub choices_value: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub choices_value: Vec<String>,
     /// 参数值类型。 CHOICE：参数值只能在 ChoicesValue 中选择； TOGGLE：参数值为开关类型，可在 ChoicesValue 中选择；
     /// OBJECT：参数值为对象类型，ChoiceProperties 为改对象类型关联的属性； CUSTOM_NUM：参数值用户自定义，整型类型；
     /// CUSTOM_STRING：参数值用户自定义，字符串类型。 注意：当参数类型为 OBJECT 类型时，请注意参考 [示例2 参数为 OBJECT 类型的创建](https://cloud.tencent.com/document/product/1552/80622#.E7.A4.BA.E4.BE.8B2-.E4.BF.AE.E6.94.B9.E6.BA.90.E7.AB.99.E4.B8.BAIP.E5.9F.9F.E5.90.8D)
@@ -1303,7 +1323,8 @@ pub struct RulesProperties {
     /// 是否允许为空。
     pub is_allow_empty: Option<bool>,
     /// 该参数对应的关联配置参数，属于调用接口的必填参数。 注意：如果可选参数无特殊新增参数则该数组为空数组。
-    pub choice_properties: Option<Vec<RuleChoicePropertiesItem>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub choice_properties: Vec<RuleChoicePropertiesItem>,
     /// 为 NULL：无特殊参数，RuleAction 选择 NormalAction；
     pub extra_parameter: Option<RuleExtraParameter>,
 }
@@ -1321,7 +1342,8 @@ pub struct RulesSettingAction {
     /// ClientIpHeader； TlsVersion； OcspStapling。
     pub action: Option<String>,
     /// 参数信息。
-    pub properties: Option<Vec<RulesProperties>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub properties: Vec<RulesProperties>,
 }
 
 /// 安全类型配置项。

@@ -61,7 +61,8 @@ pub struct CustomErrorPage {
     /// 自定义错误页面内容。
     pub content: Option<String>,
     /// 自定义错误页面引用。
-    pub references: Option<Vec<ErrorPageReference>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub references: Vec<ErrorPageReference>,
 }
 
 /// `DeleteCustomErrorPageRequest` 请求参数
@@ -109,9 +110,11 @@ pub struct DescribeCustomErrorPagesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeCustomErrorPagesResponse {
     /// 自定义响应页面总数。
-    pub total_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: u64,
     /// 自定义响应页面数据列表。
-    pub error_pages: Option<Vec<CustomErrorPage>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub error_pages: Vec<CustomErrorPage>,
 }
 
 /// 自定义错误页面被引用的来源

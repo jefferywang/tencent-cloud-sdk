@@ -398,9 +398,11 @@ pub struct DescribeLaunchTemplateVersionsRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeLaunchTemplateVersionsResponse {
     /// 实例启动模板总数。
-    pub total_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: u64,
     /// 实例启动模板版本集合。
-    pub launch_template_version_set: Option<Vec<LaunchTemplateVersionInfo>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub launch_template_version_set: Vec<LaunchTemplateVersionInfo>,
 }
 
 /// `DescribeLaunchTemplatesRequest` 请求参数
@@ -436,9 +438,11 @@ pub struct DescribeLaunchTemplatesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeLaunchTemplatesResponse {
     /// 符合条件的实例模板数量。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// 实例详细信息列表。
-    pub launch_template_set: Option<Vec<LaunchTemplateInfo>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub launch_template_set: Vec<LaunchTemplateInfo>,
 }
 
 /// 实例启动模板简要信息。
@@ -454,7 +458,8 @@ pub struct LaunchTemplateInfo {
     /// 实例启动模板默认版本号。
     pub default_version_number: Option<u64>,
     /// 实例启动模板包含的版本总数量。
-    pub launch_template_version_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub launch_template_version_count: u64,
     /// 创建该模板的用户UIN。
     pub created_by: Option<String>,
     /// 创建该模板的时间。
@@ -477,7 +482,8 @@ pub struct LaunchTemplateVersionData {
     /// 实例系统盘信息。
     pub system_disk: Option<SystemDisk>,
     /// 实例数据盘信息。只包含随实例购买的数据盘。
-    pub data_disks: Option<Vec<DataDisk>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub data_disks: Vec<DataDisk>,
     /// 实例带宽信息。
     pub internet_accessible: Option<InternetAccessible>,
     /// 实例所属虚拟私有网络信息。
@@ -485,7 +491,8 @@ pub struct LaunchTemplateVersionData {
     /// 生产实例所使用的镜像`ID`。
     pub image_id: Option<String>,
     /// 实例所属安全组。该参数可以通过调用 [DescribeSecurityGroups](https://cloud.tencent.com/document/api/215/15808) 的返回值中的sgId字段来获取。
-    pub security_group_ids: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub security_group_ids: Vec<String>,
     /// 实例登录设置。目前只返回实例所关联的密钥。
     pub login_settings: Option<LoginSettings>,
     /// CAM角色名。
@@ -493,13 +500,15 @@ pub struct LaunchTemplateVersionData {
     /// 高性能计算集群`ID`。
     pub hpc_cluster_id: Option<String>,
     /// 购买实例数量。
-    pub instance_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub instance_count: u64,
     /// 增强服务。
     pub enhanced_service: Option<EnhancedService>,
     /// 提供给实例使用的用户数据，需要以 base64 方式编码，支持的最大数据大小为 16KB。
     pub user_data: Option<String>,
     /// 置放群组ID，仅支持指定一个。
-    pub disaster_recover_group_ids: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub disaster_recover_group_ids: Vec<String>,
     /// 定时任务。通过该参数可以为实例指定定时任务，目前仅支持定时销毁。
     pub action_timer: Option<ActionTimer>,
     /// 实例的市场相关选项，如竞价实例相关参数，若指定实例的付费模式为竞价付费则该参数必传。
@@ -511,7 +520,8 @@ pub struct LaunchTemplateVersionData {
     /// 预付费模式，即包年包月相关参数设置。
     pub instance_charge_prepaid: Option<InstanceChargePrepaid>,
     /// 标签描述列表。通过指定该参数可以同时绑定标签到相应的云服务器、云硬盘实例。
-    pub tag_specification: Option<Vec<TagSpecification>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub tag_specification: Vec<TagSpecification>,
     /// 实例销毁保护标志，表示是否允许通过api接口删除实例。取值范围： true：表示开启实例保护，不允许通过api接口删除实例 false：表示关闭实例保护，允许通过api接口删除实例
     /// 默认取值：false。
     pub disable_api_termination: Option<bool>,

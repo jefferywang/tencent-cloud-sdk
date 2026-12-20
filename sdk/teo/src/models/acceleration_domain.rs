@@ -41,7 +41,8 @@ pub struct AccelerationDomain {
     /// 修改时间。
     pub modified_on: Option<String>,
     /// 域名因合规问题产生的地区访问限制列表。
-    pub compliance_restrictions: Option<Vec<ComplianceRestriction>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub compliance_restrictions: Vec<ComplianceRestriction>,
 }
 
 /// 加速域名所对应的证书信息。
@@ -55,7 +56,8 @@ pub struct AccelerationDomainCertificate {
     /// 接口检查当前是否已存在申请成功的免费证书。 sslcert：配置 SSL 托管服务端证书。
     pub mode: Option<String>,
     /// 服务端证书列表，相关证书部署在 EO 的入口侧。
-    pub list: Option<Vec<CertificateInfo>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub list: Vec<CertificateInfo>,
     /// 在边缘双向认证场景下，该字段为客户端的 CA 证书，部署在 EO 节点内，用于 EO 节点认证客户端证书。
     pub client_cert_info: Option<MutualTLS>,
     /// 用于分别开启/关闭回源双向认证和源站证书校验。回源双向认证的证书用于 EO 回源时携带，源站可选择校验该证书用于确保请求来源于受信任的 EO 节点。源站证书校验开启时，证书配置用于 EO
@@ -247,9 +249,11 @@ pub struct DescribeAccelerationDomainsRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeAccelerationDomainsResponse {
     /// 符合查询条件的加速域名个数。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// 符合查询条件的所有加速域名的信息。
-    pub acceleration_domains: Option<Vec<AccelerationDomain>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub acceleration_domains: Vec<AccelerationDomain>,
 }
 
 /// `DescribeSharedCNAMERequest` 请求参数
@@ -295,9 +299,11 @@ pub struct DescribeSharedCNAMERequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeSharedCNAMEResponse {
     /// 符合过滤条件的共享CNAME总数。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// 共享CNAME列表明细。
-    pub shared_cname_info: Option<Vec<SharedCNAMEInfo>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub shared_cname_info: Vec<SharedCNAMEInfo>,
 }
 
 /// IP SSL相关信息
@@ -424,7 +430,8 @@ pub struct OriginDetail {
     /// off。
     pub private_access: Option<String>,
     /// 私有鉴权使用参数，该参数仅当源站类型 PrivateAccess = on 时会生效。
-    pub private_parameters: Option<Vec<PrivateParameter>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub private_parameters: Vec<PrivateParameter>,
     /// 当前配置的回源 HOST 头。
     pub host_header: Option<String>,
     /// 云点播回源范围，当 OriginType = VOD 时该参数会返回值。取值有: all：当前源站对应的云点播应用内所有文件，默认值为 all；
@@ -492,7 +499,9 @@ pub struct SharedCNAMEInfo {
     /// 当type为ip-ssl时，展示该共享CNAME关联的 IP SSL 配置信息。
     pub ipssl_config: Option<IPSSLConfig>,
     /// 共享CNAME绑定的加速域名数量。
-    pub bind_domain_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub bind_domain_count: i64,
     /// 加入该共享CNAME的加速域名列表。当加入的域名数量超过100个时，只返回前100个加速域名。
-    pub acceleration_domains: Option<Vec<ReferenceHolder>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub acceleration_domains: Vec<ReferenceHolder>,
 }

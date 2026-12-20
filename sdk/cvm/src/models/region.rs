@@ -22,9 +22,11 @@ pub struct DescribeRegionsRequest {}
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeRegionsResponse {
     /// 地域数量。
-    pub total_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: u64,
     /// 地域列表信息。
-    pub region_set: Option<Vec<RegionInfo>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub region_set: Vec<RegionInfo>,
 }
 
 /// `DescribeZonesRequest` 请求参数
@@ -41,9 +43,11 @@ pub struct DescribeZonesRequest {}
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeZonesResponse {
     /// 可用区数量。
-    pub total_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: u64,
     /// 可用区列表信息。
-    pub zone_set: Option<Vec<ZoneInfo>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub zone_set: Vec<ZoneInfo>,
 }
 
 /// 地域信息

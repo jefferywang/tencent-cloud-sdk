@@ -18,7 +18,8 @@ pub struct CheckRegionHealthStatus {
     /// 说明：单健康检查区域下所有源站为健康，则状态为健康，否则为不健康。
     pub healthy: Option<String>,
     /// 源站健康状态。
-    pub origin_health_status: Option<Vec<OriginHealthStatus>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub origin_health_status: Vec<OriginHealthStatus>,
 }
 
 /// `CreateLoadBalancerRequest` 请求参数
@@ -173,9 +174,11 @@ pub struct DescribeLoadBalancerListRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeLoadBalancerListResponse {
     /// 负载均衡实例总数。
-    pub total_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: u64,
     /// 负载均衡实例列表。
-    pub load_balancer_list: Option<Vec<LoadBalancer>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub load_balancer_list: Vec<LoadBalancer>,
 }
 
 /// `DescribeOriginGroupHealthStatusRequest` 请求参数
@@ -203,7 +206,8 @@ pub struct DescribeOriginGroupHealthStatusRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeOriginGroupHealthStatusResponse {
     /// 源站组下源站的健康状态。
-    pub origin_group_health_status_list: Option<Vec<OriginGroupHealthStatusDetail>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub origin_group_health_status_list: Vec<OriginGroupHealthStatusDetail>,
 }
 
 /// `DescribeOriginGroupRequest` 请求参数
@@ -239,9 +243,11 @@ pub struct DescribeOriginGroupRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeOriginGroupResponse {
     /// 记录总数。
-    pub total_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: u64,
     /// 源站组信息。
-    pub origin_groups: Option<Vec<OriginGroup>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub origin_groups: Vec<OriginGroup>,
 }
 
 /// 负载均衡实例健康检查策略。
@@ -309,15 +315,19 @@ pub struct LoadBalancer {
     /// OtherRecordInOriginGroup：单次请求失败后，请求优先重试同源站组内的其他源站。
     pub failover_policy: Option<String>,
     /// 源站组健康状态。
-    pub origin_group_health_status: Option<Vec<OriginGroupHealthStatus>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub origin_group_health_status: Vec<OriginGroupHealthStatus>,
     /// 负载均衡状态，取值有： Pending：部署中； Deleting：删除中； Running：已生效。
     pub status: Option<String>,
     /// 该负载均衡实例绑的四层代理实例的列表。
-    pub l4_used_list: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub l4_used_list: Vec<String>,
     /// 该负载均衡实例绑定的七层域名列表。
-    pub l7_used_list: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub l7_used_list: Vec<String>,
     /// 负载均衡被引用实例的列表。
-    pub references: Option<Vec<OriginGroupReference>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub references: Vec<OriginGroupReference>,
 }
 
 /// `ModifyLoadBalancerRequest` 请求参数
@@ -397,9 +407,11 @@ pub struct OriginGroup {
     /// 源站组类型，取值有： GENERAL：通用型源站组； HTTP： HTTP专用型源站组。
     pub r#type: Option<String>,
     /// 源站记录信息。
-    pub records: Option<Vec<OriginRecord>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub records: Vec<OriginRecord>,
     /// 源站组被引用实例列表。
-    pub references: Option<Vec<OriginGroupReference>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub references: Vec<OriginGroupReference>,
     /// 源站组创建时间。
     pub create_time: Option<String>,
     /// 源站组更新时间。
@@ -421,7 +433,8 @@ pub struct OriginGroupHealthStatus {
     /// 优先级。
     pub priority: Option<String>,
     /// 源站组里各源站的健康状态。
-    pub origin_health_status: Option<Vec<OriginHealthStatus>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub origin_health_status: Vec<OriginHealthStatus>,
 }
 
 /// 源站组健康状态详情。
@@ -431,9 +444,11 @@ pub struct OriginGroupHealthStatusDetail {
     /// 源站组 ID。
     pub origin_group_id: Option<String>,
     /// 根据所有探测区域的结果综合决策出来的源站组下各个源站的健康状态。超过一半的地域判定该源站不健康，则对应状态为不健康，否则为健康。
-    pub origin_health_status: Option<Vec<OriginHealthStatus>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub origin_health_status: Vec<OriginHealthStatus>,
     /// 各个健康检查区域下源站的健康状态。
-    pub check_region_health_status: Option<Vec<CheckRegionHealthStatus>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub check_region_health_status: Vec<CheckRegionHealthStatus>,
 }
 
 /// 负载均衡实例中需要绑定的源站组和优先级关系。

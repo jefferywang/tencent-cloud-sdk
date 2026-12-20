@@ -81,7 +81,8 @@ pub struct DescribeDiskBackupsDeniedActionsRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeDiskBackupsDeniedActionsResponse {
     /// 云硬盘备份点操作限制列表详细信息。
-    pub disk_backup_denied_action_set: Option<Vec<DiskBackupDeniedActions>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub disk_backup_denied_action_set: Vec<DiskBackupDeniedActions>,
 }
 
 /// `DescribeDiskBackupsRequest` 请求参数
@@ -119,9 +120,11 @@ pub struct DescribeDiskBackupsRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeDiskBackupsResponse {
     /// 云硬盘备份点的数量。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// 云硬盘备份点信息列表。
-    pub disk_backup_set: Option<Vec<DiskBackup>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub disk_backup_set: Vec<DiskBackup>,
 }
 
 /// 描述了云硬盘备份点相关信息。
@@ -151,7 +154,8 @@ pub struct DiskBackup {
     /// 创建时间。按照 ISO8601 标准表示，并且使用 UTC 时间。 格式为： YYYY-MM-DDThh:mm:ssZ。
     pub created_time: Option<String>,
     /// 云硬盘备份点绑定的标签列表。
-    pub tags: Option<Vec<Tag>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub tags: Vec<Tag>,
 }
 
 /// 云硬盘备份点操作限制列表。
@@ -161,7 +165,8 @@ pub struct DiskBackupDeniedActions {
     /// 云硬盘备份点ID。
     pub disk_backup_id: Option<String>,
     /// 操作限制列表。
-    pub denied_actions: Option<Vec<DeniedAction>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub denied_actions: Vec<DeniedAction>,
 }
 
 /// `ModifyDiskBackupsAttributeRequest` 请求参数

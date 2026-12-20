@@ -96,7 +96,8 @@ pub struct CreateFirewallTemplateRulesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct CreateFirewallTemplateRulesResponse {
     /// 规则ID列表。
-    pub template_rule_id_set: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub template_rule_id_set: Vec<String>,
 }
 
 /// `DeleteFirewallRulesRequest` 请求参数
@@ -168,9 +169,11 @@ pub struct DescribeFirewallRulesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeFirewallRulesResponse {
     /// 符合条件的防火墙规则数量。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// 防火墙规则详细信息列表。
-    pub firewall_rule_set: Option<Vec<FirewallRuleInfo>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub firewall_rule_set: Vec<FirewallRuleInfo>,
     /// 防火墙版本号。
     pub firewall_version: Option<u64>,
 }
@@ -189,9 +192,11 @@ pub struct DescribeFirewallRulesTemplateRequest {}
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeFirewallRulesTemplateResponse {
     /// 符合条件的防火墙规则数量。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// 防火墙规则详细信息列表。
-    pub firewall_rule_set: Option<Vec<FirewallRuleInfo>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub firewall_rule_set: Vec<FirewallRuleInfo>,
 }
 
 /// `DescribeFirewallTemplateApplyRecordsRequest` 请求参数
@@ -216,7 +221,8 @@ pub struct DescribeFirewallTemplateApplyRecordsRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeFirewallTemplateApplyRecordsResponse {
     /// 防火墙模板应用记录列表。
-    pub apply_record_set: Option<Vec<FirewallTemplateApplyRecord>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub apply_record_set: Vec<FirewallTemplateApplyRecord>,
 }
 
 /// `DescribeFirewallTemplateQuotaRequest` 请求参数
@@ -291,9 +297,11 @@ pub struct DescribeFirewallTemplateRulesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeFirewallTemplateRulesResponse {
     /// 防火墙模板规则总数量。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// 防火墙模板规则信息列表。
-    pub template_rule_set: Option<Vec<FirewallTemplateRuleInfo>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub template_rule_set: Vec<FirewallTemplateRuleInfo>,
 }
 
 /// `DescribeFirewallTemplatesRequest` 请求参数
@@ -329,9 +337,11 @@ pub struct DescribeFirewallTemplatesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeFirewallTemplatesResponse {
     /// 模板总数量。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// 防火墙模板列表。
-    pub template_set: Option<Vec<FirewallTemplate>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub template_set: Vec<FirewallTemplate>,
 }
 
 /// 描述防火墙规则信息。
@@ -399,17 +409,22 @@ pub struct FirewallTemplateApplyRecord {
     /// 应用模板的时间。
     pub apply_time: Option<String>,
     /// 模板规则列表。
-    pub template_rule_set: Option<Vec<FirewallTemplateRule>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub template_rule_set: Vec<FirewallTemplateRule>,
     /// 应用模板的执行状态。 – SUCCESS：成功 – RUNNING：运行中 – FAILED：失败
     pub apply_state: Option<String>,
     /// 应用成功的实例数量。
-    pub success_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub success_count: i64,
     /// 应用失败的实例数量。
-    pub failed_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub failed_count: i64,
     /// 正在应用中的实例数量。
-    pub running_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub running_count: i64,
     /// 应用模板的执行细节。
-    pub apply_detail_set: Option<Vec<FirewallTemplateApplyRecordDetail>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub apply_detail_set: Vec<FirewallTemplateApplyRecordDetail>,
 }
 
 /// 防火墙模板应用记录详情。
@@ -543,5 +558,6 @@ pub struct ResetFirewallTemplateRulesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct ResetFirewallTemplateRulesResponse {
     /// 重置后的规则ID列表。
-    pub template_rule_id_set: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub template_rule_id_set: Vec<String>,
 }

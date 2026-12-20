@@ -55,7 +55,8 @@ pub struct CreatePrefetchTaskResponse {
     /// 任务 ID。
     pub job_id: Option<String>,
     /// 失败的任务列表。
-    pub failed_list: Option<Vec<FailReason>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub failed_list: Vec<FailReason>,
 }
 
 /// `CreatePurgeTaskRequest` 请求参数
@@ -95,7 +96,8 @@ pub struct CreatePurgeTaskResponse {
     /// 任务 ID。
     pub job_id: Option<String>,
     /// 失败的任务列表及原因。
-    pub failed_list: Option<Vec<FailReason>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub failed_list: Vec<FailReason>,
 }
 
 /// `DescribeContentQuotaRequest` 请求参数
@@ -116,9 +118,11 @@ pub struct DescribeContentQuotaRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeContentQuotaResponse {
     /// 刷新相关配额。
-    pub purge_quota: Option<Vec<Quota>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub purge_quota: Vec<Quota>,
     /// 预热相关配额。
-    pub prefetch_quota: Option<Vec<Quota>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub prefetch_quota: Vec<Quota>,
 }
 
 /// `DescribePrefetchOriginLimitRequest` 请求参数
@@ -152,9 +156,11 @@ pub struct DescribePrefetchOriginLimitRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribePrefetchOriginLimitResponse {
     /// 回源限速限制总数。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// 回源限速限制详情List。
-    pub limits: Option<Vec<PrefetchOriginLimit>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub limits: Vec<PrefetchOriginLimit>,
 }
 
 /// `DescribePrefetchTasksRequest` 请求参数
@@ -199,9 +205,11 @@ pub struct DescribePrefetchTasksRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribePrefetchTasksResponse {
     /// 该查询条件总共条目数。
-    pub total_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: u64,
     /// 任务结果列表。
-    pub tasks: Option<Vec<Task>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub tasks: Vec<Task>,
 }
 
 /// `DescribePurgeTasksRequest` 请求参数
@@ -247,9 +255,11 @@ pub struct DescribePurgeTasksRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribePurgeTasksResponse {
     /// 该查询条件总共条目数。
-    pub total_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: u64,
     /// 任务结果列表。
-    pub tasks: Option<Vec<Task>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub tasks: Vec<Task>,
 }
 
 /// 失败原因
@@ -259,7 +269,8 @@ pub struct FailReason {
     /// 失败原因。
     pub reason: Option<String>,
     /// 处理失败的资源列表。
-    pub targets: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub targets: Vec<String>,
 }
 
 /// `ModifyPrefetchOriginLimitRequest` 请求参数

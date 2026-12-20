@@ -26,7 +26,8 @@ pub struct CcnAttachedInstance {
     /// 云联网ID。
     pub ccn_id: Option<String>,
     /// 关联实例CIDR。
-    pub cidr_block: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub cidr_block: Vec<String>,
     /// 关联实例状态： • PENDING：申请中 • ACTIVE：已连接 • EXPIRED：已过期 • REJECTED：已拒绝 • DELETED：已删除 •
     /// FAILED：失败的（2小时后将异步强制解关联） • ATTACHING：关联中 • DETACHING：解关联中 • DETACHFAILED：解关联失败（2小时后将异步强制解关联）
     pub state: Option<String>,
@@ -50,7 +51,8 @@ pub struct DescribeCcnAttachedInstancesRequest {}
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeCcnAttachedInstancesResponse {
     /// 云联网关联的实例列表。
-    pub ccn_attached_instance_set: Option<Vec<CcnAttachedInstance>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub ccn_attached_instance_set: Vec<CcnAttachedInstance>,
 }
 
 /// `DetachCcnRequest` 请求参数

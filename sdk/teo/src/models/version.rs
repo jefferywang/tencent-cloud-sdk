@@ -15,7 +15,8 @@ pub struct ConfigGroupFunctionRegionSelection {
     /// 指定执行的函数，取值为函数在站点内的唯一标识。当 TriggerType 为 direct 时生效。
     pub function: Option<String>,
     /// 国家/地区列表。示例值：CN：中国，CN.GD：中国广东。取值请参考： 国家/地区及对应代码枚举 。
-    pub regions: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub regions: Vec<String>,
 }
 
 /// 边缘函数触发规则。
@@ -29,9 +30,11 @@ pub struct ConfigGroupFunctionTrigger {
     /// 指定执行的函数，取值为函数在站点内的唯一标识。当 TriggerType 为 direct 时生效。
     pub function: Option<String>,
     /// 基于客户端 IP 国家/地区的函数选择配置。
-    pub region_mapping_selections: Option<Vec<ConfigGroupFunctionRegionSelection>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub region_mapping_selections: Vec<ConfigGroupFunctionRegionSelection>,
     /// 基于权重的函数选择配置。
-    pub weighted_selections: Option<Vec<ConfigGroupFunctionWeightedSelection>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub weighted_selections: Vec<ConfigGroupFunctionWeightedSelection>,
     /// 规则描述。
     pub remark: Option<String>,
 }
@@ -54,9 +57,11 @@ pub struct ConfigGroupRuleEngineItem {
     /// 规则名称。名称长度限制不超过 255 个字符。
     pub rule_name: Option<String>,
     /// 规则注释。可以填写多个注释。
-    pub description: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub description: Vec<String>,
     /// 子规则分支。此列表当前只支持填写一项规则，多填无效。
-    pub branches: Option<Vec<RuleBranch>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub branches: Vec<RuleBranch>,
 }
 
 /// 配置组版本信息。
@@ -156,7 +161,8 @@ pub struct DeployConfigGroupVersionResponse {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DeployRecord {
     /// 发布版本的详细信息。
-    pub config_group_version_infos: Option<Vec<ConfigGroupVersionInfo>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub config_group_version_infos: Vec<ConfigGroupVersionInfo>,
     /// 发布时间。时间为世界标准时间（UTC）， 遵循 ISO 8601 标准的日期和时间格式。
     pub deploy_time: Option<String>,
     /// 发布状态，取值有： deploying ：发布中； failure ：发布失败； success： 发布成功。
@@ -228,9 +234,11 @@ pub struct DescribeConfigGroupVersionsRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeConfigGroupVersionsResponse {
     /// 版本总数。
-    pub total_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: u64,
     /// 版本信息列表。
-    pub config_group_version_infos: Option<Vec<ConfigGroupVersionInfo>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub config_group_version_infos: Vec<ConfigGroupVersionInfo>,
 }
 
 /// `DescribeDeployHistoryRequest` 请求参数
@@ -258,9 +266,11 @@ pub struct DescribeDeployHistoryRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeDeployHistoryResponse {
     /// 发布记录总数。
-    pub total_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: u64,
     /// 发布记录详情。
-    pub records: Option<Vec<DeployRecord>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub records: Vec<DeployRecord>,
 }
 
 /// `DescribeEnvironmentsRequest` 请求参数
@@ -281,9 +291,11 @@ pub struct DescribeEnvironmentsRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeEnvironmentsResponse {
     /// 环境总数。
-    pub total_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: u64,
     /// 环境列表。
-    pub env_infos: Option<Vec<EnvInfo>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub env_infos: Vec<EnvInfo>,
 }
 
 /// `DummyParseZoneFullConfigRequest` 请求参数
@@ -315,10 +327,12 @@ pub struct EnvInfo {
     pub status: Option<String>,
     /// 当前环境的配置生效范围： 当 EnvType 取值为 production 时，该参数值为 \["ALL"\]，代表全网生效； 当 EnvType 取值为 staging 时，会返回测试节点
     /// IP，可用于绑定 host 测试。
-    pub scope: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub scope: Vec<String>,
     /// 当前环境中各配置组实际生效的版本，根据 Status 的取值有以下两种情况： 当 Status 取值为 version_deploying
     /// 时，本字段返回的值为执行变更动作之前生效的版本，即新版本部署期间，实际生效的版本为执行变更动作之前的版本； 当 Status 取值为 running 时，本字段返回的值即为当前实际生效的版本。
-    pub current_config_group_version_infos: Option<Vec<ConfigGroupVersionInfo>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub current_config_group_version_infos: Vec<ConfigGroupVersionInfo>,
     /// 创建时间。时间为世界标准时间（UTC）， 遵循 ISO 8601 标准的日期和时间格式。
     pub create_time: Option<String>,
     /// 更新时间。时间为世界标准时间（UTC）， 遵循 ISO 8601 标准的日期和时间格式。
@@ -362,9 +376,11 @@ pub struct WebSecurity {
     /// 站点级策略的配置详情。
     pub zone_default_policy: Option<SecurityPolicy>,
     /// 域名级策略的配置详情。
-    pub host_policy: Option<Vec<HostPolicy>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub host_policy: Vec<HostPolicy>,
     /// 策略模板的配置详情。
-    pub templates: Option<Vec<WebSecurityTemplates>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub templates: Vec<WebSecurityTemplates>,
 }
 
 /// 模板的安全配置。
@@ -385,9 +401,11 @@ pub struct WebSecurityTemplates {
 pub struct ZoneCustomVariables {
     /// 站点级自定义变量列表。CustomVariable.Name 需要使用 user.zone. 作为前缀。变量按照数组顺序依次初始化，InitialValue
     /// 仅支持引用位于当前变量之前的变量，不支持引用当前变量自身或位于当前变量之后的变量。
-    pub custom_variables: Option<Vec<CustomVariable>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub custom_variables: Vec<CustomVariable>,
     /// 站点级自定义变量运算规则。运算中支持引用已定义的站点级自定义变量。此列表当前只支持填写一项规则，多填无效。
-    pub custom_variable_operations: Option<Vec<CustomVariableOperation>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub custom_variable_operations: Vec<CustomVariableOperation>,
 }
 
 /// 站点完整配置结构。
@@ -401,9 +419,11 @@ pub struct ZoneFullConfig {
     /// 站点级自定义变量配置，包括变量定义和变量运算。
     pub zone_custom_variables: Option<ZoneCustomVariables>,
     /// 规则级配置，包含「规则引擎」中所有规则，且数组可为空，表示不启用任何规则。
-    pub rules: Option<Vec<ConfigGroupRuleEngineItem>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub rules: Vec<ConfigGroupRuleEngineItem>,
     /// Web 安全防护配置，对应控制台中「安全防护 – Web 防护」里支持的功能。
     pub web_security: Option<WebSecurity>,
     /// 边缘函数触发规则配置，包含触发「边缘函数」中所有规则，且数组可为空，表示不启用任何规则。
-    pub function_triggers: Option<Vec<ConfigGroupFunctionTrigger>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub function_triggers: Vec<ConfigGroupFunctionTrigger>,
 }

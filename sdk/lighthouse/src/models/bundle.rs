@@ -80,9 +80,11 @@ pub struct DescribeBlueprintBundlesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeBlueprintBundlesResponse {
     /// 镜像套餐详细信息列表。
-    pub blueprint_bundle_set: Option<Vec<BlueprintBundle>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub blueprint_bundle_set: Vec<BlueprintBundle>,
     /// 符合要求的套餐总数，用于分页展示。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
 }
 
 /// `DescribeBundleDiscountRequest` 请求参数
@@ -105,7 +107,8 @@ pub struct DescribeBundleDiscountResponse {
     /// 币种：CNY人民币，USD 美元。
     pub currency: Option<String>,
     /// 折扣梯度详情，每个梯度包含的信息有：时长，折扣数，总价，折扣价，折扣详情（用户折扣、官网折扣、最终折扣）。
-    pub discount_detail: Option<Vec<DiscountDetail>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub discount_detail: Vec<DiscountDetail>,
 }
 
 /// `DescribeBundlesRequest` 请求参数
@@ -152,7 +155,9 @@ pub struct DescribeBundlesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeBundlesResponse {
     /// 套餐详细信息列表。
-    pub bundle_set: Option<Vec<Bundle>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub bundle_set: Vec<Bundle>,
     /// 符合要求的套餐总数，用于分页展示。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
 }

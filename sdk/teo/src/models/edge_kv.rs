@@ -98,9 +98,11 @@ pub struct DescribeEdgeKVNamespacesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeEdgeKVNamespacesResponse {
     /// 符合条件的命名空间总数。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// KV 命名空间信息列表。若无符合条件的命名空间，则返回空数组。
-    pub kv_namespaces: Option<Vec<KVNamespace>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub kv_namespaces: Vec<KVNamespace>,
 }
 
 /// `EdgeKVDeleteRequest` 请求参数
@@ -144,7 +146,8 @@ pub struct EdgeKVGetRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct EdgeKVGetResponse {
     /// 键值对数据列表。按入参 Keys 的顺序依次返回结果，若某键不存在，则对应项的 Value 字段返回空字符串。
-    pub data: Option<Vec<KeyValuePair>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub data: Vec<KeyValuePair>,
 }
 
 /// `EdgeKVListRequest` 请求参数
@@ -180,7 +183,8 @@ pub struct EdgeKVListRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct EdgeKVListResponse {
     /// 键名列表。
-    pub keys: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub keys: Vec<String>,
     /// 游标位置。标识当前遍历的位置，用于获取下一批数据。将此值填入下次请求的 Cursor 参数中，可继续向后遍历。若为空字符串，表示已遍历完所有数据。
     pub cursor: Option<String>,
 }
@@ -228,7 +232,8 @@ pub struct KVNamespace {
     /// KV 存储空间已用容量，单位为字节（Byte）。表示该命名空间当前已使用的存储空间大小。
     pub capacity_used: Option<i64>,
     /// 命名空间被引用实例的列表。展示当前命名空间被哪些边缘函数实例引用，以及引用的站点信息。若未被引用，则返回空数组。
-    pub references: Option<Vec<ComponentReference>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub references: Vec<ComponentReference>,
     /// 命名空间的创建时间，遵循 ISO 8601 标准，格式为 YYYY-MM-DDThh:mm:ssZ（UTC 时间）。
     pub created_on: Option<String>,
     /// 命名空间的最后修改时间，遵循 ISO 8601 标准，格式为 YYYY-MM-DDThh:mm:ssZ（UTC 时间）。

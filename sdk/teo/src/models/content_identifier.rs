@@ -17,11 +17,13 @@ pub struct ContentIdentifier {
     /// 内容标识符描述。
     pub description: Option<String>,
     /// 被规则引擎引用的次数。
-    pub reference_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub reference_count: i64,
     /// 绑定的套餐 ID。
     pub plan_id: Option<String>,
     /// 绑定的标签。
-    pub tags: Option<Vec<Tag>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub tags: Vec<Tag>,
     /// 内容标识符状态，取值有： active：已生效； deleted：已删除。
     pub status: Option<String>,
     /// 创建时间，时间为世界标准时间（UTC）， 遵循 ISO 8601 标准的日期和时间格式。
@@ -101,9 +103,11 @@ pub struct DescribeContentIdentifiersRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeContentIdentifiersResponse {
     /// 符合过滤条件的内容标识符总数。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// 内容标识符详细内容列表。
-    pub content_identifiers: Option<Vec<ContentIdentifier>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub content_identifiers: Vec<ContentIdentifier>,
 }
 
 /// `ModifyContentIdentifierRequest` 请求参数

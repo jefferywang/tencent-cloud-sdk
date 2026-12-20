@@ -93,7 +93,8 @@ pub struct CreateDisksRequest {
 pub struct CreateDisksResponse {
     /// 当通过本接口来创建云硬盘时会返回该参数，表示一个或多个云硬盘ID。返回云硬盘ID列表并不代表云硬盘创建成功。 可根据 [DescribeDisks](https://cloud.tencent.com/document/product/1207/66093)
     /// 接口查询返回的DiskSet中对应云硬盘的ID的状态来判断创建是否完成；如果云硬盘状态由“PENDING”变为“UNATTACHED”或“ATTACHED”，则为创建成功。
-    pub disk_id_set: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub disk_id_set: Vec<String>,
 }
 
 /// `DescribeDiskConfigsRequest` 请求参数
@@ -115,7 +116,8 @@ pub struct DescribeDiskConfigsRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeDiskConfigsResponse {
     /// 云硬盘配置列表。
-    pub disk_config_set: Option<Vec<DiskConfig>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub disk_config_set: Vec<DiskConfig>,
 }
 
 /// `DescribeDiskDiscountRequest` 请求参数
@@ -145,7 +147,8 @@ pub struct DescribeDiskDiscountResponse {
     /// 币种：CNY人民币，USD 美元。
     pub currency: Option<String>,
     /// 折扣梯度详情，每个梯度包含的信息有：时长，折扣数，总价，折扣价，折扣详情（用户折扣、官网折扣、最终折扣）。
-    pub discount_detail: Option<Vec<DiscountDetail>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub discount_detail: Vec<DiscountDetail>,
 }
 
 /// `DescribeDisksDeniedActionsRequest` 请求参数
@@ -166,7 +169,8 @@ pub struct DescribeDisksDeniedActionsRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeDisksDeniedActionsResponse {
     /// 云硬盘操作限制列表详细信息。
-    pub disk_denied_action_set: Option<Vec<DiskDeniedActions>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub disk_denied_action_set: Vec<DiskDeniedActions>,
 }
 
 /// `DescribeDisksRequest` 请求参数
@@ -214,9 +218,11 @@ pub struct DescribeDisksRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeDisksResponse {
     /// 云硬盘信息列表。
-    pub disk_set: Option<Vec<Disk>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub disk_set: Vec<Disk>,
     /// 符合条件的云硬盘信息数量。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
 }
 
 /// `DescribeDisksReturnableRequest` 请求参数
@@ -246,9 +252,11 @@ pub struct DescribeDisksReturnableRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeDisksReturnableResponse {
     /// 可退还云硬盘详细信息列表。
-    pub disk_returnable_set: Option<Vec<DiskReturnable>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub disk_returnable_set: Vec<DiskReturnable>,
     /// 符合条件的云硬盘数量。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
 }
 
 /// `DetachDisksRequest` 请求参数
@@ -304,11 +312,13 @@ pub struct Disk {
     /// 隔离时间。按照 ISO8601 标准表示，并且使用 UTC 时间。 格式为： YYYY-MM-DDThh:mm:ssZ。
     pub isolated_time: Option<String>,
     /// 云硬盘的已有备份点数量。
-    pub disk_backup_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub disk_backup_count: i64,
     /// 云硬盘的备份点配额数量。
     pub disk_backup_quota: Option<i64>,
     /// 云硬盘绑定的标签列表。
-    pub tags: Option<Vec<Tag>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub tags: Vec<Tag>,
 }
 
 /// 云硬盘包年包月相关参数设置
@@ -350,7 +360,8 @@ pub struct DiskDeniedActions {
     /// 云硬盘ID。
     pub disk_id: Option<String>,
     /// 操作限制列表。
-    pub denied_actions: Option<Vec<DeniedAction>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub denied_actions: Vec<DeniedAction>,
 }
 
 /// 云硬盘价格
@@ -366,7 +377,8 @@ pub struct DiskPrice {
     /// 折后总价。
     pub discount_price: Option<f64>,
     /// 计费项目明细列表。
-    pub detail_prices: Option<Vec<DetailPrice>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub detail_prices: Vec<DetailPrice>,
 }
 
 /// 可退还云硬盘详细信息

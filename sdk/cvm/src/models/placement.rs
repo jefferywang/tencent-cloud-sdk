@@ -63,7 +63,8 @@ pub struct CreateDisasterRecoverGroupResponse {
     /// 置放群组类型，当前支持两种，分散置放群组和分区置放群组(功能灰度中)，取值范围：PARTITION：分区置放群组，SPREAD：分散置放群组，默认是分散置放群组。
     pub strategy: Option<String>,
     /// 分区置放群组的分区数量，取值范围：2-30，当置放群组类型是分区置放群组时，才有该值(分区置放群组功能灰度中)。
-    pub partition_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub partition_count: i64,
 }
 
 /// `DeleteDisasterRecoverGroupsRequest` 请求参数
@@ -152,9 +153,11 @@ pub struct DescribeDisasterRecoverGroupsRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeDisasterRecoverGroupsResponse {
     /// 分散置放群组信息列表。
-    pub disaster_recover_group_set: Option<Vec<DisasterRecoverGroup>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub disaster_recover_group_set: Vec<DisasterRecoverGroup>,
     /// 用户置放群组总量。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
 }
 
 /// 容灾组信息
@@ -172,7 +175,8 @@ pub struct DisasterRecoverGroup {
     /// 分散置放群组内云服务器当前数量。
     pub current_num: Option<i64>,
     /// 分散置放群组内，云服务器id列表。
-    pub instance_ids: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub instance_ids: Vec<String>,
     /// 分散置放群组创建时间。按照 ISO8601 标准表示，并且使用 UTC 时间。格式为： YYYY-MM-DDThh:mm:ssZ 。
     pub create_time: Option<String>,
     /// 置放群组亲和度
@@ -180,9 +184,11 @@ pub struct DisasterRecoverGroup {
     /// 置放群组类型，当前支持两种；分散置放群组和分区置放群组(功能灰度中)，取值范围：PARTITION：分区置放群组，SPREAD：分散置放群组
     pub strategy: Option<String>,
     /// 分区置放群组的分区数量，如果是分区置放群组会返回(功能灰度中)
-    pub partition_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub partition_count: i64,
     /// 置放群组关联的标签列表。
-    pub tags: Option<Vec<Tag>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub tags: Vec<Tag>,
 }
 
 /// `ModifyDisasterRecoverGroupAttributeRequest` 请求参数

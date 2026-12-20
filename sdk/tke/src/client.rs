@@ -40,7 +40,7 @@ use crate::domain::get_domain;
 /// let resp = client
 ///     .describe_clusters(DescribeClustersRequest::builder().limit(20).build())
 ///     .await?;
-/// println!("total={:?}", resp.total_count);
+/// println!("total={}", resp.total_count);
 /// # Ok(())
 /// # }
 /// ```

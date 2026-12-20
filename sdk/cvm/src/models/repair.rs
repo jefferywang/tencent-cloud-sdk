@@ -74,9 +74,11 @@ pub struct DescribeTaskInfoRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeTaskInfoResponse {
     /// 查询返回的维修任务总数量。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// 查询返回的维修任务列表。
-    pub repair_task_info_set: Option<Vec<RepairTaskInfo>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub repair_task_info_set: Vec<RepairTaskInfo>,
 }
 
 /// `RepairTaskControlRequest` 请求参数

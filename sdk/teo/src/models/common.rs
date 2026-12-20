@@ -104,9 +104,11 @@ pub struct AdaptiveFrequencyControl {
 #[serde(rename_all = "PascalCase", default)]
 pub struct Addresses {
     /// IPv4 网段列表。
-    pub i_pv4: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub i_pv4: Vec<String>,
     /// IPv6 网段列表。
-    pub i_pv6: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub i_pv6: Vec<String>,
 }
 
 /// 描述键值对过滤器，用于条件过滤查询，支持模糊查询。例如过滤ID、名称、状态等。 若存在多个Filter时，Filter间的关系为逻辑与（AND）关系。
@@ -1386,7 +1388,8 @@ pub struct NoCache {
 #[serde(rename_all = "PascalCase", default)]
 pub struct NsVerification {
     /// NS 接入时，分配给用户的 DNS 服务器地址，需要将域名的 NameServer 切换至该地址。
-    pub name_servers: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub name_servers: Vec<String>,
 }
 
 /// OCSP 装订配置参数。

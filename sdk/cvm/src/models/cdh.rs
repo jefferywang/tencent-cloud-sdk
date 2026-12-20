@@ -50,7 +50,8 @@ pub struct AllocateHostsRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct AllocateHostsResponse {
     /// 新创建云子机的实例ID列表。
-    pub host_id_set: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub host_id_set: Vec<String>,
 }
 
 /// 描述预付费模式，即包年包月相关参数。包括购买时长和自动续费逻辑等。
@@ -98,9 +99,11 @@ pub struct DescribeHostsRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeHostsResponse {
     /// 符合查询条件的cdh实例总数
-    pub total_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: u64,
     /// cdh实例详细信息列表
-    pub host_set: Option<Vec<HostItem>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub host_set: Vec<HostItem>,
 }
 
 /// 专用宿主机实例详细信息
@@ -124,7 +127,8 @@ pub struct HostItem {
     /// 专用宿主机实例过期时间
     pub expired_time: Option<String>,
     /// 专用宿主机实例上已创建云子机的实例id列表
-    pub instance_ids: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub instance_ids: Vec<String>,
     /// 专用宿主机实例状态
     pub host_state: Option<String>,
     /// 专用宿主机实例IP
@@ -134,7 +138,8 @@ pub struct HostItem {
     /// 专用宿主机所属的围笼ID。该字段仅对金融专区围笼内的专用宿主机有效。
     pub cage_id: Option<String>,
     /// 专用宿主机关联的标签列表。
-    pub tags: Option<Vec<Tag>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub tags: Vec<Tag>,
 }
 
 /// cdh相关价格信息

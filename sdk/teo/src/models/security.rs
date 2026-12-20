@@ -352,7 +352,8 @@ pub struct CreateCustomGroupResponse {
     /// 自定义组类型。 枚举值： TLSFingerprint： TLS 指纹组 UA： UA 组 Referer： Referer 组
     pub group_type: Option<String>,
     /// 自定义组条目列表。
-    pub group_items: Option<Vec<CustomGroupItem>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub group_items: Vec<CustomGroupItem>,
 }
 
 /// `CreateSecurityClientAttesterRequest` 请求参数
@@ -377,7 +378,8 @@ pub struct CreateSecurityClientAttesterRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct CreateSecurityClientAttesterResponse {
     /// 认证选项 ID 列表。
-    pub client_attester_ids: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub client_attester_ids: Vec<String>,
 }
 
 /// `CreateSecurityIPGroupRequest` 请求参数
@@ -426,7 +428,8 @@ pub struct CreateSecurityJSInjectionRuleRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct CreateSecurityJSInjectionRuleResponse {
     /// JavaScript 注入规则 ID 列表。
-    pub js_injection_rule_ids: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub js_injection_rule_ids: Vec<String>,
 }
 
 /// `CreateWebSecurityTemplateRequest` 请求参数
@@ -470,11 +473,14 @@ pub struct CustomGroup {
     /// 自定义组类型。 枚举值： TLSFingerprint： TLS 指纹组 UA： UA 组 Referer： Referer 组
     pub group_type: Option<String>,
     /// 自定义组条目列表。
-    pub group_items: Option<Vec<CustomGroupItem>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub group_items: Vec<CustomGroupItem>,
     /// 自定义组条目总数量。
-    pub group_item_total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub group_item_total_count: i64,
     /// 自定义组被引用的次数。
-    pub ref_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub ref_count: i64,
 }
 
 /// 自定义组条目。
@@ -643,9 +649,11 @@ pub struct DescribeCustomGroupReferencesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeCustomGroupReferencesResponse {
     /// 引用对应自定义组的配置信息。
-    pub references: Option<Vec<CustomGroupReference>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub references: Vec<CustomGroupReference>,
     /// 查询结果总数。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
 }
 
 /// `DescribeCustomGroupRequest` 请求参数
@@ -683,11 +691,14 @@ pub struct DescribeCustomGroupResponse {
     /// 自定义组类型。 枚举值： TLSFingerprint： TLS 指纹组 UA： UA 组 Referer： Referer 组
     pub group_type: Option<String>,
     /// 自定义组条目列表。
-    pub group_items: Option<Vec<CustomGroupItem>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub group_items: Vec<CustomGroupItem>,
     /// 自定义组条目总数量。
-    pub group_item_total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub group_item_total_count: i64,
     /// 自定义组被引用的次数。
-    pub ref_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub ref_count: i64,
 }
 
 /// `DescribeCustomGroupsRequest` 请求参数
@@ -720,9 +731,11 @@ pub struct DescribeCustomGroupsRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeCustomGroupsResponse {
     /// 满足类型列表条件的自定义组总数量。
-    pub group_total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub group_total_count: i64,
     /// 满足类型列表条件的自定义组列表。
-    pub custom_groups: Option<Vec<CustomGroup>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub custom_groups: Vec<CustomGroup>,
 }
 
 /// `DescribeDDoSProtectionRequest` 请求参数
@@ -775,9 +788,11 @@ pub struct DescribeIPGroupReferencesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeIPGroupReferencesResponse {
     /// 引用对应 IP 组的配置信息。
-    pub references: Option<Vec<IPGroupReference>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub references: Vec<IPGroupReference>,
     /// 查询结果总数。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
 }
 
 /// `DescribeSecurityClientAttesterRequest` 请求参数
@@ -806,9 +821,11 @@ pub struct DescribeSecurityClientAttesterRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeSecurityClientAttesterResponse {
     /// 认证选项总数量。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// 认证选项列表。
-    pub client_attesters: Option<Vec<ClientAttester>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub client_attesters: Vec<ClientAttester>,
 }
 
 /// `DescribeSecurityIPGroupContentRequest` 请求参数
@@ -840,9 +857,11 @@ pub struct DescribeSecurityIPGroupContentRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeSecurityIPGroupContentResponse {
     /// IP 组中正在生效的 IP 或网段个数。
-    pub ip_total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub ip_total_count: i64,
     /// 满足查询条件的 IP 或网段列表。受 Limit 和 Offset 参数限制。
-    pub ip_list: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub ip_list: Vec<String>,
 }
 
 /// `DescribeSecurityIPGroupInfoRequest` 请求参数
@@ -871,9 +890,11 @@ pub struct DescribeSecurityIPGroupInfoRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeSecurityIPGroupInfoResponse {
     /// 返回的满足条件的 IP 组数量。
-    pub total_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: u64,
     /// IP 组的详细配置信息。包含每个 IP 组的 ID 、名称和 IP /网段列表信息。
-    pub ip_groups: Option<Vec<IPGroup>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub ip_groups: Vec<IPGroup>,
 }
 
 /// `DescribeSecurityIPGroupRequest` 请求参数
@@ -898,7 +919,8 @@ pub struct DescribeSecurityIPGroupRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeSecurityIPGroupResponse {
     /// 安全 IP 组的详细配置信息。包含每个安全 IP 组的 ID 、名称、IP / 网段总数量、 IP / 网段列表信息和过期时间信息。
-    pub ip_groups: Option<Vec<IPGroup>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub ip_groups: Vec<IPGroup>,
 }
 
 /// `DescribeSecurityJSInjectionRuleRequest` 请求参数
@@ -927,9 +949,11 @@ pub struct DescribeSecurityJSInjectionRuleRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeSecurityJSInjectionRuleResponse {
     /// JavaScript 注入规则总数量。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// JavaScript 注入规则列表。
-    pub js_injection_rules: Option<Vec<JSInjectionRule>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub js_injection_rules: Vec<JSInjectionRule>,
 }
 
 /// `DescribeSecurityPolicyRequest` 请求参数
@@ -990,7 +1014,8 @@ pub struct DescribeSecurityTemplateBindingsResponse {
     /// `ZoneId`，和该站点下的和该策略模板有关的域名绑定关系。 注意：当没有任何域名正在绑定或已经绑定到指定策略模板时，绑定关系为空。即：返回结构体中，`TemplateScope`
     /// 数组长度为 0。 绑定关系中，同一域名可能在 `EntityStatus` 列表中重复出现，并标记为不同 `Status` 。例如，正在被绑定到其他策略模板的域名，会同时标记为
     /// `online` 和 `pending` 。
-    pub security_template: Option<Vec<SecurityTemplateBinding>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub security_template: Vec<SecurityTemplateBinding>,
 }
 
 /// `DescribeWebSecurityTemplateRequest` 请求参数
@@ -1035,9 +1060,11 @@ pub struct DescribeWebSecurityTemplatesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeWebSecurityTemplatesResponse {
     /// 策略模板总数。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// 策略模板列表。
-    pub security_policy_templates: Option<Vec<SecurityPolicyTemplateInfo>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub security_policy_templates: Vec<SecurityPolicyTemplateInfo>,
 }
 
 /// 检测长度限制配置条件。
@@ -1636,7 +1663,8 @@ pub struct SecurityPolicyTemplateInfo {
     /// 策略模板名称。
     pub template_name: Option<String>,
     /// 策略模板绑定的域名信息。
-    pub bind_domains: Option<Vec<BindDomainInfo>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub bind_domains: Vec<BindDomainInfo>,
 }
 
 /// 安全策略模板的绑定关系。
@@ -1646,7 +1674,8 @@ pub struct SecurityTemplateBinding {
     /// 模板ID
     pub template_id: Option<String>,
     /// 模板绑定状态。
-    pub template_scope: Option<Vec<TemplateScope>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub template_scope: Vec<TemplateScope>,
 }
 
 /// 例外规则的跳过匹配条件，即在例外时根据本匹配条件，略过指定字段及内容。
@@ -1754,7 +1783,8 @@ pub struct TemplateScope {
     /// 站点ID。
     pub zone_id: Option<String>,
     /// 实例状态列表。
-    pub entity_status: Option<Vec<EntityStatus>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub entity_status: Vec<EntityStatus>,
 }
 
 /// Waf配置。

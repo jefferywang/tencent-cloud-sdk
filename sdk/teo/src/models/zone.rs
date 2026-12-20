@@ -51,7 +51,8 @@ pub struct CheckCnameStatusRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct CheckCnameStatusResponse {
     /// 接入域名的 CNAME 配置状态信息列表。
-    pub cname_status: Option<Vec<CnameStatus>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub cname_status: Vec<CnameStatus>,
 }
 
 /// 接入域名 CNAME 配置状态
@@ -162,9 +163,11 @@ pub struct DescribeIdentificationsRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeIdentificationsResponse {
     /// 符合条件的站点个数。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// 站点验证信息列表。
-    pub identifications: Option<Vec<Identification>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub identifications: Vec<Identification>,
 }
 
 /// `DescribeZoneConfigImportResultRequest` 请求参数
@@ -240,9 +243,11 @@ pub struct DescribeZonesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeZonesResponse {
     /// 符合条件的站点个数。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// 站点列表详情。
-    pub zones: Option<Vec<Zone>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub zones: Vec<Zone>,
 }
 
 /// `ExportZoneConfigRequest` 请求参数
@@ -297,7 +302,8 @@ pub struct Identification {
     /// 站点归属权校验：Dns校验信息。
     pub ascription: Option<AscriptionInfo>,
     /// 域名当前的 NS 记录。
-    pub original_name_servers: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub original_name_servers: Vec<String>,
     /// 站点归属权校验：文件校验信息。
     pub file_ascription: Option<FileAscriptionInfo>,
 }
@@ -414,13 +420,16 @@ pub struct NSDetail {
     /// 归属权验证信息。针对 NS 接入类型的站点，将当前的 NS 服务器切换至腾讯云 EdgeOne 指定的 NS 服务器，即视为通过归属权验证。详情请参考 [站点/域名归属权验证](https://cloud.tencent.com/document/product/1552/70789) 。
     pub ownership_verification: Option<OwnershipVerification>,
     /// 由 EdgeOne 检测到的站点当前正在使用的 NS 服务器列表。
-    pub original_name_servers: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub original_name_servers: Vec<String>,
     /// 腾讯云 EdgeOne 分配的 NS 服务器列表。需要将当前站点 NS 服务器指向该地址，站点才能生效。
-    pub name_servers: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub name_servers: Vec<String>,
     /// 用户自定义 NS 服务器域名信息。如果启用了自定义 NS 服务，需要在域名注册厂商内将 NS 指向该地址。
     pub vanity_name_servers: Option<VanityNameServers>,
     /// 用户自定义 NS 服务器对应的 IP 地址信息。
-    pub vanity_name_servers_ips: Option<Vec<VanityNameServersIps>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub vanity_name_servers_ips: Vec<VanityNameServersIps>,
 }
 
 /// 计费资源
@@ -440,7 +449,8 @@ pub struct Resource {
     /// 套餐状态，取值有： normal：正常； isolated：隔离； destroyed：销毁。
     pub status: Option<String>,
     /// 询价参数。
-    pub sv: Option<Vec<Sv>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub sv: Vec<Sv>,
     /// 是否自动续费，取值有： 0：默认状态； 1：自动续费； 2：不自动续费。
     pub auto_renew_flag: Option<i64>,
     /// 套餐关联资源 ID。
@@ -516,9 +526,11 @@ pub struct Zone {
     /// 托管类型，该类型要求您的域名已托管在腾讯云 DNSPod； pages：Pages 类型； ai：边缘推理接入类型。
     pub r#type: Option<String>,
     /// 站点关联的标签。
-    pub tags: Option<Vec<Tag>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub tags: Vec<Tag>,
     /// 计费资源列表。
-    pub resources: Option<Vec<Resource>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub resources: Vec<Resource>,
     /// NS 类型站点详情。仅当 Type = full 时返回值。
     pub ns_detail: Option<NSDetail>,
     /// CNAME 类型站点详情。仅当 Type = partial 时返回值。
@@ -546,13 +558,17 @@ pub struct Zone {
     /// 归属权验证信息。（该字段为历史保留字段，已不再维护，请根据站点类型参考对应字段）
     pub ownership_verification: Option<OwnershipVerification>,
     /// 站点当前使用的 NS 列表。（该字段为历史保留字段，已不再维护，请根据站点类型参考对应字段）
-    pub original_name_servers: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub original_name_servers: Vec<String>,
     /// 腾讯云分配的 NS 列表。（该字段为历史保留字段，已不再维护，请根据站点类型参考对应字段）
-    pub name_servers: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub name_servers: Vec<String>,
     /// 用户自定义 NS 信息。（该字段为历史保留字段，已不再维护，请根据站点类型参考对应字段）
     pub vanity_name_servers: Option<VanityNameServers>,
     /// 用户自定义 NS IP 信息。（该字段为历史保留字段，已不再维护，请根据站点类型参考对应字段）
-    pub vanity_name_servers_ips: Option<Vec<VanityNameServersIps>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub vanity_name_servers_ips: Vec<VanityNameServersIps>,
     /// 版本管理配置组工作模式。站点各配置模块可按照配置组维度开启「版本管理模式」或「即时生效模式」，详情请参考 [版本管理](https://cloud.tencent.com/document/product/1552/113690)。
-    pub work_mode_infos: Option<Vec<ConfigGroupWorkModeInfo>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub work_mode_infos: Vec<ConfigGroupWorkModeInfo>,
 }

@@ -15,9 +15,11 @@ pub struct AttachDetail {
     /// 实例ID
     pub instance_id: Option<String>,
     /// 实例已挂载弹性云盘数量
-    pub attached_disk_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub attached_disk_count: i64,
     /// 可挂载弹性云盘数量
-    pub max_attach_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub max_attach_count: i64,
 }
 
 /// 用户执行TAT命令的数据结构。
@@ -113,7 +115,8 @@ pub struct CreateInstancesRequest {
 pub struct CreateInstancesResponse {
     /// 当通过本接口来创建实例时会返回该参数，表示一个或多个实例ID。返回实例ID列表并不代表实例创建成功。 可根据 DescribeInstances
     /// 接口查询返回的InstancesSet中对应实例的ID的状态来判断创建是否完成；如果实例状态由“启动中”变为“运行中”，则为创建成功。
-    pub instance_id_set: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub instance_id_set: Vec<String>,
 }
 
 /// `DescribeInstanceVncUrlRequest` 请求参数
@@ -155,7 +158,8 @@ pub struct DescribeInstancesDeniedActionsRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeInstancesDeniedActionsResponse {
     /// 实例操作限制列表详细信息。
-    pub instance_denied_action_set: Option<Vec<InstanceDeniedActions>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub instance_denied_action_set: Vec<InstanceDeniedActions>,
 }
 
 /// `DescribeInstancesDiskNumRequest` 请求参数
@@ -176,9 +180,11 @@ pub struct DescribeInstancesDiskNumRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeInstancesDiskNumResponse {
     /// 挂载信息列表
-    pub attach_detail_set: Option<Vec<AttachDetail>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub attach_detail_set: Vec<AttachDetail>,
     /// 挂载信息数量
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
 }
 
 /// `DescribeInstancesRequest` 请求参数
@@ -225,9 +231,11 @@ pub struct DescribeInstancesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeInstancesResponse {
     /// 符合条件的实例数量。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// 实例详细信息列表。
-    pub instance_set: Option<Vec<Instance>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub instance_set: Vec<Instance>,
 }
 
 /// `DescribeInstancesReturnableRequest` 请求参数
@@ -257,9 +265,11 @@ pub struct DescribeInstancesReturnableRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeInstancesReturnableResponse {
     /// 符合条件的实例数量。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// 可退还实例详细信息列表。
-    pub instance_returnable_set: Option<Vec<InstanceReturnable>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub instance_returnable_set: Vec<InstanceReturnable>,
 }
 
 /// `DescribeInstancesTrafficPackagesRequest` 请求参数
@@ -289,9 +299,11 @@ pub struct DescribeInstancesTrafficPackagesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeInstancesTrafficPackagesResponse {
     /// 符合条件的实例流量包详情数量。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// 实例流量包详情列表。
-    pub instance_traffic_package_set: Option<Vec<InstanceTrafficPackage>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub instance_traffic_package_set: Vec<InstanceTrafficPackage>,
 }
 
 /// `DescribeModifyInstanceBundlesRequest` 请求参数
@@ -330,9 +342,11 @@ pub struct DescribeModifyInstanceBundlesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeModifyInstanceBundlesResponse {
     /// 符合条件的套餐数量。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// 变更套餐详细信息。
-    pub modify_bundle_set: Option<Vec<ModifyBundle>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub modify_bundle_set: Vec<ModifyBundle>,
 }
 
 /// `DescribeResetInstanceBlueprintsRequest` 请求参数
@@ -371,9 +385,11 @@ pub struct DescribeResetInstanceBlueprintsRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeResetInstanceBlueprintsResponse {
     /// 符合条件的镜像数量。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// 镜像重置信息列表
-    pub reset_instance_blueprint_set: Option<Vec<ResetInstanceBlueprint>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub reset_instance_blueprint_set: Vec<ResetInstanceBlueprint>,
 }
 
 /// 描述了实例信息。
@@ -397,9 +413,11 @@ pub struct Instance {
     /// 实例系统盘信息。
     pub system_disk: Option<SystemDisk>,
     /// 实例主网卡的内网 IP。 注意：此字段可能返回 空，表示取不到有效值。
-    pub private_addresses: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub private_addresses: Vec<String>,
     /// 实例主网卡的公网 IP。 注意：此字段可能返回 空，表示取不到有效值。
-    pub public_addresses: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub public_addresses: Vec<String>,
     /// 实例带宽信息。
     pub internet_accessible: Option<InternetAccessible>,
     /// 自动续费标识。取值范围： NOTIFY_AND_MANUAL_RENEW：表示通知即将过期，但不自动续费 NOTIFY_AND_AUTO_RENEW：表示通知即将过期，而且自动续费
@@ -436,13 +454,15 @@ pub struct Instance {
     /// 可用区。
     pub zone: Option<String>,
     /// 实例绑定的标签列表。
-    pub tags: Option<Vec<Tag>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub tags: Vec<Tag>,
     /// 实例封禁状态。取值范围： NORMAL实例正常。 NETWORK_RESTRICT：网络封禁。
     pub instance_restrict_state: Option<String>,
     /// 描述实例是否支持IPv6。
     pub support_ipv6_detail: Option<SupportIpv6Detail>,
     /// 公网IPv6地址列表。
-    pub public_ipv6_addresses: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub public_ipv6_addresses: Vec<String>,
     /// 创建实例后自动执行TAT命令的调用ID。
     pub init_invocation_id: Option<String>,
     /// 实例违规详情。
@@ -456,7 +476,8 @@ pub struct InstanceDeniedActions {
     /// 实例 ID。
     pub instance_id: Option<String>,
     /// 操作限制列表。
-    pub denied_actions: Option<Vec<DeniedAction>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub denied_actions: Vec<DeniedAction>,
 }
 
 /// 实例可退还信息。
@@ -481,7 +502,8 @@ pub struct InstanceTrafficPackage {
     /// 实例ID。
     pub instance_id: Option<String>,
     /// 流量包详情列表。
-    pub traffic_package_set: Option<Vec<TrafficPackage>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub traffic_package_set: Vec<TrafficPackage>,
 }
 
 /// 实例违规详情。
@@ -546,7 +568,8 @@ pub struct LoginConfiguration {
 #[serde(rename_all = "PascalCase", default)]
 pub struct LoginSettings {
     /// 密钥 ID 列表。关联密钥后，就可以通过对应的私钥来访问实例。注意：此字段可能返回 \[\]，表示取不到有效值。
-    pub key_ids: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub key_ids: Vec<String>,
 }
 
 /// 描述了实例可变更的套餐。

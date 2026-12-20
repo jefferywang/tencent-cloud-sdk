@@ -26,7 +26,8 @@ pub struct DescribeIPRegionRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeIPRegionResponse {
     /// IP 归属信息列表。
-    pub ip_region_info: Option<Vec<IPRegionInfo>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub ip_region_info: Vec<IPRegionInfo>,
 }
 
 /// IP 归属信息查询

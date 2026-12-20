@@ -45,7 +45,8 @@ pub struct CreateHpcClusterRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct CreateHpcClusterResponse {
     /// 高性能计算集群信息。
-    pub hpc_cluster_set: Option<Vec<HpcClusterInfo>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub hpc_cluster_set: Vec<HpcClusterInfo>,
 }
 
 /// `DeleteHpcClustersRequest` 请求参数
@@ -111,9 +112,11 @@ pub struct DescribeHpcClustersRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeHpcClustersResponse {
     /// 高性能计算集群信息。
-    pub hpc_cluster_set: Option<Vec<HpcClusterInfo>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub hpc_cluster_set: Vec<HpcClusterInfo>,
     /// 高性能计算集群总数。
-    pub total_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: u64,
 }
 
 /// 高性能计算集群
@@ -135,7 +138,8 @@ pub struct HpcClusterInfo {
     /// 集群创建时间
     pub create_time: Option<String>,
     /// 集群内实例ID列表
-    pub instance_ids: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub instance_ids: Vec<String>,
     /// 高性能计算集群类型。
     pub hpc_cluster_type: Option<String>,
     /// 高性能计算集群对应的业务场景标识，当前只支持CDC。
@@ -143,7 +147,8 @@ pub struct HpcClusterInfo {
     /// 高性能计算集群网络模式
     pub hpc_cluster_net_mode: Option<u64>,
     /// 高性能计算集群关联的标签列表
-    pub tags: Option<Vec<Tag>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub tags: Vec<Tag>,
 }
 
 /// `ModifyHpcClusterAttributeRequest` 请求参数

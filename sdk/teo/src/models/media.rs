@@ -116,9 +116,11 @@ pub struct DescribeJustInTimeTranscodeTemplatesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeJustInTimeTranscodeTemplatesResponse {
     /// 符合过滤条件的记录总数。
-    pub total_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: u64,
     /// 模板详情列表。
-    pub template_set: Option<Vec<JustInTimeTranscodeTemplate>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub template_set: Vec<JustInTimeTranscodeTemplate>,
 }
 
 /// 即时转码模板详情。

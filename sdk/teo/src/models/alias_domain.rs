@@ -99,9 +99,11 @@ pub struct DescribeAliasDomainsRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeAliasDomainsResponse {
     /// 符合条件的别称域名个数。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// 别称域名详细信息列表。
-    pub alias_domains: Option<Vec<AliasDomain>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub alias_domains: Vec<AliasDomain>,
 }
 
 /// `ModifyAliasDomainRequest` 请求参数

@@ -75,7 +75,8 @@ pub struct DescribeAddonRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeAddonResponse {
     /// addon列表
-    pub addons: Option<Vec<Addon>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub addons: Vec<Addon>,
 }
 
 /// `DescribeAddonValuesRequest` 请求参数
@@ -131,7 +132,8 @@ pub struct GetTkeAppChartListRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct GetTkeAppChartListResponse {
     /// 所支持的chart列表
-    pub app_charts: Option<Vec<AppChart>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub app_charts: Vec<AppChart>,
 }
 
 /// `InstallAddonRequest` 请求参数

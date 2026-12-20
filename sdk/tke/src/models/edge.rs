@@ -116,7 +116,8 @@ pub struct CreateECMInstancesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct CreateECMInstancesResponse {
     /// ecm id 列表
-    pub ecm_id_set: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub ecm_id_set: Vec<String>,
 }
 
 /// `CreateEdgeCVMInstancesRequest` 请求参数
@@ -158,7 +159,8 @@ pub struct CreateEdgeCVMInstancesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct CreateEdgeCVMInstancesResponse {
     /// cvm id 列表
-    pub cvm_id_set: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub cvm_id_set: Vec<String>,
 }
 
 /// `CreateEdgeLogConfigRequest` 请求参数
@@ -324,7 +326,8 @@ pub struct DescribeAvailableTKEEdgeVersionRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeAvailableTKEEdgeVersionResponse {
     /// 版本列表
-    pub versions: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub versions: Vec<String>,
     /// 边缘集群最新版本
     pub edge_version_latest: Option<String>,
     /// 边缘集群当前版本
@@ -353,9 +356,11 @@ pub struct DescribeECMInstancesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeECMInstancesResponse {
     /// 返回的实例相关信息列表的长度
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// 返回的实例相关信息列表
-    pub instance_info_set: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub instance_info_set: Vec<String>,
 }
 
 /// `DescribeEdgeCVMInstancesRequest` 请求参数
@@ -380,9 +385,11 @@ pub struct DescribeEdgeCVMInstancesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeEdgeCVMInstancesResponse {
     /// 返回的实例相关信息列表的长度
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// 返回的实例相关信息列表
-    pub instance_info_set: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub instance_info_set: Vec<String>,
 }
 
 /// `DescribeEdgeClusterInstancesRequest` 请求参数
@@ -413,7 +420,8 @@ pub struct DescribeEdgeClusterInstancesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeEdgeClusterInstancesResponse {
     /// 该集群总数
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// 节点信息集合
     pub instance_info_set: Option<String>,
 }
@@ -468,7 +476,8 @@ pub struct DescribeEdgeLogSwitchesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeEdgeLogSwitchesResponse {
     /// 集群日志开关集合
-    pub switch_set: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub switch_set: Vec<String>,
 }
 
 /// `DescribeTKEEdgeClusterCredentialRequest` 请求参数
@@ -489,7 +498,8 @@ pub struct DescribeTKEEdgeClusterCredentialRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeTKEEdgeClusterCredentialResponse {
     /// 集群的接入地址信息
-    pub addresses: Option<Vec<IPAddress>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub addresses: Vec<IPAddress>,
     /// 集群的认证信息
     pub credential: Option<ClusterCredential>,
     /// 集群的公网访问信息
@@ -528,7 +538,8 @@ pub struct DescribeTKEEdgeClusterStatusResponse {
     /// 集群当前状态
     pub phase: Option<String>,
     /// 集群过程数组
-    pub conditions: Option<Vec<ClusterCondition>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub conditions: Vec<ClusterCondition>,
 }
 
 /// `DescribeTKEEdgeClustersRequest` 请求参数
@@ -562,9 +573,11 @@ pub struct DescribeTKEEdgeClustersRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeTKEEdgeClustersResponse {
     /// 集群总个数
-    pub total_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: u64,
     /// 集群信息列表
-    pub clusters: Option<Vec<EdgeCluster>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub clusters: Vec<EdgeCluster>,
 }
 
 /// `DescribeTKEEdgeExternalKubeconfigRequest` 请求参数

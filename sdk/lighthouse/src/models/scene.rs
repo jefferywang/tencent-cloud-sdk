@@ -35,9 +35,11 @@ pub struct DescribeAllScenesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeAllScenesResponse {
     /// 使用场景详细信息列表。
-    pub scene_info_set: Option<Vec<SceneInfo>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub scene_info_set: Vec<SceneInfo>,
     /// 使用场景详细信息总数量。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
 }
 
 /// `DescribeScenesRequest` 请求参数
@@ -67,9 +69,11 @@ pub struct DescribeScenesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeScenesResponse {
     /// 使用场景列表。
-    pub scene_set: Option<Vec<Scene>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub scene_set: Vec<Scene>,
     /// 使用场景总数量。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
 }
 
 /// 使用场景信息

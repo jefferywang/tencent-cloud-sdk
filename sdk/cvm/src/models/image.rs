@@ -38,7 +38,8 @@ pub struct ConvertOperatingSystemsRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct ConvertOperatingSystemsResponse {
     /// 转换的目标操作系统信息，仅在入参 DryRun 为 true 时返回。
-    pub support_target_os_list: Option<Vec<TargetOS>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub support_target_os_list: Vec<TargetOS>,
     /// 操作系统转换的任务 ID
     pub task_id: Option<String>,
 }
@@ -179,7 +180,8 @@ pub struct DescribeImageSharePermissionRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeImageSharePermissionResponse {
     /// 镜像共享信息
-    pub share_permission_set: Option<Vec<SharePermission>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub share_permission_set: Vec<SharePermission>,
 }
 
 /// `DescribeImagesRequest` 请求参数
@@ -227,9 +229,11 @@ pub struct DescribeImagesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeImagesResponse {
     /// 一个关于镜像详细信息的结构体，主要包括镜像的主要状态与属性。
-    pub image_set: Option<Vec<Image>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub image_set: Vec<Image>,
     /// 符合要求的镜像数量。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
 }
 
 /// `DescribeImportImageOsRequest` 请求参数
@@ -248,7 +252,8 @@ pub struct DescribeImportImageOsResponse {
     /// 支持的导入镜像的操作系统类型。
     pub import_image_os_list_supported: Option<ImageOsList>,
     /// 支持的导入镜像的操作系统版本。
-    pub import_image_os_version_set: Option<Vec<OsVersion>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub import_image_os_version_set: Vec<OsVersion>,
 }
 
 /// `ExportImagesRequest` 请求参数
@@ -296,7 +301,8 @@ pub struct ExportImagesResponse {
     /// 导出镜像任务ID
     pub task_id: Option<u64>,
     /// 导出镜像的COS文件名列表。其中，文件名格式如下。 系统盘：前缀名_镜像ID_system_快照ID.镜像格式 数据盘：前缀名_镜像ID_data_快照ID.镜像格式
-    pub cos_paths: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub cos_paths: Vec<String>,
 }
 
 /// 一个关于镜像详细信息的结构体，主要包括镜像的主要状态与属性。
@@ -332,9 +338,11 @@ pub struct Image {
     /// 镜像是否支持cloud-init
     pub is_support_cloudinit: Option<bool>,
     /// 镜像关联的快照信息
-    pub snapshot_set: Option<Vec<Snapshot>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub snapshot_set: Vec<Snapshot>,
     /// 镜像关联的标签列表。
-    pub tags: Option<Vec<Tag>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub tags: Vec<Tag>,
     /// 镜像许可类型。镜像许可类型返回值包括： `TencentCloud` 腾讯云官方许可 `BYOL` 用户自带许可
     pub license_type: Option<String>,
     /// 镜像族
@@ -350,9 +358,11 @@ pub struct Image {
 #[serde(rename_all = "PascalCase", default)]
 pub struct ImageOsList {
     /// 支持的Windows操作系统。
-    pub windows: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub windows: Vec<String>,
     /// 支持的Linux操作系统
-    pub linux: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub linux: Vec<String>,
 }
 
 /// 导入镜像的数据盘信息
@@ -481,9 +491,11 @@ pub struct OsVersion {
     /// 操作系统类型
     pub os_name: Option<String>,
     /// 支持的操作系统版本
-    pub os_versions: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub os_versions: Vec<String>,
     /// 支持的操作系统架构
-    pub architecture: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub architecture: Vec<String>,
 }
 
 /// 镜像分享信息结构
@@ -562,7 +574,8 @@ pub struct SyncImagesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct SyncImagesResponse {
     /// 目的地域的镜像ID信息。
-    pub image_set: Option<Vec<SyncImage>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub image_set: Vec<SyncImage>,
 }
 
 /// 操作系统转换的目标操作系统信息

@@ -45,13 +45,15 @@ pub struct ChcHost {
     /// 带外网络IP。
     pub bmc_ip: Option<String>,
     /// 带外网络安全组ID。
-    pub bmc_security_group_ids: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub bmc_security_group_ids: Vec<String>,
     /// 部署网络。
     pub deploy_virtual_private_cloud: Option<VirtualPrivateCloud>,
     /// 部署网络IP。
     pub deploy_ip: Option<String>,
     /// 部署网络安全组ID。
-    pub deploy_security_group_ids: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub deploy_security_group_ids: Vec<String>,
     /// 关联的云主机ID。
     pub cvm_instance_id: Option<String>,
     /// 服务器导入的时间。
@@ -91,7 +93,8 @@ pub struct ChcHost {
     /// 售卖状态。 NOT_FOR_SALE:不可售卖 AVAILABLE: 可售卖 SOLD: 已售卖
     pub sale_status: Option<String>,
     /// CHC物理服务器关联的标签列表。
-    pub tags: Option<Vec<Tag>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub tags: Vec<Tag>,
     /// 最近操作。
     pub latest_operation: Option<String>,
     /// 最近操作错误码。
@@ -119,7 +122,8 @@ pub struct ChcHostDeniedActions {
     /// CHC物理服务器的状态
     pub state: Option<String>,
     /// 当前CHC物理服务器禁止做的操作
-    pub deny_actions: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub deny_actions: Vec<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
@@ -213,7 +217,8 @@ pub struct DescribeChcDeniedActionsRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeChcDeniedActionsResponse {
     /// CHC实例禁止操作信息
-    pub chc_host_denied_action_set: Option<Vec<ChcHostDeniedActions>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub chc_host_denied_action_set: Vec<ChcHostDeniedActions>,
 }
 
 /// `DescribeChcHostsRequest` 请求参数
@@ -250,9 +255,11 @@ pub struct DescribeChcHostsRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeChcHostsResponse {
     /// 符合条件的实例数量。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// 返回的实例列表
-    pub chc_host_set: Option<Vec<ChcHost>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub chc_host_set: Vec<ChcHost>,
 }
 
 /// `DescribeChcImportTaskRequest` 请求参数
@@ -275,7 +282,8 @@ pub struct DescribeChcImportTaskResponse {
     /// 导入任务状态 枚举值： RUNNING： 导入任务运行中 SUCCESS： 全部导入成功 FAILED： 全部导入失败 PARTIALLY_FAILED： 部分导入失败
     pub task_status: Option<String>,
     /// 导入任务详情，SN 维度的结果。如果任务为 RUNNING 状态，此字段值为空数组 \[\]
-    pub task_result_set: Option<Vec<ChcImportResult>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub task_result_set: Vec<ChcImportResult>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]

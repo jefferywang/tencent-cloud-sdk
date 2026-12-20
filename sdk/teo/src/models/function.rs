@@ -186,9 +186,11 @@ pub struct DescribeFunctionComponentBindingsRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeFunctionComponentBindingsResponse {
     /// 符合条件的函数绑定总数。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// 函数组件绑定列表。
-    pub function_component_bindings: Option<Vec<FunctionComponentBinding>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub function_component_bindings: Vec<FunctionComponentBinding>,
 }
 
 /// `DescribeFunctionReplicasRequest` 请求参数
@@ -232,9 +234,11 @@ pub struct DescribeFunctionReplicasRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeFunctionReplicasResponse {
     /// 边缘函数副本总数。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// 边缘函数副本列表。
-    pub function_replicas: Option<Vec<FunctionReplica>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub function_replicas: Vec<FunctionReplica>,
 }
 
 /// `DescribeFunctionRulesRequest` 请求参数
@@ -260,7 +264,8 @@ pub struct DescribeFunctionRulesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeFunctionRulesResponse {
     /// 规则详情列表。
-    pub function_rules: Option<Vec<FunctionRule>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub function_rules: Vec<FunctionRule>,
 }
 
 /// `DescribeFunctionRuntimeEnvironmentRequest` 请求参数
@@ -284,7 +289,8 @@ pub struct DescribeFunctionRuntimeEnvironmentRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeFunctionRuntimeEnvironmentResponse {
     /// 环境变量列表。
-    pub environment_variables: Option<Vec<FunctionEnvironmentVariable>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub environment_variables: Vec<FunctionEnvironmentVariable>,
 }
 
 /// `DescribeFunctionsRequest` 请求参数
@@ -321,9 +327,11 @@ pub struct DescribeFunctionsRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeFunctionsResponse {
     /// 符合查询条件的函数总数。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// 符合查询条件的所有函数信息。
-    pub functions: Option<Vec<Function>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub functions: Vec<Function>,
 }
 
 /// 边缘函数详情
@@ -343,7 +351,8 @@ pub struct Function {
     /// 函数默认域名。
     pub domain: Option<String>,
     /// 边缘函数默认域名因合规问题产生的地区访问限制列表。
-    pub domain_compliance_restrictions: Option<Vec<ComplianceRestriction>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub domain_compliance_restrictions: Vec<ComplianceRestriction>,
     /// 创建时间。时间为世界标准时间（UTC）， 遵循 ISO 8601 标准的日期和时间格式。
     pub create_time: Option<String>,
     /// 修改时间。时间为世界标准时间（UTC）， 遵循 ISO 8601 标准的日期和时间格式。
@@ -410,7 +419,8 @@ pub struct FunctionRule {
     /// 规则ID。
     pub rule_id: Option<String>,
     /// 规则条件列表，列表项之间为或关系。
-    pub function_rule_conditions: Option<Vec<FunctionRuleCondition>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub function_rule_conditions: Vec<FunctionRuleCondition>,
     /// 函数选择配置类型： direct：直接指定执行函数； weight：基于权重比选择函数； region：基于客户端 IP 的国家/地区选择函数。
     pub trigger_type: Option<String>,
     /// 指定执行的函数 ID。当 TriggerType 为 direct 时有效。
@@ -418,9 +428,11 @@ pub struct FunctionRule {
     /// 指定执行的函数名称。
     pub function_name: Option<String>,
     /// 基于客户端 IP 国家/地区的函数选择配置。
-    pub region_mapping_selections: Option<Vec<FunctionRegionSelection>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub region_mapping_selections: Vec<FunctionRegionSelection>,
     /// 基于权重的函数选择配置。
-    pub weighted_selections: Option<Vec<FunctionWeightedSelection>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub weighted_selections: Vec<FunctionWeightedSelection>,
     /// 函数触发规则优先级，数值越大，优先级越高。
     pub priority: Option<i64>,
     /// 规则描述。

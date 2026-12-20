@@ -29,7 +29,8 @@ pub struct CreateL7AccRulesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct CreateL7AccRulesResponse {
     /// 规则 ID 列表。
-    pub rule_ids: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub rule_ids: Vec<String>,
 }
 
 /// `DeleteL7AccRulesRequest` 请求参数
@@ -85,9 +86,11 @@ pub struct DescribeAvailableCustomActionsForRuleEngineRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeAvailableCustomActionsForRuleEngineResponse {
     /// 符合条件的规则引擎定制配置的总数。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// 符合条件的规则引擎定制配置的列表。
-    pub custom_action_set: Option<Vec<RuleEngineCustomAction>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub custom_action_set: Vec<RuleEngineCustomAction>,
 }
 
 /// `DescribeL7AccRulesRequest` 请求参数
@@ -120,9 +123,11 @@ pub struct DescribeL7AccRulesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeL7AccRulesResponse {
     /// 规则总数。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// 规则列表，规则按照从上到下的顺序执行，详情参考[规则生效优先级](https://cloud.tencent.com/document/product/1552/70901#.E4.BC.98.E5.85.88.E7.BA.A7)。
-    pub rules: Option<Vec<RuleEngineItem>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub rules: Vec<RuleEngineItem>,
 }
 
 /// `DescribeL7AccSettingRequest` 请求参数
@@ -164,9 +169,11 @@ pub struct DescribeZoneCustomVariablesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeZoneCustomVariablesResponse {
     /// 站点级自定义变量列表。
-    pub custom_variables: Option<Vec<CustomVariable>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub custom_variables: Vec<CustomVariable>,
     /// 站点级自定义变量运算规则。
-    pub custom_variable_operations: Option<Vec<CustomVariableOperation>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub custom_variable_operations: Vec<CustomVariableOperation>,
 }
 
 /// `ModifyL7AccRulePriorityRequest` 请求参数
@@ -242,9 +249,11 @@ pub struct RuleEngineCustomAction {
     /// 定制配置描述。
     pub description: Option<String>,
     /// 定制配置参数定义列表。
-    pub parameters: Option<Vec<RuleEngineCustomActionParameterSchema>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub parameters: Vec<RuleEngineCustomActionParameterSchema>,
     /// 定制配置支持的匹配条件。 支持匹配条件参考官方文档 通用参考-配置语法-变量 。
-    pub supported_conditions: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub supported_conditions: Vec<String>,
 }
 
 /// 规则引擎操作定制配置参数结构定义。
@@ -281,7 +290,8 @@ pub struct RuleEngineCustomActionParameterSchema {
     /// 参数字段允许的格式。 若填充，需要校验字符串或者字符串数组内容合适；若不填充则不校验。
     pub allowed_pattern: Option<String>,
     /// 参数字段允许的取值，若为空则不校验。 若本参数填充，则说明对应参数为枚举类型，仅允许填充本参数数组中的值；若不填充则不校验。
-    pub allowed_values: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub allowed_values: Vec<String>,
     /// 参数字段最小步长。若填充，适用于浮点型和浮点型数组类型参数的数值校验；若不填充则不校验。
     pub multiple_of: Option<String>,
 }

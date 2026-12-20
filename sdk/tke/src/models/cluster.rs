@@ -33,13 +33,17 @@ pub struct AutoUpgradeClusterLevel {
 #[serde(rename_all = "PascalCase", default)]
 pub struct AvailableExtraArgs {
     /// kube-apiserver可用的自定义参数
-    pub kube_api_server: Option<Vec<Flag>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub kube_api_server: Vec<Flag>,
     /// kube-controller-manager可用的自定义参数
-    pub kube_controller_manager: Option<Vec<Flag>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub kube_controller_manager: Vec<Flag>,
     /// kube-scheduler可用的自定义参数
-    pub kube_scheduler: Option<Vec<Flag>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub kube_scheduler: Vec<Flag>,
     /// kubelet可用的自定义参数
-    pub kubelet: Option<Vec<Flag>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub kubelet: Vec<Flag>,
 }
 
 /// 仓储仓库信息
@@ -97,7 +101,8 @@ pub struct Cluster {
     /// 集群所属的项目ID
     pub project_id: Option<u64>,
     /// 标签描述列表。
-    pub tag_specification: Option<Vec<TagSpecification>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub tag_specification: Vec<TagSpecification>,
     /// 集群状态 (Trading 集群开通中,Creating 创建中,Running 运行中,Deleting 删除中,Idling 闲置中,Recovering 唤醒中,Scaling
     /// 规模调整中,Upgrading 升级中,WaittingForConnect 等待注册,Trading 集群开通中,Isolated 欠费隔离中,Pause
     /// 集群升级暂停,NodeUpgrading 节点升级中,RuntimeUpgrading 节点运行时升级中,MasterScaling
@@ -275,19 +280,25 @@ pub struct ClusterLevelAttribute {
     /// 等级名称
     pub alias: Option<String>,
     /// 节点数量
-    pub node_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub node_count: u64,
     /// Pod数量
-    pub pod_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub pod_count: u64,
     /// Configmap数量
-    pub config_map_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub config_map_count: u64,
     /// ReplicaSets数量
-    pub rs_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub rs_count: u64,
     /// CRD数量
-    pub crd_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub crd_count: u64,
     /// 是否启用
     pub enable: Option<bool>,
     /// 其他资源数量
-    pub other_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub other_count: u64,
 }
 
 /// 集群等级变配记录
@@ -339,7 +350,8 @@ pub struct ClusterNetworkSettings {
     /// 用于分配service的IP range，不得与 VPC CIDR 冲突，也不得与同 VPC 内其他集群 CIDR 冲突
     pub service_cidr: Option<String>,
     /// 集群关联的容器子网
-    pub subnets: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub subnets: Vec<String>,
     /// 是否忽略 ServiceCIDR 冲突错误, 仅在 VPC-CNI 模式生效，默认不忽略
     pub ignore_service_cidr_conflict: Option<bool>,
     /// 集群VPC-CNI模式是否为非双栈集群，默认false，非双栈。
@@ -400,7 +412,8 @@ pub struct ClusterVersion {
     /// 集群ID
     pub cluster_id: Option<String>,
     /// 集群主版本号列表，例如1.18.4
-    pub versions: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub versions: Vec<String>,
 }
 
 /// 账户UIN与客户端证书CommonName的映射
@@ -654,9 +667,11 @@ pub struct DescribeAvailableClusterVersionRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeAvailableClusterVersionResponse {
     /// 可升级的集群版本号
-    pub versions: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub versions: Vec<String>,
     /// 集群信息
-    pub clusters: Option<Vec<ClusterVersion>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub clusters: Vec<ClusterVersion>,
 }
 
 /// `DescribeBackupStorageLocationsRequest` 请求参数
@@ -678,7 +693,8 @@ pub struct DescribeBackupStorageLocationsRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeBackupStorageLocationsResponse {
     /// 详细备份仓库信息
-    pub backup_storage_location_set: Option<Vec<BackupStorageLocation>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub backup_storage_location_set: Vec<BackupStorageLocation>,
 }
 
 /// `DescribeBatchModifyTagsStatusRequest` 请求参数
@@ -699,13 +715,15 @@ pub struct DescribeBatchModifyTagsStatusRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeBatchModifyTagsStatusResponse {
     /// 失败资源列表
-    pub failed_resources: Option<Vec<FailedResource>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub failed_resources: Vec<FailedResource>,
     /// 任务状态： – running 运行中 – failed 失败 – done 成功
     pub status: Option<String>,
     /// 是否同步集群内子资源标签
     pub sync_subresource: Option<bool>,
     /// 集群标签
-    pub tags: Option<Vec<Tag>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub tags: Vec<Tag>,
 }
 
 /// `DescribeClusterAuthenticationOptionsRequest` 请求参数
@@ -787,7 +805,8 @@ pub struct DescribeClusterCommonNamesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeClusterCommonNamesResponse {
     /// 子账户Uin与其客户端证书的CN字段映射
-    pub common_names: Option<Vec<CommonName>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub common_names: Vec<CommonName>,
 }
 
 /// `DescribeClusterControllersRequest` 请求参数
@@ -808,7 +827,8 @@ pub struct DescribeClusterControllersRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeClusterControllersResponse {
     /// 描述集群中各个控制器的状态
-    pub controller_status_set: Option<Vec<ControllerStatus>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub controller_status_set: Vec<ControllerStatus>,
 }
 
 /// `DescribeClusterEndpointStatusRequest` 请求参数
@@ -888,7 +908,8 @@ pub struct DescribeClusterEndpointsResponse {
     /// 集群APIServer的域名
     pub cluster_domain: Option<String>,
     /// 集群APIServer的外网访问ACL列表
-    pub cluster_external_acl: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub cluster_external_acl: Vec<String>,
     /// 外网域名
     pub cluster_external_domain: Option<String>,
     /// 内网域名
@@ -966,9 +987,11 @@ pub struct DescribeClusterLevelAttributeRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeClusterLevelAttributeResponse {
     /// 总数
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// 集群规模
-    pub items: Option<Vec<ClusterLevelAttribute>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub items: Vec<ClusterLevelAttribute>,
 }
 
 /// `DescribeClusterLevelChangeRecordsRequest` 请求参数
@@ -1005,9 +1028,11 @@ pub struct DescribeClusterLevelChangeRecordsRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeClusterLevelChangeRecordsResponse {
     /// 总数
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// 集群规模
-    pub items: Option<Vec<ClusterLevelChangeRecord>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub items: Vec<ClusterLevelChangeRecord>,
 }
 
 /// `DescribeClusterSchedulerPolicyRequest` 请求参数
@@ -1030,11 +1055,13 @@ pub struct DescribeClusterSchedulerPolicyResponse {
     /// 调度策略json字符串
     pub policy: Option<String>,
     /// SchedulerPolicy配置信息
-    pub scheduler_policy_config: Option<Vec<SchedulerPolicyConfig>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub scheduler_policy_config: Vec<SchedulerPolicyConfig>,
     /// 客户端连接
     pub client_connection: Option<ClientConnection>,
     /// 扩展调度器
-    pub extenders: Option<Vec<Extenders>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub extenders: Vec<Extenders>,
     /// 高性能模式
     pub high_performance: Option<bool>,
 }
@@ -1069,7 +1096,8 @@ pub struct DescribeClusterSecurityResponse {
     /// 集群Endpoint地址
     pub pgw_endpoint: Option<String>,
     /// 集群访问策略组
-    pub security_policy: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub security_policy: Vec<String>,
     /// 集群Kubeconfig文件
     pub kubeconfig: Option<String>,
     /// 集群JnsGw的访问地址
@@ -1095,9 +1123,11 @@ pub struct DescribeClusterStatusRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeClusterStatusResponse {
     /// 集群状态列表
-    pub cluster_status_set: Option<Vec<ClusterStatus>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub cluster_status_set: Vec<ClusterStatus>,
     /// 集群个数
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
 }
 
 /// `DescribeClustersRequest` 请求参数
@@ -1141,9 +1171,11 @@ pub struct DescribeClustersRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeClustersResponse {
     /// 集群总个数
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// 集群信息列表
-    pub clusters: Option<Vec<Cluster>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub clusters: Vec<Cluster>,
 }
 
 /// `DescribeEdgeAvailableExtraArgsRequest` 请求参数
@@ -1236,7 +1268,8 @@ pub struct DescribeOpenPolicyListRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeOpenPolicyListResponse {
     /// 策略信息列表
-    pub open_policy_info_list: Option<Vec<OpenPolicyInfo>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub open_policy_info_list: Vec<OpenPolicyInfo>,
     /// 集群内是否安装了gatekeeper addon
     pub gatekeeper_status: Option<i64>,
 }
@@ -1288,7 +1321,8 @@ pub struct DescribeSupportedRuntimeRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeSupportedRuntimeResponse {
     /// 可选运行时列表
-    pub optional_runtimes: Option<Vec<OptionalRuntimes>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub optional_runtimes: Vec<OptionalRuntimes>,
 }
 
 /// `DescribeTasksRequest` 请求参数
@@ -1314,7 +1348,8 @@ pub struct DescribeTasksRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeTasksResponse {
     /// 任务步骤信息
-    pub tasks: Option<Vec<Task>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub tasks: Vec<Task>,
 }
 
 /// `DisableClusterAuditRequest` 请求参数
@@ -1376,13 +1411,17 @@ pub struct EdgeArgsFlag {
 #[serde(rename_all = "PascalCase", default)]
 pub struct EdgeAvailableExtraArgs {
     /// kube-apiserver可用的自定义参数
-    pub kube_api_server: Option<Vec<EdgeArgsFlag>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub kube_api_server: Vec<EdgeArgsFlag>,
     /// kube-controller-manager可用的自定义参数
-    pub kube_controller_manager: Option<Vec<EdgeArgsFlag>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub kube_controller_manager: Vec<EdgeArgsFlag>,
     /// kube-scheduler可用的自定义参数
-    pub kube_scheduler: Option<Vec<EdgeArgsFlag>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub kube_scheduler: Vec<EdgeArgsFlag>,
     /// kubelet可用的自定义参数
-    pub kubelet: Option<Vec<EdgeArgsFlag>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub kubelet: Vec<EdgeArgsFlag>,
 }
 
 /// `EnableClusterAuditRequest` 请求参数
@@ -1611,7 +1650,8 @@ pub struct GetUpgradeInstanceProgressResponse {
     /// 升级任务生命周期 pending 还未开始 process 运行中 paused 已停止 pauing 正在停止 done 已完成 timeout 已超时 aborted 已取消
     pub life_state: Option<String>,
     /// 各节点升级进度详情
-    pub instances: Option<Vec<InstanceUpgradeProgressItem>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub instances: Vec<InstanceUpgradeProgressItem>,
     /// 集群当前状态
     pub cluster_status: Option<InstanceUpgradeClusterStatus>,
 }
@@ -1645,9 +1685,11 @@ pub struct InstanceUpgradePreCheckResult {
     /// 检查是否通过
     pub check_pass: Option<bool>,
     /// 检查项数组
-    pub items: Option<Vec<InstanceUpgradePreCheckResultItem>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub items: Vec<InstanceUpgradePreCheckResultItem>,
     /// 本节点独立pod列表
-    pub single_pods: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub single_pods: Vec<String>,
 }
 
 /// 节点升级检查项结果
@@ -1665,7 +1707,8 @@ pub struct InstanceUpgradePreCheckResultItem {
     /// 驱逐节点后工作负载running的pod数目
     pub after: Option<u64>,
     /// 工作负载在本节点上的pod列表
-    pub pods: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub pods: Vec<String>,
 }
 
 /// 某个节点的升级进度
@@ -1683,7 +1726,8 @@ pub struct InstanceUpgradeProgressItem {
     /// 升级前检查结果
     pub check_result: Option<InstanceUpgradePreCheckResult>,
     /// 升级步骤详情
-    pub detail: Option<Vec<TaskStepInfo>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub detail: Vec<TaskStepInfo>,
 }
 
 /// kms加密参数
@@ -1931,7 +1975,8 @@ pub struct ModifyClusterTagsRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct ModifyClusterTagsResponse {
     /// 集群标签
-    pub tags: Option<Vec<Tag>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub tags: Vec<Tag>,
 }
 
 /// `ModifyOpenPolicyListRequest` 请求参数
@@ -2051,7 +2096,8 @@ pub struct OpenPolicyInfo {
     /// 策略的实例的yaml示例base64编码
     pub constraint_yaml_example: Option<String>,
     /// 策略关联的实例列表
-    pub open_constraint_info_list: Option<Vec<OpenConstraintInfo>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub open_constraint_info_list: Vec<OpenConstraintInfo>,
 }
 
 /// opa策略开关
@@ -2114,7 +2160,8 @@ pub struct OptionalRuntimes {
     /// 运行时类型
     pub runtime_type: Option<String>,
     /// 运行时版本列表
-    pub runtime_versions: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub runtime_versions: Vec<String>,
     /// 该类型的默认运行时版本
     pub default_version: Option<String>,
 }
@@ -2138,7 +2185,8 @@ pub struct ResourceUsage {
     /// 资源使用量，单位：个数
     pub usage: Option<u64>,
     /// 资源使用详情
-    pub details: Option<Vec<ResourceUsageDetail>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub details: Vec<ResourceUsageDetail>,
 }
 
 /// 资源使用明细
@@ -2389,7 +2437,8 @@ pub struct UpdateClusterKubeconfigRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct UpdateClusterKubeconfigResponse {
     /// 已更新的子账户Uin列表
-    pub updated_sub_accounts: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub updated_sub_accounts: Vec<String>,
 }
 
 /// `UpdateClusterVersionRequest` 请求参数

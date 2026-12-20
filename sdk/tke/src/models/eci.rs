@@ -173,7 +173,8 @@ pub struct CreateEKSContainerInstancesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct CreateEKSContainerInstancesResponse {
     /// EKS Container Instance Id集合，格式为eksci-xxx，是容器实例的唯一标识。
-    pub eks_ci_ids: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub eks_ci_ids: Vec<String>,
 }
 
 /// `CreateImageCacheRequest` 请求参数
@@ -321,7 +322,8 @@ pub struct DescribeEKSContainerInstanceEventRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeEKSContainerInstanceEventResponse {
     /// 事件集合
-    pub events: Option<Vec<Event>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub events: Vec<Event>,
     /// 容器实例id
     pub eks_ci_id: Option<String>,
 }
@@ -340,9 +342,11 @@ pub struct DescribeEKSContainerInstanceRegionsRequest {}
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeEKSContainerInstanceRegionsResponse {
     /// EKS Container Instance支持的地域信息
-    pub regions: Option<Vec<EksCiRegionInfo>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub regions: Vec<EksCiRegionInfo>,
     /// 总数
-    pub total_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: u64,
 }
 
 /// `DescribeEKSContainerInstancesRequest` 请求参数
@@ -378,9 +382,11 @@ pub struct DescribeEKSContainerInstancesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeEKSContainerInstancesResponse {
     /// 容器组总数
-    pub total_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: u64,
     /// 容器组列表
-    pub eks_cis: Option<Vec<EksCi>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub eks_cis: Vec<EksCi>,
 }
 
 /// `DescribeEksContainerInstanceLogRequest` 请求参数
@@ -465,9 +471,11 @@ pub struct DescribeImageCachesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeImageCachesResponse {
     /// 镜像缓存总数
-    pub total_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: u64,
     /// 镜像缓存信息列表
-    pub image_caches: Option<Vec<ImageCache>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub image_caches: Vec<ImageCache>,
 }
 
 /// 用以帮助用户自动创建EIP的配置
@@ -491,7 +499,8 @@ pub struct EksCi {
     /// 为容器实例关联 CAM 角色，value 填写 CAM 角色名称，容器实例可获取该 CAM 角色包含的权限策略，方便 容器实例 内的程序进行如购买资源、读写存储等云资源操作。
     pub cam_role_name: Option<String>,
     /// 容器列表
-    pub containers: Option<Vec<Container>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub containers: Vec<Container>,
     /// CPU大小
     pub cpu: Option<f64>,
     /// CPU类型
@@ -507,11 +516,13 @@ pub struct EksCi {
     /// 数据卷信息
     pub eks_ci_volume: Option<EksCiVolume>,
     /// GPU卡数量
-    pub gpu_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub gpu_count: u64,
     /// GPU类型。如无使用GPU则不返回
     pub gpu_type: Option<String>,
     /// 初始化容器列表
-    pub init_containers: Option<Vec<Container>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub init_containers: Vec<Container>,
     /// 内存大小
     pub memory: Option<f64>,
     /// 容器状态是否持久化
@@ -523,7 +534,8 @@ pub struct EksCi {
     /// 容器组运行的安全上下文
     pub security_context: Option<SecurityContext>,
     /// 安全组ID
-    pub security_group_ids: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub security_group_ids: Vec<String>,
     /// 返回容器组创建状态：Pending，Running，Succeeded，Failed。其中： Failed （运行失败）指的容器组退出，RestartPolilcy为Never，
     /// 有容器exitCode非0； Succeeded（运行成功）指的是容器组退出了，RestartPolicy为Never或onFailure，所有容器exitCode都为0；
     /// Failed和Succeeded这两种状态都会停止运行，停止计费。 Pending是创建中，Running是 运行中。
@@ -646,13 +658,15 @@ pub struct ImageCache {
     /// 镜像缓存大小。单位：GiB
     pub image_cache_size: Option<u64>,
     /// 镜像缓存包含的镜像列表
-    pub images: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub images: Vec<String>,
     /// 创建时间
     pub creation_time: Option<String>,
     /// 到期时间
     pub expire_date_time: Option<String>,
     /// 镜像缓存事件信息
-    pub events: Option<Vec<ImageCacheEvent>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub events: Vec<ImageCacheEvent>,
     /// 最新一次匹配到镜像缓存的时间
     pub last_matched_time: Option<String>,
     /// 镜像缓存对应的快照Id
@@ -663,9 +677,11 @@ pub struct ImageCache {
     /// 镜像缓存保留时间天数，过期将会自动清理，默认为0，永不过期。
     pub retention_days: Option<u64>,
     /// 镜像拉取凭证
-    pub image_registry_credentials: Option<Vec<ImageRegistryCredential>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub image_registry_credentials: Vec<ImageRegistryCredential>,
     /// 腾讯云标签
-    pub tags: Option<Vec<Tag>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub tags: Vec<Tag>,
     /// 镜像缓存类型
     pub image_cache_type: Option<String>,
     /// 镜像缓存所属snapshotter类型

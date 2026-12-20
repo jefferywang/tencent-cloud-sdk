@@ -42,7 +42,8 @@ pub struct DescribeUserPermissionsRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeUserPermissionsResponse {
     /// 用户在当前地域下所有集群中的权限列表
-    pub permissions: Option<Vec<PermissionItem>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub permissions: Vec<PermissionItem>,
     /// 用户唯一标识符
     pub target_uin: Option<String>,
 }

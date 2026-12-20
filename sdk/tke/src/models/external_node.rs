@@ -129,9 +129,11 @@ pub struct DescribeExternalNodePoolsRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeExternalNodePoolsResponse {
     /// 节点池总数
-    pub total_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: u64,
     /// 注册节点池列表
-    pub node_pool_set: Option<Vec<ExternalNodePool>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub node_pool_set: Vec<ExternalNodePool>,
 }
 
 /// `DescribeExternalNodeRequest` 请求参数
@@ -160,9 +162,11 @@ pub struct DescribeExternalNodeRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeExternalNodeResponse {
     /// 节点列表
-    pub nodes: Option<Vec<ExternalNode>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub nodes: Vec<ExternalNode>,
     /// 节点总数
-    pub total_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: u64,
 }
 
 /// `DescribeExternalNodeScriptRequest` 请求参数
@@ -245,7 +249,8 @@ pub struct DescribeExternalNodeSupportConfigResponse {
     /// 镜像仓库代理地址
     pub proxy: Option<String>,
     /// 开启注册节点能力的进度
-    pub progress: Option<Vec<Step>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub progress: Vec<Step>,
     /// 是否开启注册节点公网连接支持
     pub enabled_public_connect: Option<bool>,
     /// 注册节点公网版公网连接地址
@@ -321,9 +326,11 @@ pub struct ExternalNodePool {
     /// 注册节点运行时配置
     pub runtime_config: Option<RuntimeConfig>,
     /// 注册节点标签
-    pub labels: Option<Vec<Label>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub labels: Vec<Label>,
     /// 注册节点污点
-    pub taints: Option<Vec<Taint>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub taints: Vec<Taint>,
     /// 注册节点高级设置
     pub instance_advanced_settings: Option<InstanceAdvancedSettings>,
     /// 删除保护开关

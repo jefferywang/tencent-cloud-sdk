@@ -31,7 +31,8 @@ pub struct ClusterRollOutSequenceTag {
     /// 集群名称
     pub cluster_name: Option<String>,
     /// 集群发布序列标签
-    pub tags: Option<Vec<Tag>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub tags: Vec<Tag>,
     /// 地域
     pub region: Option<String>,
 }
@@ -181,9 +182,11 @@ pub struct DescribeClusterMaintenanceWindowAndExclusionsRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeClusterMaintenanceWindowAndExclusionsResponse {
     /// 维护时间窗口和排除项
-    pub maintenance_window_and_exclusions: Option<Vec<MaintenanceWindowAndExclusion>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub maintenance_window_and_exclusions: Vec<MaintenanceWindowAndExclusion>,
     /// 总条目数
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
 }
 
 /// `DescribeClusterRollOutSequenceTagsRequest` 请求参数
@@ -213,9 +216,11 @@ pub struct DescribeClusterRollOutSequenceTagsRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeClusterRollOutSequenceTagsResponse {
     /// 集群发布序列标签
-    pub cluster_tags: Option<Vec<ClusterRollOutSequenceTag>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub cluster_tags: Vec<ClusterRollOutSequenceTag>,
     /// 总条目数
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
 }
 
 /// `DescribeGlobalMaintenanceWindowAndExclusionsRequest` 请求参数
@@ -245,9 +250,11 @@ pub struct DescribeGlobalMaintenanceWindowAndExclusionsRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeGlobalMaintenanceWindowAndExclusionsResponse {
     /// 总条目数
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// 维护时间窗口
-    pub maintenance_window_and_exclusions: Option<Vec<GlobalMaintenanceWindowAndExclusion>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub maintenance_window_and_exclusions: Vec<GlobalMaintenanceWindowAndExclusion>,
 }
 
 /// `DescribeRollOutSequencesRequest` 请求参数
@@ -273,9 +280,11 @@ pub struct DescribeRollOutSequencesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeRollOutSequencesResponse {
     /// 发布序列
-    pub sequences: Option<Vec<RollOutSequence>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub sequences: Vec<RollOutSequence>,
     /// 总条目数
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
 }
 
 /// `DescribeUpgradeTaskDetailRequest` 请求参数
@@ -304,9 +313,11 @@ pub struct DescribeUpgradeTaskDetailRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeUpgradeTaskDetailResponse {
     /// 升级计划
-    pub upgrade_plans: Option<Vec<UpgradePlan>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub upgrade_plans: Vec<UpgradePlan>,
     /// 总条目数
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
 }
 
 /// `DescribeUpgradeTasksRequest` 请求参数
@@ -332,9 +343,11 @@ pub struct DescribeUpgradeTasksRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeUpgradeTasksResponse {
     /// 升级任务
-    pub upgrade_tasks: Option<Vec<UpgradeTask>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub upgrade_tasks: Vec<UpgradeTask>,
     /// 总条目数
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
 }
 
 /// 全局维护时间窗口和排除项
@@ -342,15 +355,18 @@ pub struct DescribeUpgradeTasksResponse {
 #[serde(rename_all = "PascalCase", default)]
 pub struct GlobalMaintenanceWindowAndExclusion {
     /// 地域
-    pub target_regions: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub target_regions: Vec<String>,
     /// 维护开始时间
     pub maintenance_time: Option<String>,
     /// 维护时长（小时）
     pub duration: Option<i64>,
     /// 维护周期（一周中的哪几天）
-    pub day_of_week: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub day_of_week: Vec<String>,
     /// 排除项
-    pub exclusions: Option<Vec<MaintenanceExclusion>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub exclusions: Vec<MaintenanceExclusion>,
     /// 维护窗口ID
     pub id: Option<i64>,
 }
@@ -380,7 +396,8 @@ pub struct MaintenanceWindowAndExclusion {
     /// 集群ID
     pub cluster_id: Option<String>,
     /// 维护周期（一周中的哪几天）
-    pub day_of_week: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub day_of_week: Vec<String>,
     /// 地域
     pub region: Option<String>,
     /// 集群名称
@@ -388,7 +405,8 @@ pub struct MaintenanceWindowAndExclusion {
     /// 集群版本
     pub cluster_version: Option<String>,
     /// 排除项
-    pub exclusions: Option<Vec<MaintenanceExclusion>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub exclusions: Vec<MaintenanceExclusion>,
 }
 
 /// `ModifyClusterMaintenanceWindowAndExclusionsRequest` 请求参数
@@ -485,7 +503,8 @@ pub struct RollOutSequence {
     /// 发布序列名称
     pub name: Option<String>,
     /// 发布序列步骤
-    pub sequence_flows: Option<Vec<SequenceFlow>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub sequence_flows: Vec<SequenceFlow>,
     /// 是否启用
     pub enabled: Option<bool>,
     /// 发布序列ID
@@ -548,7 +567,8 @@ pub struct UpgradeTask {
     /// 组件名称
     pub component: Option<String>,
     /// 关联资源
-    pub related_resources: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub related_resources: Vec<String>,
     /// 升级影响
     pub upgrade_impact: Option<String>,
     /// 预计开始时间

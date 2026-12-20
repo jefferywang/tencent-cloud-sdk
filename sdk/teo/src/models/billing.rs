@@ -77,9 +77,11 @@ pub struct CreatePlanForZoneRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct CreatePlanForZoneResponse {
     /// 购买的资源名字列表。
-    pub resource_names: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub resource_names: Vec<String>,
     /// 购买的订单号列表。
-    pub deal_names: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub deal_names: Vec<String>,
 }
 
 /// `CreatePlanRequest` 请求参数
@@ -129,7 +131,8 @@ pub struct DescribeAvailablePlansRequest {}
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeAvailablePlansResponse {
     /// 当前账户可购买套餐类型及相关信息。
-    pub plan_info: Option<Vec<PlanInfo>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub plan_info: Vec<PlanInfo>,
 }
 
 /// `DescribeBillingDataRequest` 请求参数
@@ -184,7 +187,8 @@ pub struct DescribeBillingDataRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeBillingDataResponse {
     /// 数据点列表。
-    pub data: Option<Vec<BillingData>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub data: Vec<BillingData>,
 }
 
 /// `DescribePlansRequest` 请求参数
@@ -226,9 +230,11 @@ pub struct DescribePlansRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribePlansResponse {
     /// 符合条件的套餐个数。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// 套餐信息列表。
-    pub plans: Option<Vec<Plan>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub plans: Vec<Plan>,
 }
 
 /// `DestroyPlanRequest` 请求参数
@@ -308,7 +314,8 @@ pub struct Plan {
     /// 付费类型，取值有： 0: 后付费； 1: 预付费。
     pub pay_mode: Option<i64>,
     /// 套餐绑定的站点信息，包括站点id和站点名称，站点状态。
-    pub zones_info: Option<Vec<ZoneInfo>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub zones_info: Vec<ZoneInfo>,
     /// 套餐内智能加速请求数规格，单位：次。
     pub smart_request_capacity: Option<i64>,
     /// 套餐内VAU规格，单位：个。
@@ -346,7 +353,8 @@ pub struct Plan {
     /// L7DDoS.CM30G_AnycastUnlimited；七层DDoS防护功能-中国大陆30G保底带宽规格，中国大陆以外Anycast无上限全力防护规格；
     /// L7DDoS.CM60G_AnycastUnlimited；七层DDoS防护功能-中国大陆60G保底带宽规格，中国大陆以外Anycast无上限全力防护规格；
     /// L7DDoS.CM100G_AnycastUnlimited；七层DDoS防护功能-中国大陆100G保底带宽规格，中国大陆以外Anycast无上限全力防护规格；
-    pub features: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub features: Vec<String>,
 }
 
 /// edgeone套餐信息

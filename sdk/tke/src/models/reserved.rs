@@ -44,7 +44,8 @@ pub struct CreateReservedInstancesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct CreateReservedInstancesResponse {
     /// 预留券实例 ID。
-    pub reserved_instance_ids: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub reserved_instance_ids: Vec<String>,
 }
 
 /// `DeleteReservedInstancesRequest` 请求参数
@@ -85,7 +86,8 @@ pub struct DescribePodDeductionRateRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribePodDeductionRateResponse {
     /// 各个规格的 可被预留券抵扣的Pod 抵扣率
-    pub pod_deduction_rate_set: Option<Vec<PodDeductionRate>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub pod_deduction_rate_set: Vec<PodDeductionRate>,
 }
 
 /// `DescribePodsBySpecRequest` 请求参数
@@ -139,9 +141,11 @@ pub struct DescribePodsBySpecRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribePodsBySpecResponse {
     /// Pod 总数
-    pub total_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: u64,
     /// Pod 节点信息
-    pub pod_set: Option<Vec<PodNodeInfo>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub pod_set: Vec<PodNodeInfo>,
 }
 
 /// `DescribeRIUtilizationDetailRequest` 请求参数
@@ -173,9 +177,11 @@ pub struct DescribeRIUtilizationDetailRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeRIUtilizationDetailResponse {
     /// 总数。
-    pub total_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: u64,
     /// 详情。
-    pub ri_utilization_detail_set: Option<Vec<RIUtilizationDetail>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub ri_utilization_detail_set: Vec<RIUtilizationDetail>,
 }
 
 /// `DescribeReservedInstanceUtilizationRateRequest` 请求参数
@@ -205,7 +211,8 @@ pub struct DescribeReservedInstanceUtilizationRateRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeReservedInstanceUtilizationRateResponse {
     /// 预留券使用率
-    pub utilization_rate_set: Option<Vec<ReservedInstanceUtilizationRate>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub utilization_rate_set: Vec<ReservedInstanceUtilizationRate>,
     /// 按量计费的 Pod 总数
     pub pod_num: Option<u64>,
     /// Pod 被预留券抵扣的抵扣率
@@ -256,9 +263,11 @@ pub struct DescribeReservedInstancesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeReservedInstancesResponse {
     /// 总数。
-    pub total_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: u64,
     /// 预留实例列表。
-    pub reserved_instance_set: Option<Vec<ReservedInstance>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub reserved_instance_set: Vec<ReservedInstance>,
 }
 
 /// 包年包月配置

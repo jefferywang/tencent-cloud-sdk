@@ -33,9 +33,11 @@ pub struct DDoSAttackEvent {
     /// 攻击事件所属地区。 枚举值： overseas： 全球（除中国大陆地区）数据； mainland： 中国大陆地区数据。
     pub area: Option<String>,
     /// 封禁解封信息。
-    pub d_do_s_block_data: Option<Vec<DDoSBlockData>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub d_do_s_block_data: Vec<DDoSBlockData>,
     /// 被 DDoS 攻击的目的 IP 列表。
-    pub d_do_s_attack_dips: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub d_do_s_attack_dips: Vec<String>,
 }
 
 /// DDoS封禁解封信息
@@ -97,9 +99,11 @@ pub struct DescribeDDoSAttackDataRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeDDoSAttackDataResponse {
     /// 查询结果的总条数。
-    pub total_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: u64,
     /// DDoS 攻击数据内容列表。
-    pub data: Option<Vec<SecEntry>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub data: Vec<SecEntry>,
 }
 
 /// `DescribeDDoSAttackEventRequest` 请求参数
@@ -156,9 +160,11 @@ pub struct DescribeDDoSAttackEventRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeDDoSAttackEventResponse {
     /// DDOS攻击事件数据列表。
-    pub data: Option<Vec<DDoSAttackEvent>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub data: Vec<DDoSAttackEvent>,
     /// 查询结果的总条数。
-    pub total_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: u64,
 }
 
 /// `DescribeDDoSAttackTopDataRequest` 请求参数
@@ -216,9 +222,11 @@ pub struct DescribeDDoSAttackTopDataRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeDDoSAttackTopDataResponse {
     /// DDoS攻击Top数据列表。
-    pub data: Option<Vec<TopEntry>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub data: Vec<TopEntry>,
     /// 查询结果的总条数。
-    pub total_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: u64,
 }
 
 /// `DescribeOverviewL7DataRequest` 请求参数
@@ -269,9 +277,11 @@ pub struct DescribeOverviewL7DataRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeOverviewL7DataResponse {
     /// 查询结果的总条数。
-    pub total_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: u64,
     /// 七层监控类时序流量数据列表。
-    pub data: Option<Vec<TimingDataRecord>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub data: Vec<TimingDataRecord>,
 }
 
 /// `DescribeTimingFunctionAnalysisDataRequest` 请求参数
@@ -317,9 +327,11 @@ pub struct DescribeTimingFunctionAnalysisDataRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeTimingFunctionAnalysisDataResponse {
     /// 查询结果的总条数。
-    pub total_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: u64,
     /// 时序数据列表。
-    pub data: Option<Vec<TimingDataRecord>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub data: Vec<TimingDataRecord>,
 }
 
 /// `DescribeTimingL4DataRequest` 请求参数
@@ -368,14 +380,16 @@ pub struct DescribeTimingL4DataRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeTimingL4DataResponse {
     /// 查询结果的总条数。
-    pub total_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: u64,
     /// 四层时序流量数据列表。 对于不同的查询指标，根据指标值类型的不同，会从不同的参数返回时序数据。 目前存在的值类型有以下两种： Integer ： Integer 值类型的指标将从
     /// Data.N.TypeValue 返回对应时序数据。 对应的查询指标 MetricName 有： l4Flow_flux ：访问总流量； l4Flow_inFlux ：访问入流量；
     /// l4Flow_outFlux ：访问出流量； l4Flow_inBandwidth ：访问入向带宽峰值； l4Flow_outBandwidth ：访问出向带宽峰值；
     /// l4Flow_connections ：访问并发连接数。 Float ： Float 值类型的指标将从 Data.N.FloatTypeValue 返回对应时序数据。 对应的查询指标
     /// MetricName 有： l4Flow_newConnectionsRate ：新建连接数速率。 本接口暂不支持指定维度查询，默认按主账号汇总返回数据，即 Data.N.TypeKey =
     /// AppId ，AppId 是腾讯云主账号唯一标识，N 恒等于 1。
-    pub data: Option<Vec<TimingDataRecord>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub data: Vec<TimingDataRecord>,
 }
 
 /// `DescribeTimingL7AnalysisDataRequest` 请求参数
@@ -420,7 +434,8 @@ pub struct DescribeTimingL7AnalysisDataRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeTimingL7AnalysisDataResponse {
     /// 查询结果的总条数。
-    pub total_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: u64,
     /// 七层时序流量数据列表。 对于不同的查询指标，根据指标值类型的不同，会从不同的参数返回时序数据。 目前存在的值类型有以下两种： Integer ： Integer 值类型的指标将从
     /// Data.N.TypeValue 返回对应时序数据。 对应的查询指标 MetricName 有： l7Flow_outFlux ：L7 EdgeOne 响应流量，单位：Byte；
     /// l7Flow_inFlux ：L7 客户端请求流量，单位：Byte； l7Flow_flux ：L7 访问总流量（EdgeOne 响应+客户端请求），单位：Byte；
@@ -429,7 +444,8 @@ pub struct DescribeTimingL7AnalysisDataResponse {
     /// l7Flow_avgResponseTime ：L7 访问平均响应耗时，单位：ms； l7Flow_avgFirstByteResponseTime ：L7
     /// 访问平均首字节响应耗时，单位：ms。 Float ： Float 值类型的指标将从 Data.N.FloatTypeValue 返回对应时序数据。 对应的查询指标 MetricName 有：
     /// l7Flow_requestRate ：L7 访问请求速率，单位：qps。
-    pub data: Option<Vec<TimingDataRecord>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub data: Vec<TimingDataRecord>,
 }
 
 /// `DescribeTimingL7CacheDataRequest` 请求参数
@@ -485,9 +501,11 @@ pub struct DescribeTimingL7CacheDataRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeTimingL7CacheDataResponse {
     /// 查询结果的总条数。
-    pub total_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: u64,
     /// 七层缓存分析时序类流量数据列表。
-    pub data: Option<Vec<TimingDataRecord>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub data: Vec<TimingDataRecord>,
 }
 
 /// `DescribeTimingL7OriginPullDataRequest` 请求参数
@@ -541,9 +559,11 @@ pub struct DescribeTimingL7OriginPullDataRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeTimingL7OriginPullDataResponse {
     /// 查询结果的总条数。
-    pub total_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: u64,
     /// 回源时序数据列表。
-    pub timing_data_records: Option<Vec<TimingDataRecord>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub timing_data_records: Vec<TimingDataRecord>,
 }
 
 /// `DescribeTopFunctionAnalysisDataRequest` 请求参数
@@ -594,9 +614,11 @@ pub struct DescribeTopFunctionAnalysisDataRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeTopFunctionAnalysisDataResponse {
     /// 查询结果的总条数。
-    pub total_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: u64,
     /// 按照 MetricName 指定统计维度的前 topN 数据列表。
-    pub data: Option<Vec<TopDataRecord>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub data: Vec<TopDataRecord>,
 }
 
 /// `DescribeTopL7AnalysisDataRequest` 请求参数
@@ -648,9 +670,11 @@ pub struct DescribeTopL7AnalysisDataRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeTopL7AnalysisDataResponse {
     /// 查询结果的总条数。
-    pub total_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: u64,
     /// 七层访问数据按照 MetricName 指定统计维度的前 topN 数据列表。
-    pub data: Option<Vec<TopDataRecord>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub data: Vec<TopDataRecord>,
 }
 
 /// `DescribeTopL7CacheDataRequest` 请求参数
@@ -710,9 +734,11 @@ pub struct DescribeTopL7CacheDataRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeTopL7CacheDataResponse {
     /// 查询结果的总条数。
-    pub total_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: u64,
     /// 七层缓存TopN流量数据列表。
-    pub data: Option<Vec<TopDataRecord>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub data: Vec<TopDataRecord>,
 }
 
 /// 统计曲线数据项
@@ -738,7 +764,8 @@ pub struct FloatTimingTypeValue {
     /// 指标名。
     pub metric_name: Option<String>,
     /// 详细数据。
-    pub detail: Option<Vec<FloatTimingDataItem>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub detail: Vec<FloatTimingDataItem>,
 }
 
 /// 安全数据Entry返回值
@@ -748,7 +775,8 @@ pub struct SecEntry {
     /// 查询维度值。
     pub key: Option<String>,
     /// 查询维度下详细数据。
-    pub value: Option<Vec<SecEntryValue>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub value: Vec<SecEntryValue>,
 }
 
 /// 安全数据维度值信息
@@ -758,7 +786,8 @@ pub struct SecEntryValue {
     /// 指标名称。
     pub metric: Option<String>,
     /// 时序数据详情。
-    pub detail: Option<Vec<TimingDataItem>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub detail: Vec<TimingDataItem>,
     /// 最大值。
     pub max: Option<i64>,
     /// 平均值。
@@ -784,9 +813,11 @@ pub struct TimingDataRecord {
     /// 查询维度值。
     pub type_key: Option<String>,
     /// Integer 类型的详细时序数据，查询指标值类型为 Integer 指标会由本字段返回对应时序数据。 **注意**：若查询指标未明确说明指标值类型，默认由本字段返回数据。
-    pub type_value: Option<Vec<TimingTypeValue>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub type_value: Vec<TimingTypeValue>,
     /// Float 类型的详细时序数据，查询指标值类型为 Float 指标会由本字段返回对应时序数据。
-    pub float_type_value: Option<Vec<FloatTimingTypeValue>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub float_type_value: Vec<FloatTimingTypeValue>,
 }
 
 /// 时序类型详细数据
@@ -802,7 +833,8 @@ pub struct TimingTypeValue {
     /// 指标名。
     pub metric_name: Option<String>,
     /// 详细数据。
-    pub detail: Option<Vec<TimingDataItem>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub detail: Vec<TimingDataItem>,
 }
 
 /// Top类数据记录
@@ -812,7 +844,8 @@ pub struct TopDataRecord {
     /// 查询维度值。
     pub type_key: Option<String>,
     /// top数据排行。
-    pub detail_data: Option<Vec<TopDetailData>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub detail_data: Vec<TopDetailData>,
 }
 
 /// Top数据的详细信息
@@ -832,7 +865,8 @@ pub struct TopEntry {
     /// top查询维度值。
     pub key: Option<String>,
     /// 查询具体数据。
-    pub value: Option<Vec<TopEntryValue>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub value: Vec<TopEntryValue>,
 }
 
 /// TopN数据Entry

@@ -95,7 +95,8 @@ pub struct DescribeControlPlaneLogsRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeControlPlaneLogsResponse {
     /// 日志采集配置查询结果
-    pub details: Option<Vec<ComponentLogConfig>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub details: Vec<ComponentLogConfig>,
 }
 
 /// `DescribeImagesRequest` 请求参数
@@ -112,9 +113,11 @@ pub struct DescribeImagesRequest {}
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeImagesResponse {
     /// 镜像数量
-    pub total_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: u64,
     /// 镜像信息列表
-    pub image_instance_set: Option<Vec<ImageInstance>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub image_instance_set: Vec<ImageInstance>,
 }
 
 /// `DescribeLogConfigsRequest` 请求参数
@@ -180,7 +183,8 @@ pub struct DescribeLogSwitchesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeLogSwitchesResponse {
     /// 集群日志开关集合
-    pub switch_set: Option<Vec<Switch>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub switch_set: Vec<Switch>,
 }
 
 /// `DescribeMasterComponentRequest` 请求参数
@@ -228,9 +232,11 @@ pub struct DescribeOSImagesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeOSImagesResponse {
     /// 镜像信息列表
-    pub os_image_series_set: Option<Vec<OSImage>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub os_image_series_set: Vec<OSImage>,
     /// 镜像数量
-    pub total_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: u64,
 }
 
 /// `DescribeRegionsRequest` 请求参数
@@ -247,9 +253,11 @@ pub struct DescribeRegionsRequest {}
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeRegionsResponse {
     /// 地域的数量
-    pub total_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: u64,
     /// 地域列表
-    pub region_instance_set: Option<Vec<RegionInstance>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub region_instance_set: Vec<RegionInstance>,
 }
 
 /// `DescribeVersionsRequest` 请求参数
@@ -266,9 +274,11 @@ pub struct DescribeVersionsRequest {}
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeVersionsResponse {
     /// 版本数量
-    pub total_count: Option<u64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: u64,
     /// 版本列表
-    pub version_instance_set: Option<Vec<VersionInstance>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub version_instance_set: Vec<VersionInstance>,
 }
 
 /// `DisableControlPlaneLogsRequest` 请求参数

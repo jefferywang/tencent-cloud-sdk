@@ -26,14 +26,12 @@ async fn main() -> Result<()> {
         .await?;
 
     println!("RequestId: {}", resp.request_id);
-    println!("TotalCount: {:?}", resp.total_count);
-    if let Some(clusters) = &resp.clusters {
-        for c in clusters {
-            println!(
-                "  {:?} ({:?}) type={:?} status={:?}",
-                c.cluster_name, c.cluster_id, c.cluster_type, c.cluster_status
-            );
-        }
+    println!("TotalCount: {}", resp.total_count);
+    for c in &resp.clusters {
+        println!(
+            "  {:?} ({:?}) type={:?} status={:?}",
+            c.cluster_name, c.cluster_id, c.cluster_type, c.cluster_status
+        );
     }
     Ok(())
 }

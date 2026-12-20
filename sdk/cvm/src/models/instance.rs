@@ -13,15 +13,20 @@ use super::common::*;
 #[serde(rename_all = "PascalCase", default)]
 pub struct AccountQuota {
     /// 后付费配额列表
-    pub post_paid_quota_set: Option<Vec<PostPaidQuota>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub post_paid_quota_set: Vec<PostPaidQuota>,
     /// 预付费配额列表
-    pub pre_paid_quota_set: Option<Vec<PrePaidQuota>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub pre_paid_quota_set: Vec<PrePaidQuota>,
     /// spot配额列表
-    pub spot_paid_quota_set: Option<Vec<SpotPaidQuota>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub spot_paid_quota_set: Vec<SpotPaidQuota>,
     /// 镜像配额列表
-    pub image_quota_set: Option<Vec<ImageQuota>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub image_quota_set: Vec<ImageQuota>,
     /// 置放群组配额列表
-    pub disaster_recover_group_quota_set: Option<Vec<DisasterRecoverGroupQuota>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub disaster_recover_group_quota_set: Vec<DisasterRecoverGroupQuota>,
 }
 
 /// 配额详情概览
@@ -103,7 +108,8 @@ pub struct DescribeInstanceFamilyConfigsRequest {}
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeInstanceFamilyConfigsResponse {
     /// 实例机型组配置的列表信息
-    pub instance_family_config_set: Option<Vec<InstanceFamilyConfig>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub instance_family_config_set: Vec<InstanceFamilyConfig>,
 }
 
 /// `DescribeInstanceTypeConfigsRequest` 请求参数
@@ -128,7 +134,8 @@ pub struct DescribeInstanceTypeConfigsRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeInstanceTypeConfigsResponse {
     /// 实例机型配置列表。
-    pub instance_type_config_set: Option<Vec<InstanceTypeConfig>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub instance_type_config_set: Vec<InstanceTypeConfig>,
 }
 
 /// `DescribeInstanceVncUrlRequest` 请求参数
@@ -191,7 +198,8 @@ pub struct DescribeInstancesActionTimerRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeInstancesActionTimerResponse {
     /// 定时任务信息列表。
-    pub action_timers: Option<Vec<ActionTimer>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub action_timers: Vec<ActionTimer>,
 }
 
 /// `DescribeInstancesAttributesRequest` 请求参数
@@ -215,7 +223,8 @@ pub struct DescribeInstancesAttributesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeInstancesAttributesResponse {
     /// 指定的实例属性列表
-    pub instance_set: Option<Vec<InstanceAttribute>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub instance_set: Vec<InstanceAttribute>,
 }
 
 /// `DescribeInstancesModificationRequest` 请求参数
@@ -241,9 +250,11 @@ pub struct DescribeInstancesModificationRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeInstancesModificationResponse {
     /// 实例调整的机型配置的数量。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// 实例支持调整的机型配置列表。
-    pub instance_type_config_status_set: Option<Vec<InstanceTypeConfigStatus>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub instance_type_config_status_set: Vec<InstanceTypeConfigStatus>,
 }
 
 /// `DescribeInstancesOperationLimitRequest` 请求参数
@@ -267,7 +278,8 @@ pub struct DescribeInstancesOperationLimitRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeInstancesOperationLimitResponse {
     /// 该参数表示调整配置操作（降配）限制次数查询。
-    pub instance_operation_limit_set: Option<Vec<OperationCountLimit>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub instance_operation_limit_set: Vec<OperationCountLimit>,
 }
 
 /// `DescribeInstancesRequest` 请求参数
@@ -317,9 +329,11 @@ pub struct DescribeInstancesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeInstancesResponse {
     /// 符合条件的实例数量。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// 实例详细信息列表。
-    pub instance_set: Option<Vec<Instance>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub instance_set: Vec<Instance>,
 }
 
 /// `DescribeInstancesStatusRequest` 请求参数
@@ -349,9 +363,11 @@ pub struct DescribeInstancesStatusRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeInstancesStatusResponse {
     /// 符合条件的实例状态数量。
-    pub total_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub total_count: i64,
     /// [实例状态](https://cloud.tencent.com/document/api/213/15753#InstanceStatus) 列表。
-    pub instance_status_set: Option<Vec<InstanceStatus>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub instance_status_set: Vec<InstanceStatus>,
 }
 
 /// `DescribeResourcePoolPackInstancesRequest` 请求参数
@@ -372,7 +388,8 @@ pub struct DescribeResourcePoolPackInstancesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeResourcePoolPackInstancesResponse {
     /// 实例资源池内已创建的实例详情列表。
-    pub dedicated_resource_pack_instance_set: Option<Vec<ResourcePoolPackInstance>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub dedicated_resource_pack_instance_set: Vec<ResourcePoolPackInstance>,
 }
 
 /// `DescribeResourcePoolPackTypeConfigsRequest` 请求参数
@@ -395,7 +412,8 @@ pub struct DescribeResourcePoolPackTypeConfigsRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeResourcePoolPackTypeConfigsResponse {
     /// 支持实例资源池的机型规格列表。
-    pub instance_type_config_set: Option<Vec<InstanceTypeConfig>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub instance_type_config_set: Vec<InstanceTypeConfig>,
 }
 
 /// `DescribeResourcePoolPacksRequest` 请求参数
@@ -429,7 +447,8 @@ pub struct DescribeResourcePoolPacksRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeResourcePoolPacksResponse {
     /// 符合条件的实例资源池列表。
-    pub dedicated_resource_pack_set: Option<Vec<ResourcePoolPack>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub dedicated_resource_pack_set: Vec<ResourcePoolPack>,
     /// 下一页数据的标记，用于分页查询。值为空时表示已到最后一页。
     pub next_token: Option<String>,
 }
@@ -459,7 +478,8 @@ pub struct DescribeZoneInstanceConfigInfosRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct DescribeZoneInstanceConfigInfosResponse {
     /// 可用区机型配置列表。
-    pub instance_type_quota_set: Option<Vec<InstanceTypeQuotaItem>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub instance_type_quota_set: Vec<InstanceTypeQuotaItem>,
 }
 
 /// 置放群组配置数据
@@ -521,7 +541,8 @@ pub struct GPUInfo {
     /// 实例GPU个数。值小于1代表VGPU类型，大于1代表GPU直通类型。
     pub gpu_count: Option<f64>,
     /// 实例GPU地址。
-    pub gpu_id: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub gpu_id: Vec<String>,
     /// 实例GPU类型。
     pub gpu_type: Option<String>,
 }
@@ -557,7 +578,8 @@ pub struct ImportInstancesActionTimerRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct ImportInstancesActionTimerResponse {
     /// 定时器id列表
-    pub action_timer_ids: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub action_timer_ids: Vec<String>,
 }
 
 /// `InquirePricePurchaseResourcePoolPacksRequest` 请求参数
@@ -897,7 +919,8 @@ pub struct InquiryPriceTerminateInstancesRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct InquiryPriceTerminateInstancesResponse {
     /// 退款详情。
-    pub instance_refunds_set: Option<Vec<InstanceRefund>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub instance_refunds_set: Vec<InstanceRefund>,
 }
 
 /// 描述实例的信息
@@ -924,11 +947,14 @@ pub struct Instance {
     /// 实例系统盘信息。
     pub system_disk: Option<SystemDisk>,
     /// 实例数据盘信息。
-    pub data_disks: Option<Vec<DataDisk>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub data_disks: Vec<DataDisk>,
     /// 实例主网卡的内网 IP 列表。
-    pub private_ip_addresses: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub private_ip_addresses: Vec<String>,
     /// 实例主网卡的公网 IP 列表。
-    pub public_ip_addresses: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub public_ip_addresses: Vec<String>,
     /// 实例带宽信息。
     pub internet_accessible: Option<InternetAccessible>,
     /// 实例所属虚拟私有网络信息。
@@ -945,13 +971,15 @@ pub struct Instance {
     /// 操作系统名称。
     pub os_name: Option<String>,
     /// 实例所属安全组。该参数可以通过调用 DescribeSecurityGroups 的返回值中的sgId字段来获取。
-    pub security_group_ids: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub security_group_ids: Vec<String>,
     /// 实例登录设置。目前只返回实例所关联的密钥。
     pub login_settings: Option<LoginSettings>,
     /// 实例状态。状态类型详见 实例状态表
     pub instance_state: Option<String>,
     /// 实例关联的标签列表。
-    pub tags: Option<Vec<Tag>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub tags: Vec<Tag>,
     /// 实例的关机计费模式。 取值范围： KEEP_CHARGING：关机继续收费 STOP_CHARGING：关机停止收费
     /// NOT_APPLICABLE：实例处于非关机状态或者不适用关机停止计费的条件
     pub stop_charging_mode: Option<String>,
@@ -964,19 +992,22 @@ pub struct Instance {
     /// 实例最新操作的唯一请求 ID。
     pub latest_operation_request_id: Option<String>,
     /// 实例的IPv6地址。
-    pub i_pv6_addresses: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub i_pv6_addresses: Vec<String>,
     /// CAM角色名。
     pub cam_role_name: Option<String>,
     /// 高性能计算集群 ID 。
     pub hpc_cluster_id: Option<String>,
     /// 高性能计算集群 IP 列表。
-    pub rdma_ip_addresses: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub rdma_ip_addresses: Vec<String>,
     /// 实例所在的专用集群 ID 。
     pub dedicated_cluster_id: Option<String>,
     /// 实例隔离类型。取值范围： ARREAR：表示欠费隔离 EXPIRE：表示到期隔离 MANMADE：表示主动退还隔离 NOTISOLATED：表示未隔离
     pub isolated_source: Option<String>,
     /// 置放群组列表(目前仅支持一个)
-    pub disaster_recover_group_ids: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub disaster_recover_group_ids: Vec<String>,
     /// GPU信息。如果是gpu类型子机，该值会返回GPU信息，如果是其他类型子机则不返回。
     pub gpu_info: Option<GPUInfo>,
     /// 实例的操作系统许可类型，默认为TencentCloud
@@ -997,7 +1028,8 @@ pub struct Instance {
     /// 自定义metadata，本参数对应创建 CVM时指定的Metadata 信息。 注：内测中 。
     pub metadata: Option<Metadata>,
     /// 实例绑定的公网IPv6地址。
-    pub public_i_pv6_addresses: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub public_i_pv6_addresses: Vec<String>,
     /// 描述了实例CPU拓扑结构的相关信息。
     pub cpu_topology: Option<CpuTopology>,
     /// 分区置放群组的分区号，具体取决于所选置放群组的分区数量(功能灰度中)
@@ -1114,7 +1146,8 @@ pub struct InstanceTypeQuotaItem {
     /// 机型名称。
     pub type_name: Option<String>,
     /// 本地磁盘规格列表。当该参数返回为空值时，表示当前情况下无法创建本地盘。
-    pub local_disk_type_list: Option<Vec<LocalDiskType>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub local_disk_type_list: Vec<LocalDiskType>,
     /// 实例是否售卖。取值范围： SELL：表示实例可购买 SOLD_OUT：表示实例已售罄。
     pub status: Option<String>,
     /// 实例的售卖价格。
@@ -1329,9 +1362,11 @@ pub struct OperationCountLimit {
     /// 实例ID。
     pub instance_id: Option<String>,
     /// 当前已使用次数，如果返回值为-1表示该操作无次数限制。
-    pub current_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub current_count: i64,
     /// 操作次数最高额度，如果返回值为-1表示该操作无次数限制，如果返回值为0表示不支持调整配置。
-    pub limit_count: Option<i64>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub limit_count: i64,
 }
 
 /// 后付费实例配额
@@ -1437,7 +1472,8 @@ pub struct PurchaseResourcePoolPacksRequest {
 #[serde(rename_all = "PascalCase", default)]
 pub struct PurchaseResourcePoolPacksResponse {
     /// 创建的实例资源池ID列表。形如：rpp-39kj2fsb。
-    pub dedicated_resource_pack_id_set: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub dedicated_resource_pack_id_set: Vec<String>,
 }
 
 /// `RebootInstancesRequest` 请求参数
@@ -1648,7 +1684,8 @@ pub struct ResourcePoolPackInstance {
     /// 实例资源池ID。形如：rpp-fb7bzcyt。
     pub dedicated_resource_pack_id: Option<String>,
     /// 实例资源池内的实例ID列表。形如：\["ins-5u8lxsum"\]。
-    pub instance_id_set: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub instance_id_set: Vec<String>,
     /// 实例族。形如：SA9。
     pub instance_family: Option<String>,
     /// 实例规格。形如：SA9.96XLARGE1152。
@@ -1838,7 +1875,8 @@ pub struct RunInstancesRequest {
 pub struct RunInstancesResponse {
     /// 当通过本接口来创建实例时会返回该参数，表示一个或多个实例 ID 。返回实例 ID 列表并不代表实例创建成功，可根据 DescribeInstances
     /// 接口查询返回的InstancesSet中对应实例的 ID 的状态来判断创建是否完成；如果实例状态由“PENDING(创建中)”变为“RUNNING(运行中)”，则为创建成功。
-    pub instance_id_set: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub instance_id_set: Vec<String>,
 }
 
 /// 竞价实例配额

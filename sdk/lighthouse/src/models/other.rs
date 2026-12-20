@@ -89,9 +89,11 @@ pub struct InquirePriceRenewInstancesResponse {
     /// 询价信息。默认为列表中第一个实例的价格信息。
     pub price: Option<Price>,
     /// 数据盘价格信息列表。
-    pub data_disk_price_set: Option<Vec<DataDiskPrice>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub data_disk_price_set: Vec<DataDiskPrice>,
     /// 待续费实例价格列表。
-    pub instance_price_detail_set: Option<Vec<InstancePriceDetail>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub instance_price_detail_set: Vec<InstancePriceDetail>,
     /// 总计价格。
     pub total_price: Option<TotalPrice>,
 }
@@ -105,7 +107,8 @@ pub struct InstancePriceDetail {
     /// 询价信息。
     pub instance_price: Option<InstancePrice>,
     /// 折扣梯度详情，每个梯度包含的信息有：时长，折扣数，总价，折扣价，折扣详情（用户折扣、官网折扣、最终折扣）。
-    pub discount_detail: Option<Vec<DiscountDetail>>,
+    #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
+    pub discount_detail: Vec<DiscountDetail>,
 }
 
 /// 总计价格信息
