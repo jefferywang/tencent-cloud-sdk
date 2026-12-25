@@ -1,7 +1,5 @@
 //! 实例相关接口 — 请求 / 响应与相关数据类型。
 
-#![allow(clippy::derivable_impls)]
-
 use bon::Builder;
 use secrecy::{ExposeSecret, SecretString};
 use serde::{Deserialize, Serialize};

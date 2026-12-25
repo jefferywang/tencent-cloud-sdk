@@ -27,3 +27,9 @@ tke = "tke"
 Tke = "Tke"
 # 腾讯云 Lighthouse 官方文档中的既有拼写
 LIUNX = "LIUNX"
+# 腾讯云 DNSPod 官方接口 / 字段名 VAS（增值服务），需与服务端协议保持一致
+VAS = "VAS"
+Vas = "Vas"
+vas = "vas"
+# DescribeVasList 官方示例资源 ID
+dbe = "dbe"

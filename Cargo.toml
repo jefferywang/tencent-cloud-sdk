@@ -19,6 +19,7 @@ tencent-cloud-cam = { workspace = true, optional = true }
 tencent-cloud-captcha = { workspace = true, optional = true, default-features = false }
 tencent-cloud-cos = { workspace = true, optional = true, default-features = false }
 tencent-cloud-cvm = { workspace = true, optional = true, default-features = false }
+tencent-cloud-dnspod = { workspace = true, optional = true, default-features = false }
 tencent-cloud-kms = { workspace = true, optional = true, default-features = false }
 tencent-cloud-lighthouse = { workspace = true, optional = true, default-features = false }
 tencent-cloud-sms = { workspace = true, optional = true, default-features = false }
@@ -33,6 +34,7 @@ rustls = [
     "tencent-cloud-captcha?/rustls",
     "tencent-cloud-cos?/rustls",
     "tencent-cloud-cvm?/rustls",
+    "tencent-cloud-dnspod?/rustls",
     "tencent-cloud-kms?/rustls",
     "tencent-cloud-lighthouse?/rustls",
     "tencent-cloud-sms?/rustls",
@@ -45,6 +47,7 @@ native-tls = [
     "tencent-cloud-captcha?/native-tls",
     "tencent-cloud-cos?/native-tls",
     "tencent-cloud-cvm?/native-tls",
+    "tencent-cloud-dnspod?/native-tls",
     "tencent-cloud-kms?/native-tls",
     "tencent-cloud-lighthouse?/native-tls",
     "tencent-cloud-sms?/native-tls",
@@ -57,6 +60,7 @@ tracing = [
     "tencent-cloud-captcha?/tracing",
     "tencent-cloud-cos?/tracing",
     "tencent-cloud-cvm?/tracing",
+    "tencent-cloud-dnspod?/tracing",
     "tencent-cloud-kms?/tracing",
     "tencent-cloud-lighthouse?/tracing",
     "tencent-cloud-sms?/tracing",
@@ -74,6 +78,7 @@ cos-crypto = ["cos", "tencent-cloud-cos/crypto"]
 cos-crypto-kms = ["cos", "kms", "tencent-cloud-cos/crypto-kms"]
 cos-full = ["cos", "kms", "tencent-cloud-cos/full"]
 cvm = ["dep:tencent-cloud-cvm"]
+dnspod = ["dep:tencent-cloud-dnspod"]
 kms = ["dep:tencent-cloud-kms"]
 lighthouse = ["dep:tencent-cloud-lighthouse"]
 sms = ["dep:tencent-cloud-sms"]
@@ -85,6 +90,7 @@ full = [
     "captcha",
     "cos-full",
     "cvm",
+    "dnspod",
     "kms",
     "lighthouse",
     "sms",
@@ -114,6 +120,7 @@ members = [
     "sdk/cos",
     "sdk/cos-derive",
     "sdk/cvm",
+    "sdk/dnspod",
     "sdk/kms",
     "sdk/lighthouse",
     "sdk/sms",
@@ -130,6 +137,7 @@ default-members = [
     "sdk/cos",
     "sdk/cos-derive",
     "sdk/cvm",
+    "sdk/dnspod",
     "sdk/kms",
     "sdk/lighthouse",
     "sdk/sms",
@@ -191,6 +199,7 @@ tencent-cloud-captcha = { version = "0.1.1", path = "./sdk/captcha" }
 tencent-cloud-cos = { version = "0.1.1", path = "./sdk/cos" }
 tencent-cloud-cos-derive = { version = "0.1.1", path = "./sdk/cos-derive" }
 tencent-cloud-cvm = { version = "0.1.1", path = "./sdk/cvm" }
+tencent-cloud-dnspod = { version = "0.1.1", path = "./sdk/dnspod" }
 tencent-cloud-kms = { version = "0.1.1", path = "./sdk/kms" }
 tencent-cloud-lighthouse = { version = "0.1.1", path = "./sdk/lighthouse" }
 tencent-cloud-sms = { version = "0.1.1", path = "./sdk/sms" }

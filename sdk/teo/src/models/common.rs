@@ -1,7 +1,5 @@
 //! 跨接口分组共享的数据类型。
 
-#![allow(clippy::derivable_impls)]
-
 use bon::Builder;
 use secrecy::{ExposeSecret, SecretString};
 use serde::{Deserialize, Serialize};

@@ -15,6 +15,7 @@ JSON 产品走云 API 3.0（TC3-HMAC-SHA256）。COS 走对象存储 XML / REST 
 | [`tencent-cloud-cos`](sdk/cos/README.md) | `sdk/cos` | [对象存储 COS](https://cloud.tencent.com/document/product/436) | XML / REST | 可选 CI、向量、批量、客户端加密 |
 | [`tencent-cloud-cos-derive`](sdk/cos-derive/README.md) | `sdk/cos-derive` | COS 过程宏 | — | 由 COS 内部使用 |
 | [`tencent-cloud-cvm`](sdk/cvm/README.md) | `sdk/cvm` | [云服务器 CVM](https://cloud.tencent.com/document/product/213) | JSON `2017-03-12` | Region 必填 |
+| [`tencent-cloud-dnspod`](sdk/dnspod/README.md) | `sdk/dnspod` | [DNSPod](https://cloud.tencent.com/document/product/1427) | JSON `2021-03-23` | Region 可选 |
 | [`tencent-cloud-lighthouse`](sdk/lighthouse/README.md) | `sdk/lighthouse` | [轻量应用服务器](https://cloud.tencent.com/document/product/1207) | JSON `2020-03-24` | Region 必填 |
 | [`tencent-cloud-tke`](sdk/tke/README.md) | `sdk/tke` | [容器服务 TKE](https://cloud.tencent.com/document/product/457) | JSON `2018-05-25` | Region 必填 |
 | [`tencent-cloud-teo`](sdk/teo/README.md) | `sdk/teo` | [边缘安全加速 EdgeOne](https://cloud.tencent.com/document/product/1552) | JSON `2022-09-01` | Region 可选 |
@@ -30,6 +31,7 @@ JSON 产品走云 API 3.0（TC3-HMAC-SHA256）。COS 走对象存储 XML / REST 
 tencent-cloud                     # 门面，按 feature 打开下列 crate
 ├── tencent-cloud-common
 ├── tencent-cloud-cvm
+├── tencent-cloud-dnspod
 ├── tencent-cloud-lighthouse
 ├── tencent-cloud-tke
 ├── tencent-cloud-teo
@@ -101,6 +103,7 @@ tencent-cloud = { version = "0.1.1", default-features = false, features = ["nati
 | `cos-crypto-kms` | 否 | COS 客户端加密并支持 KMS；会同时启用 `cos` 与 `kms` |
 | `cos-full` | 否 | COS 全部可选模块；会同时启用 `cos` 与 `kms` |
 | `cvm` | 否 | 云服务器 |
+| `dnspod` | 否 | DNS 解析 DNSPod |
 | `kms` | 否 | 密钥管理系统 |
 | `lighthouse` | 否 | 轻量应用服务器 |
 | `sms` | 否 | 短信 |

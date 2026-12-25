@@ -1,7 +1,5 @@
 //! 旧版相关接口 — 请求 / 响应与相关数据类型。
 
-#![allow(clippy::derivable_impls)]
-
 use bon::Builder;
 use serde::{Deserialize, Serialize};
 

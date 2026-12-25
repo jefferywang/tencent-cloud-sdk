@@ -52,6 +52,7 @@
 //! | `cos` | 否 | 对象存储 |
 //! | `cos-ci` / `cos-vector` / `cos-batch` / `cos-crypto` / `cos-crypto-kms` / `cos-full` | 否 | COS 可选模块；会同时启用 `cos` |
 //! | `cvm` | 否 | 云服务器 |
+//! | `dnspod` | 否 | DNS 解析 DNSPod |
 //! | `kms` | 否 | 密钥管理系统 |
 //! | `lighthouse` | 否 | 轻量应用服务器 |
 //! | `sms` | 否 | 短信 |
@@ -96,6 +97,10 @@ pub use tencent_cloud_cos as cos;
 /// 云服务器。启用 feature `cvm` 后可用。
 #[cfg(feature = "cvm")]
 pub use tencent_cloud_cvm as cvm;
+
+/// DNS 解析。启用 feature `dnspod` 后可用。
+#[cfg(feature = "dnspod")]
+pub use tencent_cloud_dnspod as dnspod;
 
 /// 密钥管理系统。启用 feature `kms`、`cos-crypto-kms` 或 `cos-full` 后可用。
 #[cfg(feature = "kms")]
