@@ -33,3 +33,6 @@ Vas = "Vas"
 vas = "vas"
 # DescribeVasList 官方示例资源 ID
 dbe = "dbe"
+# 腾讯云 SSL 官方示例证书 ID / 域名，需与文档保持一致
+Ue = "Ue"
+nin = "nin"

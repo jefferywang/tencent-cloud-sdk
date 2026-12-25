@@ -23,6 +23,7 @@ tencent-cloud-dnspod = { workspace = true, optional = true, default-features = f
 tencent-cloud-kms = { workspace = true, optional = true, default-features = false }
 tencent-cloud-lighthouse = { workspace = true, optional = true, default-features = false }
 tencent-cloud-sms = { workspace = true, optional = true, default-features = false }
+tencent-cloud-ssl = { workspace = true, optional = true, default-features = false }
 tencent-cloud-sts = { workspace = true, optional = true, default-features = false }
 tencent-cloud-teo = { workspace = true, optional = true, default-features = false }
 tencent-cloud-tke = { workspace = true, optional = true, default-features = false }
@@ -38,6 +39,7 @@ rustls = [
     "tencent-cloud-kms?/rustls",
     "tencent-cloud-lighthouse?/rustls",
     "tencent-cloud-sms?/rustls",
+    "tencent-cloud-ssl?/rustls",
     "tencent-cloud-sts?/rustls",
     "tencent-cloud-teo?/rustls",
     "tencent-cloud-tke?/rustls",
@@ -51,6 +53,7 @@ native-tls = [
     "tencent-cloud-kms?/native-tls",
     "tencent-cloud-lighthouse?/native-tls",
     "tencent-cloud-sms?/native-tls",
+    "tencent-cloud-ssl?/native-tls",
     "tencent-cloud-sts?/native-tls",
     "tencent-cloud-teo?/native-tls",
     "tencent-cloud-tke?/native-tls",
@@ -64,6 +67,7 @@ tracing = [
     "tencent-cloud-kms?/tracing",
     "tencent-cloud-lighthouse?/tracing",
     "tencent-cloud-sms?/tracing",
+    "tencent-cloud-ssl?/tracing",
     "tencent-cloud-sts?/tracing",
     "tencent-cloud-teo?/tracing",
     "tencent-cloud-tke?/tracing",
@@ -82,6 +86,7 @@ dnspod = ["dep:tencent-cloud-dnspod"]
 kms = ["dep:tencent-cloud-kms"]
 lighthouse = ["dep:tencent-cloud-lighthouse"]
 sms = ["dep:tencent-cloud-sms"]
+ssl = ["dep:tencent-cloud-ssl"]
 sts = ["dep:tencent-cloud-sts", "cam"]
 teo = ["dep:tencent-cloud-teo"]
 tke = ["dep:tencent-cloud-tke"]
@@ -94,6 +99,7 @@ full = [
     "kms",
     "lighthouse",
     "sms",
+    "ssl",
     "sts",
     "teo",
     "tke",
@@ -124,6 +130,7 @@ members = [
     "sdk/kms",
     "sdk/lighthouse",
     "sdk/sms",
+    "sdk/ssl",
     "sdk/sts",
     "sdk/teo",
     "sdk/tke",
@@ -141,6 +148,7 @@ default-members = [
     "sdk/kms",
     "sdk/lighthouse",
     "sdk/sms",
+    "sdk/ssl",
     "sdk/sts",
     "sdk/teo",
     "sdk/tke",
@@ -203,6 +211,7 @@ tencent-cloud-dnspod = { version = "0.1.1", path = "./sdk/dnspod" }
 tencent-cloud-kms = { version = "0.1.1", path = "./sdk/kms" }
 tencent-cloud-lighthouse = { version = "0.1.1", path = "./sdk/lighthouse" }
 tencent-cloud-sms = { version = "0.1.1", path = "./sdk/sms" }
+tencent-cloud-ssl = { version = "0.1.1", path = "./sdk/ssl" }
 tencent-cloud-sts = { version = "0.1.1", path = "./sdk/sts" }
 tencent-cloud-teo = { version = "0.1.1", path = "./sdk/teo" }
 tencent-cloud-tke = { version = "0.1.1", path = "./sdk/tke" }

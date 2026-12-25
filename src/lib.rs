@@ -56,6 +56,7 @@
 //! | `kms` | 否 | 密钥管理系统 |
 //! | `lighthouse` | 否 | 轻量应用服务器 |
 //! | `sms` | 否 | 短信 |
+//! | `ssl` | 否 | SSL 证书 |
 //! | `sts` | 否 | 安全凭证服务；会同时启用 `cam` |
 //! | `teo` | 否 | 边缘安全加速 |
 //! | `tke` | 否 | 容器服务 |
@@ -113,6 +114,10 @@ pub use tencent_cloud_lighthouse as lighthouse;
 /// 短信。启用 feature `sms` 后可用。
 #[cfg(feature = "sms")]
 pub use tencent_cloud_sms as sms;
+
+/// SSL 证书。启用 feature `ssl` 后可用。
+#[cfg(feature = "ssl")]
+pub use tencent_cloud_ssl as ssl;
 
 /// 安全凭证服务。启用 feature `sts` 后可用。
 #[cfg(feature = "sts")]

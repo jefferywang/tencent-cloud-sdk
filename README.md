@@ -21,6 +21,7 @@ JSON 产品走云 API 3.0（TC3-HMAC-SHA256）。COS 走对象存储 XML / REST 
 | [`tencent-cloud-teo`](sdk/teo/README.md) | `sdk/teo` | [边缘安全加速 EdgeOne](https://cloud.tencent.com/document/product/1552) | JSON `2022-09-01` | Region 可选 |
 | [`tencent-cloud-kms`](sdk/kms/README.md) | `sdk/kms` | [密钥管理系统 KMS](https://cloud.tencent.com/document/product/573) | JSON `2019-01-18` | Region 必填 |
 | [`tencent-cloud-sms`](sdk/sms/README.md) | `sdk/sms` | [短信 SMS](https://cloud.tencent.com/document/product/382) | JSON `2021-01-11` | 创建 SmsClient 时绑定 Region |
+| [`tencent-cloud-ssl`](sdk/ssl/README.md) | `sdk/ssl` | [SSL 证书](https://cloud.tencent.com/document/product/400) | JSON `2019-12-05` | Region 可选 |
 | [`tencent-cloud-captcha`](sdk/captcha/README.md) | `sdk/captcha` | [验证码 Captcha](https://cloud.tencent.com/document/product/1110) | JSON `2019-07-22` | 控制台接口与票据核查 |
 
 各 crate 的安装方式、Region 约定和示例见对应 README。
@@ -37,6 +38,7 @@ tencent-cloud                     # 门面，按 feature 打开下列 crate
 ├── tencent-cloud-teo
 ├── tencent-cloud-kms
 ├── tencent-cloud-sms
+├── tencent-cloud-ssl
 ├── tencent-cloud-captcha
 ├── tencent-cloud-cos
 │   ├── tencent-cloud-cos-derive
@@ -107,6 +109,7 @@ tencent-cloud = { version = "0.1.1", default-features = false, features = ["nati
 | `kms` | 否 | 密钥管理系统 |
 | `lighthouse` | 否 | 轻量应用服务器 |
 | `sms` | 否 | 短信 |
+| `ssl` | 否 | SSL 证书 |
 | `sts` | 否 | 安全凭证服务；会同时启用 `cam` |
 | `teo` | 否 | 边缘安全加速 |
 | `tke` | 否 | 容器服务 |
