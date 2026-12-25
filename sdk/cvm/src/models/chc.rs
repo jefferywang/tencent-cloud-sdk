@@ -3,6 +3,7 @@
 #![allow(clippy::derivable_impls)]
 
 use bon::Builder;
+use secrecy::SecretString;
 use serde::{Deserialize, Serialize};
 
 #[allow(unused_imports)]
@@ -335,8 +336,19 @@ pub struct ImportChcHost {
     #[builder(into)]
     pub bmc_user: Option<String>,
     /// 服务器带外密码 无带外时传空字符串
+    /// 敏感字段，受 [`SecretString`] 保护。
+    #[serde(serialize_with = "tencent_cloud_common::serialize_option_secret")]
     #[builder(into)]
-    pub password: Option<String>,
+    pub password: Option<SecretString>,
+}
+
+impl ImportChcHost {
+    /// 暴露服务器带外密码明文。
+    ///
+    /// **注意**：调用后不要将返回值长期保存或克隆到非 zeroize 容器中。
+    pub fn password(&self) -> Option<&str> {
+        expose_option_secret(&self.password)
+    }
 }
 
 /// `ImportChcHostsRequest` 请求参数
@@ -385,13 +397,26 @@ pub struct ModifyChcAttributeRequest {
     #[builder(into)]
     pub bmc_user: Option<String>,
     /// 密码8-16位字符, 允许数字，字母， 和特殊字符()\`~!@#$%^&*-+=_|{}\[\]:;'<\>,.?/
-    #[serde(skip_serializing_if = "Option::is_none")]
+    /// 敏感字段，受 [`SecretString`] 保护。
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        serialize_with = "tencent_cloud_common::serialize_option_secret"
+    )]
     #[builder(into)]
-    pub password: Option<String>,
+    pub password: Option<SecretString>,
     /// bmc网络的安全组列表
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub bmc_security_group_ids: Option<Vec<String>>,
+}
+
+impl ModifyChcAttributeRequest {
+    /// 暴露 BMC 密码明文。
+    ///
+    /// **注意**：调用后不要将返回值长期保存或克隆到非 zeroize 容器中。
+    pub fn password(&self) -> Option<&str> {
+        expose_option_secret(&self.password)
+    }
 }
 
 /// `ModifyChcNetworkModeRequest` 请求参数

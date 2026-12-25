@@ -102,7 +102,7 @@ anyhow = { workspace = true }
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
 
 [package.metadata.docs.rs]
-all-features = true
+features = ["full", "tracing"]
 
 [workspace]
 resolver = "3"
@@ -110,6 +110,7 @@ members = [
     "sdk/cam",
     "sdk/captcha",
     "sdk/common",
+    "sdk/common-derive",
     "sdk/cos",
     "sdk/cos-derive",
     "sdk/cvm",
@@ -125,6 +126,7 @@ default-members = [
     "sdk/cam",
     "sdk/captcha",
     "sdk/common",
+    "sdk/common-derive",
     "sdk/cos",
     "sdk/cos-derive",
     "sdk/cvm",
@@ -183,6 +185,7 @@ zeroize = "1"
 # path 供本地联调；version 须与上方 [workspace.package].version 保持一致
 # （[workspace.dependencies] 不支持 version.workspace；发布包会去掉 path）
 tencent-cloud-common = { version = "0.1.1", path = "./sdk/common" }
+tencent-cloud-common-derive = { version = "0.1.1", path = "./sdk/common-derive" }
 tencent-cloud-cam = { version = "0.1.1", path = "./sdk/cam" }
 tencent-cloud-captcha = { version = "0.1.1", path = "./sdk/captcha" }
 tencent-cloud-cos = { version = "0.1.1", path = "./sdk/cos" }

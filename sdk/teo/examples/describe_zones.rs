@@ -18,7 +18,7 @@ async fn main() -> Result<()> {
         .describe_zones(DescribeZonesRequest::builder().limit(20u64).build())
         .await?;
 
-    println!("RequestId: {}", resp.request_id);
+    println!("RequestId: {}", resp.request_id());
     println!("TotalCount: {}", resp.total_count);
     for zone in &resp.zones {
         println!(

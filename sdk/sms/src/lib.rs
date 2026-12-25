@@ -41,7 +41,7 @@
 //!         .build();
 //!
 //!     let resp = client.send_sms(req).await?;
-//!     println!("RequestId: {}", resp.request_id);
+//!     println!("RequestId: {}", resp.request_id());
 //!     for status in &resp.send_status_set {
 //!         println!("{}: {} ({})", status.phone_number, status.code, status.message);
 //!     }
@@ -51,13 +51,13 @@
 //!
 //! ## 进阶用法
 //!
-//! - **自定义构造**：通过 [`SmsClient::builder`] 自定义 `endpoint`、注入自定义 `reqwest::Client`、配置重试/代理（`ClientProfile`）。
+//! - **自定义构造**：通过 [`SmsClient::builder`] 自定义 `endpoint`、注入自定义 [`HttpClient`]、配置 [`ClientProfile`] / [`HttpProfile`]（含 `backup_endpoint`、`apigw_endpoint`、重试与代理）。
 //! - **凭证热更新**：[`Clone`] 后共享同一凭证槽。跨客户端共享时，用 [`SmsClient::credential_handle`] 取出
 //!   [`CredentialHandle`](tencent_cloud_common::CredentialHandle)，再交给 [`SmsClient::builder`] 的
 //!   `credential_handle(...)`。随后任意一方 [`SmsClient::set_credential`]，共享方的后续请求都会使用新凭证。
 //!   详见 [`SmsClient`] 的凭证热更新说明。
-//! - **响应元数据**：所有接口返回 `SdkResponse<T>`，可通过 `resp.request_id` 获取腾讯云 `RequestId`。
-//! - **TLS 切换**：默认启用 `rustls`；如需切换原生 TLS，请使用 `default-features = false, features = ["native-tls"]`。
+//! - **响应元数据**：所有接口返回 `SdkResponse<T>`，可通过 `resp.request_id()` 获取腾讯云 `RequestId`。
+//! - **TLS 切换**：默认启用 `rustls`。`native-tls` 与 `rustls` 互斥；切换时请使用 `default-features = false, features = ["native-tls"]`。
 //! - **可选 tracing**：启用 feature `tracing` 后，在 Cloud API 请求发送链路输出脱敏后的 span 与事件。
 //! - **模型演进**：请求、响应及嵌套模型标了 `#[non_exhaustive]`。请用 `Builder` 或 `Default` 构造；后续官方 API 新增字段时，下游不必改结构体字面量。
 //! - **公共类型**：[`Credential`]、[`Region`]、[`SdkError`] 等由本 crate 重新导出，与 [`tencent_cloud_common`] 中的定义是同一类型。推荐使用 [`SmsClient`]。
@@ -101,6 +101,7 @@
 //! | [`SdkError::HttpError`](tencent_cloud_common::SdkError::HttpError) | 网络 / 超时 / 连接 / 读响应体失败 |
 //! | [`SdkError::Unknown`](tencent_cloud_common::SdkError::Unknown) | 响应缺少业务数据 |
 //! | [`SdkError::MissingCredential`](tencent_cloud_common::SdkError::MissingCredential) | 签名请求缺少访问凭证 |
+//! | [`SdkError::CredentialExpired`](tencent_cloud_common::SdkError::CredentialExpired) | 临时凭证已过期，签名前拒绝继续使用旧密钥 |
 //!
 //! 创建客户端时，非法接入域名会返回 [`SdkError::InvalidEndpoint`](tencent_cloud_common::SdkError::InvalidEndpoint)。
 //! 可用 [`SdkError::request_id`](tencent_cloud_common::SdkError::request_id) 取出已知 `RequestId`，用于腾讯云工单。
@@ -119,8 +120,8 @@ pub use client::*;
 pub use models::*;
 /// 重新导出 common 公共类型。这些类型与 [`tencent_cloud_common`] 中的定义是同一类型。
 pub use tencent_cloud_common::{
-    ClientProfile, Credential, CredentialHandle, HttpProfile, Region, SdkError, SdkResponse,
-    SdkResult,
+    ClientProfile, Credential, CredentialHandle, HttpClient, HttpProfile, Region, SdkError,
+    SdkResponse, SdkResult,
 };
 
 /// SMS 客户端。推荐使用此名称；[`Client`] 是同一类型的原名称。
@@ -196,11 +197,11 @@ mod tests {
                 .template_id("1110")
                 .build(),
         );
-        assert_eq!(req.action, "SendSms");
-        assert_eq!(req.service, "sms");
-        assert_eq!(req.version, "2021-01-11");
-        assert!(req.region.is_none());
-        assert!(req.payload.is_some());
+        assert_eq!(req.action(), "SendSms");
+        assert_eq!(req.service(), "sms");
+        assert_eq!(req.version(), "2021-01-11");
+        assert!(req.region().is_none());
+        assert!(req.payload().is_some());
     }
 
     #[test]
@@ -213,7 +214,7 @@ mod tests {
             .template_param_set(vec!["4370".to_string()])
             .build();
         let envelope = new_sdk_request("SendSms", req);
-        let body = serde_json::to_value(envelope.payload.as_ref().unwrap()).unwrap();
+        let body = serde_json::to_value(envelope.payload().as_ref().unwrap()).unwrap();
         assert_eq!(
             body["PhoneNumberSet"],
             serde_json::json!(["+8618501234444"])
@@ -299,10 +300,10 @@ mod tests {
         assert_eq!(API_ACTIONS.len(), 19);
         for action in API_ACTIONS {
             let req = new_sdk_request(action, serde_json::json!({}));
-            assert_eq!(&req.action, action);
-            assert_eq!(req.service, SERVICE_NAME);
-            assert_eq!(req.version, API_VERSION);
-            assert!(req.region.is_none());
+            assert_eq!(&req.action(), action);
+            assert_eq!(req.service(), SERVICE_NAME);
+            assert_eq!(req.version(), API_VERSION);
+            assert!(req.region().is_none());
         }
     }
 

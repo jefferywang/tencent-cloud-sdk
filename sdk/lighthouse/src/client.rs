@@ -1,11 +1,10 @@
 use bon::bon;
 use serde::{Serialize, de::DeserializeOwned};
 use tencent_cloud_common::{
-    BaseResponse, ClientProfile, Credential, CredentialHandle, HttpProfile, IntoCredentialHandle,
-    Region, SdkClient, SdkRequest, SdkResponse, SdkResult, get_sdk_client_name, reqwest,
+    ClientProfile, CloudApiClient, CloudApiConnect, Credential, CredentialHandle, HttpClient,
+    HttpProfile, IntoCredentialHandle, Region, RegionBinding, SdkRequest, SdkResponse, SdkResult,
+    get_sdk_client_name,
 };
-
-use crate::domain::get_domain;
 
 /// 轻量应用服务器（Lighthouse）API 客户端。
 ///
@@ -69,7 +68,7 @@ use crate::domain::get_domain;
 /// 推荐使用 [`crate::LighthouseClient`]；`Client` 是同一类型的原名称。
 #[derive(Debug, Clone)]
 pub struct Client {
-    pub(crate) inner: SdkClient,
+    pub(crate) inner: CloudApiClient,
     pub(crate) region: Region,
 }
 
@@ -77,7 +76,11 @@ pub struct Client {
 impl Client {
     /// 使用 Builder 模式构造 Lighthouse 客户端。
     ///
-    /// 注入自定义 [`reqwest::Client`] 时不要再设置 [`HttpProfile::proxy`]，代理应配在该客户端上。
+    /// 支持自定义 `endpoint` 与注入自定义 [`HttpClient`]。
+    /// 未注入时复用进程内共享 HTTP 客户端。注入自定义 [`HttpClient`] 时不要再设置 [`HttpProfile::proxy`]，代理应配在该客户端上。
+    ///
+    /// 地域熔断备用地址通过 [`ClientProfile::backup_endpoint`] 配置；
+    /// API 网关地址通过 [`HttpProfile::apigw_endpoint`] 配置。
     ///
     /// `credential` 接受 [`Credential`]（创建独立句柄）或已有 [`CredentialHandle`]（共享热更新）。
     /// 共享场景也可调用 [`ClientBuilder::credential_handle`]。
@@ -88,25 +91,25 @@ impl Client {
         region: Region,
         endpoint_region: Option<Region>,
         #[builder(into)] endpoint: Option<String>,
-        http_client: Option<reqwest::Client>,
+        http_client: Option<HttpClient>,
         client_profile: Option<ClientProfile>,
         http_profile: Option<HttpProfile>,
     ) -> SdkResult<Self> {
-        let endpoint = endpoint.unwrap_or_else(|| get_domain(&endpoint_region));
-        let client = SdkClient::builder()
-            .maybe_region(endpoint_region)
-            .credential(credential)
-            .maybe_http_client(http_client)
-            .client_name(get_sdk_client_name!())
-            .endpoint(endpoint)
-            .maybe_http_profile(http_profile)
-            .maybe_client_profile(client_profile)
-            .build()?;
+        let endpoint = endpoint.unwrap_or_else(|| crate::domain::get_domain(&endpoint_region));
+        let inner = CloudApiClient::connect(CloudApiConnect {
+            service: crate::SERVICE_NAME,
+            client_name: get_sdk_client_name!(),
+            credential: Some(credential),
+            business_region: Some(region.clone()),
+            endpoint_region,
+            endpoint: Some(endpoint),
+            http_client,
+            client_profile,
+            http_profile,
+            region_binding: RegionBinding::Overwrite,
+        })?;
 
-        Ok(Self {
-            inner: client,
-            region,
-        })
+        Ok(Self { inner, region })
     }
 
     /// 通过 AK/SK 和业务 `region` 创建客户端，**服务节点使用就近接入**。
@@ -175,31 +178,24 @@ impl Client {
         self.inner.credential_handle()
     }
 
-    pub(crate) async fn execute<T, R>(&self, mut req: SdkRequest<T>) -> SdkResult<SdkResponse<R>>
+    pub(crate) async fn execute<T, R>(&self, req: SdkRequest<T>) -> SdkResult<SdkResponse<R>>
     where
         T: Serialize + Send,
         R: DeserializeOwned + Send,
     {
-        bind_request_region(&mut req, &self.region);
-        let base: BaseResponse<R> = self.inner.execute_raw(req).await?;
-        base.into()
+        self.inner.execute(req).await
     }
 
-    pub(crate) async fn execute_no_data<T>(
-        &self,
-        mut req: SdkRequest<T>,
-    ) -> SdkResult<SdkResponse<()>>
+    pub(crate) async fn execute_no_data<T>(&self, req: SdkRequest<T>) -> SdkResult<SdkResponse<()>>
     where
         T: Serialize + Send,
     {
-        bind_request_region(&mut req, &self.region);
         self.inner.execute_no_data(req).await
     }
 }
 
-pub(crate) fn bind_request_region<T: Serialize>(req: &mut SdkRequest<T>, region: &Region) {
-    req.region = Some(region.clone());
-}
+#[cfg(test)]
+pub(crate) use tencent_cloud_common::bind_request_region;
 
 impl<S: client_builder::State> ClientBuilder<S> {
     /// 注入已有 [`CredentialHandle`]，便于多个客户端共享热更新。
@@ -214,5 +210,40 @@ impl<S: client_builder::State> ClientBuilder<S> {
         S::Credential: client_builder::IsUnset,
     {
         self.credential(handle)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn builder_accepts_profile_backup_and_apigw_endpoint() {
+        Client::builder()
+            .credential(Credential::new("id", "key"))
+            .region(Region::Guangzhou)
+            .client_profile(
+                ClientProfile::builder()
+                    .backup_endpoint("ap-beijing.tencentcloudapi.com")
+                    .build(),
+            )
+            .http_profile(
+                HttpProfile::builder()
+                    .apigw_endpoint("lighthouse.apigateway.example.com")
+                    .build(),
+            )
+            .build()
+            .expect("valid backup / apigw endpoints should build");
+
+        let err = Client::builder()
+            .credential(Credential::new("id", "key"))
+            .region(Region::Guangzhou)
+            .client_profile(ClientProfile::builder().backup_endpoint("http://").build())
+            .build()
+            .expect_err("invalid backup_endpoint should fail in SdkClient::build");
+        assert!(matches!(
+            err,
+            tencent_cloud_common::SdkError::InvalidEndpoint(_)
+        ));
     }
 }

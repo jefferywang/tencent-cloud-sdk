@@ -1,19 +1,20 @@
 use base64::Engine;
 use hmac::{Hmac, KeyInit, Mac};
 use sha1::{Digest, Sha1};
+use zeroize::Zeroizing;
 
 type HmacSha1 = Hmac<Sha1>;
 
-/// 计算 HMAC-SHA1
-pub(crate) fn hmac_sha1(key: &[u8], message: &[u8]) -> Vec<u8> {
+/// 计算 HMAC-SHA1。返回值离开作用域后清零。
+pub(crate) fn hmac_sha1(key: &[u8], message: &[u8]) -> Zeroizing<Vec<u8>> {
     let mut mac = HmacSha1::new_from_slice(key).expect("HMAC can take key of any size");
     mac.update(message);
-    mac.finalize().into_bytes().to_vec()
+    Zeroizing::new(mac.finalize().into_bytes().to_vec())
 }
 
 /// 计算 HMAC-SHA1 并返回十六进制字符串
 pub(crate) fn hmac_sha1_hex(key: &[u8], message: &[u8]) -> String {
-    hex::encode(hmac_sha1(key, message))
+    hex::encode(&*hmac_sha1(key, message))
 }
 
 /// 计算 SHA1 哈希并返回十六进制字符串

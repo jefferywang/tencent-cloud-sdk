@@ -1,18 +1,12 @@
 use bon::Builder;
-use secrecy::{ExposeSecret, SecretString};
-use serde::{Deserialize, Serialize, Serializer};
+use secrecy::SecretString;
+use serde::{Deserialize, Serialize};
+use tencent_cloud_common::GetClientToken;
 
 pub use crate::types::*;
 
 fn skip_empty_str(v: &Option<String>) -> bool {
     v.as_ref().is_none_or(|s| s.is_empty())
-}
-
-fn serialize_secret<S: Serializer>(
-    secret: &SecretString,
-    serializer: S,
-) -> Result<S::Ok, S::Error> {
-    serializer.serialize_str(secret.expose_secret())
 }
 
 // ============================================================================
@@ -38,7 +32,7 @@ pub struct GenerateRandomRequest {
 #[non_exhaustive]
 pub struct GenerateRandomResponse {
     /// 随机数明文（Base64）。可用 [`GenerateRandomResponse::plaintext_bytes`] 解码。
-    #[serde(serialize_with = "serialize_secret")]
+    #[serde(serialize_with = "tencent_cloud_common::serialize_secret")]
     pub plaintext: SecretString,
 }
 
@@ -350,7 +344,7 @@ pub struct GetDataKeyPlaintextRequest {
 #[non_exhaustive]
 pub struct GetDataKeyPlaintextResponse {
     /// Base64 明文，或用公钥加密后的 Base64 密文
-    #[serde(serialize_with = "serialize_secret")]
+    #[serde(serialize_with = "tencent_cloud_common::serialize_secret")]
     pub plaintext: SecretString,
 }
 
@@ -376,7 +370,7 @@ pub struct GetDataKeyCiphertextBlobRequest {
 #[non_exhaustive]
 pub struct GetDataKeyCiphertextBlobResponse {
     /// 数据密钥密文
-    #[serde(serialize_with = "serialize_secret")]
+    #[serde(serialize_with = "tencent_cloud_common::serialize_secret")]
     pub ciphertext_blob: SecretString,
 }
 
@@ -496,11 +490,11 @@ pub struct DescribeDataKeyResponse {
 pub struct ImportKeyMaterialRequest {
     /// `GetParametersForImport` 返回的公钥加密后的密钥材料（Base64）
     #[builder(into)]
-    #[serde(serialize_with = "serialize_secret")]
+    #[serde(serialize_with = "tencent_cloud_common::serialize_secret")]
     pub encrypted_key_material: SecretString,
     /// 导入令牌
     #[builder(into)]
-    #[serde(serialize_with = "serialize_secret")]
+    #[serde(serialize_with = "tencent_cloud_common::serialize_secret")]
     pub import_token: SecretString,
     /// 目标 EXTERNAL CMK ID
     #[builder(into)]
@@ -538,7 +532,7 @@ pub struct GetParametersForImportResponse {
     /// CMK ID
     pub key_id: String,
     /// 导入令牌
-    #[serde(serialize_with = "serialize_secret")]
+    #[serde(serialize_with = "tencent_cloud_common::serialize_secret")]
     pub import_token: SecretString,
     /// 用于加密材料的 RSA 公钥（Base64）
     pub public_key: String,
@@ -630,7 +624,7 @@ pub struct UpdateAliasRequest {
 pub struct ReEncryptRequest {
     /// 需要重新加密的密文
     #[builder(into)]
-    #[serde(serialize_with = "serialize_secret")]
+    #[serde(serialize_with = "tencent_cloud_common::serialize_secret")]
     pub ciphertext_blob: SecretString,
     /// 目标 CMK；空则使用原 CMK
     #[serde(skip_serializing_if = "skip_empty_str")]
@@ -654,7 +648,7 @@ pub struct ReEncryptRequest {
 #[non_exhaustive]
 pub struct ReEncryptResponse {
     /// 重新加密后的密文
-    #[serde(serialize_with = "serialize_secret")]
+    #[serde(serialize_with = "tencent_cloud_common::serialize_secret")]
     pub ciphertext_blob: SecretString,
     /// 使用的目标 CMK
     pub key_id: String,
@@ -936,10 +930,10 @@ pub struct GenerateDataKeyResponse {
     /// CMK ID
     pub key_id: String,
     /// Base64 明文，或公钥加密后的密文
-    #[serde(serialize_with = "serialize_secret")]
+    #[serde(serialize_with = "tencent_cloud_common::serialize_secret")]
     pub plaintext: SecretString,
     /// 加密后的 DataKey 密文
-    #[serde(serialize_with = "serialize_secret")]
+    #[serde(serialize_with = "tencent_cloud_common::serialize_secret")]
     pub ciphertext_blob: SecretString,
     /// KMS 托管时返回的 DataKey ID
     pub data_key_id: String,
@@ -961,7 +955,7 @@ pub struct EncryptRequest {
     pub key_id: String,
     /// Base64 明文
     #[builder(into)]
-    #[serde(serialize_with = "serialize_secret")]
+    #[serde(serialize_with = "tencent_cloud_common::serialize_secret")]
     pub plaintext: SecretString,
     #[serde(skip_serializing_if = "skip_empty_str")]
     #[builder(into)]
@@ -976,7 +970,7 @@ pub struct EncryptRequest {
 #[non_exhaustive]
 pub struct EncryptResponse {
     /// 打包了密钥信息的密文（Base64）
-    #[serde(serialize_with = "serialize_secret")]
+    #[serde(serialize_with = "tencent_cloud_common::serialize_secret")]
     pub ciphertext_blob: SecretString,
     /// 使用的 CMK ID
     pub key_id: String,
@@ -994,7 +988,7 @@ pub struct PostQuantumCryptoEncryptRequest {
     pub key_id: String,
     /// Base64 明文（官方字段名为 `PlainText`）
     #[builder(into)]
-    #[serde(serialize_with = "serialize_secret")]
+    #[serde(serialize_with = "tencent_cloud_common::serialize_secret")]
     pub plain_text: SecretString,
 }
 
@@ -1006,7 +1000,7 @@ pub struct PostQuantumCryptoEncryptRequest {
 #[non_exhaustive]
 pub struct PostQuantumCryptoEncryptResponse {
     /// 密文（Base64）
-    #[serde(serialize_with = "serialize_secret")]
+    #[serde(serialize_with = "tencent_cloud_common::serialize_secret")]
     pub ciphertext_blob: SecretString,
     /// 使用的 CMK ID
     pub key_id: String,
@@ -1021,7 +1015,7 @@ pub struct PostQuantumCryptoEncryptResponse {
 pub struct PostQuantumCryptoDecryptRequest {
     /// 待解密密文
     #[builder(into)]
-    #[serde(serialize_with = "serialize_secret")]
+    #[serde(serialize_with = "tencent_cloud_common::serialize_secret")]
     pub ciphertext_blob: SecretString,
     #[serde(skip_serializing_if = "skip_empty_str")]
     #[builder(into)]
@@ -1041,7 +1035,7 @@ pub struct PostQuantumCryptoDecryptResponse {
     /// CMK ID
     pub key_id: String,
     /// Base64 明文（官方字段名为 `PlainText`）
-    #[serde(serialize_with = "serialize_secret")]
+    #[serde(serialize_with = "tencent_cloud_common::serialize_secret")]
     pub plain_text: SecretString,
 }
 
@@ -1054,7 +1048,7 @@ pub struct PostQuantumCryptoDecryptResponse {
 pub struct DecryptRequest {
     /// 待解密密文
     #[builder(into)]
-    #[serde(serialize_with = "serialize_secret")]
+    #[serde(serialize_with = "tencent_cloud_common::serialize_secret")]
     pub ciphertext_blob: SecretString,
     #[serde(skip_serializing_if = "skip_empty_str")]
     #[builder(into)]
@@ -1077,7 +1071,7 @@ pub struct DecryptResponse {
     /// CMK ID
     pub key_id: String,
     /// Base64 明文，或公钥加密后的密文
-    #[serde(serialize_with = "serialize_secret")]
+    #[serde(serialize_with = "tencent_cloud_common::serialize_secret")]
     pub plaintext: SecretString,
 }
 
@@ -1541,7 +1535,7 @@ pub struct AsymmetricSm2DecryptRequest {
     pub key_id: String,
     /// C1C3C2_ASN1 密文（Base64），原始长度不超过 256 字节
     #[builder(into)]
-    #[serde(serialize_with = "serialize_secret")]
+    #[serde(serialize_with = "tencent_cloud_common::serialize_secret")]
     pub ciphertext: SecretString,
 }
 
@@ -1555,7 +1549,7 @@ pub struct AsymmetricSm2DecryptResponse {
     /// CMK ID
     pub key_id: String,
     /// Base64 明文
-    #[serde(serialize_with = "serialize_secret")]
+    #[serde(serialize_with = "tencent_cloud_common::serialize_secret")]
     pub plaintext: SecretString,
 }
 
@@ -1571,7 +1565,7 @@ pub struct AsymmetricRsaDecryptRequest {
     pub key_id: String,
     /// 公钥加密后的密文（Base64）
     #[builder(into)]
-    #[serde(serialize_with = "serialize_secret")]
+    #[serde(serialize_with = "tencent_cloud_common::serialize_secret")]
     pub ciphertext: SecretString,
     /// `RSAES_PKCS1_V1_5` / `RSAES_OAEP_SHA_1` / `RSAES_OAEP_SHA_256`
     #[builder(into)]
@@ -1588,7 +1582,7 @@ pub struct AsymmetricRsaDecryptResponse {
     /// CMK ID
     pub key_id: String,
     /// Base64 明文
-    #[serde(serialize_with = "serialize_secret")]
+    #[serde(serialize_with = "tencent_cloud_common::serialize_secret")]
     pub plaintext: SecretString,
 }
 
@@ -1608,7 +1602,7 @@ pub struct EncryptByWhiteBoxRequest {
     pub key_id: String,
     /// Base64 明文，原始长度不超过 4KB（官方字段 `PlainText`）
     #[builder(into)]
-    #[serde(serialize_with = "serialize_secret")]
+    #[serde(serialize_with = "tencent_cloud_common::serialize_secret")]
     pub plain_text: SecretString,
     /// 16 字节 IV（Base64）；不传则由服务端生成
     #[serde(skip_serializing_if = "skip_empty_str")]
@@ -1626,7 +1620,7 @@ pub struct EncryptByWhiteBoxResponse {
     /// 初始化向量（Base64）
     pub initialization_vector: String,
     /// 密文（Base64，官方字段 `CipherText`）
-    #[serde(serialize_with = "serialize_secret")]
+    #[serde(serialize_with = "tencent_cloud_common::serialize_secret")]
     pub cipher_text: SecretString,
 }
 
@@ -1867,7 +1861,7 @@ pub struct DescribeWhiteBoxDeviceFingerprintsResponse {
 /// 创建 KMS 实例请求
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/573/140190>
-#[derive(Debug, Clone, Serialize, Deserialize, Builder)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, GetClientToken)]
 #[serde(rename_all = "PascalCase")]
 #[non_exhaustive]
 pub struct CreateKmsInstanceRequest {
@@ -1909,6 +1903,7 @@ pub struct CreateKmsInstanceResponse {
 mod tests {
     use super::*;
     use anyhow::Result;
+    use secrecy::ExposeSecret;
 
     #[test]
     fn test_generate_random_request_json() -> Result<()> {

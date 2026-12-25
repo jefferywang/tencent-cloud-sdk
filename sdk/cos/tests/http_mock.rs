@@ -355,3 +355,95 @@ async fn post_does_not_retry_server_error() {
     assert!(matches!(err, CosError::Server(resp) if resp.status_code == 500));
     assert_eq!(received(&server).await.len(), 1);
 }
+
+fn mock_client_with_max_elapsed(server: &MockServer, max_elapsed: Duration) -> CosClient {
+    let uri = Url::parse(&server.uri()).expect("mock server uri");
+    let base = BaseUrl {
+        bucket_url: Some(uri.clone()),
+        fetch_url: Some(uri),
+        ..Default::default()
+    };
+    CosClient::builder()
+        .credential(credential())
+        .base_url(base)
+        .enable_crc(false)
+        .retry_count(3)
+        .retry_interval(Duration::from_millis(1))
+        .max_elapsed(max_elapsed)
+        .build()
+        .expect("mock client")
+}
+
+#[tokio::test]
+async fn max_elapsed_stops_429_retries() {
+    let server = MockServer::start().await;
+    Mock::given(method("GET"))
+        .and(path("/limited.txt"))
+        .respond_with(
+            ResponseTemplate::new(429)
+                .insert_header("Retry-After", "5")
+                .set_body_string("slow down"),
+        )
+        .mount(&server)
+        .await;
+
+    let started = std::time::Instant::now();
+    let err = mock_client_with_max_elapsed(&server, Duration::from_millis(80))
+        .object()
+        .get("limited.txt", None)
+        .await
+        .expect_err("429 after budget");
+    assert!(matches!(err, CosError::Server(resp) if resp.status_code == 429));
+    assert_eq!(received(&server).await.len(), 1);
+    assert!(
+        started.elapsed() < Duration::from_secs(2),
+        "max_elapsed should stop before the 5s Retry-After, elapsed={:?}",
+        started.elapsed()
+    );
+}
+
+#[tokio::test]
+async fn max_elapsed_does_not_abort_in_flight_upload() {
+    let server = MockServer::start().await;
+    Mock::given(method("PUT"))
+        .and(path("/large.bin"))
+        .respond_with(
+            ResponseTemplate::new(200)
+                .set_delay(Duration::from_millis(200))
+                .insert_header("ETag", "\"etag-put\""),
+        )
+        .mount(&server)
+        .await;
+
+    mock_client_with_max_elapsed(&server, Duration::from_millis(50))
+        .object()
+        .put("large.bin", b"payload".as_slice(), None)
+        .await
+        .expect("in-flight upload should finish");
+    assert_eq!(received(&server).await.len(), 1);
+}
+
+#[tokio::test]
+async fn max_elapsed_does_not_abort_in_flight_download() {
+    let server = MockServer::start().await;
+    Mock::given(method("GET"))
+        .and(path("/large.bin"))
+        .respond_with(
+            ResponseTemplate::new(200)
+                .set_delay(Duration::from_millis(200))
+                .set_body_bytes(b"payload".as_slice()),
+        )
+        .mount(&server)
+        .await;
+
+    let body = mock_client_with_max_elapsed(&server, Duration::from_millis(50))
+        .object()
+        .get("large.bin", None)
+        .await
+        .expect("in-flight download should finish")
+        .bytes()
+        .await
+        .expect("body");
+    assert_eq!(&body[..], b"payload");
+    assert_eq!(received(&server).await.len(), 1);
+}

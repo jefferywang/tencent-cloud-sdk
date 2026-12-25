@@ -40,30 +40,46 @@
 //! # }
 //! ```
 //!
-//! - **TC3-HMAC-SHA256 签名与请求执行**：[`SdkClient`]（由 [`SdkClientBuilder`] 构造）支持 `ClientToken` 请求的网络 / 5xx 重试、
-//!   连接失败重放、限流（429 / `RequestLimitExceeded*`）退避重试（优先 `Retry-After`）、`backup_endpoint` 故障切换、
-//!   可选地域熔断、`apigw_endpoint`、`unsigned_payload`、`HttpProfile::proxy` 以及默认 [`Region`] 回退。
+//! - **TC3-HMAC-SHA256 签名与请求执行**：[`SdkClient`]（由 [`SdkClientBuilder`] 构造）支持 [`SdkRequest::retryable`] 为 `true` 的网络 / 5xx 重试、
+//!   连接失败重放、限流（429 / `RequestLimitExceeded*`）退避重试（优先 `Retry-After`）、
+//!   可选 [`ClientProfile::max_elapsed`] 重试预算、
+//!   可选地域熔断（打开后后续请求改写到 [`ClientProfile::backup_endpoint`]）、[`HttpProfile::apigw_endpoint`]、`unsigned_payload`、`HttpProfile::proxy` 以及默认 [`Region`] 回退。
+//!   带 `client_token` 字段的请求类型可用 [`GetClientToken`] 读取当前 token。
 //! - **共享热更新凭证**：用 [`Credential`] 创建客户端后，通过 `credential_handle()` 取出
 //!   [`CredentialHandle`] 注入其他客户端；随后任意一方 `set_credential`，共享方的后续请求都会使用新凭证。
 //!   详见 [`CredentialHandle`]。
 //! - **默认凭证链**：[`Credential::from_env`] 读取环境变量；[`load_default_credentials`] 依次尝试环境变量、
-//!   配置文件、CVM 实例角色和 TKE OIDC。CVM / OIDC 临时密钥会在到期前自动刷新。
-//! - **统一响应与错误**：[`SdkResponse`] 保留 `request_id` 并实现 `Deref`/`DerefMut` 透传业务数据；[`SdkError`] 统一封装网络、HTTP 状态码、反序列化与云 API 业务错误，并提供 [`SdkError::request_id`] / [`SdkError::is_retryable`]。
-//! - **共享 HTTP 传输构建**：[`HttpClientOptions`] 与 [`build_http_client`] 供 JSON 与 COS 客户端复用同一套 `reqwest::Client` 构建逻辑。
+//!   配置文件、CVM 实例角色和 TKE OIDC。CVM / OIDC 临时密钥会在到期前自动刷新。环境变量中的临时密钥不会自动刷新。
+//!   配置文件会轮询重载。临时凭证到期后，签名返回 [`SdkError::CredentialExpired`]。
+//! - **统一响应与错误**：[`SdkResponse`] 保留 `RequestId`，通过 [`SdkResponse::request_id`] 读取，并实现 `Deref` 透传业务数据；[`SdkError`] 统一封装网络、HTTP 状态码、反序列化与云 API 业务错误，并提供 [`SdkError::request_id`] / [`SdkError::is_retryable`]。
+//! - **共享 HTTP 传输构建**：[`HttpClient`]、[`HttpClientOptions`] 与 [`build_http_client`] 供 JSON 与 COS 客户端复用同一套客户端构建逻辑。
+//!   产品客户端默认通过 [`shared_http_client`] 按选项复用进程内连接池；需要独立连接池时再注入自定义 [`HttpClient`]。
+//! - **云 API 公共 Client**：[`CloudApiClient`] 统一接入域名、凭证转发和 Region 注入。业务侧请继续使用各产品自己的 Client。
 //! - **公共枚举**：[`Region`]、[`Language`]、[`Schema`]、[`SignMethod`]。
+//! - **敏感字段序列化**：[`serialize_secret`] / [`serialize_option_secret`] 供产品模型把 [`secrecy::SecretString`] 写成官方 JSON 明文。
 //!
 //! ## Feature Flags
 //!
 //! - `rustls`（默认）：使用 `rustls` 作为 TLS 后端。
-//! - `native-tls`：使用系统原生 TLS 后端（需配合 `default-features = false`）。
+//! - `native-tls`：使用系统原生 TLS 后端。与 `rustls` 互斥，启用时需配合 `default-features = false`。
 //! - `tracing`：在 [`SdkClient::execute_raw`] 请求发送链路产生脱敏后的 `tracing` span 与事件；
 //!   默认关闭，零开销。使用方需自行初始化 subscriber（如 `tracing-subscriber`）。
 
 #![warn(missing_docs)]
 
+#[cfg(all(feature = "rustls", feature = "native-tls"))]
+compile_error!(
+    "features `rustls` and `native-tls` are mutually exclusive; enable `native-tls` with `default-features = false`"
+);
+
+#[cfg(not(any(feature = "rustls", feature = "native-tls")))]
+compile_error!("enable either feature `rustls` or `native-tls`");
+
 mod backoff;
 mod breaker;
 mod client;
+mod client_token;
+mod cloud_api;
 mod credential;
 mod error;
 mod http;
@@ -85,12 +101,16 @@ mod utils;
 
 pub use backoff::{BackoffFn, constant_backoff, exponential_backoff};
 pub use client::{SdkClient, SdkClientBuilder};
+pub use client_token::GetClientToken;
+pub use cloud_api::{
+    CloudApiClient, CloudApiConnect, RegionBinding, bind_request_region, cloud_api_domain,
+};
 pub use credential::{Credential, CredentialHandle, IntoCredentialHandle};
 pub use error::SdkError;
 pub use http::{ApiError, ApiResponse, BaseResponse, SdkRequest, SdkResponse};
-pub use http_transport::{HttpClientOptions, build_http_client};
+pub use http_transport::{HttpClient, HttpClientOptions, build_http_client, shared_http_client};
 pub use language::Language;
-pub use models::{EmptyData, null_to_default};
+pub use models::{EmptyData, null_to_default, serialize_option_secret, serialize_secret};
 pub use paginate::{
     OffsetLimitPage, OffsetLimitPaginator, OffsetLimitRequest, TokenPage, TokenPaginator,
     TokenRequest,
@@ -101,9 +121,9 @@ pub use provider::{
 };
 pub use refresh::{REFRESH_AHEAD_SECS, spawn_auto_refresh};
 pub use region::Region;
-pub use reqwest;
 pub use schema::Schema;
 pub use sign_method::SignMethod;
+pub use tencent_cloud_common_derive::GetClientToken;
 
 /// SDK 统一结果类型。成功时为业务数据，失败时为 [`SdkError`]。
 pub type SdkResult<T> = Result<T, SdkError>;
@@ -185,6 +205,20 @@ mod tests {
         let resp = result?;
         assert_eq!(resp.request_id(), "00000000-0000-0000-0000-000000000000");
         Ok(())
+    }
+
+    /// 外部调用方看不到包装字段，`resp.data` 经 Deref 落到业务类型自己的 `data`。
+    #[test]
+    fn sdk_response_deref_exposes_business_data_field() {
+        #[derive(Debug)]
+        struct Payload {
+            data: Vec<u32>,
+        }
+
+        let resp = SdkResponse::new(Payload { data: vec![1, 2] }, "rid-deref".to_string());
+        assert_eq!(resp.request_id(), "rid-deref");
+        assert_eq!(resp.data, vec![1, 2]);
+        assert_eq!(resp.data().data, vec![1, 2]);
     }
 
     /// `SdkClientBuilder` 必须能从 crate 根命名，rustdoc 才能把它当成独立类型链接。

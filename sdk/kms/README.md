@@ -12,14 +12,14 @@ tencent-cloud-kms = { path = "sdk/kms" }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
-本 crate 重新导出 `Credential`、`Region`、`SdkError` 等公共类型，与 `tencent-cloud-common` 中的定义是同一类型。只使用本产品时无需再单独依赖 common。同时使用多个产品时，可依赖 `tencent-cloud` 并启用 `kms`。推荐使用 `KmsClient`；`Client` 是同一类型的原名称。
+本 crate 重新导出 `Credential`、`HttpClient`、`Region`、`SdkError` 等公共类型，与 `tencent-cloud-common` 中的定义是同一类型。只使用本产品时无需再单独依赖 common。同时使用多个产品时，可依赖 `tencent-cloud` 并启用 `kms`。推荐使用 `KmsClient`；`Client` 是同一类型的原名称。
 
 ### Feature Flags
 
 | Feature | 默认 | 说明 |
 |---------|------|------|
 | `rustls` | 是 | 使用 `rustls` 作为 TLS 后端 |
-| `native-tls` | 否 | 使用系统原生 TLS 后端（需配合 `default-features = false`） |
+| `native-tls` | 否 | 使用系统原生 TLS 后端。与 `rustls` 互斥，启用时需配合 `default-features = false` |
 | `tracing` | 否 | 透传 common：在请求发送链路输出脱敏后的 span / 事件；需自行初始化 subscriber |
 
 ## 快速开始
@@ -81,6 +81,7 @@ CMK 按地域隔离，创建客户端时必须传入 `Region`。默认接入 `km
 | `SdkError::HttpError` | 网络 / 超时 / 连接错误 |
 | `SdkError::Unknown` | 响应缺少业务数据 |
 | `SdkError::MissingCredential` | 签名请求缺少凭证 |
+| `SdkError::CredentialExpired` | 临时凭证已过期 |
 | `SdkError::InvalidParameter` | 本地参数校验失败，请求未发往服务端 |
 
 创建客户端时，非法接入域名返回 `SdkError::InvalidEndpoint`。

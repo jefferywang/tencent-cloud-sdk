@@ -784,7 +784,7 @@ impl Client {
         &self,
         request: crate::CreateKmsInstanceRequest,
     ) -> SdkResult<SdkResponse<crate::CreateKmsInstanceResponse>> {
-        let req = new_sdk_request("CreateKmsInstance", request);
+        let req = new_sdk_request("CreateKmsInstance", request).with_client_token_retry();
         self.execute(req).await
     }
 }

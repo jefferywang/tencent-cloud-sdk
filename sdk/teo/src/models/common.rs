@@ -4,24 +4,7 @@
 
 use bon::Builder;
 use secrecy::{ExposeSecret, SecretString};
-use serde::{Deserialize, Serialize, Serializer};
-
-pub(crate) fn serialize_secret<S: Serializer>(
-    secret: &SecretString,
-    serializer: S,
-) -> Result<S::Ok, S::Error> {
-    serializer.serialize_str(secret.expose_secret())
-}
-
-pub(crate) fn serialize_option_secret<S: Serializer>(
-    secret: &Option<SecretString>,
-    serializer: S,
-) -> Result<S::Ok, S::Error> {
-    match secret {
-        Some(value) => serializer.serialize_some(value.expose_secret()),
-        None => serializer.serialize_none(),
-    }
-}
+use serde::{Deserialize, Serialize};
 
 /// AI 爬虫检测的具体配置。
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
@@ -223,7 +206,7 @@ pub struct AuthenticationParameters {
     pub auth_type: Option<String>,
     /// 主鉴权密钥，由 6～40 位大小写英文字母或数字组成，不能包含 " 和 $。
     /// 敏感字段，受 [`SecretString`] 保护。
-    #[serde(serialize_with = "serialize_option_secret")]
+    #[serde(serialize_with = "tencent_cloud_common::serialize_option_secret")]
     #[builder(into)]
     pub secret_key: Option<SecretString>,
     /// 鉴权 URL 的有效时长，单位为秒，取值：1～630720000。用于判断客户端访问请求是否过期： 若当前时间超过 “timestamp 有效时长” 时间，则为过期请求，直接返回 403。
@@ -233,7 +216,7 @@ pub struct AuthenticationParameters {
     pub timeout: Option<i64>,
     /// 备鉴权密钥，由 6～40 位大小写英文字母或数字组成，不能包含 " 和 $。
     /// 敏感字段，受 [`SecretString`] 保护。
-    #[serde(serialize_with = "serialize_option_secret")]
+    #[serde(serialize_with = "tencent_cloud_common::serialize_option_secret")]
     #[builder(into)]
     pub backup_secret_key: Option<SecretString>,
     /// 鉴权参数名称，节点将校验此参数名对应的值。由 1～100 位大小写字母、数字或下划线组成。 注意：当 AuthType 为 TypeA、TypeD 之一时，此字段必填。
@@ -1906,7 +1889,7 @@ pub struct OriginPrivateParameters {
     #[builder(into)]
     pub access_key_id: Option<String>,
     /// 鉴权参数 Secret Access Key。敏感字段，受 [`SecretString`] 保护。
-    #[serde(serialize_with = "serialize_option_secret")]
+    #[serde(serialize_with = "tencent_cloud_common::serialize_option_secret")]
     #[builder(into)]
     pub secret_access_key: Option<SecretString>,
     /// 鉴权版本。取值有： v2：v2版本； v4：v4版本。

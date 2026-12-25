@@ -4,7 +4,7 @@
 //! 本模块在此之上提供自动翻页：从当前 `offset` 或 `next_token` 开始，
 //! 逐页拉取直到结束。
 
-use std::{fmt, future::Future, pin::Pin};
+use std::{collections::HashSet, fmt, future::Future, pin::Pin};
 
 use crate::{SdkError, SdkResponse, SdkResult};
 
@@ -157,11 +157,13 @@ pub trait TokenPage: Send {
 /// 按 `NextToken` 自动翻页。
 ///
 /// 原始单页接口保持不变。本类型把上一页返回的 token 写回下一次请求，
-/// 直到服务端不再返回有效 token。
+/// 直到服务端不再返回有效 token。若下一页 token 与本次请求相同，或回到已经用过的 token，
+/// 立即返回错误，避免空转到页数上限。
 pub struct TokenPaginator<Req, Resp> {
     request: Req,
     fetch: FetchFn<Req, Resp>,
     next_token: Option<String>,
+    seen_tokens: HashSet<String>,
     pages: u32,
     done: bool,
 }
@@ -174,6 +176,7 @@ where
         f.debug_struct("TokenPaginator")
             .field("request", &self.request)
             .field("next_token", &self.next_token)
+            .field("seen_tokens", &self.seen_tokens.len())
             .field("pages", &self.pages)
             .field("done", &self.done)
             .finish()
@@ -199,12 +202,16 @@ where
             request,
             fetch: Box::new(move |req| Box::pin(fetch(req))),
             next_token,
+            seen_tokens: HashSet::new(),
             pages: 0,
             done: false,
         }
     }
 
     /// 拉取下一页。没有更多数据时返回 `Ok(None)`。
+    ///
+    /// 若服务端返回的下一页 token 与本次请求相同，或回到已经用过的 token，
+    /// 返回 [`SdkError::Unknown`] 并停止翻页。
     pub async fn next_page(&mut self) -> SdkResult<Option<SdkResponse<Resp>>> {
         if self.done {
             return Ok(None);
@@ -216,15 +223,27 @@ where
             )));
         }
 
+        let used_token = self.next_token.clone();
         let mut request = self.request.clone();
-        request.set_pagination_token(self.next_token.clone());
+        request.set_pagination_token(used_token.clone());
         let page = (self.fetch)(request).await?;
         self.pages += 1;
 
-        self.next_token = page
+        let returned = page
             .page_next_token()
             .filter(|token| !token.is_empty())
             .map(ToOwned::to_owned);
+        if let Some(token) = returned.as_deref()
+            && (used_token.as_deref() == Some(token) || self.seen_tokens.contains(token))
+        {
+            self.done = true;
+            return Err(SdkError::Unknown("pagination token did not advance".into()));
+        }
+        if let Some(token) = used_token {
+            self.seen_tokens.insert(token);
+        }
+
+        self.next_token = returned;
         if self.next_token.is_none() {
             self.done = true;
         }
@@ -392,5 +411,130 @@ mod tests {
             .flat_map(|page| page.into_inner().items)
             .collect();
         assert_eq!(items, vec!["a", "b"]);
+    }
+
+    #[tokio::test]
+    async fn token_paginator_rejects_repeated_token() {
+        let mut paginator = TokenPaginator::new(TokenReq { next_token: None }, |req| async move {
+            match req.next_token.as_deref() {
+                None => Ok(SdkResponse::new(
+                    TokenResp {
+                        next_token: Some("t2".into()),
+                        items: vec!["a"],
+                    },
+                    "p1".into(),
+                )),
+                Some("t2") => Ok(SdkResponse::new(
+                    TokenResp {
+                        next_token: Some("t2".into()),
+                        items: vec!["b"],
+                    },
+                    "p2".into(),
+                )),
+                other => panic!("unexpected token: {other:?}"),
+            }
+        });
+
+        let first = paginator.next_page().await.unwrap().unwrap();
+        assert_eq!(first.items, vec!["a"]);
+        let err = paginator
+            .next_page()
+            .await
+            .expect_err("repeated token should stop pagination");
+        match err {
+            SdkError::Unknown(message) => {
+                assert!(
+                    message.contains("pagination token did not advance"),
+                    "{message}"
+                );
+            }
+            other => panic!("expected Unknown, got {other:?}"),
+        }
+        assert!(paginator.next_page().await.unwrap().is_none());
+    }
+
+    #[tokio::test]
+    async fn token_paginator_rejects_repeated_resume_token() {
+        let mut paginator = TokenPaginator::new(
+            TokenReq {
+                next_token: Some("t1".into()),
+            },
+            |req| async move {
+                assert_eq!(req.next_token.as_deref(), Some("t1"));
+                Ok(SdkResponse::new(
+                    TokenResp {
+                        next_token: Some("t1".into()),
+                        items: vec!["a"],
+                    },
+                    "p1".into(),
+                ))
+            },
+        );
+
+        let err = paginator
+            .next_page()
+            .await
+            .expect_err("resume token that does not advance should fail");
+        match err {
+            SdkError::Unknown(message) => {
+                assert!(
+                    message.contains("pagination token did not advance"),
+                    "{message}"
+                );
+            }
+            other => panic!("expected Unknown, got {other:?}"),
+        }
+    }
+
+    #[tokio::test]
+    async fn token_paginator_rejects_token_cycle() {
+        let mut paginator = TokenPaginator::new(TokenReq { next_token: None }, |req| async move {
+            match req.next_token.as_deref() {
+                None => Ok(SdkResponse::new(
+                    TokenResp {
+                        next_token: Some("t2".into()),
+                        items: vec!["a"],
+                    },
+                    "p1".into(),
+                )),
+                Some("t2") => Ok(SdkResponse::new(
+                    TokenResp {
+                        next_token: Some("t3".into()),
+                        items: vec!["b"],
+                    },
+                    "p2".into(),
+                )),
+                Some("t3") => Ok(SdkResponse::new(
+                    TokenResp {
+                        next_token: Some("t2".into()),
+                        items: vec!["c"],
+                    },
+                    "p3".into(),
+                )),
+                other => panic!("unexpected token: {other:?}"),
+            }
+        });
+
+        assert_eq!(
+            paginator.next_page().await.unwrap().unwrap().items,
+            vec!["a"]
+        );
+        assert_eq!(
+            paginator.next_page().await.unwrap().unwrap().items,
+            vec!["b"]
+        );
+        let err = paginator
+            .next_page()
+            .await
+            .expect_err("token cycle should stop pagination");
+        match err {
+            SdkError::Unknown(message) => {
+                assert!(
+                    message.contains("pagination token did not advance"),
+                    "{message}"
+                );
+            }
+            other => panic!("expected Unknown, got {other:?}"),
+        }
     }
 }

@@ -1,11 +1,12 @@
 use bon::bon;
 use serde::{Serialize, de::DeserializeOwned};
 use tencent_cloud_common::{
-    ClientProfile, Credential, CredentialHandle, HttpProfile, IntoCredentialHandle, Region,
-    SdkClient, SdkError, SdkRequest, SdkResponse, SdkResult, get_sdk_client_name, reqwest,
+    ClientProfile, CloudApiClient, CloudApiConnect, Credential, CredentialHandle, HttpClient,
+    HttpProfile, IntoCredentialHandle, Region, RegionBinding, SdkClient, SdkError, SdkRequest,
+    SdkResponse, SdkResult, get_sdk_client_name,
 };
 
-use crate::{CaptchaResponse, domain::get_domain, error::captcha_error_code};
+use crate::{CaptchaResponse, error::captcha_error_code};
 
 /// 验证码 API 客户端。
 ///
@@ -46,15 +47,18 @@ use crate::{CaptchaResponse, domain::get_domain, error::captcha_error_code};
 /// 推荐使用 [`crate::CaptchaClient`]；`Client` 是同一类型的原名称。
 #[derive(Debug, Clone)]
 pub struct Client {
-    pub(crate) inner: SdkClient,
+    pub(crate) inner: CloudApiClient,
 }
 
 #[bon]
 impl Client {
     /// 使用 Builder 模式构造 Captcha 客户端。
     ///
-    /// 支持自定义 `endpoint`（如内网域名或测试地址）与注入自定义 [`reqwest::Client`]。
-    /// 注入自定义客户端时不要再设置 [`HttpProfile::proxy`]，代理应配在该客户端上。
+    /// 支持自定义 `endpoint`（如内网域名或测试地址）与注入自定义 [`HttpClient`]。
+    /// 未注入时复用进程内共享 HTTP 客户端。注入自定义客户端时不要再设置 [`HttpProfile::proxy`]，代理应配在该客户端上。
+    ///
+    /// 地域熔断备用地址通过 [`ClientProfile::backup_endpoint`] 配置；
+    /// API 网关地址通过 [`HttpProfile::apigw_endpoint`] 配置。
     ///
     /// `credential` 接受 [`Credential`]（创建独立句柄）或已有 [`CredentialHandle`]（共享热更新）。
     /// 共享场景也可调用 [`ClientBuilder::credential_handle`]。
@@ -64,22 +68,25 @@ impl Client {
         credential: CredentialHandle,
         region: Option<Region>,
         #[builder(into)] endpoint: Option<String>,
-        http_client: Option<reqwest::Client>,
+        http_client: Option<HttpClient>,
         client_profile: Option<ClientProfile>,
         http_profile: Option<HttpProfile>,
     ) -> SdkResult<Self> {
-        let endpoint = endpoint.unwrap_or_else(|| get_domain(&region));
-        let client = SdkClient::builder()
-            .maybe_region(region)
-            .credential(credential)
-            .maybe_http_client(http_client)
-            .client_name(get_sdk_client_name!())
-            .endpoint(endpoint)
-            .maybe_http_profile(http_profile)
-            .maybe_client_profile(client_profile)
-            .build()?;
+        let endpoint = endpoint.unwrap_or_else(|| crate::domain::get_domain(&region));
+        let inner = CloudApiClient::connect(CloudApiConnect {
+            service: "captcha",
+            client_name: get_sdk_client_name!(),
+            credential: Some(credential),
+            business_region: region.clone(),
+            endpoint_region: region,
+            endpoint: Some(endpoint),
+            http_client,
+            client_profile,
+            http_profile,
+            region_binding: RegionBinding::SdkClientDefault,
+        })?;
 
-        Ok(Self { inner: client })
+        Ok(Self { inner })
     }
 
     /// 通过 AK/SK 创建客户端。
@@ -146,6 +153,10 @@ impl Client {
         self.inner.credential_handle()
     }
 
+    fn sdk_client(&self) -> &SdkClient {
+        self.inner.sdk_client()
+    }
+
     /// 执行**带数据**的 Captcha 请求（如查询类）。
     ///
     /// 响应必须包含业务数据，否则返回 [`SdkError::Unknown`]。
@@ -155,7 +166,10 @@ impl Client {
         T: Serialize + Send,
         R: DeserializeOwned + Send,
     {
-        let base = self.inner.execute_raw::<T, CaptchaResponse<R>>(req).await?;
+        let base = self
+            .sdk_client()
+            .execute_raw::<T, CaptchaResponse<R>>(req)
+            .await?;
         let (captcha, request_id) = base.into_inner_with_request_id()?;
         reject_captcha_business_error(&captcha, &request_id)?;
 
@@ -178,7 +192,7 @@ impl Client {
         T: Serialize + Send,
     {
         let base = self
-            .inner
+            .sdk_client()
             .execute_raw::<T, CaptchaResponse<()>>(req)
             .await?;
         let (captcha, request_id) = base.into_inner_with_request_id()?;
@@ -251,5 +265,30 @@ mod tests {
             }
             other => panic!("expected ApiError, got {other:?}"),
         }
+    }
+
+    #[test]
+    fn builder_accepts_profile_backup_and_apigw_endpoint() {
+        Client::builder()
+            .credential(Credential::new("id", "key"))
+            .client_profile(
+                ClientProfile::builder()
+                    .backup_endpoint("ap-beijing.tencentcloudapi.com")
+                    .build(),
+            )
+            .http_profile(
+                HttpProfile::builder()
+                    .apigw_endpoint("captcha.apigateway.example.com")
+                    .build(),
+            )
+            .build()
+            .expect("valid backup / apigw endpoints should build");
+
+        let err = Client::builder()
+            .credential(Credential::new("id", "key"))
+            .http_profile(HttpProfile::builder().apigw_endpoint("http://").build())
+            .build()
+            .expect_err("invalid apigw_endpoint should fail in SdkClient::build");
+        assert!(matches!(err, SdkError::InvalidEndpoint(_)));
     }
 }

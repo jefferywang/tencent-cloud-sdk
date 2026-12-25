@@ -14,7 +14,7 @@ impl Client {
         &self,
         request: crate::CreateInstancesRequest,
     ) -> SdkResult<SdkResponse<crate::CreateInstancesResponse>> {
-        let req = new_sdk_request("CreateInstances", request);
+        let req = new_sdk_request("CreateInstances", request).with_client_token_retry();
         self.execute(req).await
     }
 

@@ -1,6 +1,7 @@
 use std::{collections::BTreeMap, time::Duration};
 
 use tencent_cloud_common::Credential;
+use zeroize::Zeroizing;
 
 use crate::{
     AuthTime, CosError, CosResult,
@@ -10,8 +11,8 @@ use crate::{
 /// 步骤1: 计算签名密钥 (SignKey)
 ///
 /// SignKey = HMAC-SHA1(SecretKey, KeyTime)
-fn cal_sign_key(secret_key: &str, key_time: &str) -> String {
-    hmac_sha1_hex(secret_key.as_bytes(), key_time.as_bytes())
+fn cal_sign_key(secret_key: &str, key_time: &str) -> Zeroizing<String> {
+    Zeroizing::new(hmac_sha1_hex(secret_key.as_bytes(), key_time.as_bytes()))
 }
 
 /// 需要参与签名的 HTTP 头部（小写）
@@ -425,7 +426,7 @@ mod tests {
     #[test]
     fn test_cal_sign_key() {
         let sign_key = cal_sign_key(TEST_SECRET_KEY, "1557989151;1557996351");
-        assert_eq!(sign_key, "e179cbd60d493e47864bda9c0dccf63222825e3b");
+        assert_eq!(&*sign_key, "e179cbd60d493e47864bda9c0dccf63222825e3b");
     }
 
     /// 对齐官方「上传对象」示例：<https://cloud.tencent.com/document/product/436/7778>
@@ -527,7 +528,7 @@ mod tests {
             "host=examplebucket-1250000000.cos.ap-beijing.myqcloud.com"
         );
         assert_eq!(
-            cal_sign_key(TEST_SECRET_KEY, "1557989753;1557996953"),
+            &*cal_sign_key(TEST_SECRET_KEY, "1557989753;1557996953"),
             "43228d2a1435f6061bf6f2543d65d7b87cda6519"
         );
 

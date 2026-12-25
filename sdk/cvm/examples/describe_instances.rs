@@ -1,3 +1,12 @@
+//! 查询一个或多个实例的详细信息
+//!
+//! 运行前设置：
+//! - `TENCENTCLOUD_SECRET_ID`
+//! - `TENCENTCLOUD_SECRET_KEY`
+//!
+//! ```bash
+//! cargo run -p tencent-cloud-cvm --example describe_instances
+//! ```
 use anyhow::Result;
 use tencent_cloud_cvm::{Credential, CvmClient, DescribeInstancesRequest, Region};
 
@@ -18,7 +27,7 @@ async fn main() -> Result<()> {
         .describe_instances(DescribeInstancesRequest::builder().limit(20u64).build())
         .await?;
 
-    println!("RequestId: {}", resp.request_id);
+    println!("RequestId: {}", resp.request_id());
     println!("TotalCount: {}", resp.total_count);
     for ins in &resp.instance_set {
         println!(

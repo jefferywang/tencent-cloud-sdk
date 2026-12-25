@@ -63,6 +63,13 @@ pub struct CosConfig {
     /// 默认 `None`，避免大文件传输被总时长截断。需要限制单次调用总耗时时再设置。
     pub timeout: Option<Duration>,
 
+    /// 整次调用的重试预算。
+    ///
+    /// 默认 `None`，只按 [`retry_count`](Self::retry_count) 停止。设置后，重试等待会受剩余时间限制；
+    /// 预算耗尽后不再发起下一次尝试。当前正在进行的上传或下载仍按连接 / 读超时执行，
+    /// 不会被该预算中途打断。`send` 在收到响应头后返回，之后的响应体下载也不计入该预算。
+    pub max_elapsed: Option<Duration>,
+
     /// 签名有效期（默认 `3600` 秒）
     #[builder(default = Duration::from_secs(3600))]
     pub sign_expire: Duration,
@@ -97,6 +104,7 @@ mod tests {
         assert_eq!(config.connect_timeout, Duration::from_secs(10));
         assert_eq!(config.read_timeout, Duration::from_secs(100));
         assert_eq!(config.timeout, None);
+        assert_eq!(config.max_elapsed, None);
         assert_eq!(config.sign_expire, Duration::from_secs(3600));
         assert_eq!(
             config.user_agent,
@@ -111,6 +119,7 @@ mod tests {
         assert_eq!(config.connect_timeout, Duration::from_secs(10));
         assert_eq!(config.read_timeout, Duration::from_secs(100));
         assert_eq!(config.timeout, None);
+        assert_eq!(config.max_elapsed, None);
         assert_eq!(config.sign_expire, Duration::from_secs(3600));
         assert_eq!(
             config.user_agent,
@@ -128,9 +137,11 @@ mod tests {
             .connect_timeout(Duration::from_secs(3))
             .read_timeout(Duration::from_secs(30))
             .timeout(Duration::from_secs(60))
+            .max_elapsed(Duration::from_secs(15))
             .build();
         assert_eq!(config.connect_timeout, Duration::from_secs(3));
         assert_eq!(config.read_timeout, Duration::from_secs(30));
         assert_eq!(config.timeout, Some(Duration::from_secs(60)));
+        assert_eq!(config.max_elapsed, Some(Duration::from_secs(15)));
     }
 }

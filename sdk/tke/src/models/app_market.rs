@@ -82,7 +82,7 @@ pub struct CreateClusterReleaseRequest {
     /// 制品访问密码。敏感字段，受 [`SecretString`] 保护。
     #[serde(
         skip_serializing_if = "Option::is_none",
-        serialize_with = "super::common::serialize_option_secret"
+        serialize_with = "tencent_cloud_common::serialize_option_secret"
     )]
     #[builder(into)]
     pub password: Option<SecretString>,
@@ -516,7 +516,7 @@ pub struct UpgradeClusterReleaseRequest {
     /// 制品访问密码。敏感字段，受 [`SecretString`] 保护。
     #[serde(
         skip_serializing_if = "Option::is_none",
-        serialize_with = "super::common::serialize_option_secret"
+        serialize_with = "tencent_cloud_common::serialize_option_secret"
     )]
     #[builder(into)]
     pub password: Option<SecretString>,

@@ -24,7 +24,7 @@ async fn main() -> Result<()> {
         .describe_instances(DescribeInstancesRequest::builder().limit(20u64).build())
         .await?;
 
-    println!("RequestId: {}", resp.request_id);
+    println!("RequestId: {}", resp.request_id());
     println!("TotalCount: {}", resp.total_count);
     for ins in &resp.instance_set {
         println!(

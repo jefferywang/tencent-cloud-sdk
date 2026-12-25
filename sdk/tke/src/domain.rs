@@ -7,10 +7,7 @@ use tencent_cloud_common::Region;
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/457/31853>
 pub fn get_domain(region: &Option<Region>) -> String {
-    match region {
-        Some(region) => format!("tke.{}.tencentcloudapi.com", region.as_str()),
-        None => "tke.tencentcloudapi.com".to_string(),
-    }
+    tencent_cloud_common::cloud_api_domain("tke", region)
 }
 
 #[cfg(test)]

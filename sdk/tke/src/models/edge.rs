@@ -78,7 +78,7 @@ pub struct CreateECMInstancesRequest {
     /// 密码。敏感字段，受 [`SecretString`] 保护。
     #[serde(
         skip_serializing_if = "Option::is_none",
-        serialize_with = "super::common::serialize_option_secret"
+        serialize_with = "tencent_cloud_common::serialize_option_secret"
     )]
     #[builder(into)]
     pub password: Option<SecretString>,
@@ -635,7 +635,7 @@ pub struct DescribeTKEEdgeExternalKubeconfigRequest {
 #[non_exhaustive]
 pub struct DescribeTKEEdgeExternalKubeconfigResponse {
     /// kubeconfig文件内容。敏感字段，受 [`SecretString`] 保护。
-    #[serde(serialize_with = "super::common::serialize_option_secret")]
+    #[serde(serialize_with = "tencent_cloud_common::serialize_option_secret")]
     pub kubeconfig: Option<SecretString>,
 }
 
@@ -687,7 +687,7 @@ pub struct DescribeTKEEdgeScriptResponse {
     /// 下载链接
     pub link: Option<String>,
     /// 下载需要的 token（敏感，受 [`SecretString`] 保护）
-    #[serde(serialize_with = "super::common::serialize_option_secret")]
+    #[serde(serialize_with = "tencent_cloud_common::serialize_option_secret")]
     pub token: Option<SecretString>,
     /// 下载命令
     pub command: Option<String>,

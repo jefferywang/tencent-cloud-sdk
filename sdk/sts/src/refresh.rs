@@ -7,7 +7,8 @@ use crate::{AssumeRoleRequest, Client, GetFederationTokenRequest};
 /// 会在到期前自动刷新的 STS 临时凭证。
 ///
 /// 把 [`RefreshingCredential::handle`] 注入 CVM、COS 等客户端后，后续请求会使用刷新后的密钥。
-/// 刷新任务在所有 handle 引用释放后结束。
+/// 刷新任务在所有 handle 引用释放后结束。当前线程没有 Tokio runtime 时，申请接口返回错误。
+/// 刷新失败会保留当前密钥并记到 handle 上；到期后签名返回 [`SdkError::CredentialExpired`](tencent_cloud_common::SdkError::CredentialExpired)。
 ///
 /// ```no_run
 /// use tencent_cloud_sts::{AssumeRoleRequest, StsClient, Credential, Region};
@@ -44,9 +45,11 @@ impl RefreshingCredential {
         self.handle.snapshot()
     }
 
-    /// 最近一次成功申请时的过期时间（Unix 秒）。
+    /// 当前过期时间（Unix 秒）。
+    ///
+    /// 自动刷新成功后会跟随共享句柄上的最新到期点。
     pub fn expired_time(&self) -> i64 {
-        self.expired_time
+        self.handle.expired_time().unwrap_or(self.expired_time)
     }
 }
 
@@ -67,7 +70,7 @@ impl Client {
                 let resp = client.assume_role(request).await?;
                 Ok((Credential::from(&resp.credentials), resp.expired_time))
             }
-        });
+        })?;
         Ok(RefreshingCredential {
             handle,
             expired_time,
@@ -90,7 +93,7 @@ impl Client {
                 let resp = client.get_federation_token(request).await?;
                 Ok((Credential::from(&resp.credentials), resp.expired_time))
             }
-        });
+        })?;
         Ok(RefreshingCredential {
             handle,
             expired_time,

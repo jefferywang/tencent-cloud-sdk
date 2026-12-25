@@ -3,7 +3,12 @@
 #![allow(clippy::derivable_impls)]
 
 use bon::Builder;
+use secrecy::{ExposeSecret, SecretString};
 use serde::{Deserialize, Serialize};
+
+pub(crate) fn expose_option_secret(secret: &Option<SecretString>) -> Option<&str> {
+    secret.as_ref().map(ExposeSecret::expose_secret)
+}
 
 /// 定时任务
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
@@ -250,8 +255,10 @@ pub struct LoginSettings {
     /// ! @ # $ % ^ & – = | { } \[ \] : ; ' , . ? / \]中的特殊符号。
     /// Windows实例密码必须12到30位，至少包括三项\[a-z\]，\[A-Z\]，\[0-9\] 和 \[( ) \` ~ ! @ # $ % ^ & – = | { } \[ \]
     /// : ; ' , . ? /\]中的特殊符号。 若不指定该参数，则由系统随机生成密码，并通过站内信方式通知到用户。
+    /// 敏感字段，受 [`SecretString`] 保护。
+    #[serde(serialize_with = "tencent_cloud_common::serialize_option_secret")]
     #[builder(into)]
-    pub password: Option<String>,
+    pub password: Option<SecretString>,
     /// 密钥ID列表。关联密钥后，就可以通过对应的私钥来访问实例；KeyId可通过接口[DescribeKeyPairs](https://cloud.tencent.com/document/api/213/15699)获取，密钥与密码不能同时指定，同时Windows操作系统不支持指定密钥。
     #[builder(into)]
     pub key_ids: Option<Vec<String>>,
@@ -259,6 +266,15 @@ pub struct LoginSettings {
     /// true：表示保持镜像的登录设置 false：表示不保持镜像的登录设置 默认取值：false。
     #[builder(into)]
     pub keep_image_login: Option<String>,
+}
+
+impl LoginSettings {
+    /// 暴露实例登录密码明文。
+    ///
+    /// **注意**：调用后不要将返回值长期保存或克隆到非 zeroize 容器中。
+    pub fn password(&self) -> Option<&str> {
+        expose_option_secret(&self.password)
+    }
 }
 
 /// 自定义metadata

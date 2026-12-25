@@ -1,8 +1,8 @@
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use http::{HeaderMap, Method, StatusCode};
 use reqwest::Response;
-use tencent_cloud_common::{Credential, HttpClientOptions, build_http_client};
+use tencent_cloud_common::{Credential, HttpClient, HttpClientOptions, shared_http_client};
 use url::Url;
 
 #[cfg(feature = "vector")]
@@ -48,6 +48,13 @@ pub use tencent_cloud_common::CredentialHandle;
 ///
 /// 两次分别传入 `Credential` 会得到两份独立 handle。需要同步刷新时，必须共享同一个 handle。
 /// 完整说明见 [`CredentialHandle`]。
+///
+/// # 切换 Bucket
+///
+/// 每个 [`CosClient`] 绑定一份 [`BaseUrl`]。对象、存储桶和 CI 请求都使用当前实例上的域名。
+/// 需要访问另一个 bucket 时，用 [`clone_with_bucket`](Self::clone_with_bucket) 克隆出新客户端。
+/// 返回的客户端与原实例共享 HTTP 连接池和凭证槽，bucket 域名彼此独立。
+/// [`Clone`] 只会复制当时的 [`BaseUrl`]，不会跟着原客户端之后的换桶一起变。
 #[derive(Debug, Clone)]
 pub struct CosClient {
     pub(crate) http_client: reqwest::Client,
@@ -65,7 +72,7 @@ pub struct CosClientBuilder {
     credential: Option<CredentialHandle>,
     base_url: Option<BaseUrl>,
     config: CosConfig,
-    http_client: Option<reqwest::Client>,
+    http_client: Option<HttpClient>,
     proxy: Option<String>,
 }
 
@@ -148,12 +155,21 @@ impl CosClientBuilder {
         self
     }
 
+    /// 设置整次调用的重试预算。
+    ///
+    /// 详见 [`CosConfig::max_elapsed`](crate::CosConfig::max_elapsed)。
+    pub fn max_elapsed(mut self, max_elapsed: std::time::Duration) -> Self {
+        self.config.max_elapsed = Some(max_elapsed);
+        self
+    }
+
     /// 注入自定义 HTTP 客户端。
     ///
-    /// 注入后，[`CosConfig`] 中的超时、User-Agent 以及 [`proxy`](Self::proxy)
-    /// 都不会再作用到该客户端；请在注入前自行配好。与 [`proxy`](Self::proxy)
-    /// 同时设置时，[`build`](Self::build) 返回配置错误。
-    pub fn http_client(mut self, http_client: reqwest::Client) -> Self {
+    /// 未注入时，[`build`](Self::build) 会按 [`CosConfig`] 与 [`proxy`](Self::proxy)
+    /// 复用进程内共享客户端。注入后，[`CosConfig`] 中的超时、User-Agent 以及
+    /// [`proxy`](Self::proxy) 都不会再作用到该客户端；请在注入前自行配好。与
+    /// [`proxy`](Self::proxy) 同时设置时，[`build`](Self::build) 返回配置错误。
+    pub fn http_client(mut self, http_client: HttpClient) -> Self {
         self.http_client = Some(http_client);
         self
     }
@@ -183,9 +199,9 @@ impl CosClientBuilder {
         }
 
         let http_client = if let Some(http_client) = self.http_client {
-            http_client
+            http_client.as_reqwest().clone()
         } else {
-            build_http_client(&HttpClientOptions {
+            shared_http_client(&HttpClientOptions {
                 connect_timeout: Some(self.config.connect_timeout),
                 read_timeout: Some(self.config.read_timeout),
                 timeout: self.config.timeout,
@@ -194,6 +210,8 @@ impl CosClientBuilder {
                 redirect_none: true,
             })
             .map_err(CosError::Http)?
+            .as_reqwest()
+            .clone()
         };
 
         Ok(CosClient {
@@ -331,8 +349,10 @@ impl CosClient {
     }
 
     /// 获取当前凭证快照（克隆）
+    ///
+    /// 本方法不检查过期时间。签名路径会在临时凭证到期后拒绝继续使用旧密钥。
     pub fn credential(&self) -> CosResult<Credential> {
-        self.credential_snapshot()
+        Ok(self.credential.snapshot())
     }
 
     /// 获取可共享的凭证句柄
@@ -345,10 +365,62 @@ impl CosClient {
 
     /// 读取当前凭证快照，供签名使用
     fn credential_snapshot(&self) -> CosResult<Credential> {
-        Ok(self.credential.snapshot())
+        self.credential
+            .valid_snapshot()
+            .map_err(CosError::Credential)
+    }
+
+    /// 克隆当前客户端，并把副本切换到指定 Bucket。
+    ///
+    /// 返回的客户端与原实例共享 HTTP 连接池和凭证槽。bucket、CI、pic、fetch、vector
+    /// 域名按新桶重新配置，规则与 [`set_bucket_url`](Self::set_bucket_url) 相同。
+    /// 原客户端的 [`BaseUrl`] 保持不变。
+    ///
+    /// `service_url` 与 `batch_url` 会从原客户端复制。需要改账号级域名时，继续调用
+    /// 对应的 `set_*` 方法，或在构建时传入完整 [`BaseUrl`]。
+    ///
+    /// # 示例
+    ///
+    /// ```
+    /// use tencent_cloud_cos::{BaseUrl, CosClient, Credential, Region};
+    ///
+    /// # fn demo() -> tencent_cloud_cos::CosResult<()> {
+    /// let client = CosClient::builder()
+    ///     .credential(Credential::new("AKIDxxx", "xxx"))
+    ///     .base_url(BaseUrl::from_bucket_info(
+    ///         "bucket-a-1250000000",
+    ///         Region::Shanghai,
+    ///         true,
+    ///     )?)
+    ///     .build()?;
+    ///
+    /// let other = client.clone_with_bucket("bucket-b-1250000000", Region::Guangzhou, true)?;
+    /// assert_eq!(
+    ///     client.bucket_url()?.host_str(),
+    ///     Some("bucket-a-1250000000.cos.ap-shanghai.myqcloud.com")
+    /// );
+    /// assert_eq!(
+    ///     other.bucket_url()?.host_str(),
+    ///     Some("bucket-b-1250000000.cos.ap-guangzhou.myqcloud.com")
+    /// );
+    /// # Ok(())
+    /// # }
+    /// ```
+    pub fn clone_with_bucket(
+        &self,
+        bucket_name: &str,
+        region: Region,
+        secure: bool,
+    ) -> CosResult<Self> {
+        let mut cloned = self.clone();
+        cloned.set_bucket_url(bucket_name, region, secure)?;
+        Ok(cloned)
     }
 
     /// 更新 Bucket URL（同时更新 CI / Fetch / Vector URL）
+    ///
+    /// 需要 `&mut self`。共享引用或 `Arc` 中的客户端请改用
+    /// [`clone_with_bucket`](Self::clone_with_bucket)。
     pub fn set_bucket_url(
         &mut self,
         bucket_name: &str,
@@ -609,6 +681,8 @@ impl CosClient {
     ///   [`CosRequest::retry_server_errors`] 为 `true` 的请求，在 5xx、429 与网络错误时重试；
     ///   其余非幂等方法（POST 等）仅在收到 `429 Too Many Requests` 或连接建立前失败（`is_connect`）时重试
     /// - 支持解析 `Retry-After` 响应头，退避采用带 Equal Jitter 的指数退避并限制最大等待上限
+    /// - 若设置了 [`CosConfig::max_elapsed`]，重试等待受剩余预算限制；预算耗尽后返回当前结果
+    /// - 当前正在进行的请求不会被该预算中途打断，大文件上传可完成后再决定是否重试
     /// - 最后一次的 5xx/429 响应原样返回，由 `CosResponse` 统一解析为 `CosError::Server`
     #[cfg_attr(
         feature = "tracing",
@@ -640,41 +714,44 @@ impl CosClient {
 
         let retry_server_errors = is_idempotent_method(&req.method) || req.retry_server_errors;
         let mut attempt = 0;
+        let started = Instant::now();
         loop {
             let credential = self.credential_snapshot()?;
             let request = req.to_signed_request(&credential, self.config.sign_expire)?;
             let can_retry = attempt < self.config.retry_count;
+            let result = self.http_client.execute(request).await;
 
-            let delay_override = match self.http_client.execute(request).await {
-                Ok(resp)
-                    if can_retry && should_retry_status(resp.status(), retry_server_errors) =>
-                {
-                    #[cfg(feature = "tracing")]
-                    tracing::warn!(
-                        status = %resp.status(),
-                        attempt,
-                        "COS 服务端返回可重试状态码，准备重试"
-                    );
-                    parse_retry_after(resp.headers())
-                }
-                Err(e) if can_retry && should_retry_error(&e, retry_server_errors) => {
-                    #[cfg(feature = "tracing")]
-                    tracing::warn!(error = %e, attempt, "COS 请求失败，准备重试");
-                    None
-                }
-                result => {
+            let retry_now = match &result {
+                Ok(resp) => can_retry && should_retry_status(resp.status(), retry_server_errors),
+                Err(e) => can_retry && should_retry_error(e, retry_server_errors),
+            };
+            if retry_now {
+                let delay_override = match &result {
+                    Ok(resp) => parse_retry_after(resp.headers()),
+                    Err(_) => None,
+                };
+                attempt += 1;
+                let delay = delay_override.unwrap_or_else(|| self.retry_delay(attempt));
+                if self.wait_before_retry(started, delay).await {
                     #[cfg(feature = "tracing")]
                     match &result {
-                        Ok(resp) => tracing::debug!(status = %resp.status(), "COS 响应已返回"),
-                        Err(e) => tracing::error!(error = %e, "COS 请求最终失败"),
+                        Ok(resp) => tracing::warn!(
+                            status = %resp.status(),
+                            attempt,
+                            "COS 服务端返回可重试状态码，准备重试"
+                        ),
+                        Err(e) => tracing::warn!(error = %e, attempt, "COS 请求失败，准备重试"),
                     }
-                    return Ok(result?);
+                    continue;
                 }
-            };
+            }
 
-            attempt += 1;
-            let delay = delay_override.unwrap_or_else(|| self.retry_delay(attempt));
-            tokio::time::sleep(delay).await;
+            #[cfg(feature = "tracing")]
+            match &result {
+                Ok(resp) => tracing::debug!(status = %resp.status(), "COS 响应已返回"),
+                Err(e) => tracing::error!(error = %e, "COS 请求最终失败"),
+            }
+            return Ok(result?);
         }
     }
 
@@ -702,6 +779,8 @@ impl CosClient {
     /// 每次重试都重新计算 policy + 签名并构建新 form。
     ///
     /// - 仅在 `429 Too Many Requests` 或连接建立前失败（`is_connect`）时重试，遵循 `Retry-After` 与指数退避 + Jitter
+    /// - 若设置了 [`CosConfig::max_elapsed`]，重试等待受剩余预算限制；预算耗尽后返回当前结果
+    /// - 当前正在进行的表单上传不会被该预算中途打断
     /// - 返回的响应需由调用方检查状态码。POST Object 使用
     ///   [`CosResponse::parse_post_object`]，以便把 `success_action_redirect` 的 303 视为成功
     #[cfg_attr(
@@ -725,6 +804,7 @@ impl CosClient {
         tracing::trace!("POST Object 表单请求");
 
         let mut attempt = 0;
+        let started = Instant::now();
         loop {
             let credential = self.credential_snapshot()?;
             let auth_time = crate::AuthTime::new(self.config.sign_expire);
@@ -738,35 +818,41 @@ impl CosClient {
                 .map_err(CosError::Http)?;
 
             let can_retry = attempt < self.config.retry_count;
+            let result = self.http_client.execute(request).await;
 
-            let delay_override = match self.http_client.execute(request).await {
-                Ok(resp) if can_retry && should_retry_status(resp.status(), false) => {
-                    #[cfg(feature = "tracing")]
-                    tracing::warn!(
-                        status = %resp.status(),
-                        attempt,
-                        "POST 表单请求被限流，准备重试"
-                    );
-                    parse_retry_after(resp.headers())
-                }
-                Err(e) if can_retry && should_retry_error(&e, false) => {
-                    #[cfg(feature = "tracing")]
-                    tracing::warn!(error = %e, attempt, "POST 表单请求连接失败，准备重试");
-                    None
-                }
-                result => {
+            let retry_now = match &result {
+                Ok(resp) => can_retry && should_retry_status(resp.status(), false),
+                Err(e) => can_retry && should_retry_error(e, false),
+            };
+            if retry_now {
+                let delay_override = match &result {
+                    Ok(resp) => parse_retry_after(resp.headers()),
+                    Err(_) => None,
+                };
+                attempt += 1;
+                let delay = delay_override.unwrap_or_else(|| self.retry_delay(attempt));
+                if self.wait_before_retry(started, delay).await {
                     #[cfg(feature = "tracing")]
                     match &result {
-                        Ok(resp) => tracing::debug!(status = %resp.status(), "POST 表单响应已返回"),
-                        Err(e) => tracing::error!(error = %e, "POST 表单请求最终失败"),
+                        Ok(resp) => tracing::warn!(
+                            status = %resp.status(),
+                            attempt,
+                            "POST 表单请求被限流，准备重试"
+                        ),
+                        Err(e) => {
+                            tracing::warn!(error = %e, attempt, "POST 表单请求连接失败，准备重试")
+                        }
                     }
-                    return Ok(result?);
+                    continue;
                 }
-            };
+            }
 
-            attempt += 1;
-            let delay = delay_override.unwrap_or_else(|| self.retry_delay(attempt));
-            tokio::time::sleep(delay).await;
+            #[cfg(feature = "tracing")]
+            match &result {
+                Ok(resp) => tracing::debug!(status = %resp.status(), "POST 表单响应已返回"),
+                Err(e) => tracing::error!(error = %e, "POST 表单请求最终失败"),
+            }
+            return Ok(result?);
         }
     }
 
@@ -774,6 +860,15 @@ impl CosClient {
     /// `min(retry_interval * 2^(attempt - 1), MAX_RETRY_DELAY)` 并施加 Equal Jitter（`[base/2, base]`）。
     fn retry_delay(&self, attempt: u32) -> Duration {
         compute_retry_delay(self.config.retry_interval, attempt)
+    }
+
+    /// 在预算内等待下一次重试。预算耗尽时返回 `false`，调用方应返回当前结果。
+    async fn wait_before_retry(&self, started: Instant, delay: Duration) -> bool {
+        let Some(delay) = cap_retry_delay(started, self.config.max_elapsed, delay) else {
+            return false;
+        };
+        tokio::time::sleep(delay).await;
+        cap_retry_delay(started, self.config.max_elapsed, Duration::ZERO).is_some()
     }
 }
 
@@ -800,6 +895,25 @@ fn should_retry_status(status: StatusCode, idempotent: bool) -> bool {
 /// - 非幂等方法仅在连接建立前失败（`is_connect`）时重试
 fn should_retry_error(err: &reqwest::Error, idempotent: bool) -> bool {
     idempotent || err.is_connect()
+}
+
+/// 按整次调用预算截断重试等待。
+///
+/// `max_elapsed` 为 `None` 时不限制。预算已耗尽时返回 `None`。
+/// 等待时间超过剩余预算时，截成剩余时间。当前正在进行的请求不受该预算打断。
+fn cap_retry_delay(
+    started: Instant,
+    max_elapsed: Option<Duration>,
+    delay: Duration,
+) -> Option<Duration> {
+    let Some(max_elapsed) = max_elapsed else {
+        return Some(delay);
+    };
+    let elapsed = started.elapsed();
+    if elapsed >= max_elapsed {
+        return None;
+    }
+    Some(delay.min(max_elapsed - elapsed))
 }
 
 /// 解析响应头中的 `Retry-After`（支持十进制秒数），并限制不超过 [`MAX_RETRY_DELAY`]。
@@ -847,7 +961,7 @@ mod tests {
     fn custom_http_client_without_proxy_builds() {
         CosClient::builder()
             .credential(Credential::new("id", "key"))
-            .http_client(reqwest::Client::new())
+            .http_client(HttpClient::new())
             .build()
             .expect("custom client without proxy should build");
     }
@@ -865,7 +979,7 @@ mod tests {
     fn custom_http_client_rejects_proxy() {
         let err = CosClient::builder()
             .credential(Credential::new("id", "key"))
-            .http_client(reqwest::Client::new())
+            .http_client(HttpClient::new())
             .proxy("http://127.0.0.1:8080")
             .build()
             .unwrap_err();
@@ -875,6 +989,76 @@ mod tests {
             }
             other => panic!("expected InvalidConfig, got {other:?}"),
         }
+    }
+
+    #[test]
+    fn clone_with_bucket_rebinds_urls_and_keeps_original() {
+        let client = CosClient::builder()
+            .credential(Credential::new("id", "key"))
+            .base_url(
+                crate::BaseUrl::from_bucket_info("bucket-a-1250000000", Region::Shanghai, true)
+                    .unwrap(),
+            )
+            .build()
+            .unwrap();
+
+        let other = client
+            .clone_with_bucket("bucket-b-1250000000", Region::Guangzhou, true)
+            .unwrap();
+
+        assert_eq!(
+            client.bucket_url().unwrap().as_str(),
+            "https://bucket-a-1250000000.cos.ap-shanghai.myqcloud.com/"
+        );
+        assert_eq!(
+            other.bucket_url().unwrap().as_str(),
+            "https://bucket-b-1250000000.cos.ap-guangzhou.myqcloud.com/"
+        );
+        assert_eq!(
+            other.ci_url().unwrap().as_str(),
+            "https://bucket-b-1250000000.ci.ap-guangzhou.myqcloud.com/"
+        );
+        assert_eq!(
+            other.pic_url().unwrap().as_str(),
+            "https://bucket-b-1250000000.pic.ap-guangzhou.myqcloud.com/"
+        );
+        assert_eq!(client.service_url().as_str(), other.service_url().as_str());
+        assert!(
+            client
+                .credential_handle()
+                .is_same_slot(&other.credential_handle())
+        );
+
+        client
+            .set_credential(Credential::new("id-2", "key-2"))
+            .unwrap();
+        assert_eq!(other.credential().unwrap().secret_id(), "id-2");
+    }
+
+    #[test]
+    fn clone_with_bucket_rejects_invalid_bucket_name() {
+        let client = CosClient::builder()
+            .credential(Credential::new("id", "key"))
+            .base_url(
+                crate::BaseUrl::from_bucket_info("bucket-a-1250000000", Region::Shanghai, true)
+                    .unwrap(),
+            )
+            .build()
+            .unwrap();
+
+        let err = client
+            .clone_with_bucket("bad bucket", Region::Guangzhou, true)
+            .unwrap_err();
+        match err {
+            CosError::InvalidConfig(message) => {
+                assert!(message.contains("bucket_name"), "{message}");
+            }
+            other => panic!("expected InvalidConfig, got {other:?}"),
+        }
+        assert_eq!(
+            client.bucket_url().unwrap().as_str(),
+            "https://bucket-a-1250000000.cos.ap-shanghai.myqcloud.com/"
+        );
     }
 
     #[test]
@@ -909,6 +1093,27 @@ mod tests {
 
         a.set_credential(Credential::new("id-2", "key-2")).unwrap();
         assert_eq!(b.credential().unwrap().secret_id(), "id-2");
+    }
+
+    #[test]
+    fn expired_credential_rejected_for_signing() {
+        let handle = Credential::new("id", "key").into_handle();
+        handle.replace_expiring(Credential::new("id", "key"), 1);
+        let client = CosClient::builder()
+            .credential_handle(handle)
+            .build()
+            .unwrap();
+        assert_eq!(client.credential().unwrap().secret_id(), "id");
+        let err = client
+            .credential_snapshot()
+            .expect_err("expired credential should fail signing snapshot");
+        match err {
+            CosError::Credential(tencent_cloud_common::SdkError::CredentialExpired {
+                expired_time,
+                ..
+            }) => assert_eq!(expired_time, 1),
+            other => panic!("expected CredentialExpired, got {other:?}"),
+        }
     }
 
     #[test]
@@ -957,6 +1162,28 @@ mod tests {
             StatusCode::INTERNAL_SERVER_ERROR,
             false
         ));
+    }
+
+    #[test]
+    fn cap_retry_delay_unlimited_when_unset() {
+        let started = Instant::now();
+        assert_eq!(
+            cap_retry_delay(started, None, Duration::from_secs(8)),
+            Some(Duration::from_secs(8))
+        );
+    }
+
+    #[test]
+    fn cap_retry_delay_stops_when_budget_exhausted() {
+        let started = Instant::now() - Duration::from_secs(2);
+        assert_eq!(
+            cap_retry_delay(
+                started,
+                Some(Duration::from_secs(1)),
+                Duration::from_millis(10)
+            ),
+            None
+        );
     }
 
     #[test]

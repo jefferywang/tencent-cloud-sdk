@@ -69,14 +69,14 @@ impl SdkClient {
         let date = format_sign_date(time);
 
         // 整次签名只读取一次凭证快照，避免热更新窗口内 SecretId / SecretKey / Token 错配。
-        let credential = self.current_credential();
+        let credential = self.signing_credential()?;
         let mut headers =
             self.get_default_headers_for(request, &timestamp, endpoint, credential.as_ref())?;
         if *self.client_profile().unsigned_payload() {
             headers.insert("X-TC-Content-SHA256", "UNSIGNED-PAYLOAD".try_into()?);
         }
 
-        if request.skip_sign {
+        if *request.skip_sign() {
             headers.insert(AUTHORIZATION, "SKIP".try_into()?);
             return Ok(headers);
         }
@@ -142,14 +142,13 @@ impl SdkClient {
         let mut tc3_key = Zeroizing::new(Vec::with_capacity(3 + secret_key.len()));
         tc3_key.extend_from_slice(b"TC3");
         tc3_key.extend_from_slice(secret_key);
+        // 派生链上的中间密钥离开作用域后清零。
         let secret_date = hmac_sha256(&tc3_key, format_sign_date(time).as_bytes())?;
         let secret_service = hmac_sha256(&secret_date, service.as_bytes())?;
         let secret_signing = hmac_sha256(&secret_service, b"tc3_request")?;
+        let signature = hmac_sha256(&secret_signing, string_to_sign.as_bytes())?;
 
-        Ok(hex::encode(hmac_sha256(
-            &secret_signing,
-            string_to_sign.as_bytes(),
-        )?))
+        Ok(hex::encode(&*signature))
     }
 
     /// 拼接待签名字符串
@@ -218,7 +217,7 @@ impl SdkClient {
         request: &SdkRequest<T>,
         timestamp: &str,
     ) -> SdkResult<HeaderMap> {
-        let credential = self.current_credential();
+        let credential = self.signing_credential()?;
         self.get_default_headers_for(request, timestamp, self.endpoint(), credential.as_ref())
     }
 
@@ -362,7 +361,7 @@ e1005524ea095c3336443cb1480843cab56ee836081866460a1e7d34b92dc5e6"#;
         assert_eq!(string_to_sign, expected);
 
         let signature = SdkClient::get_signature(
-            &client.current_credential().unwrap(),
+            &client.credential_handle().unwrap().snapshot(),
             service,
             TIMESTAMP,
             &string_to_sign,
@@ -373,7 +372,12 @@ e1005524ea095c3336443cb1480843cab56ee836081866460a1e7d34b92dc5e6"#;
         );
 
         let authorization = client.get_authorization(
-            client.current_credential().unwrap().secret_id().as_str(),
+            client
+                .credential_handle()
+                .unwrap()
+                .snapshot()
+                .secret_id()
+                .as_str(),
             &credential_scope,
             &signed_headers,
             &signature,
@@ -477,13 +481,13 @@ e1005524ea095c3336443cb1480843cab56ee836081866460a1e7d34b92dc5e6"#;
             .client_name("SDK_RUST_TEST")
             .build()?;
 
-        let mut skip_req = SdkRequest::builder()
+        let skip_req = SdkRequest::builder()
             .service("sts")
             .action("AssumeRoleWithWebIdentity")
             .version("2018-08-13")
             .payload(DemoRequest {})
+            .skip_sign(true)
             .build();
-        skip_req.skip_sign = true;
 
         let body = serde_json::to_vec(skip_req.payload())?;
         let headers = client.get_auth_headers_at(&skip_req, TIMESTAMP, &body)?;
@@ -606,6 +610,34 @@ e1005524ea095c3336443cb1480843cab56ee836081866460a1e7d34b92dc5e6"#;
         let authorization = headers.get("Authorization").unwrap().to_str()?;
         assert!(authorization.contains("Credential=AKID-ROTATED/"));
         assert_eq!(headers.get("X-TC-Token").unwrap(), "rotated-token");
+        Ok(())
+    }
+
+    #[test]
+    fn expired_credential_rejected_before_sign() -> Result<()> {
+        let handle = Credential::new("id", "key").into_handle();
+        handle.replace_expiring(Credential::new("id", "key"), 1);
+        handle.record_refresh_error("refresh failed".into());
+        let client = SdkClient::builder()
+            .credential_handle(handle)
+            .client_name(get_sdk_client_name!())
+            .endpoint("cvm.tencentcloudapi.com")
+            .build()?;
+        let request = get_request();
+        let body = serde_json::to_vec(request.payload())?;
+        let err = client
+            .get_auth_headers_at(&request, TIMESTAMP, &body)
+            .unwrap_err();
+        match err {
+            SdkError::CredentialExpired {
+                expired_time,
+                last_refresh_error,
+            } => {
+                assert_eq!(expired_time, 1);
+                assert_eq!(last_refresh_error.as_deref(), Some("refresh failed"));
+            }
+            other => panic!("expected CredentialExpired, got {other:?}"),
+        }
         Ok(())
     }
 }

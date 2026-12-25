@@ -3,13 +3,13 @@
 .PHONY: ut
 ut:
 	@echo "Running uint-test..."
-	@cargo tarpaulin --out Html --all-features --engine llvm
+	@cargo tarpaulin --out Html --features full,tracing --engine llvm
 	@echo "Done."
 
 .PHONY: doc
 doc:
 	@echo "Generating documentation..."
-	@cargo doc --no-deps --all-features
+	@cargo doc --no-deps --features full,tracing
 	@echo "Done."
 
 # 按依赖拓扑发布全部 workspace crate 到 crates.io（需先 cargo login）

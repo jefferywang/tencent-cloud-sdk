@@ -13,7 +13,7 @@ impl Client {
         &self,
         request: crate::CreateDisasterRecoverGroupRequest,
     ) -> SdkResult<SdkResponse<crate::CreateDisasterRecoverGroupResponse>> {
-        let req = new_sdk_request("CreateDisasterRecoverGroup", request);
+        let req = new_sdk_request("CreateDisasterRecoverGroup", request).with_client_token_retry();
         self.execute(req).await
     }
 

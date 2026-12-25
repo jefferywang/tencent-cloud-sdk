@@ -50,7 +50,7 @@
 //! # Feature Flags
 //!
 //! - `rustls`（默认）：使用 `rustls` 作为 TLS 后端。
-//! - `native-tls`：使用系统原生 TLS 后端（需配合 `default-features = false`）。
+//! - `native-tls`：使用系统原生 TLS 后端。与 `rustls` 互斥，启用时需配合 `default-features = false`。
 //! - `ci` / `vector` / `batch`：按需启用对应业务模块。
 //! - `crypto`：启用客户端加密（AES-256-CTR + 本地 AES 主密钥）。
 //! - `crypto-kms`：启用客户端加密并支持腾讯云 KMS 主密钥（隐含 `crypto`）。
@@ -61,11 +61,12 @@
 //!
 //! - **Builder + Validate**：复杂请求体多用 `bon::Builder`；调用前可通过 [`Validate`] 做参数校验。
 //! - **多 Host**：[`BaseUrl`] 分别维护 service / bucket / ci / batch 域名。
+//!   访问另一个 bucket 时，用 [`CosClient::clone_with_bucket`] 克隆出新客户端。
 //! - **统一错误**：公开 API 返回 [`CosResult`] / [`CosError`]（`#[non_exhaustive]`）；[`BaseUrl`] 构造器返回 `CosResult` 不对外部输入 panic。
-//! - **流式与传输可靠性**：下载支持带 CRC64 校验的 [`object::ObjectGetResponse::into_bytes_stream`]；断点续传采用临时文件 + `rename` 原子写并在分片失效时自动降级重传；重试支持 429/`Retry-After`、幂等性区分与 jitter。
+//! - **流式与传输可靠性**：下载支持带 CRC64 校验的 [`object::ObjectGetResponse::into_bytes_stream`]；断点续传采用临时文件 + `rename` 原子写并在分片失效时自动降级重传；重试支持 429/`Retry-After`、幂等性区分与 jitter。可选 [`CosConfig::max_elapsed`] 只约束重试预算，当前正在进行的大文件上传 / 下载不会被该预算中途打断。
 //! - **可扩展客户端加密**：启用 `crypto`/`crypto-kms` 后，可通过 `MasterCipher` trait 接入自定义 KMS/HSM，支持流式加解密与 `If-Match` 防 TOCTOU。
 //! - **可选 tracing**：启用 feature `tracing` 后，在请求发送链路输出脱敏后的 span 与事件。
-//! - **HTTP 传输**：默认按 [`CosConfig`] 构建客户端；也可通过 [`CosClientBuilder::http_client`] 注入自定义客户端，或通过 [`CosClientBuilder::proxy`] 设置代理。
+//! - **HTTP 传输**：默认按 [`CosConfig`] 复用进程内共享客户端；也可通过 [`CosClientBuilder::http_client`] 注入自定义客户端，或通过 [`CosClientBuilder::proxy`] 设置代理。相同超时、代理和 User-Agent 的 COS 客户端会共用连接池。
 //! - **凭证热更新**：[`Clone`] 后的 [`CosClient`] 共享同一凭证槽。跨客户端共享时，用
 //!   [`CosClient::credential_handle`] 取出 [`CredentialHandle`]，再交给
 //!   [`CosClientBuilder::credential_handle`]。随后任意一方 [`CosClient::set_credential`]，
@@ -79,6 +80,14 @@
 //! - 数据万象（CI）：<https://cloud.tencent.com/document/product/460>
 
 #![warn(missing_docs)]
+
+#[cfg(all(feature = "rustls", feature = "native-tls"))]
+compile_error!(
+    "features `rustls` and `native-tls` are mutually exclusive; enable `native-tls` with `default-features = false`"
+);
+
+#[cfg(not(any(feature = "rustls", feature = "native-tls")))]
+compile_error!("enable either feature `rustls` or `native-tls`");
 
 #[cfg(feature = "batch")]
 pub mod batch;
@@ -104,6 +113,8 @@ pub use error::*;
 pub use helper::{decode_uri_component, format_range, url_safe_base64};
 /// 重新导出 common 凭证类型。与 [`tencent_cloud_common::Credential`] 是同一类型。
 pub use tencent_cloud_common::Credential;
+/// 重新导出 common HTTP 客户端包装。注入自定义连接池时使用该类型。
+pub use tencent_cloud_common::HttpClient;
 /// 重新导出 common 错误类型。`CosError::Kms` 会保留该类型，便于读取错误码和 `RequestId`。
 pub use tencent_cloud_common::SdkError;
 

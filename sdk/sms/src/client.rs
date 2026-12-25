@@ -1,11 +1,10 @@
 use bon::bon;
 use serde::{Serialize, de::DeserializeOwned};
 use tencent_cloud_common::{
-    BaseResponse, ClientProfile, Credential, CredentialHandle, HttpProfile, IntoCredentialHandle,
-    Region, SdkClient, SdkRequest, SdkResponse, SdkResult, get_sdk_client_name, reqwest,
+    ClientProfile, CloudApiClient, CloudApiConnect, Credential, CredentialHandle, HttpClient,
+    HttpProfile, IntoCredentialHandle, Region, RegionBinding, SdkRequest, SdkResponse, SdkResult,
+    get_sdk_client_name,
 };
-
-use crate::domain::get_domain;
 
 /// 腾讯云短信 API 客户端。
 ///
@@ -81,7 +80,7 @@ use crate::domain::get_domain;
 /// 推荐使用 [`crate::SmsClient`]；`Client` 是同一类型的原名称。
 #[derive(Debug, Clone)]
 pub struct Client {
-    pub(crate) inner: SdkClient,
+    pub(crate) inner: CloudApiClient,
     pub(crate) region: Region,
 }
 
@@ -89,8 +88,11 @@ pub struct Client {
 impl Client {
     /// 使用 Builder 模式构造 SMS 客户端。
     ///
-    /// 支持自定义 `endpoint`（如内网域名或测试地址）与注入自定义 [`reqwest::Client`]。
-    /// 注入自定义客户端时不要再设置 [`HttpProfile::proxy`]，代理应配在该客户端上。
+    /// 支持自定义 `endpoint`（如内网域名或测试地址）与注入自定义 [`HttpClient`]。
+    /// 未注入时复用进程内共享 HTTP 客户端。注入自定义客户端时不要再设置 [`HttpProfile::proxy`]，代理应配在该客户端上。
+    ///
+    /// 地域熔断备用地址通过 [`ClientProfile::backup_endpoint`] 配置；
+    /// API 网关地址通过 [`HttpProfile::apigw_endpoint`] 配置。
     ///
     /// `credential` 接受 [`Credential`]（创建独立句柄）或已有 [`CredentialHandle`]（共享热更新）。
     /// 共享场景也可调用 [`ClientBuilder::credential_handle`]。
@@ -101,25 +103,25 @@ impl Client {
         region: Region,
         endpoint_region: Option<Region>,
         #[builder(into)] endpoint: Option<String>,
-        http_client: Option<reqwest::Client>,
+        http_client: Option<HttpClient>,
         client_profile: Option<ClientProfile>,
         http_profile: Option<HttpProfile>,
     ) -> SdkResult<Self> {
-        let endpoint = endpoint.unwrap_or_else(|| get_domain(&endpoint_region));
-        let client = SdkClient::builder()
-            .maybe_region(endpoint_region)
-            .credential(credential)
-            .maybe_http_client(http_client)
-            .client_name(get_sdk_client_name!())
-            .endpoint(endpoint)
-            .maybe_http_profile(http_profile)
-            .maybe_client_profile(client_profile)
-            .build()?;
+        let endpoint = endpoint.unwrap_or_else(|| crate::domain::get_domain(&endpoint_region));
+        let inner = CloudApiClient::connect(CloudApiConnect {
+            service: "sms",
+            client_name: get_sdk_client_name!(),
+            credential: Some(credential),
+            business_region: Some(region.clone()),
+            endpoint_region,
+            endpoint: Some(endpoint),
+            http_client,
+            client_profile,
+            http_profile,
+            region_binding: RegionBinding::Overwrite,
+        })?;
 
-        Ok(Self {
-            inner: client,
-            region,
-        })
+        Ok(Self { inner, region })
     }
 
     /// 通过 AK/SK 和业务 `region` 创建客户端，**服务节点使用就近节点**
@@ -212,14 +214,12 @@ impl Client {
     ///
     /// 短信接口的 Response 直接包含业务字段（如 `AddTemplateStatus`），
     /// 不像 captcha 有外层的 `CaptchaCode` 包装。
-    pub(crate) async fn execute<T, R>(&self, mut req: SdkRequest<T>) -> SdkResult<SdkResponse<R>>
+    pub(crate) async fn execute<T, R>(&self, req: SdkRequest<T>) -> SdkResult<SdkResponse<R>>
     where
         T: Serialize + Send,
         R: DeserializeOwned + Send,
     {
-        req.region = Some(self.region.clone());
-        let base: BaseResponse<R> = self.inner.execute_raw(req).await?;
-        base.into()
+        self.inner.execute(req).await
     }
 }
 
@@ -276,5 +276,35 @@ mod tests {
         a.set_credential(Credential::new("id-2", "key-2")).unwrap();
         let snapshot = b.credential_handle().unwrap();
         assert_eq!(snapshot.snapshot().secret_id(), "id-2");
+    }
+
+    #[test]
+    fn builder_accepts_profile_backup_and_apigw_endpoint() {
+        Client::builder()
+            .credential(Credential::new("id", "key"))
+            .region(Region::Guangzhou)
+            .client_profile(
+                ClientProfile::builder()
+                    .backup_endpoint("ap-beijing.tencentcloudapi.com")
+                    .build(),
+            )
+            .http_profile(
+                HttpProfile::builder()
+                    .apigw_endpoint("sms.apigateway.example.com")
+                    .build(),
+            )
+            .build()
+            .expect("valid backup / apigw endpoints should build");
+
+        let err = Client::builder()
+            .credential(Credential::new("id", "key"))
+            .region(Region::Guangzhou)
+            .http_profile(HttpProfile::builder().apigw_endpoint("http://").build())
+            .build()
+            .expect_err("invalid apigw_endpoint should fail in SdkClient::build");
+        assert!(matches!(
+            err,
+            tencent_cloud_common::SdkError::InvalidEndpoint(_)
+        ));
     }
 }

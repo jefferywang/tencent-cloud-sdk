@@ -177,7 +177,7 @@ pub struct DescribeEKSClusterCredentialResponse {
     /// 标记是否新的内外网功能
     pub proxy_lb: Option<bool>,
     /// 连接用户集群k8s 的Config。敏感字段，受 [`SecretString`] 保护。
-    #[serde(serialize_with = "super::common::serialize_option_secret")]
+    #[serde(serialize_with = "tencent_cloud_common::serialize_option_secret")]
     pub kubeconfig: Option<SecretString>,
 }
 

@@ -20,3 +20,10 @@ unsupport = "unsupport"
 # 腾讯云 TKE 官方文档中的既有拼写，需与服务端协议 / 文档保持一致
 Waitting = "Waitting"
 Serivce = "Serivce"
+WOKRER = "WOKRER"
+# 腾讯云产品名 TKE（Tencent Kubernetes Engine）
+TKE = "TKE"
+tke = "tke"
+Tke = "Tke"
+# 腾讯云 Lighthouse 官方文档中的既有拼写
+LIUNX = "LIUNX"

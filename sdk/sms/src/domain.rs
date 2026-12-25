@@ -1,10 +1,7 @@
 use tencent_cloud_common::Region;
 
 pub fn get_domain(region: &Option<Region>) -> String {
-    match region {
-        Some(region) => format!("sms.{}.tencentcloudapi.com", region.as_str()),
-        None => "sms.tencentcloudapi.com".to_string(),
-    }
+    tencent_cloud_common::cloud_api_domain("sms", region)
 }
 
 #[cfg(test)]

@@ -106,6 +106,10 @@ pub enum CosError {
         #[source]
         source: tencent_cloud_common::SdkError,
     },
+
+    /// 共享凭证无法用于签名，例如临时密钥已过期。
+    #[error("{0}")]
+    Credential(#[source] tencent_cloud_common::SdkError),
 }
 
 /// 若错误来自 KMS 调用，返回原始 [`SdkError`](tencent_cloud_common::SdkError)。

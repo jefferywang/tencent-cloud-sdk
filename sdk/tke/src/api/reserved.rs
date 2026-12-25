@@ -13,7 +13,7 @@ impl Client {
         &self,
         request: crate::CreateReservedInstancesRequest,
     ) -> SdkResult<SdkResponse<crate::CreateReservedInstancesResponse>> {
-        let req = new_sdk_request("CreateReservedInstances", request);
+        let req = new_sdk_request("CreateReservedInstances", request).with_client_token_retry();
         self.execute(req).await
     }
 
@@ -99,7 +99,7 @@ impl Client {
         &self,
         request: crate::RenewReservedInstancesRequest,
     ) -> SdkResult<SdkResponse<()>> {
-        let req = new_sdk_request("RenewReservedInstances", request);
+        let req = new_sdk_request("RenewReservedInstances", request).with_client_token_retry();
         self.execute_no_data(req).await
     }
 }

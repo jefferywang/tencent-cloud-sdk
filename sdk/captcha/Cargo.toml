@@ -26,5 +26,6 @@ tracing = ["tencent-cloud-common/tracing"]
 
 [dev-dependencies]
 anyhow = { workspace = true }
-tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
 serde_json = { workspace = true }
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+tracing-subscriber = { workspace = true }

@@ -3,7 +3,9 @@
 #![allow(clippy::derivable_impls)]
 
 use bon::Builder;
+use secrecy::{ExposeSecret, SecretString};
 use serde::{Deserialize, Serialize};
+use tencent_cloud_common::GetClientToken;
 
 #[allow(unused_imports)]
 use super::common::*;
@@ -46,8 +48,18 @@ pub struct AccountQuotaOverview {
 #[serde(rename_all = "PascalCase", default)]
 #[non_exhaustive]
 pub struct Attribute {
-    /// 实例的自定义数据。
-    pub user_data: Option<String>,
+    /// 实例的自定义数据。敏感字段，受 [`SecretString`] 保护。
+    #[serde(serialize_with = "tencent_cloud_common::serialize_option_secret")]
+    pub user_data: Option<SecretString>,
+}
+
+impl Attribute {
+    /// 暴露实例自定义数据明文。
+    ///
+    /// **注意**：调用后不要将返回值长期保存或克隆到非 zeroize 容器中。
+    pub fn user_data(&self) -> Option<&str> {
+        expose_option_secret(&self.user_data)
+    }
 }
 
 /// 描述了实例CPU拓扑结构的相关信息。
@@ -548,8 +560,10 @@ pub struct EnterRescueModeRequest {
     /// ~ ! @ # $ % ^ & – = | { } \[ \] : ; ' , . ? / \]中的特殊符号。
     /// Windows实例密码必须12到30位，至少包括三项\[a-z\]，\[A-Z\]，\[0-9\] 和 \[( ) \` ~ ! @ # $ % ^ & – = | { } \[ \]
     /// : ; ' , . ? /\]中的特殊符号。
+    /// 敏感字段，受 [`SecretString`] 保护。
+    #[serde(serialize_with = "tencent_cloud_common::serialize_secret")]
     #[builder(into)]
-    pub password: String,
+    pub password: SecretString,
     /// 救援模式下系统用户名
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
@@ -558,6 +572,15 @@ pub struct EnterRescueModeRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub stop_type: Option<String>,
+}
+
+impl EnterRescueModeRequest {
+    /// 暴露救援模式系统密码明文。
+    ///
+    /// **注意**：调用后不要将返回值长期保存或克隆到非 zeroize 容器中。
+    pub fn password(&self) -> &str {
+        self.password.expose_secret()
+    }
 }
 
 /// `ExitRescueModeRequest` 请求参数
@@ -753,9 +776,22 @@ pub struct InquiryPriceResetInstanceRequest {
     #[builder(into)]
     pub enhanced_service: Option<EnhancedService>,
     /// 提供给实例使用的用户数据，需要以 base64 方式编码，支持的最大数据大小为 16KB。关于获取此参数的详细介绍，请参阅[Windows](https://cloud.tencent.com/document/product/213/17526)和[Linux](https://cloud.tencent.com/document/product/213/17525)启动时运行命令。
-    #[serde(skip_serializing_if = "Option::is_none")]
+    /// 敏感字段，受 [`SecretString`] 保护。
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        serialize_with = "tencent_cloud_common::serialize_option_secret"
+    )]
     #[builder(into)]
-    pub user_data: Option<String>,
+    pub user_data: Option<SecretString>,
+}
+
+impl InquiryPriceResetInstanceRequest {
+    /// 暴露实例自定义数据明文。
+    ///
+    /// **注意**：调用后不要将返回值长期保存或克隆到非 zeroize 容器中。
+    pub fn user_data(&self) -> Option<&str> {
+        expose_option_secret(&self.user_data)
+    }
 }
 
 /// `InquiryPriceResetInstanceResponse` 返回参数
@@ -839,7 +875,7 @@ pub struct InquiryPriceResizeInstanceDisksResponse {
 /// `InquiryPriceRunInstancesRequest` 请求参数
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/213/15726>
-#[derive(Debug, Clone, Serialize, Deserialize, Builder)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, GetClientToken)]
 #[serde(rename_all = "PascalCase")]
 #[non_exhaustive]
 pub struct InquiryPriceRunInstancesRequest {
@@ -1316,9 +1352,13 @@ pub struct ModifyInstancesAttributeRequest {
     #[builder(into)]
     pub instance_name: Option<String>,
     /// 提供给实例使用的用户数据，需要以 base64 方式编码，支持的最大数据大小为 16 KB。关于获取此参数的详细介绍，请参阅 Windows 和 Linux 启动时运行命令。
-    #[serde(skip_serializing_if = "Option::is_none")]
+    /// 敏感字段，受 [`SecretString`] 保护。
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        serialize_with = "tencent_cloud_common::serialize_option_secret"
+    )]
     #[builder(into)]
-    pub user_data: Option<String>,
+    pub user_data: Option<SecretString>,
     /// 指定实例的修改后的安全组Id列表，子机将重新关联指定列表的安全组，原本关联的安全组会被解绑。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
@@ -1355,6 +1395,15 @@ pub struct ModifyInstancesAttributeRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub enable_jumbo_frame: Option<bool>,
+}
+
+impl ModifyInstancesAttributeRequest {
+    /// 暴露实例自定义数据明文。
+    ///
+    /// **注意**：调用后不要将返回值长期保存或克隆到非 zeroize 容器中。
+    pub fn user_data(&self) -> Option<&str> {
+        expose_option_secret(&self.user_data)
+    }
 }
 
 /// `ModifyInstancesChargeTypeRequest` 请求参数
@@ -1637,9 +1686,22 @@ pub struct ResetInstanceRequest {
     #[builder(into)]
     pub host_name: Option<String>,
     /// 提供给实例使用的用户数据，需要以 base64 方式编码，支持的最大数据大小为 16KB。关于获取此参数的详细介绍，请参阅 Windows 和 Linux 启动时运行命令。
-    #[serde(skip_serializing_if = "Option::is_none")]
+    /// 敏感字段，受 [`SecretString`] 保护。
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        serialize_with = "tencent_cloud_common::serialize_option_secret"
+    )]
     #[builder(into)]
-    pub user_data: Option<String>,
+    pub user_data: Option<SecretString>,
+}
+
+impl ResetInstanceRequest {
+    /// 暴露实例自定义数据明文。
+    ///
+    /// **注意**：调用后不要将返回值长期保存或克隆到非 zeroize 容器中。
+    pub fn user_data(&self) -> Option<&str> {
+        expose_option_secret(&self.user_data)
+    }
 }
 
 /// `ResetInstancesPasswordRequest` 请求参数
@@ -1657,8 +1719,10 @@ pub struct ResetInstancesPasswordRequest {
     /// 实例密码必须12\~30位，不能以“/”开头且不包括用户名，至少包含以下字符中的三种不同字符 小写字母：\[a-z\] 大写字母：\[A-Z\] 数字： 0-9
     /// 特殊字符：()\`\~!@#$%^&\*-+=\_|{}\[\]:;' <\>,.?/ 如果实例即包含 `Linux` 实例又包含 `Windows` 实例，则密码复杂度限制按照
     /// `Windows` 实例的限制。
+    /// 敏感字段，受 [`SecretString`] 保护。
+    #[serde(serialize_with = "tencent_cloud_common::serialize_secret")]
     #[builder(into)]
-    pub password: String,
+    pub password: SecretString,
     /// 待重置密码的实例操作系统的用户名。不得超过64个字符。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
@@ -1668,6 +1732,15 @@ pub struct ResetInstancesPasswordRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub force_stop: Option<bool>,
+}
+
+impl ResetInstancesPasswordRequest {
+    /// 暴露重置后的实例登录密码明文。
+    ///
+    /// **注意**：调用后不要将返回值长期保存或克隆到非 zeroize 容器中。
+    pub fn password(&self) -> &str {
+        self.password.expose_secret()
+    }
 }
 
 /// `ResetInstancesTypeRequest` 请求参数
@@ -1796,7 +1869,7 @@ pub struct ResourcePoolPackInstance {
 /// `RunInstancesRequest` 请求参数
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/213/15730>
-#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, Default, GetClientToken)]
 #[serde(rename_all = "PascalCase")]
 #[non_exhaustive]
 pub struct RunInstancesRequest {
@@ -1911,9 +1984,13 @@ pub struct RunInstancesRequest {
     #[builder(into)]
     pub instance_market_options: Option<InstanceMarketOptionsRequest>,
     /// 提供给实例使用的用户数据，需要以 base64 方式编码，支持的最大数据大小为 16KB。关于获取此参数的详细介绍，请参阅 Windows 和 Linux 启动时运行命令。
-    #[serde(skip_serializing_if = "Option::is_none")]
+    /// 敏感字段，受 [`SecretString`] 保护。
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        serialize_with = "tencent_cloud_common::serialize_option_secret"
+    )]
     #[builder(into)]
-    pub user_data: Option<String>,
+    pub user_data: Option<SecretString>,
     /// 自定义metadata，支持创建 CVM 时添加自定义元数据键值对。 注：内测中 。
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
@@ -1965,6 +2042,15 @@ pub struct RunInstancesRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub network_interfaces: Option<Vec<NetworkInterfaces>>,
+}
+
+impl RunInstancesRequest {
+    /// 暴露实例自定义数据明文。
+    ///
+    /// **注意**：调用后不要将返回值长期保存或克隆到非 zeroize 容器中。
+    pub fn user_data(&self) -> Option<&str> {
+        expose_option_secret(&self.user_data)
+    }
 }
 
 /// `RunInstancesResponse` 返回参数

@@ -21,7 +21,7 @@ pub struct AgentPluginConfig {
     #[builder(into)]
     pub host: Option<String>,
     /// 外部 PostgreSQL 密码，配置 Host 时必填。敏感字段，受 [`SecretString`] 保护。
-    #[serde(serialize_with = "super::common::serialize_option_secret")]
+    #[serde(serialize_with = "tencent_cloud_common::serialize_option_secret")]
     #[builder(into)]
     pub password: Option<SecretString>,
     /// 外部 PostgreSQL 端口

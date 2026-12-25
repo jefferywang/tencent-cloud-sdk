@@ -124,7 +124,7 @@ pub struct CreateMultiPathGatewaySecretKeyRequest {
     /// 查询。敏感字段，受 [`SecretString`] 保护。
     #[serde(
         skip_serializing_if = "Option::is_none",
-        serialize_with = "super::common::serialize_option_secret"
+        serialize_with = "tencent_cloud_common::serialize_option_secret"
     )]
     #[builder(into)]
     pub secret_key: Option<SecretString>,
@@ -288,7 +288,7 @@ pub struct DescribeMultiPathGatewaySecretKeyRequest {
 #[non_exhaustive]
 pub struct DescribeMultiPathGatewaySecretKeyResponse {
     /// 接入密钥。敏感字段，受 [`SecretString`] 保护。
-    #[serde(serialize_with = "super::common::serialize_option_secret")]
+    #[serde(serialize_with = "tencent_cloud_common::serialize_option_secret")]
     pub secret_key: Option<SecretString>,
 }
 
@@ -432,7 +432,7 @@ pub struct ModifyMultiPathGatewaySecretKeyRequest {
     pub zone_id: String,
     /// 多通道安全加速网关接入密钥，base64 字符串，编码前字符串长度为 32-48 个字符。
     /// 敏感字段，受 [`SecretString`] 保护。
-    #[serde(serialize_with = "super::common::serialize_secret")]
+    #[serde(serialize_with = "tencent_cloud_common::serialize_secret")]
     #[builder(into)]
     pub secret_key: SecretString,
 }
@@ -563,7 +563,7 @@ pub struct RefreshMultiPathGatewaySecretKeyRequest {
 #[non_exhaustive]
 pub struct RefreshMultiPathGatewaySecretKeyResponse {
     /// 多通道安全加速网关接入密钥。敏感字段，受 [`SecretString`] 保护。
-    #[serde(serialize_with = "super::common::serialize_option_secret")]
+    #[serde(serialize_with = "tencent_cloud_common::serialize_option_secret")]
     pub secret_key: Option<SecretString>,
 }
 

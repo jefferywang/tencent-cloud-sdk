@@ -2,7 +2,7 @@ use std::collections::hash_map::RandomState;
 use std::fmt;
 use std::hash::{BuildHasher, Hasher};
 use std::sync::Arc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 /// 指数退避最大等待上限
 pub const MAX_EXPONENTIAL_BACKOFF: Duration = Duration::from_secs(60);
@@ -84,9 +84,62 @@ pub(crate) fn retry_delay(configured: Duration, retry_after: Option<Duration>) -
     retry_after.unwrap_or(configured)
 }
 
+/// 按整次调用预算截断重试等待。
+///
+/// `max_elapsed` 为 `None` 时不限制。预算已耗尽时返回 `None`，调用方应停止重试。
+/// 等待时间超过剩余预算时，截成剩余时间。当前正在进行的请求不受该预算打断。
+pub(crate) fn cap_retry_delay(
+    started: Instant,
+    max_elapsed: Option<Duration>,
+    delay: Duration,
+) -> Option<Duration> {
+    let Some(max_elapsed) = max_elapsed else {
+        return Some(delay);
+    };
+    let elapsed = started.elapsed();
+    if elapsed >= max_elapsed {
+        return None;
+    }
+    Some(delay.min(max_elapsed - elapsed))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn cap_retry_delay_unlimited_when_unset() {
+        let started = Instant::now();
+        assert_eq!(
+            cap_retry_delay(started, None, Duration::from_secs(8)),
+            Some(Duration::from_secs(8))
+        );
+    }
+
+    #[test]
+    fn cap_retry_delay_stops_when_budget_exhausted() {
+        let started = Instant::now() - Duration::from_secs(2);
+        assert_eq!(
+            cap_retry_delay(
+                started,
+                Some(Duration::from_secs(1)),
+                Duration::from_millis(10)
+            ),
+            None
+        );
+    }
+
+    #[test]
+    fn cap_retry_delay_truncates_to_remaining_budget() {
+        let started = Instant::now();
+        let capped = cap_retry_delay(
+            started,
+            Some(Duration::from_millis(200)),
+            Duration::from_secs(8),
+        )
+        .expect("budget remaining");
+        assert!(capped <= Duration::from_millis(200));
+    }
 
     #[test]
     fn test_constant_backoff() {

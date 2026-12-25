@@ -89,6 +89,15 @@ pub enum SdkError {
     #[error("Failed to load credential: {0}")]
     CredentialLoad(String),
 
+    /// 临时凭证已过期，签名前拒绝继续使用旧密钥。
+    #[error("Temporary credential expired at unix time {expired_time}{}", .last_refresh_error.as_deref().map(|err| format!(": {err}")).unwrap_or_default())]
+    CredentialExpired {
+        /// 过期时间（Unix 秒）。
+        expired_time: i64,
+        /// 最近一次刷新失败原因；没有刷新记录时为 `None`。
+        last_refresh_error: Option<String>,
+    },
+
     /// API错误（TencentCloudAPIError）
     #[error("[TencentCloudAPIError] Code={code}, Message={message}, RequestId={request_id}")]
     ApiError {
@@ -119,7 +128,7 @@ impl SdkError {
     /// 判断该错误是否属于 SDK 默认可重试类别。
     ///
     /// 包括传输层失败、HTTP 429 / 5xx，以及业务码 `RequestLimitExceeded*` / `InternalError*`。
-    /// 调用方仍需自行确认接口幂等；客户端仅对带 `ClientToken` 的请求自动重试网络失败与 5xx。
+    /// 调用方仍需自行确认接口幂等；客户端仅对 [`crate::SdkRequest::retryable`] 为 `true` 的请求自动重试网络失败与 5xx。
     pub fn is_retryable(&self) -> bool {
         match self {
             Self::HttpError { source, .. } => is_retryable_http_error(source),
@@ -243,5 +252,15 @@ mod tests {
         let err = SdkError::json(source, Some("rid-json".into()));
         assert_eq!(err.request_id(), Some("rid-json"));
         assert!(!err.is_retryable());
+    }
+
+    #[test]
+    fn credential_expired_is_not_retryable() {
+        let err = SdkError::CredentialExpired {
+            expired_time: 1,
+            last_refresh_error: Some("refresh failed".into()),
+        };
+        assert!(!err.is_retryable());
+        assert!(err.to_string().contains("refresh failed"));
     }
 }

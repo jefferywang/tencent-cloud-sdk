@@ -279,7 +279,7 @@ impl Client {
         &self,
         request: crate::InquiryPriceRunInstancesRequest,
     ) -> SdkResult<SdkResponse<crate::InquiryPriceRunInstancesResponse>> {
-        let req = new_sdk_request("InquiryPriceRunInstances", request);
+        let req = new_sdk_request("InquiryPriceRunInstances", request).with_client_token_retry();
         self.execute(req).await
     }
 
@@ -505,7 +505,7 @@ impl Client {
         &self,
         request: crate::RunInstancesRequest,
     ) -> SdkResult<SdkResponse<crate::RunInstancesResponse>> {
-        let req = new_sdk_request("RunInstances", request);
+        let req = new_sdk_request("RunInstances", request).with_client_token_retry();
         self.execute(req).await
     }
 

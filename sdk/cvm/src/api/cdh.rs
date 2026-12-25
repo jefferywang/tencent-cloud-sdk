@@ -14,7 +14,7 @@ impl Client {
         &self,
         request: crate::AllocateHostsRequest,
     ) -> SdkResult<SdkResponse<crate::AllocateHostsResponse>> {
-        let req = new_sdk_request("AllocateHosts", request);
+        let req = new_sdk_request("AllocateHosts", request).with_client_token_retry();
         self.execute(req).await
     }
 

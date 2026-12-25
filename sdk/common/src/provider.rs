@@ -10,7 +10,7 @@ use serde::Deserialize;
 
 use crate::{
     Credential, CredentialHandle, SdkClient, SdkError, SdkRequest, SdkResult,
-    refresh::{spawn_auto_refresh, unix_now},
+    refresh::{current_runtime, spawn_auto_refresh, unix_now},
 };
 
 /// `TENCENTCLOUD_SECRET_ID`
@@ -27,6 +27,7 @@ pub const ENV_CREDENTIALS_FILE: &str = "TENCENTCLOUD_CREDENTIALS_FILE";
 const CVM_METADATA_BASE: &str = "http://metadata.tencentyun.com/latest/meta-data/";
 const STS_ENDPOINT: &str = "sts.tencentcloudapi.com";
 const STS_VERSION: &str = "2018-08-13";
+const PROFILE_RELOAD_SECS: u64 = 2;
 
 /// 默认凭证链命中的来源。
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -46,7 +47,7 @@ pub enum CredentialSource {
 pub struct LoadedCredential {
     /// 当前凭证快照
     pub credential: Credential,
-    /// 可注入客户端的共享句柄。CVM 角色与 TKE OIDC 会在后台自动刷新该句柄。
+    /// 可注入客户端的共享句柄。CVM 角色与 TKE OIDC 会在后台自动刷新该句柄；配置文件会轮询重载。
     pub handle: CredentialHandle,
     /// 命中的来源
     pub source: CredentialSource,
@@ -62,7 +63,11 @@ pub struct LoadedCredential {
 /// 3. CVM 实例角色元数据
 /// 4. TKE OIDC（`TKE_ROLE_ARN`、`TKE_PROVIDER_ID`、`TKE_WEB_IDENTITY_TOKEN_FILE`、`TKE_REGION`）
 ///
+/// 环境变量中的临时密钥没有过期时间，SDK 不会自动刷新，需要调用方自行轮换。
+/// 配置文件会在后台轮询重载；若文件写了 `expired_time`，到期后签名会返回 [`SdkError::CredentialExpired`]。
 /// CVM 角色与 TKE OIDC 返回的临时密钥会写入 [`LoadedCredential::handle`]，并在到期前自动刷新。
+/// 刷新失败会记到句柄的 [`CredentialHandle::last_refresh_error`]；到期后签名返回 [`SdkError::CredentialExpired`]。
+/// 自动刷新和配置文件重载都需要当前线程处于 Tokio runtime 中。
 ///
 /// ```no_run
 /// use tencent_cloud_common::load_default_credentials;
@@ -112,8 +117,15 @@ async fn load_default_credentials_with(
     if let Some(credential) = read_env_credential()? {
         return Ok(static_loaded(credential, CredentialSource::Environment));
     }
-    if let Some(credential) = read_profile_credential()? {
-        return Ok(static_loaded(credential, CredentialSource::Profile));
+    if let Some((path, parsed, content)) = read_profile_credential()? {
+        let handle = parsed.credential.clone().into_handle();
+        spawn_profile_reload(&handle, path, parsed.expired_time, content)?;
+        return Ok(LoadedCredential {
+            credential: parsed.credential,
+            handle,
+            source: CredentialSource::Profile,
+            expired_time: parsed.expired_time,
+        });
     }
     if let Some(loaded) = load_cvm_role(&endpoints.metadata_base).await? {
         return Ok(loaded);
@@ -156,11 +168,16 @@ fn read_env_credential() -> SdkResult<Option<Credential>> {
     }
 }
 
-fn read_profile_credential() -> SdkResult<Option<Credential>> {
+fn read_profile_credential() -> SdkResult<Option<(PathBuf, ProfileCredential, String)>> {
     let Some(path) = resolve_profile_path()? else {
         return Ok(None);
     };
-    let content = fs::read_to_string(&path).map_err(|e| {
+    let (parsed, content) = read_profile_from_path(&path)?;
+    Ok(Some((path, parsed, content)))
+}
+
+fn read_profile_from_path(path: &Path) -> SdkResult<(ProfileCredential, String)> {
+    let content = fs::read_to_string(path).map_err(|e| {
         SdkError::CredentialLoad(format!("failed to read profile {}: {e}", path.display()))
     })?;
     let parsed = parse_profile_default(&content).ok_or_else(|| {
@@ -169,7 +186,61 @@ fn read_profile_credential() -> SdkResult<Option<Credential>> {
             path.display()
         ))
     })?;
-    Ok(Some(parsed))
+    Ok((parsed, content))
+}
+
+fn spawn_profile_reload(
+    handle: &CredentialHandle,
+    path: PathBuf,
+    expired_time: Option<i64>,
+    initial_content: String,
+) -> SdkResult<()> {
+    if let Some(expired_time) = expired_time {
+        handle.set_expired_time(expired_time);
+    }
+    let runtime = current_runtime("profile credential reload")?;
+    let weak = handle.downgrade();
+    runtime.spawn(async move {
+        let mut last_content = initial_content;
+        loop {
+            tokio::time::sleep(Duration::from_secs(PROFILE_RELOAD_SECS)).await;
+            let Some(handle) = weak.upgrade() else {
+                break;
+            };
+            let content = match fs::read_to_string(&path) {
+                Ok(content) => content,
+                Err(err) => {
+                    let message = format!("failed to read profile {}: {err}", path.display());
+                    #[cfg(feature = "tracing")]
+                    tracing::warn!(error = %message, "profile credential reload failed");
+                    handle.record_refresh_error(message);
+                    continue;
+                }
+            };
+            if content == last_content {
+                continue;
+            }
+            last_content = content.clone();
+            match parse_profile_default(&content) {
+                Some(parsed) => match parsed.expired_time {
+                    Some(expired_time) => {
+                        handle.replace_expiring(parsed.credential, expired_time);
+                    }
+                    None => handle.replace(parsed.credential),
+                },
+                None => {
+                    let message = format!(
+                        "profile {} is missing secret_id/secret_key in [default]",
+                        path.display()
+                    );
+                    #[cfg(feature = "tracing")]
+                    tracing::warn!(error = %message, "profile credential reload failed");
+                    handle.record_refresh_error(message);
+                }
+            }
+        }
+    });
+    Ok(())
 }
 
 fn resolve_profile_path() -> SdkResult<Option<PathBuf>> {
@@ -202,11 +273,17 @@ fn home_dir() -> Option<PathBuf> {
         .map(PathBuf::from)
 }
 
-fn parse_profile_default(content: &str) -> Option<Credential> {
+struct ProfileCredential {
+    credential: Credential,
+    expired_time: Option<i64>,
+}
+
+fn parse_profile_default(content: &str) -> Option<ProfileCredential> {
     let mut in_default = false;
     let mut secret_id = None;
     let mut secret_key = None;
     let mut token = None;
+    let mut expired_time = None;
 
     for raw in content.lines() {
         let line = raw.trim();
@@ -231,14 +308,16 @@ fn parse_profile_default(content: &str) -> Option<Credential> {
             "secret_id" => secret_id = Some(value),
             "secret_key" => secret_key = Some(value),
             "token" => token = Some(value).filter(|v| !v.is_empty()),
+            "expired_time" => expired_time = value.parse::<i64>().ok(),
             _ => {}
         }
     }
 
     match (secret_id, secret_key) {
-        (Some(id), Some(key)) if !id.is_empty() && !key.is_empty() => {
-            Some(build_credential(id, key, token))
-        }
+        (Some(id), Some(key)) if !id.is_empty() && !key.is_empty() => Some(ProfileCredential {
+            credential: build_credential(id, key, token),
+            expired_time,
+        }),
         _ => None,
     }
 }
@@ -278,7 +357,7 @@ async fn load_cvm_role(metadata_base: &str) -> SdkResult<Option<LoadedCredential
             );
             fetch_cvm_role_credential(&http, &role_url, &role_name).await
         }
-    });
+    })?;
 
     Ok(Some(LoadedCredential {
         credential,
@@ -333,7 +412,7 @@ async fn load_tke_oidc(sts_endpoint: &str) -> SdkResult<Option<LoadedCredential>
             })?;
             fetch_tke_oidc(&config, &sts_endpoint).await
         }
-    });
+    })?;
     Ok(Some(LoadedCredential {
         credential,
         handle,
@@ -395,14 +474,14 @@ async fn fetch_tke_oidc(
         role_session_name: format!("tencentcloud-rust-sdk-{}", unix_now()),
         duration_seconds: 7200,
     };
-    let mut request = SdkRequest::builder()
+    let request = SdkRequest::builder()
         .service("sts")
         .action("AssumeRoleWithWebIdentity")
         .version(STS_VERSION)
         .payload(payload)
         .region(crate::Region::from(config.region.clone()))
+        .skip_sign(true)
         .build();
-    request.skip_sign = true;
     let response: crate::BaseResponse<StsCredentialResponse> = client.execute_raw(request).await?;
     let data = response.response.data.ok_or_else(|| {
         SdkError::CredentialLoad("AssumeRoleWithWebIdentity returned empty credentials".into())
@@ -418,7 +497,7 @@ async fn fetch_tke_oidc(
 }
 
 fn metadata_http_client() -> SdkResult<reqwest::Client> {
-    Ok(reqwest::Client::builder()
+    Ok(crate::http_transport::http_client_builder()
         .timeout(Duration::from_secs(2))
         .no_proxy()
         .build()?)
@@ -519,7 +598,7 @@ mod tests {
 
     #[test]
     fn parse_profile_reads_default_section() {
-        let cred = parse_profile_default(
+        let parsed = parse_profile_default(
             r#"
 [other]
 secret_id=AKIDother
@@ -529,12 +608,14 @@ secret_key=other
 secret_id = "AKIDxxx"
 secret_key = xxx
 token = tmp
+expired_time = 1893456000
 "#,
         )
         .expect("profile");
-        assert_eq!(cred.secret_id(), "AKIDxxx");
-        assert_eq!(cred.secret_key(), "xxx");
-        assert_eq!(cred.token(), Some("tmp"));
+        assert_eq!(parsed.credential.secret_id(), "AKIDxxx");
+        assert_eq!(parsed.credential.secret_key(), "xxx");
+        assert_eq!(parsed.credential.token(), Some("tmp"));
+        assert_eq!(parsed.expired_time, Some(1_893_456_000));
     }
 
     #[test]
@@ -598,6 +679,46 @@ token = tmp
     }
 
     #[tokio::test]
+    async fn profile_file_reload_updates_handle() {
+        let _guard = ENV_LOCK.lock().await;
+        clear_cred_env();
+        let dir = env::temp_dir().join(format!("tcc-cred-reload-{}", unix_now()));
+        fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("credentials");
+        fs::write(
+            &path,
+            "[default]\nsecret_id=AKIDprofile\nsecret_key=profile-key\n",
+        )
+        .unwrap();
+        unsafe { env::set_var(ENV_CREDENTIALS_FILE, &path) };
+        let loaded = load_default_credentials_with(ProviderEndpoints {
+            metadata_base: "http://127.0.0.1:1/".into(),
+            sts_endpoint: "127.0.0.1:1".into(),
+        })
+        .await
+        .expect("profile chain");
+        fs::write(
+            &path,
+            "[default]\nsecret_id=AKIDrotated\nsecret_key=rotated-key\ntoken=rotated-token\nexpired_time=1893456000\n",
+        )
+        .unwrap();
+        let mut rotated = false;
+        for _ in 0..20 {
+            tokio::time::sleep(Duration::from_millis(250)).await;
+            if loaded.handle.snapshot().secret_id() == "AKIDrotated" {
+                rotated = true;
+                break;
+            }
+        }
+        assert!(rotated, "profile reload should pick up rotated secret_id");
+        assert_eq!(loaded.handle.snapshot().secret_id(), "AKIDrotated");
+        assert_eq!(loaded.handle.snapshot().token(), Some("rotated-token"));
+        assert_eq!(loaded.handle.expired_time(), Some(1_893_456_000));
+        clear_cred_env();
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[tokio::test]
     async fn default_chain_loads_cvm_role_from_metadata() {
         let _guard = ENV_LOCK.lock().await;
         clear_cred_env();
@@ -634,6 +755,7 @@ token = tmp
         assert_eq!(loaded.source, CredentialSource::CvmRole);
         assert_eq!(loaded.credential.secret_id(), "AKIDrole");
         assert_eq!(loaded.credential.token(), Some("role-token"));
+        assert!(loaded.handle.expired_time().is_some());
         clear_cred_env();
     }
 }

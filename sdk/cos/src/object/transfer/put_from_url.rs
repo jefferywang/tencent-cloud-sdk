@@ -4,7 +4,7 @@ use bytes::Bytes;
 use futures_util::StreamExt;
 
 use super::types::{MAX_PARTS, PutFromUrlOptions};
-use tencent_cloud_common::{HttpClientOptions, build_http_client};
+use tencent_cloud_common::{HttpClientOptions, shared_http_client};
 
 use crate::{
     CosConfig, CosError, CosResponse, CosResult, Validate,
@@ -69,6 +69,7 @@ impl<'a> ObjectService<'a> {
         let http = download_http_client(&self.client.config)?;
 
         let resp = http
+            .as_reqwest()
             .get(download_url)
             .send()
             .await
@@ -159,8 +160,8 @@ impl<'a> ObjectService<'a> {
     }
 }
 
-fn download_http_client(config: &CosConfig) -> CosResult<reqwest::Client> {
-    build_http_client(&HttpClientOptions {
+fn download_http_client(config: &CosConfig) -> CosResult<tencent_cloud_common::HttpClient> {
+    shared_http_client(&HttpClientOptions {
         connect_timeout: Some(config.connect_timeout),
         read_timeout: Some(config.read_timeout),
         timeout: config.timeout,

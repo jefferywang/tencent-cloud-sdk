@@ -9,9 +9,7 @@ use tencent_cloud_kms::{Credential, GenerateRandomRequest, KmsClient, Region};
 ///
 /// 启动：
 /// ```bash
-/// TENCENTCLOUD_SECRET_ID=AKIDxxx \
-/// TENCENTCLOUD_SECRET_KEY=xxx \
-///   cargo run -p tencent-cloud-kms --example generate_random
+/// cargo run -p tencent-cloud-kms --example generate_random
 /// ```
 #[tokio::main]
 async fn main() -> Result<()> {

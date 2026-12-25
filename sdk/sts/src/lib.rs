@@ -34,7 +34,7 @@
 //!     let resp = client.get_caller_identity().await?;
 //!     println!(
 //!         "RequestId: {}, ARN: {}, AccountId: {}",
-//!         resp.request_id, resp.arn, resp.account_id
+//!         resp.request_id(), resp.arn, resp.account_id
 //!     );
 //!     Ok(())
 //! }
@@ -42,16 +42,16 @@
 //!
 //! ## 进阶用法
 //!
-//! - **自定义构造**：通过 [`StsClient::builder`] 自定义 `endpoint`、注入自定义 `reqwest::Client`、配置重试/代理（`ClientProfile`）。
+//! - **自定义构造**：通过 [`StsClient::builder`] 自定义 `endpoint`、注入自定义 [`HttpClient`]、配置 [`ClientProfile`] / [`HttpProfile`]（含 `backup_endpoint`、`apigw_endpoint`、重试与代理）。
 //! - **凭证热更新**：带凭证的客户端在 [`Clone`] 后共享同一凭证槽。跨客户端共享时，用 [`StsClient::credential_handle`] 取出
 //!   [`CredentialHandle`](tencent_cloud_common::CredentialHandle)，再交给 [`StsClient::builder`] 的
 //!   `credential_handle(...)`。随后任意一方 [`StsClient::set_credential`]，共享方的后续请求都会使用新凭证。
 //!   匿名客户端没有凭证槽。详见 [`StsClient`] 的凭证热更新说明。
 //! - **免签名匿名客户端**：调用 [`StsClient::assume_role_with_saml`] / [`StsClient::assume_role_with_web_identity`] 时，可使用 [`StsClient::new_anonymous`]，无需传入长期 `Credential`。
 //! - **临时凭证转换**：接口返回的 [`Credentials`] 实现了 `Into<tencent_cloud_common::Credential>`，可直接用于构造 COS、KMS 等其他产品客户端，也可交给已有客户端的 `set_credential` 做热更新。
-//! - **自动刷新**：[`StsClient::assume_role_refreshing`] / [`StsClient::get_federation_token_refreshing`] 会在临时凭证到期前自动重新申请，并把新密钥写入共享 [`RefreshingCredential::handle`]。
-//! - **响应元数据**：所有接口返回 `SdkResponse<T>`，除通过 `Deref` 直接访问业务字段外，还可通过 `resp.request_id` 获取腾讯云 `RequestId`。
-//! - **TLS 切换**：默认启用 `rustls`；如需切换原生 TLS，请使用 `default-features = false, features = ["native-tls"]`。
+//! - **自动刷新**：[`StsClient::assume_role_refreshing`] / [`StsClient::get_federation_token_refreshing`] 会在临时凭证到期前自动重新申请，并把新密钥写入共享 [`RefreshingCredential::handle`]。当前线程没有 Tokio runtime 时返回错误。刷新失败会记到 handle 上；到期后签名返回 [`SdkError::CredentialExpired`](tencent_cloud_common::SdkError::CredentialExpired)。
+//! - **响应元数据**：所有接口返回 `SdkResponse<T>`，除通过 `Deref` 直接访问业务字段外，还可通过 `resp.request_id()` 获取腾讯云 `RequestId`。
+//! - **TLS 切换**：默认启用 `rustls`。`native-tls` 与 `rustls` 互斥；切换时请使用 `default-features = false, features = ["native-tls"]`。
 //! - **可选 tracing**：启用 feature `tracing` 后，在 Cloud API 请求发送链路输出脱敏后的 span 与事件。
 //! - **模型演进**：请求、响应及嵌套模型标了 `#[non_exhaustive]`。请用 `Builder` 或 `Default` 构造；后续官方 API 新增字段时，下游不必改结构体字面量。
 //! - **公共类型**：[`Credential`]、[`Region`]、[`SdkError`] 等由本 crate 重新导出，与 [`tencent_cloud_common`] 中的定义是同一类型。推荐使用 [`StsClient`]。
@@ -95,6 +95,7 @@
 //! | [`SdkError::HttpError`](tencent_cloud_common::SdkError::HttpError) | 网络 / 超时 / 连接 / 读响应体失败 |
 //! | [`SdkError::Unknown`](tencent_cloud_common::SdkError::Unknown) | 响应缺少业务数据 |
 //! | [`SdkError::MissingCredential`](tencent_cloud_common::SdkError::MissingCredential) | 签名请求缺少访问凭证 |
+//! | [`SdkError::CredentialExpired`](tencent_cloud_common::SdkError::CredentialExpired) | 临时凭证已过期，签名前拒绝继续使用旧密钥 |
 //!
 //! 创建客户端时，非法接入域名会返回 [`SdkError::InvalidEndpoint`](tencent_cloud_common::SdkError::InvalidEndpoint)。
 //! 可用 [`SdkError::request_id`](tencent_cloud_common::SdkError::request_id) 取出已知 `RequestId`，用于腾讯云工单。
@@ -111,8 +112,8 @@ pub use models::*;
 pub use refresh::RefreshingCredential;
 /// 重新导出 common 公共类型。这些类型与 [`tencent_cloud_common`] 中的定义是同一类型。
 pub use tencent_cloud_common::{
-    ClientProfile, Credential, CredentialHandle, HttpProfile, Region, SdkError, SdkResponse,
-    SdkResult,
+    ClientProfile, Credential, CredentialHandle, HttpClient, HttpProfile, Region, SdkError,
+    SdkResponse, SdkResult,
 };
 
 /// STS 客户端。推荐使用此名称；[`Client`] 是同一类型的原名称。
@@ -137,6 +138,17 @@ pub(crate) fn new_sdk_request<T: Serialize>(action: &str, payload: T) -> SdkRequ
         .service(SERVICE_NAME)
         .version(API_VERSION)
         .payload(payload)
+        .build()
+}
+
+/// 构造免签名 STS 请求。`skip_sign` 只在 builder 上打开。
+pub(crate) fn new_skip_sign_request<T: Serialize>(action: &str, payload: T) -> SdkRequest<T> {
+    SdkRequest::builder()
+        .action(action)
+        .service(SERVICE_NAME)
+        .version(API_VERSION)
+        .payload(payload)
+        .skip_sign(true)
         .build()
 }
 
@@ -177,7 +189,8 @@ mod tests {
         );
     }
 
-    /// api.rs 中所有 `new_sdk_request("…")` 的 Action，拼写错误时本表与源码对不上会失败。
+    /// api.rs 中所有 `new_sdk_request("…")` / `new_skip_sign_request("…")` 的 Action，
+    /// 拼写错误时本表与源码对不上会失败。
     const API_ACTIONS: &[&str] = &[
         "GetCallerIdentity",
         "QueryApiKey",
@@ -191,11 +204,19 @@ mod tests {
     #[test]
     fn new_sdk_request_fills_service_version_action() {
         let req = new_sdk_request("GetCallerIdentity", serde_json::json!({}));
-        assert_eq!(req.action, "GetCallerIdentity");
-        assert_eq!(req.service, "sts");
-        assert_eq!(req.version, "2018-08-13");
-        assert!(req.region.is_none());
-        assert!(req.payload.is_some());
+        assert_eq!(req.action(), "GetCallerIdentity");
+        assert_eq!(req.service(), "sts");
+        assert_eq!(req.version(), "2018-08-13");
+        assert!(req.region().is_none());
+        assert!(req.payload().is_some());
+        assert!(!*req.skip_sign());
+    }
+
+    #[test]
+    fn skip_sign_request_sets_flag_in_builder() {
+        let req = new_skip_sign_request("AssumeRoleWithSAML", serde_json::json!({}));
+        assert_eq!(req.action(), "AssumeRoleWithSAML");
+        assert!(*req.skip_sign());
     }
 
     #[test]
@@ -203,10 +224,10 @@ mod tests {
         assert_eq!(API_ACTIONS.len(), 7);
         for action in API_ACTIONS {
             let req = new_sdk_request(action, serde_json::json!({}));
-            assert_eq!(&req.action, action);
-            assert_eq!(req.service, SERVICE_NAME);
-            assert_eq!(req.version, API_VERSION);
-            assert!(req.region.is_none());
+            assert_eq!(&req.action(), action);
+            assert_eq!(req.service(), SERVICE_NAME);
+            assert_eq!(req.version(), API_VERSION);
+            assert!(req.region().is_none());
         }
     }
 
@@ -215,14 +236,19 @@ mod tests {
         let api_src = include_str!("api.rs");
         let mut from_source = Vec::new();
         for line in api_src.lines() {
-            let Some(idx) = line.find("new_sdk_request(\"") else {
+            let marker = if line.contains("new_skip_sign_request(\"") {
+                "new_skip_sign_request(\""
+            } else if line.contains("new_sdk_request(\"") {
+                "new_sdk_request(\""
+            } else {
                 continue;
             };
-            let rest = &line[idx + "new_sdk_request(\"".len()..];
+            let idx = line.find(marker).expect("marker already matched");
+            let rest = &line[idx + marker.len()..];
             let action = rest
                 .split('"')
                 .next()
-                .expect("action string after new_sdk_request(\"");
+                .expect("action string after request helper");
             from_source.push(action);
         }
         assert_eq!(

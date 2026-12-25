@@ -1,6 +1,7 @@
 use hmac::{Hmac, KeyInit, Mac};
 use reqwest::Url;
 use sha2::{Digest, Sha256};
+use zeroize::Zeroizing;
 
 use crate::{SdkError, SdkResult};
 
@@ -13,10 +14,10 @@ pub(crate) fn sha256_hex(data: &[u8]) -> String {
     hex::encode(hasher.finalize())
 }
 
-pub(crate) fn hmac_sha256(key: &[u8], data: &[u8]) -> SdkResult<Vec<u8>> {
+pub(crate) fn hmac_sha256(key: &[u8], data: &[u8]) -> SdkResult<Zeroizing<Vec<u8>>> {
     let mut mac = HmacSha256::new_from_slice(key)?;
     mac.update(data);
-    Ok(mac.finalize().into_bytes().to_vec())
+    Ok(Zeroizing::new(mac.finalize().into_bytes().to_vec()))
 }
 
 /// 从 URL 中提取 host 部分。
@@ -67,6 +68,17 @@ mod tests {
         assert_eq!(
             hex,
             "35e9c5b0e3ae67532d3c9f17ead6c90222632e5b1ff7f6e89887f1398934f064"
+        );
+    }
+
+    /// RFC 4231 HMAC-SHA256 用例 1，锁定 helper 返回值与算法结果。
+    #[test]
+    fn test_hmac_sha256_rfc4231_case1() {
+        let key = [0x0b; 20];
+        let mac = hmac_sha256(&key, b"Hi There").unwrap();
+        assert_eq!(
+            hex::encode(&*mac),
+            "b0344c61d8db38535ca8afceaf0bf12b881dc200c9833da726e9376c2e32cff7"
         );
     }
 

@@ -1,9 +1,23 @@
+//! 查询单个CaptchaAppID验证数据
+//!
+//! 运行前设置：
+//! - `TENCENTCLOUD_SECRET_ID`
+//! - `TENCENTCLOUD_SECRET_KEY`
+//!
+//! ```bash
+//! RUST_LOG=tencent_cloud_common=debug cargo run -p tencent-cloud-captcha --example get_request_statistics --features tracing
+//! ```
 use anyhow::Result;
 use tencent_cloud_captcha::{CaptchaClient, Credential, GetRequestStatisticsRequest};
 
 /// 查询单个 CaptchaAppID 验证统计数据示例。
 #[tokio::main]
 async fn main() -> Result<()> {
+    let _ = tracing_subscriber::fmt()
+        .with_env_filter(tracing_subscriber::EnvFilter::from_default_env())
+        .with_writer(std::io::stderr)
+        .try_init();
+
     let credential = Credential::builder()
         .secret_id(std::env::var("TENCENTCLOUD_SECRET_ID")?)
         .secret_key(std::env::var("TENCENTCLOUD_SECRET_KEY")?)

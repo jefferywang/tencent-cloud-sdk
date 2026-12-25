@@ -4,6 +4,7 @@
 
 use bon::Builder;
 use serde::{Deserialize, Serialize};
+use tencent_cloud_common::GetClientToken;
 
 #[allow(unused_imports)]
 use super::common::*;
@@ -45,7 +46,7 @@ pub struct Command {
 /// `CreateInstancesRequest` 请求参数
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/1207/69573>
-#[derive(Debug, Clone, Serialize, Deserialize, Builder)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, GetClientToken)]
 #[serde(rename_all = "PascalCase")]
 #[non_exhaustive]
 pub struct CreateInstancesRequest {

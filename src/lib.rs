@@ -34,7 +34,7 @@
 //! let resp = client
 //!     .describe_instances(DescribeInstancesRequest::builder().limit(20u64).build())
 //!     .await?;
-//! println!("RequestId: {}, total={}", resp.request_id, resp.total_count);
+//! println!("RequestId: {}, total={}", resp.request_id(), resp.total_count);
 //! # Ok(())
 //! # }
 //! # }
@@ -45,7 +45,7 @@
 //! | Feature | 默认 | 说明 |
 //! |---|---|---|
 //! | `rustls` | 是 | TLS 后端，转发给 common 与已启用的产品 crate |
-//! | `native-tls` | 否 | 系统 TLS 后端（需配合 `default-features = false`） |
+//! | `native-tls` | 否 | 系统 TLS 后端。与 `rustls` 互斥，启用时需配合 `default-features = false` |
 //! | `tracing` | 否 | 在请求发送链路输出脱敏后的 span / 事件 |
 //! | `cam` | 否 | CAM 策略模型 |
 //! | `captcha` | 否 | 验证码 |
@@ -64,13 +64,21 @@
 
 #![warn(missing_docs)]
 
+#[cfg(all(feature = "rustls", feature = "native-tls"))]
+compile_error!(
+    "features `rustls` and `native-tls` are mutually exclusive; enable `native-tls` with `default-features = false`"
+);
+
+#[cfg(not(any(feature = "rustls", feature = "native-tls")))]
+compile_error!("enable either feature `rustls` or `native-tls`");
+
 /// 公共内核。需要 [`SdkClient`](tencent_cloud_common::SdkClient) 等底层类型时从此模块引入。
 pub use tencent_cloud_common as common;
 
 /// 重新导出 common 公共类型。这些类型与 [`tencent_cloud_common`] 中的定义是同一类型。
 pub use tencent_cloud_common::{
-    ClientProfile, Credential, CredentialHandle, HttpProfile, Region, SdkError, SdkResponse,
-    SdkResult,
+    ClientProfile, Credential, CredentialHandle, HttpClient, HttpProfile, Region, SdkError,
+    SdkResponse, SdkResult,
 };
 
 /// CAM 策略模型。启用 feature `cam` 或 `sts` 后可用。
@@ -147,6 +155,10 @@ mod tests {
         assert_eq!(
             std::any::TypeId::of::<CredentialHandle>(),
             std::any::TypeId::of::<common::CredentialHandle>()
+        );
+        assert_eq!(
+            std::any::TypeId::of::<HttpClient>(),
+            std::any::TypeId::of::<common::HttpClient>()
         );
     }
 

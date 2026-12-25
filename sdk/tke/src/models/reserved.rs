@@ -4,6 +4,7 @@
 
 use bon::Builder;
 use serde::{Deserialize, Serialize};
+use tencent_cloud_common::GetClientToken;
 
 #[allow(unused_imports)]
 use super::common::*;
@@ -11,7 +12,7 @@ use super::common::*;
 /// `CreateReservedInstancesRequest` 请求参数
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/457/99167>
-#[derive(Debug, Clone, Serialize, Deserialize, Builder)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, GetClientToken)]
 #[serde(rename_all = "PascalCase")]
 #[non_exhaustive]
 pub struct CreateReservedInstancesRequest {
@@ -382,7 +383,7 @@ pub struct RIUtilizationDetail {
 /// `RenewReservedInstancesRequest` 请求参数
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/457/99158>
-#[derive(Debug, Clone, Serialize, Deserialize, Builder)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, GetClientToken)]
 #[serde(rename_all = "PascalCase")]
 #[non_exhaustive]
 pub struct RenewReservedInstancesRequest {

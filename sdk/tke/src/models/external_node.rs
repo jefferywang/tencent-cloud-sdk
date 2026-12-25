@@ -221,7 +221,7 @@ pub struct DescribeExternalNodeScriptResponse {
     /// 添加脚本cos下载链接
     pub link: Option<String>,
     /// cos临时密钥（敏感，受 [`SecretString`] 保护）
-    #[serde(serialize_with = "super::common::serialize_option_secret")]
+    #[serde(serialize_with = "tencent_cloud_common::serialize_option_secret")]
     pub token: Option<SecretString>,
     /// 添加脚本下载命令
     pub command: Option<String>,

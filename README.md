@@ -2,7 +2,7 @@
 
 腾讯云 Rust SDK workspace。当前版本 `0.1.1`，MSRV `1.88`，edition 2024，许可证 MIT。
 
-JSON 产品走云 API 3.0（TC3-HMAC-SHA256）。COS 走对象存储 XML / REST 协议。公共类型 `Credential`、`CredentialHandle`、`Region`、`SdkError`、`SdkResponse`、`SdkResult` 定义在 [`tencent-cloud-common`](sdk/common/README.md)，并由各产品 crate 与门面 `tencent-cloud` 重新导出。只使用单个产品时，依赖对应产品 crate 即可。同时使用多个产品时，依赖门面并按 feature 打开产品。重新导出的是同一类型。
+JSON 产品走云 API 3.0（TC3-HMAC-SHA256）。COS 走对象存储 XML / REST 协议。公共类型 `Credential`、`CredentialHandle`、`HttpClient`、`Region`、`SdkError`、`SdkResponse`、`SdkResult` 定义在 [`tencent-cloud-common`](sdk/common/README.md)，并由各产品 crate 与门面 `tencent-cloud` 重新导出。只使用单个产品时，依赖对应产品 crate 即可。同时使用多个产品时，依赖门面并按 feature 打开产品。重新导出的是同一类型。
 
 ## 产品矩阵
 
@@ -89,7 +89,7 @@ tencent-cloud = { version = "0.1.1", default-features = false, features = ["nati
 | Feature | 默认 | 说明 |
 |---------|------|------|
 | `rustls` | 是 | 使用 `rustls` 作为 TLS 后端，并转发给已启用的产品 crate |
-| `native-tls` | 否 | 使用系统原生 TLS 后端（需配合 `default-features = false`） |
+| `native-tls` | 否 | 使用系统原生 TLS 后端。与 `rustls` 互斥，启用时需配合 `default-features = false` |
 | `tracing` | 否 | 在请求发送链路输出脱敏后的 span / 事件；需自行初始化 subscriber |
 | `cam` | 否 | CAM 策略模型 |
 | `captcha` | 否 | 验证码 |
@@ -125,7 +125,7 @@ let client = CvmClient::new(credential, Region::Guangzhou)?;
 let resp = client
     .describe_instances(DescribeInstancesRequest::builder().limit(20u64).build())
     .await?;
-println!("RequestId: {}, total={}", resp.request_id, resp.total_count);
+println!("RequestId: {}, total={}", resp.request_id(), resp.total_count);
 # Ok(())
 # }
 ```
@@ -136,8 +136,12 @@ println!("RequestId: {}, total={}", resp.request_id, resp.total_count);
 
 ```bash
 cargo fmt --all
-cargo clippy --workspace --all-targets --all-features --tests --benches -- -D warnings
-cargo test --workspace --all-targets --all-features
+cargo clippy --workspace --all-targets --tests --benches -- -D warnings
+cargo clippy -p tencent-cloud --all-targets --features full,tracing --tests --benches -- -D warnings
+cargo clippy -p tencent-cloud --all-targets --no-default-features --features native-tls,full,tracing --tests --benches -- -D warnings
+cargo test --workspace --all-targets
+cargo test -p tencent-cloud --all-targets --features full,tracing
+cargo test -p tencent-cloud --all-targets --no-default-features --features native-tls,full,tracing
 cargo test --workspace --doc
 ```
 

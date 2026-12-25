@@ -5,7 +5,7 @@ use crate::{
     AssumeRoleWithWebIdentityRequest, AssumeRoleWithWebIdentityResponse, Client,
     GetCallerIdentityResponse, GetFederationTokenRequest, GetFederationTokenResponse,
     GetSessionTokenRequest, GetSessionTokenResponse, QueryApiKeyRequest, QueryApiKeyResponse,
-    new_sdk_request,
+    new_sdk_request, new_skip_sign_request,
 };
 
 impl Client {
@@ -46,8 +46,7 @@ impl Client {
         &self,
         request: AssumeRoleWithSAMLRequest,
     ) -> SdkResult<SdkResponse<AssumeRoleWithSAMLResponse>> {
-        let mut req = new_sdk_request("AssumeRoleWithSAML", request);
-        req.skip_sign = true;
+        let req = new_skip_sign_request("AssumeRoleWithSAML", request);
         self.execute(req).await
     }
 
@@ -80,8 +79,7 @@ impl Client {
         &self,
         request: AssumeRoleWithWebIdentityRequest,
     ) -> SdkResult<SdkResponse<AssumeRoleWithWebIdentityResponse>> {
-        let mut req = new_sdk_request("AssumeRoleWithWebIdentity", request);
-        req.skip_sign = true;
+        let req = new_skip_sign_request("AssumeRoleWithWebIdentity", request);
         self.execute(req).await
     }
 }

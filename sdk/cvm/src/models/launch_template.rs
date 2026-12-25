@@ -3,7 +3,9 @@
 #![allow(clippy::derivable_impls)]
 
 use bon::Builder;
+use secrecy::SecretString;
 use serde::{Deserialize, Serialize};
+use tencent_cloud_common::GetClientToken;
 
 #[allow(unused_imports)]
 use super::common::*;
@@ -11,7 +13,7 @@ use super::common::*;
 /// `CreateLaunchTemplateRequest` 请求参数
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/213/66327>
-#[derive(Debug, Clone, Serialize, Deserialize, Builder)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, GetClientToken)]
 #[serde(rename_all = "PascalCase")]
 #[non_exhaustive]
 pub struct CreateLaunchTemplateRequest {
@@ -104,9 +106,13 @@ pub struct CreateLaunchTemplateRequest {
     #[builder(into)]
     pub instance_market_options: Option<InstanceMarketOptionsRequest>,
     /// 提供给实例使用的用户数据，需要以 base64 方式编码，支持的最大数据大小为 16KB。关于获取此参数的详细介绍，请参阅 Windows 和 Linux 启动时运行命令。
-    #[serde(skip_serializing_if = "Option::is_none")]
+    /// 敏感字段，受 [`SecretString`] 保护。
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        serialize_with = "tencent_cloud_common::serialize_option_secret"
+    )]
     #[builder(into)]
-    pub user_data: Option<String>,
+    pub user_data: Option<SecretString>,
     /// 是否只预检此次请求。 true：发送检查请求，不会创建实例。检查项包括是否填写了必需参数，请求格式，业务限制和云服务器库存。 如果检查不通过，则返回对应错误码；
     /// 如果检查通过，则返回RequestId. false（默认）：发送正常请求，通过检查后直接创建实例。
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -161,6 +167,15 @@ pub struct CreateLaunchTemplateRequest {
     pub network_interfaces: Option<Vec<NetworkInterfaces>>,
 }
 
+impl CreateLaunchTemplateRequest {
+    /// 暴露实例自定义数据明文。
+    ///
+    /// **注意**：调用后不要将返回值长期保存或克隆到非 zeroize 容器中。
+    pub fn user_data(&self) -> Option<&str> {
+        expose_option_secret(&self.user_data)
+    }
+}
+
 /// `CreateLaunchTemplateResponse` 返回参数
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/213/66327>
@@ -175,7 +190,7 @@ pub struct CreateLaunchTemplateResponse {
 /// `CreateLaunchTemplateVersionRequest` 请求参数
 ///
 /// 官方文档：<https://cloud.tencent.com/document/product/213/66326>
-#[derive(Debug, Clone, Serialize, Deserialize, Builder)]
+#[derive(Debug, Clone, Serialize, Deserialize, Builder, GetClientToken)]
 #[serde(rename_all = "PascalCase")]
 #[non_exhaustive]
 pub struct CreateLaunchTemplateVersionRequest {
@@ -271,9 +286,13 @@ pub struct CreateLaunchTemplateVersionRequest {
     #[builder(into)]
     pub instance_market_options: Option<InstanceMarketOptionsRequest>,
     /// 提供给实例使用的用户数据，需要以 base64 方式编码，支持的最大数据大小为 16KB。关于获取此参数的详细介绍，请参阅 Windows 和 Linux 启动时运行命令。
-    #[serde(skip_serializing_if = "Option::is_none")]
+    /// 敏感字段，受 [`SecretString`] 保护。
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        serialize_with = "tencent_cloud_common::serialize_option_secret"
+    )]
     #[builder(into)]
-    pub user_data: Option<String>,
+    pub user_data: Option<SecretString>,
     /// 是否只预检此次请求。 true：发送检查请求，不会创建实例。检查项包括是否填写了必需参数，请求格式，业务限制和云服务器库存。 如果检查不通过，则返回对应错误码；
     /// 如果检查通过，则返回RequestId. false（默认）：发送正常请求，通过检查后直接创建实例。
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -322,6 +341,15 @@ pub struct CreateLaunchTemplateVersionRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(into)]
     pub network_interfaces: Option<Vec<NetworkInterfaces>>,
+}
+
+impl CreateLaunchTemplateVersionRequest {
+    /// 暴露实例自定义数据明文。
+    ///
+    /// **注意**：调用后不要将返回值长期保存或克隆到非 zeroize 容器中。
+    pub fn user_data(&self) -> Option<&str> {
+        expose_option_secret(&self.user_data)
+    }
 }
 
 /// `CreateLaunchTemplateVersionResponse` 返回参数
@@ -517,7 +545,9 @@ pub struct LaunchTemplateVersionData {
     /// 增强服务。
     pub enhanced_service: Option<EnhancedService>,
     /// 提供给实例使用的用户数据，需要以 base64 方式编码，支持的最大数据大小为 16KB。
-    pub user_data: Option<String>,
+    /// 敏感字段，受 [`SecretString`] 保护。
+    #[serde(serialize_with = "tencent_cloud_common::serialize_option_secret")]
+    pub user_data: Option<SecretString>,
     /// 置放群组ID，仅支持指定一个。
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub disaster_recover_group_ids: Vec<String>,
@@ -537,6 +567,15 @@ pub struct LaunchTemplateVersionData {
     /// 实例销毁保护标志，表示是否允许通过api接口删除实例。取值范围： true：表示开启实例保护，不允许通过api接口删除实例 false：表示关闭实例保护，允许通过api接口删除实例
     /// 默认取值：false。
     pub disable_api_termination: Option<bool>,
+}
+
+impl LaunchTemplateVersionData {
+    /// 暴露实例自定义数据明文。
+    ///
+    /// **注意**：调用后不要将返回值长期保存或克隆到非 zeroize 容器中。
+    pub fn user_data(&self) -> Option<&str> {
+        expose_option_secret(&self.user_data)
+    }
 }
 
 /// 实例启动模板版本集合

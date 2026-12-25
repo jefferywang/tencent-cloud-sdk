@@ -1,20 +1,19 @@
-use std::ops::{Deref, DerefMut};
+use std::ops::Deref;
 
 use serde::{Deserialize, Deserializer, Serialize, de};
 
 use crate::{SdkError, SdkResult};
 
-/// 腾讯云 TC3 API 成功响应包装，保留业务数据 `data` 与服务端 `request_id`。
+/// 腾讯云 TC3 API 成功响应包装，保留业务数据与服务端 `RequestId`。
 ///
-/// 实现了 [`Deref`] / [`DerefMut`] 指向内部业务数据 `T`，可直接访问业务字段；
-/// 需要审计或排查工单时可通过 [`SdkResponse::request_id`] 获取 `RequestId`，
-/// 或通过 [`SdkResponse::into_inner`] / [`SdkResponse::into_parts`] 拆包。
+/// 实现了 [`Deref`] 指向内部业务数据 `T`，可直接访问业务字段。
+/// 需要审计或排查工单时通过 [`SdkResponse::request_id`] 获取 `RequestId`；
+/// 需要整个业务对象时通过 [`SdkResponse::data`] 借用，或通过
+/// [`SdkResponse::into_inner`] / [`SdkResponse::into_parts`] 拆包。
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct SdkResponse<T> {
-    /// 业务响应数据。通过 [`Deref`] 可直接访问内部字段。
-    pub data: T,
-    /// 服务端返回的 `RequestId`。
-    pub request_id: String,
+    data: T,
+    request_id: String,
 }
 
 impl<T> SdkResponse<T> {
@@ -26,6 +25,11 @@ impl<T> SdkResponse<T> {
     /// 获取服务端返回的 `RequestId`。
     pub fn request_id(&self) -> &str {
         &self.request_id
+    }
+
+    /// 借用内部业务数据。
+    pub fn data(&self) -> &T {
+        &self.data
     }
 
     /// 消费包装并返回内部业务数据。
@@ -44,12 +48,6 @@ impl<T> Deref for SdkResponse<T> {
 
     fn deref(&self) -> &Self::Target {
         &self.data
-    }
-}
-
-impl<T> DerefMut for SdkResponse<T> {
-    fn deref_mut(&mut self) -> &mut Self::Target {
-        &mut self.data
     }
 }
 
@@ -260,5 +258,56 @@ mod tests {
         assert_eq!(response.get_request_id(), "rid-nested");
         assert_eq!(response.get_data().unwrap().instance.instance_id, "ins-1");
         Ok(())
+    }
+
+    #[derive(Debug, PartialEq)]
+    struct PayloadWithDataField {
+        data: Vec<u32>,
+        total_count: u32,
+    }
+
+    #[test]
+    fn sdk_response_accessors_and_deref_reach_business_fields() {
+        let resp = SdkResponse::new(
+            PayloadWithDataField {
+                data: vec![1, 2],
+                total_count: 2,
+            },
+            "rid-wrap".to_string(),
+        );
+
+        assert_eq!(resp.request_id(), "rid-wrap");
+        assert_eq!(resp.data().total_count, 2);
+        assert_eq!(resp.data().data, vec![1, 2]);
+        assert_eq!((*resp).data, vec![1, 2]);
+        assert_eq!(resp.total_count, 2);
+
+        let (data, request_id) = resp.into_parts();
+        assert_eq!(request_id, "rid-wrap");
+        assert_eq!(
+            data,
+            PayloadWithDataField {
+                data: vec![1, 2],
+                total_count: 2,
+            }
+        );
+    }
+
+    #[test]
+    fn sdk_response_into_inner_returns_business_data() {
+        let resp = SdkResponse::new(
+            PayloadWithDataField {
+                data: vec![9],
+                total_count: 1,
+            },
+            "rid-inner".to_string(),
+        );
+        assert_eq!(
+            resp.into_inner(),
+            PayloadWithDataField {
+                data: vec![9],
+                total_count: 1,
+            }
+        );
     }
 }

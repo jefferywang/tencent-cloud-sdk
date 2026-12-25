@@ -3,6 +3,7 @@
 //! 运行前设置：
 //! - `TENCENTCLOUD_SECRET_ID`
 //! - `TENCENTCLOUD_SECRET_KEY`
+//! - `TENCENTCLOUD_COS_BUCKET`
 //!
 //! ```bash
 //! cargo run -p tencent-cloud-cos --example get_location

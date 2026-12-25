@@ -8,7 +8,9 @@
 //! - **Closed**：请求走原地域。60 秒窗口到期后清空计数并进入下一代。
 //!   打开条件满足其一即可：连续失败 5 次；或窗口内失败不少于 5 次且失败率不低于 75%。
 //! - **Open**：后续请求改写到备用地域。保持 60 秒后进入 HalfOpen。
-//! - **HalfOpen**：放行探测请求。连续成功 5 次回到 Closed；任意一次失败立刻回到 Open。
+//! - **HalfOpen**：同时只放行 1 个主地域探测请求，其余继续走备用地域。
+//!   探测连续成功 5 次回到 Closed；任意一次探测失败立刻回到 Open。
+//!   备用地域上的请求结果不计入探测。
 //!
 //! `generation` 用来丢弃跨代结果：请求开始时记下代数，结束时若熔断器已进入下一代，
 //! 该次结果不再计入当前计数器。
@@ -25,6 +27,8 @@ const DEFAULT_WINDOW: Duration = Duration::from_secs(60);
 const DEFAULT_OPEN_TIMEOUT: Duration = Duration::from_secs(60);
 /// HalfOpen 下连续成功多少次后关闭熔断。
 const DEFAULT_HALF_OPEN_SUCCESSES: u32 = 5;
+/// HalfOpen 下同时打到主地域的探测请求上限。
+const DEFAULT_HALF_OPEN_MAX_PROBES: u32 = 1;
 
 /// 熔断器状态。
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -35,6 +39,27 @@ enum BreakerState {
     Open,
     /// 探测恢复：成功累计到阈值后关闭，失败则重新打开。
     HalfOpen,
+}
+
+/// 一次请求在熔断器上的通行凭证。
+///
+/// [`RegionBreaker::before_request`] 发出，[`RegionBreaker::after_request`] 或
+/// [`RegionBreaker::abandon_request`] 交回。
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct BreakerTicket {
+    /// 发出凭证时的代数。
+    generation: u64,
+    /// 为 `true` 时调用方应把请求改写到备用地域。
+    use_backup: bool,
+    /// 为 `true` 时本次是 HalfOpen 主地域探测，结束时要归还名额。
+    is_probe: bool,
+}
+
+impl BreakerTicket {
+    /// 是否应把本次请求改写到备用地域。
+    pub(crate) fn use_backup(self) -> bool {
+        self.use_backup
+    }
 }
 
 /// 当前这一代的请求计数。
@@ -98,6 +123,8 @@ pub(crate) struct RegionBreaker {
     generation: u64,
     /// 当前代计数。
     counter: Counter,
+    /// HalfOpen 下尚未结束的主地域探测数。
+    half_open_inflight: u32,
 }
 
 impl Default for RegionBreaker {
@@ -107,6 +134,7 @@ impl Default for RegionBreaker {
             expiry: Some(Instant::now() + DEFAULT_WINDOW),
             generation: 0,
             counter: Counter::new(),
+            half_open_inflight: 0,
         }
     }
 }
@@ -144,6 +172,7 @@ impl RegionBreaker {
     fn start_new_generation(&mut self, now: Instant) {
         self.generation += 1;
         self.counter.clear();
+        self.half_open_inflight = 0;
         self.expiry = match self.state {
             BreakerState::Closed => Some(now + DEFAULT_WINDOW),
             BreakerState::Open => Some(now + DEFAULT_OPEN_TIMEOUT),
@@ -153,28 +182,69 @@ impl RegionBreaker {
 
     /// 请求开始前调用。
     ///
-    /// 返回 `(generation, is_open)`：`generation` 需原样传给 [`Self::after_request`]；
-    /// `is_open` 为 `true` 时调用方应把请求改写到备用地域。
-    pub(crate) fn before_request(&mut self) -> (u64, bool) {
+    /// HalfOpen 下若探测名额已满，返回的凭证会要求走备用地域。
+    pub(crate) fn before_request(&mut self) -> BreakerTicket {
         let now = Instant::now();
         self.refresh(now);
-        (self.generation, self.state == BreakerState::Open)
+        match self.state {
+            BreakerState::Closed => BreakerTicket {
+                generation: self.generation,
+                use_backup: false,
+                is_probe: false,
+            },
+            BreakerState::Open => BreakerTicket {
+                generation: self.generation,
+                use_backup: true,
+                is_probe: false,
+            },
+            BreakerState::HalfOpen => {
+                if self.half_open_inflight < DEFAULT_HALF_OPEN_MAX_PROBES {
+                    self.half_open_inflight += 1;
+                    BreakerTicket {
+                        generation: self.generation,
+                        use_backup: false,
+                        is_probe: true,
+                    }
+                } else {
+                    BreakerTicket {
+                        generation: self.generation,
+                        use_backup: true,
+                        is_probe: false,
+                    }
+                }
+            }
+        }
     }
 
     /// 请求结束后调用。
     ///
-    /// `before` 为 [`Self::before_request`] 返回的代数；若熔断器已进入下一代，本次结果丢弃。
     /// `success` 表示地域是否可达，由 [`is_breaker_success`] 判定，与业务是否成功无关。
-    pub(crate) fn after_request(&mut self, before: u64, success: bool) {
+    /// HalfOpen 下只有主地域探测结果会改变状态；备用地域请求只归还流量、不记账。
+    pub(crate) fn after_request(&mut self, ticket: BreakerTicket, success: bool) {
         let now = Instant::now();
         self.refresh(now);
-        if self.generation != before {
+        self.release_probe(ticket);
+        if self.generation != ticket.generation {
+            return;
+        }
+        if self.state == BreakerState::HalfOpen && !ticket.is_probe {
             return;
         }
         if success {
             self.on_success(now);
         } else {
             self.on_failure(now);
+        }
+    }
+
+    /// 请求在发出前失败时调用，只归还 HalfOpen 探测名额，不把本地错误记成地域故障。
+    pub(crate) fn abandon_request(&mut self, ticket: BreakerTicket) {
+        self.release_probe(ticket);
+    }
+
+    fn release_probe(&mut self, ticket: BreakerTicket) {
+        if ticket.is_probe && self.generation == ticket.generation {
+            self.half_open_inflight = self.half_open_inflight.saturating_sub(1);
         }
     }
 
@@ -252,6 +322,25 @@ pub(crate) fn is_breaker_success(api_error: Option<(&str, &str)>) -> bool {
 }
 
 #[cfg(test)]
+impl RegionBreaker {
+    fn open_after_failures(&mut self) {
+        for _ in 0..DEFAULT_MAX_FAIL_NUM {
+            let ticket = self.before_request();
+            assert!(!ticket.use_backup());
+            self.after_request(ticket, false);
+        }
+        let ticket = self.before_request();
+        assert!(ticket.use_backup());
+        self.abandon_request(ticket);
+    }
+
+    fn enter_half_open(&mut self) {
+        self.open_after_failures();
+        self.expiry = Some(Instant::now() - Duration::from_secs(1));
+    }
+}
+
+#[cfg(test)]
 mod tests {
     use super::*;
 
@@ -259,13 +348,102 @@ mod tests {
     #[test]
     fn opens_after_five_consecutive_failures() {
         let mut breaker = RegionBreaker::default();
-        for _ in 0..5 {
-            let (generation, open) = breaker.before_request();
-            assert!(!open);
-            breaker.after_request(generation, false);
+        breaker.open_after_failures();
+        let ticket = breaker.before_request();
+        assert!(ticket.use_backup());
+    }
+
+    /// HalfOpen 同时只放行一个主地域探测，其余请求继续走备用地域。
+    #[test]
+    fn half_open_allows_only_one_primary_probe() {
+        let mut breaker = RegionBreaker::default();
+        breaker.enter_half_open();
+
+        let probe = breaker.before_request();
+        assert!(!probe.use_backup());
+        assert!(probe.is_probe);
+
+        let overflow = breaker.before_request();
+        assert!(overflow.use_backup());
+        assert!(!overflow.is_probe);
+
+        breaker.after_request(overflow, true);
+        let still_overflow = breaker.before_request();
+        assert!(still_overflow.use_backup());
+
+        breaker.after_request(probe, true);
+        let next_probe = breaker.before_request();
+        assert!(!next_probe.use_backup());
+        assert!(next_probe.is_probe);
+    }
+
+    /// 备用地域上的成功不能让 HalfOpen 提前关闭。
+    #[test]
+    fn half_open_backup_success_does_not_close() {
+        let mut breaker = RegionBreaker::default();
+        breaker.enter_half_open();
+
+        let probe = breaker.before_request();
+        assert!(probe.is_probe);
+        for _ in 0..DEFAULT_HALF_OPEN_SUCCESSES {
+            let overflow = breaker.before_request();
+            assert!(overflow.use_backup());
+            breaker.after_request(overflow, true);
         }
-        let (_, open) = breaker.before_request();
-        assert!(open);
+
+        breaker.after_request(probe, true);
+        let next = breaker.before_request();
+        assert!(
+            next.is_probe,
+            "backup successes should leave the breaker in HalfOpen"
+        );
+    }
+
+    /// 连续 5 次探测成功后关闭熔断，后续请求回到主地域。
+    #[test]
+    fn half_open_closes_after_probe_successes() {
+        let mut breaker = RegionBreaker::default();
+        breaker.enter_half_open();
+
+        for _ in 0..DEFAULT_HALF_OPEN_SUCCESSES {
+            let probe = breaker.before_request();
+            assert!(probe.is_probe);
+            breaker.after_request(probe, true);
+        }
+
+        let ticket = breaker.before_request();
+        assert!(!ticket.use_backup());
+        assert!(!ticket.is_probe);
+    }
+
+    /// HalfOpen 探测失败后立刻重新打开，后续请求回到备用地域。
+    #[test]
+    fn half_open_probe_failure_reopens() {
+        let mut breaker = RegionBreaker::default();
+        breaker.enter_half_open();
+
+        let probe = breaker.before_request();
+        assert!(probe.is_probe);
+        breaker.after_request(probe, false);
+
+        let ticket = breaker.before_request();
+        assert!(ticket.use_backup());
+        assert!(!ticket.is_probe);
+    }
+
+    /// 探测请求在发出前放弃时归还名额，后续请求可以继续探测。
+    #[test]
+    fn abandon_probe_releases_slot() {
+        let mut breaker = RegionBreaker::default();
+        breaker.enter_half_open();
+
+        let probe = breaker.before_request();
+        assert!(probe.is_probe);
+        breaker.abandon_request(probe);
+
+        let next = breaker.before_request();
+        assert!(next.is_probe);
+        assert!(!next.use_backup());
     }
 
     /// 备用域名：默认广州、地域后缀拼接、完整 host 原样返回。

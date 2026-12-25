@@ -1069,7 +1069,7 @@ pub struct DescribeClusterKubeconfigRequest {
 pub struct DescribeClusterKubeconfigResponse {
     /// 子账户kubeconfig文件，可用于直接访问集群kube-apiserver（入参IsExtranet为false，返回内网访问的kubeconfig，没开内网的情况下server会是一个默认域名；入参IsExtranet为true，返回外网的kubeconfig，没开外网的情况下server会是一个默认域名。默认域名默认不可达，需要自行处理）
     /// 敏感字段，受 [`SecretString`] 保护。
-    #[serde(serialize_with = "super::common::serialize_option_secret")]
+    #[serde(serialize_with = "tencent_cloud_common::serialize_option_secret")]
     pub kubeconfig: Option<SecretString>,
 }
 
@@ -1210,7 +1210,7 @@ pub struct DescribeClusterSecurityResponse {
     /// 集群的账号名称
     pub user_name: Option<String>,
     /// 集群的访问密码。敏感字段，受 [`SecretString`] 保护。
-    #[serde(serialize_with = "super::common::serialize_option_secret")]
+    #[serde(serialize_with = "tencent_cloud_common::serialize_option_secret")]
     pub password: Option<SecretString>,
     /// 集群访问CA证书
     pub certification_authority: Option<String>,
@@ -1224,7 +1224,7 @@ pub struct DescribeClusterSecurityResponse {
     #[serde(default, deserialize_with = "tencent_cloud_common::null_to_default")]
     pub security_policy: Vec<String>,
     /// 集群Kubeconfig文件。敏感字段，受 [`SecretString`] 保护。
-    #[serde(serialize_with = "super::common::serialize_option_secret")]
+    #[serde(serialize_with = "tencent_cloud_common::serialize_option_secret")]
     pub kubeconfig: Option<SecretString>,
     /// 集群JnsGw的访问地址
     pub jns_gw_endpoint: Option<String>,
@@ -2481,7 +2481,7 @@ pub struct RotateClusterTokenRequest {
     /// 集群token，只有Operation为RevokeOldToken和RecoverOldToken时需要传入。
     #[serde(
         skip_serializing_if = "Option::is_none",
-        serialize_with = "super::common::serialize_option_secret"
+        serialize_with = "tencent_cloud_common::serialize_option_secret"
     )]
     #[builder(into)]
     pub cluster_token: Option<SecretString>,

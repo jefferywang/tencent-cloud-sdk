@@ -1,0 +1,21 @@
+[package]
+name = "tencent-cloud-common-derive"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+documentation = "https://docs.rs/tencent-cloud-common-derive"
+readme = "README.md"
+description = "Derive macros for Tencent Cloud SDK common types"
+keywords = ["tencent-cloud", "sdk", "derive", "macros"]
+categories = ["api-bindings"]
+
+[lib]
+proc-macro = true
+
+[dependencies]
+proc-macro2 = { workspace = true }
+quote = { workspace = true }
+syn = { workspace = true }

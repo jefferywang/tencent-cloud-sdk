@@ -15,7 +15,7 @@ impl Client {
         &self,
         request: crate::CreateLaunchTemplateRequest,
     ) -> SdkResult<SdkResponse<crate::CreateLaunchTemplateResponse>> {
-        let req = new_sdk_request("CreateLaunchTemplate", request);
+        let req = new_sdk_request("CreateLaunchTemplate", request).with_client_token_retry();
         self.execute(req).await
     }
 
@@ -27,7 +27,7 @@ impl Client {
         &self,
         request: crate::CreateLaunchTemplateVersionRequest,
     ) -> SdkResult<SdkResponse<crate::CreateLaunchTemplateVersionResponse>> {
-        let req = new_sdk_request("CreateLaunchTemplateVersion", request);
+        let req = new_sdk_request("CreateLaunchTemplateVersion", request).with_client_token_retry();
         self.execute(req).await
     }
 

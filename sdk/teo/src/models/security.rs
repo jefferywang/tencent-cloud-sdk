@@ -2068,7 +2068,7 @@ pub struct TCCaptchaOption {
     #[builder(into)]
     pub captcha_app_id: Option<String>,
     /// AppSecretKey 信息。敏感字段，受 [`SecretString`] 保护。
-    #[serde(serialize_with = "super::common::serialize_option_secret")]
+    #[serde(serialize_with = "tencent_cloud_common::serialize_option_secret")]
     #[builder(into)]
     pub app_secret_key: Option<SecretString>,
 }

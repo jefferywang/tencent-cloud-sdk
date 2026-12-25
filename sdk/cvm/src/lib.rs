@@ -32,22 +32,23 @@
 //!     let resp = client
 //!         .describe_instances(DescribeInstancesRequest::builder().limit(20u64).build())
 //!         .await?;
-//!     println!("RequestId: {}, total={}", resp.request_id, resp.total_count);
+//!     println!("RequestId: {}, total={}", resp.request_id(), resp.total_count);
 //!     Ok(())
 //! }
 //! ```
 //!
 //! ## 进阶用法
 //!
-//! - **自定义构造**：通过 [`CvmClient::builder`] 自定义 `endpoint`、注入自定义 `reqwest::Client`、配置重试/代理（`ClientProfile`）。
+//! - **自定义构造**：通过 [`CvmClient::builder`] 自定义 `endpoint`、注入自定义 [`HttpClient`]、配置 [`ClientProfile`] / [`HttpProfile`]（含 `backup_endpoint`、`apigw_endpoint`、重试与代理）。
 //! - **凭证热更新**：[`Clone`] 后共享同一凭证槽。跨客户端共享时，用 [`CvmClient::credential_handle`] 取出
 //!   [`CredentialHandle`](tencent_cloud_common::CredentialHandle)，再交给 [`CvmClient::builder`] 的
 //!   `credential_handle(...)`。随后任意一方 [`CvmClient::set_credential`]，共享方的后续请求都会使用新凭证。
 //!   详见 [`CvmClient`] 的凭证热更新说明。
-//! - **响应元数据**：所有接口返回 `SdkResponse<T>`，可通过 `resp.request_id` 获取腾讯云 `RequestId`。
-//! - **TLS 切换**：默认启用 `rustls`；如需切换原生 TLS，请使用 `default-features = false, features = ["native-tls"]`。
+//! - **响应元数据**：所有接口返回 `SdkResponse<T>`，可通过 `resp.request_id()` 获取腾讯云 `RequestId`。
+//! - **TLS 切换**：默认启用 `rustls`。`native-tls` 与 `rustls` 互斥；切换时请使用 `default-features = false, features = ["native-tls"]`。
 //! - **可选 tracing**：启用 feature `tracing` 后，在 Cloud API 请求发送链路输出脱敏后的 span 与事件。
 //! - **模型演进**：请求、响应及嵌套模型标了 `#[non_exhaustive]`。请用 `Builder` 或 `Default` 构造；后续官方 API 新增字段时，下游不必改结构体字面量。
+//! - **敏感字段**：实例登录密码、救援模式密码、BMC 密码、`UserData` 使用 [`secrecy::SecretString`]，`Debug` 不会输出明文。读取明文时调用对应的暴露方法，或 [`secrecy::ExposeSecret::expose_secret`]。
 //! - **公共类型**：[`Credential`]、[`Region`]、[`SdkError`] 等由本 crate 重新导出，与 [`tencent_cloud_common`] 中的定义是同一类型。推荐使用 [`CvmClient`]。
 //!
 //! ## 接口分类（与官方概览一致）
@@ -69,6 +70,7 @@
 //! | [`SdkError::HttpError`](tencent_cloud_common::SdkError::HttpError) | 网络 / 超时 / 连接 / 读响应体失败 |
 //! | [`SdkError::Unknown`](tencent_cloud_common::SdkError::Unknown) | 响应缺少业务数据 |
 //! | [`SdkError::MissingCredential`](tencent_cloud_common::SdkError::MissingCredential) | 签名请求缺少访问凭证 |
+//! | [`SdkError::CredentialExpired`](tencent_cloud_common::SdkError::CredentialExpired) | 临时凭证已过期，签名前拒绝继续使用旧密钥 |
 //!
 //! 创建客户端时，非法接入域名会返回 [`SdkError::InvalidEndpoint`](tencent_cloud_common::SdkError::InvalidEndpoint)。
 //! 可用 [`SdkError::request_id`](tencent_cloud_common::SdkError::request_id) 取出已知 `RequestId`，用于腾讯云工单。
@@ -83,8 +85,8 @@ pub use client::*;
 pub use models::*;
 /// 重新导出 common 公共类型。这些类型与 [`tencent_cloud_common`] 中的定义是同一类型。
 pub use tencent_cloud_common::{
-    ClientProfile, Credential, CredentialHandle, HttpProfile, Region, SdkError, SdkResponse,
-    SdkResult,
+    ClientProfile, Credential, CredentialHandle, HttpClient, HttpProfile, Region, SdkError,
+    SdkResponse, SdkResult,
 };
 
 /// CVM 客户端。推荐使用此名称；[`Client`] 是同一类型的原名称。
@@ -153,11 +155,26 @@ mod tests {
             "DescribeInstances",
             DescribeInstancesRequest::builder().limit(20u64).build(),
         );
-        assert_eq!(req.action, "DescribeInstances");
-        assert_eq!(req.service, "cvm");
-        assert_eq!(req.version, "2017-03-12");
-        assert!(req.region.is_none());
-        assert!(req.payload.is_some());
+        assert_eq!(req.action(), "DescribeInstances");
+        assert_eq!(req.service(), "cvm");
+        assert_eq!(req.version(), "2017-03-12");
+        assert!(req.region().is_none());
+        assert!(req.payload().is_some());
+        assert!(!*req.retryable());
+    }
+
+    #[test]
+    fn run_instances_sets_retryable_when_client_token_present() {
+        let without_token = new_sdk_request("RunInstances", RunInstancesRequest::builder().build())
+            .with_client_token_retry();
+        assert!(!*without_token.retryable());
+
+        let with_token = new_sdk_request(
+            "RunInstances",
+            RunInstancesRequest::builder().client_token("tok").build(),
+        )
+        .with_client_token_retry();
+        assert!(*with_token.retryable());
     }
 
     #[test]
@@ -168,10 +185,10 @@ mod tests {
                 .instance_ids(vec!["ins-xxxxxxxx".into()])
                 .build(),
         );
-        assert!(req.region.is_none());
+        assert!(req.region().is_none());
         client::bind_request_region(&mut req, &Region::Guangzhou);
         assert_eq!(
-            req.region.as_ref().map(Region::as_str),
+            req.region().as_ref().map(Region::as_str),
             Some("ap-guangzhou")
         );
     }
@@ -182,7 +199,7 @@ mod tests {
             .instance_ids(vec!["ins-a".into(), "ins-b".into()])
             .build();
         let envelope = new_sdk_request("StartInstances", req);
-        let body = serde_json::to_value(envelope.payload.as_ref().unwrap()).unwrap();
+        let body = serde_json::to_value(envelope.payload().as_ref().unwrap()).unwrap();
         assert_eq!(body["InstanceIds"], serde_json::json!(["ins-a", "ins-b"]));
     }
 
@@ -439,11 +456,11 @@ mod tests {
         assert_eq!(API_ACTIONS.len(), 108);
         for action in API_ACTIONS {
             let req = new_sdk_request(action, serde_json::json!({}));
-            assert_eq!(&req.action, action);
-            assert_eq!(req.service, SERVICE_NAME);
-            assert_eq!(req.version, API_VERSION);
+            assert_eq!(&req.action(), action);
+            assert_eq!(req.service(), SERVICE_NAME);
+            assert_eq!(req.version(), API_VERSION);
             assert!(
-                req.region.is_none(),
+                req.region().is_none(),
                 "{action}: region must stay unset until Client::execute"
             );
         }
@@ -517,6 +534,60 @@ mod tests {
                 .unwrap();
         assert_eq!(token_resp.page_next_token(), Some("tok-next"));
         assert_eq!(token_resp.dedicated_resource_pack_set.len(), 1);
+    }
+
+    #[test]
+    fn secret_fields_redact_debug_and_keep_official_json() {
+        let login = LoginSettings::builder()
+            .password("CvmLoginPassword!")
+            .build();
+        let login_json = serde_json::to_value(&login).unwrap();
+        assert_eq!(login_json["Password"], "CvmLoginPassword!");
+        assert_eq!(login.password(), Some("CvmLoginPassword!"));
+        let login_debug = format!("{login:?}");
+        assert!(!login_debug.contains("CvmLoginPassword!"));
+
+        let reset = ResetInstancesPasswordRequest::builder()
+            .instance_ids(vec!["ins-xxxxxxxx".into()])
+            .password("CvmResetPassword!")
+            .build();
+        let reset_json = serde_json::to_value(&reset).unwrap();
+        assert_eq!(reset_json["Password"], "CvmResetPassword!");
+        assert_eq!(reset.password(), "CvmResetPassword!");
+        let reset_debug = format!("{reset:?}");
+        assert!(!reset_debug.contains("CvmResetPassword!"));
+
+        let rescue = EnterRescueModeRequest::builder()
+            .instance_id("ins-xxxxxxxx")
+            .password("CvmRescuePassword!")
+            .build();
+        let rescue_json = serde_json::to_value(&rescue).unwrap();
+        assert_eq!(rescue_json["Password"], "CvmRescuePassword!");
+        assert_eq!(rescue.password(), "CvmRescuePassword!");
+        let rescue_debug = format!("{rescue:?}");
+        assert!(!rescue_debug.contains("CvmRescuePassword!"));
+
+        let run = RunInstancesRequest::builder()
+            .user_data("IyEvYmluL2Jhc2gKZWNobyBoZWxsbw==")
+            .build();
+        let run_json = serde_json::to_value(&run).unwrap();
+        assert_eq!(run_json["UserData"], "IyEvYmluL2Jhc2gKZWNobyBoZWxsbw==");
+        assert_eq!(run.user_data(), Some("IyEvYmluL2Jhc2gKZWNobyBoZWxsbw=="));
+        let run_debug = format!("{run:?}");
+        assert!(!run_debug.contains("IyEvYmluL2Jhc2gKZWNobyBoZWxsbw=="));
+
+        let attr: Attribute =
+            serde_json::from_str(r#"{"UserData":"IyEvYmluL2Jhc2gKZWNobyBoZWxsbw=="}"#).unwrap();
+        assert_eq!(attr.user_data(), Some("IyEvYmluL2Jhc2gKZWNobyBoZWxsbw=="));
+        let attr_debug = format!("{attr:?}");
+        assert!(!attr_debug.contains("IyEvYmluL2Jhc2gKZWNobyBoZWxsbw=="));
+
+        let chc = ImportChcHost::builder().password("CvmBmcPassword!").build();
+        let chc_json = serde_json::to_value(&chc).unwrap();
+        assert_eq!(chc_json["Password"], "CvmBmcPassword!");
+        assert_eq!(chc.password(), Some("CvmBmcPassword!"));
+        let chc_debug = format!("{chc:?}");
+        assert!(!chc_debug.contains("CvmBmcPassword!"));
     }
 
     #[test]

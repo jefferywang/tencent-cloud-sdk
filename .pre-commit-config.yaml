@@ -45,14 +45,14 @@ repos:
       - id: cargo-clippy
         name: cargo clippy
         description: Lint rust sources
-        entry: bash -c 'cargo clippy --all-targets --all-features --tests --benches -- -D warnings'
+        entry: bash -c 'cargo clippy --workspace --all-targets --tests --benches -- -D warnings && cargo clippy -p tencent-cloud --all-targets --features full,tracing --tests --benches -- -D warnings && cargo clippy -p tencent-cloud --all-targets --no-default-features --features native-tls,full,tracing --tests --benches -- -D warnings'
         language: rust
         files: \.rs$
         pass_filenames: false
       - id: cargo-test
         name: cargo test
         description: unit test for the project
-        entry: bash -c 'cargo nextest run --all-features --no-tests=warn'
+        entry: bash -c 'cargo nextest run --workspace --no-tests=warn && cargo nextest run -p tencent-cloud --features full,tracing --no-tests=warn && cargo nextest run -p tencent-cloud --no-default-features --features native-tls,full,tracing --no-tests=warn'
         language: rust
         files: \.rs$
         pass_filenames: false
