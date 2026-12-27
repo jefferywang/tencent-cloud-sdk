@@ -6,6 +6,7 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
+homepage.workspace = true
 documentation = "https://docs.rs/tencent-cloud-cos"
 description = "Tencent Cloud COS Rust SDK"
 readme = "README.md"
@@ -63,6 +64,8 @@ full = ["ci", "vector", "batch", "crypto-kms"]
 # 启用后在请求发送链路产生 tracing 的 span 与事件；默认关闭，零开销。
 # 使用方需自行初始化 subscriber（如 tracing-subscriber）并设置 RUST_LOG 查看输出。
 tracing = ["dep:tracing", "tencent-cloud-common/tracing", "tencent-cloud-kms?/tracing"]
+# 允许用已有 reqwest::Client 构造 HttpClient。默认关闭。
+reqwest = ["tencent-cloud-common/reqwest"]
 
 [[example]]
 name = "ci_media_info"

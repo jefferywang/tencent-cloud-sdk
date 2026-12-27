@@ -46,9 +46,9 @@ pub enum SdkError {
     /// 传输层错误（连接、超时、读响应体失败等）。
     #[error("HTTP error: {source}")]
     HttpError {
-        /// reqwest 原始错误。
+        /// 传输层错误。
         #[source]
-        source: reqwest::Error,
+        source: crate::TransportError,
         /// 若响应头或响应体里能解析到 `RequestId`，则一并带上。
         request_id: Option<String>,
     },
@@ -131,7 +131,7 @@ impl SdkError {
     /// 调用方仍需自行确认接口幂等；客户端仅对 [`crate::SdkRequest::retryable`] 为 `true` 的请求自动重试网络失败与 5xx。
     pub fn is_retryable(&self) -> bool {
         match self {
-            Self::HttpError { source, .. } => is_retryable_http_error(source),
+            Self::HttpError { source, .. } => source.is_retryable(),
             Self::HttpStatus { status, .. } => *status == 429 || (500..600).contains(status),
             Self::ApiError { code, .. } => {
                 is_rate_limit_code(code)
@@ -147,7 +147,10 @@ impl SdkError {
     }
 
     pub(crate) fn http(source: reqwest::Error, request_id: Option<String>) -> Self {
-        Self::HttpError { source, request_id }
+        Self::HttpError {
+            source: source.into(),
+            request_id,
+        }
     }
 
     pub(crate) fn http_status(status: u16, body: String, request_id: Option<String>) -> Self {
@@ -165,9 +168,12 @@ impl From<serde_json::Error> for SdkError {
     }
 }
 
-impl From<reqwest::Error> for SdkError {
-    fn from(source: reqwest::Error) -> Self {
-        Self::http(source, None)
+impl From<crate::TransportError> for SdkError {
+    fn from(source: crate::TransportError) -> Self {
+        Self::HttpError {
+            source,
+            request_id: None,
+        }
     }
 }
 
@@ -197,10 +203,6 @@ pub(crate) fn request_id_from_json(body: &[u8]) -> Option<String> {
         .map(str::trim)
         .filter(|value| !value.is_empty())
         .map(ToOwned::to_owned)
-}
-
-fn is_retryable_http_error(err: &reqwest::Error) -> bool {
-    err.is_timeout() || err.is_connect() || err.is_request() || err.is_body()
 }
 
 #[cfg(test)]

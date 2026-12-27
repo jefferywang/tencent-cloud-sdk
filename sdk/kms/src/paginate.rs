@@ -123,6 +123,7 @@ impl tencent_cloud_common::OffsetLimitPage for DescribeWhiteBoxKeyDetailsRespons
 }
 
 impl Client {
+    /// 分页调用 [`Client::list_data_keys`]，自动翻页直到取完。
     pub fn list_data_keys_pages(
         &self,
         request: ListDataKeysRequest,
@@ -134,6 +135,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::list_data_key_detail`]，自动翻页直到取完。
     pub fn list_data_key_detail_pages(
         &self,
         request: ListDataKeyDetailRequest,
@@ -148,6 +150,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::list_keys`]，自动翻页直到取完。
     pub fn list_keys_pages(
         &self,
         request: ListKeysRequest,
@@ -159,6 +162,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::list_key_detail`]，自动翻页直到取完。
     pub fn list_key_detail_pages(
         &self,
         request: ListKeyDetailRequest,
@@ -171,6 +175,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_white_box_key_details`]，自动翻页直到取完。
     pub fn describe_white_box_key_details_pages(
         &self,
         request: DescribeWhiteBoxKeyDetailsRequest,

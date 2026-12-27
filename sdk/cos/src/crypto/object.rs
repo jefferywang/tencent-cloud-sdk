@@ -229,7 +229,7 @@ impl<'a> CryptoObjectService<'a> {
         let mut stream_cipher = cipher_for_body.stream_cipher();
 
         while let Some(chunk) = stream.next().await {
-            let chunk = chunk.map_err(CosError::Http)?;
+            let chunk = chunk.map_err(CosError::http)?;
             let mut buf = chunk.to_vec();
             stream_cipher.apply_keystream(&mut buf);
 

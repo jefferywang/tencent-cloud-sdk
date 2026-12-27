@@ -6,6 +6,7 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
+homepage.workspace = true
 documentation = "https://docs.rs/tencent-cloud-common"
 readme = "README.md"
 description = "Common utilities for Tencent Cloud SDK"
@@ -36,6 +37,8 @@ native-tls = ["reqwest/native-tls"]
 # 启用后在 Cloud API 请求发送链路产生 tracing 的 span 与事件；默认关闭，零开销。
 # 使用方需自行初始化 subscriber（如 tracing-subscriber）并设置 RUST_LOG 查看输出。
 tracing = ["dep:tracing"]
+# 允许用已有 reqwest::Client 构造 HttpClient。默认关闭，避免把 reqwest 变成公共依赖。
+reqwest = []
 
 [dev-dependencies]
 anyhow = { workspace = true }
@@ -43,3 +46,6 @@ serde_json = { workspace = true }
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
 tracing-subscriber = { workspace = true }
 wiremock = { workspace = true }
+
+[package.metadata.docs.rs]
+features = ["tracing"]

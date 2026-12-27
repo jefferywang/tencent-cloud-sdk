@@ -15,7 +15,7 @@ pub enum CosError {
 
     /// HTTP 请求错误
     #[error("HTTP error: {0}")]
-    Http(#[from] reqwest::Error),
+    Http(#[from] tencent_cloud_common::TransportError),
 
     /// IO 错误
     #[error("IO error: {0}")]
@@ -112,6 +112,12 @@ pub enum CosError {
     Credential(#[source] tencent_cloud_common::SdkError),
 }
 
+impl CosError {
+    pub(crate) fn http(err: impl Into<tencent_cloud_common::TransportError>) -> Self {
+        Self::Http(err.into())
+    }
+}
+
 /// 若错误来自 KMS 调用，返回原始 [`SdkError`](tencent_cloud_common::SdkError)。
 pub fn kms_source(err: &CosError) -> Option<&tencent_cloud_common::SdkError> {
     match err {
@@ -200,7 +206,7 @@ impl fmt::Display for ErrorResponse {
 
 impl ErrorResponse {
     /// 从 HTTP 响应中解析错误
-    pub async fn from_response(resp: reqwest::Response) -> CosError {
+    pub(crate) async fn from_response(resp: reqwest::Response) -> CosError {
         let status_code = resp.status().as_u16();
         let body = resp.bytes().await.unwrap_or_default();
         Self::from_bytes(&body, status_code)

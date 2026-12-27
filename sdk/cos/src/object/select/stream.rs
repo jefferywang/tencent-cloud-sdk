@@ -111,7 +111,7 @@ impl Stream for SelectObjectContentStream {
                 }
                 Poll::Ready(Some(Err(e))) => {
                     this.done = true;
-                    return Poll::Ready(Some(Err(CosError::Http(e))));
+                    return Poll::Ready(Some(Err(CosError::http(e))));
                 }
                 Poll::Ready(None) => {
                     this.done = true;

@@ -44,7 +44,7 @@ impl ObjectGetResponse {
     }
 
     /// HTTP 状态码
-    pub fn status(&self) -> reqwest::StatusCode {
+    pub fn status(&self) -> http::StatusCode {
         self.inner.status()
     }
 
@@ -74,7 +74,7 @@ impl ObjectGetResponse {
         } else {
             None
         };
-        let data = self.inner.bytes().await.map_err(CosError::Http)?;
+        let data = self.inner.bytes().await.map_err(CosError::http)?;
         if self.enable_crc {
             verify_crc64(true, server_crc, cal_crc64(&data))?;
         }
@@ -99,7 +99,7 @@ impl ObjectGetResponse {
 
         let mut stream = self.inner.bytes_stream();
         while let Some(chunk) = stream.next().await {
-            let chunk = chunk.map_err(CosError::Http)?;
+            let chunk = chunk.map_err(CosError::http)?;
             if let Some(hasher) = hasher.as_mut() {
                 hasher.update(&chunk);
             }
@@ -126,7 +126,7 @@ impl ObjectGetResponse {
         let inner = Box::pin(
             self.inner
                 .bytes_stream()
-                .map(|res| res.map_err(CosError::Http)),
+                .map(|res| res.map_err(CosError::http)),
         );
         Ok(CrcBytesStream::new(inner, self.enable_crc, server_crc))
     }

@@ -78,6 +78,8 @@
 //! - [`Value`] 使用 `#[serde(untagged)]`，单值与数组按内容自适应
 //! - [`Statement`] 中的 `principal` / `condition` 为 `None` 时不参与序列化
 
+#![warn(missing_docs)]
+
 mod condition;
 mod effect;
 mod policy;

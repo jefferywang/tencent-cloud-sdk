@@ -3,6 +3,8 @@
 //! 业务代码通过 `tencent-cloud-common` 使用 [`GetClientToken`](macro@GetClientToken)，
 //! 不必直接依赖本 crate。
 
+#![warn(missing_docs)]
+
 use proc_macro::TokenStream;
 use quote::quote;
 use syn::{Data, DeriveInput, Fields, Type, parse_macro_input};

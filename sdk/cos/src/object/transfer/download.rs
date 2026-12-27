@@ -324,7 +324,7 @@ async fn write_range_stream(
     let mut written = 0u64;
 
     while let Some(chunk) = stream.next().await {
-        let chunk = chunk.map_err(CosError::Http)?;
+        let chunk = chunk.map_err(CosError::http)?;
         let next_written = written.saturating_add(chunk.len() as u64);
         if next_written > expected_size {
             return Err(CosError::InvalidResponseHeader {

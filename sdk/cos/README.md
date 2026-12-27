@@ -4,14 +4,12 @@
 
 ## 安装
 
-本仓库为 workspace 路径依赖时：
-
 ```toml
 [dependencies]
-tencent-cloud-cos = { path = "sdk/cos" }
+tencent-cloud-cos = "0.1.1"
 ```
 
-发布到 crates.io 后改为版本号即可。本 crate 重新导出 `Credential`、`CredentialHandle`、`HttpClient`、`Region`、`SdkError`，与 `tencent-cloud-common` 中的定义是同一类型。只使用 COS 时无需再单独依赖 common。同时使用多个产品时，可依赖 `tencent-cloud` 并启用 `cos`；COS 可选模块对应门面 feature `cos-ci`、`cos-vector`、`cos-batch`、`cos-crypto`、`cos-crypto-kms`、`cos-full`。
+本 crate 重新导出 `Credential`、`CredentialHandle`、`HttpClient`、`Region`、`SdkError`，与 `tencent-cloud-common` 中的定义是同一类型。只使用 COS 时无需再单独依赖 common。同时使用多个产品时，可依赖 `tencent-cloud` 并启用 `cos`；COS 可选模块对应门面 feature `cos-ci`、`cos-vector`、`cos-batch`、`cos-crypto`、`cos-crypto-kms`、`cos-full`。
 
 可选 feature：
 
@@ -26,6 +24,7 @@ tencent-cloud-cos = { path = "sdk/cos" }
 | `crypto-kms` | 否   | 启用客户端加密并支持腾讯云 KMS 主密钥（隐含 `crypto`）            |
 | `full`       | 否   | 一键启用全部可选业务模块（`ci`、`vector`、`batch`、`crypto-kms`） |
 | `tracing`    | 否   | 在请求发送链路输出脱敏后的 span / 事件；需自行初始化 subscriber   |
+| `reqwest`    | 否   | 打开 `HttpClient::from_reqwest`，允许注入已有 `reqwest::Client` |
 
 ## 快速开始
 

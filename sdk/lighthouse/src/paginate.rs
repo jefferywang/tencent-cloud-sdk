@@ -579,6 +579,7 @@ impl tencent_cloud_common::OffsetLimitPage for DescribeMcpServersResponse {
 }
 
 impl Client {
+    /// 分页调用 [`Client::describe_all_scenes`]，自动翻页直到取完。
     pub fn describe_all_scenes_pages(
         &self,
         request: DescribeAllScenesRequest,
@@ -593,6 +594,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_scenes`]，自动翻页直到取完。
     pub fn describe_scenes_pages(
         &self,
         request: DescribeScenesRequest,
@@ -605,6 +607,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_docker_activities`]，自动翻页直到取完。
     pub fn describe_docker_activities_pages(
         &self,
         request: DescribeDockerActivitiesRequest,
@@ -619,6 +622,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_docker_containers`]，自动翻页直到取完。
     pub fn describe_docker_containers_pages(
         &self,
         request: DescribeDockerContainersRequest,
@@ -633,6 +637,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_firewall_rules`]，自动翻页直到取完。
     pub fn describe_firewall_rules_pages(
         &self,
         request: DescribeFirewallRulesRequest,
@@ -647,6 +652,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_firewall_template_rules`]，自动翻页直到取完。
     pub fn describe_firewall_template_rules_pages(
         &self,
         request: DescribeFirewallTemplateRulesRequest,
@@ -661,6 +667,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_firewall_templates`]，自动翻页直到取完。
     pub fn describe_firewall_templates_pages(
         &self,
         request: DescribeFirewallTemplatesRequest,
@@ -675,6 +682,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_instances`]，自动翻页直到取完。
     pub fn describe_instances_pages(
         &self,
         request: DescribeInstancesRequest,
@@ -689,6 +697,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_instances_returnable`]，自动翻页直到取完。
     pub fn describe_instances_returnable_pages(
         &self,
         request: DescribeInstancesReturnableRequest,
@@ -703,6 +712,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_instances_traffic_packages`]，自动翻页直到取完。
     pub fn describe_instances_traffic_packages_pages(
         &self,
         request: DescribeInstancesTrafficPackagesRequest,
@@ -717,6 +727,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_modify_instance_bundles`]，自动翻页直到取完。
     pub fn describe_modify_instance_bundles_pages(
         &self,
         request: DescribeModifyInstanceBundlesRequest,
@@ -731,6 +742,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_reset_instance_blueprints`]，自动翻页直到取完。
     pub fn describe_reset_instance_blueprints_pages(
         &self,
         request: DescribeResetInstanceBlueprintsRequest,
@@ -745,6 +757,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_blueprint_bundles`]，自动翻页直到取完。
     pub fn describe_blueprint_bundles_pages(
         &self,
         request: DescribeBlueprintBundlesRequest,
@@ -759,6 +772,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_bundles`]，自动翻页直到取完。
     pub fn describe_bundles_pages(
         &self,
         request: DescribeBundlesRequest,
@@ -771,6 +785,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_disk_backups`]，自动翻页直到取完。
     pub fn describe_disk_backups_pages(
         &self,
         request: DescribeDiskBackupsRequest,
@@ -785,6 +800,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_disks`]，自动翻页直到取完。
     pub fn describe_disks_pages(
         &self,
         request: DescribeDisksRequest,
@@ -797,6 +813,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_disks_returnable`]，自动翻页直到取完。
     pub fn describe_disks_returnable_pages(
         &self,
         request: DescribeDisksReturnableRequest,
@@ -811,6 +828,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_blueprints`]，自动翻页直到取完。
     pub fn describe_blueprints_pages(
         &self,
         request: DescribeBlueprintsRequest,
@@ -825,6 +843,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_blueprints_share_across_account_infos`]，自动翻页直到取完。
     pub fn describe_blueprints_share_across_account_infos_pages(
         &self,
         request: DescribeBlueprintsShareAcrossAccountInfosRequest,
@@ -843,6 +862,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_images_to_share`]，自动翻页直到取完。
     pub fn describe_images_to_share_pages(
         &self,
         request: DescribeImagesToShareRequest,
@@ -857,6 +877,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_snapshots`]，自动翻页直到取完。
     pub fn describe_snapshots_pages(
         &self,
         request: DescribeSnapshotsRequest,
@@ -871,6 +892,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_key_pairs`]，自动翻页直到取完。
     pub fn describe_key_pairs_pages(
         &self,
         request: DescribeKeyPairsRequest,
@@ -883,6 +905,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_mcp_server_templates`]，自动翻页直到取完。
     pub fn describe_mcp_server_templates_pages(
         &self,
         request: DescribeMcpServerTemplatesRequest,
@@ -897,6 +920,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_mcp_servers`]，自动翻页直到取完。
     pub fn describe_mcp_servers_pages(
         &self,
         request: DescribeMcpServersRequest,

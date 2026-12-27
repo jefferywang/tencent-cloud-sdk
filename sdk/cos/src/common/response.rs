@@ -208,7 +208,7 @@ impl<T> CosResponse<T> {
         let raw_headers = resp.headers().clone();
         // 先 clone headers：`bytes()` 会消费 Response
         let headers = resp.headers().clone();
-        let body = resp.bytes().await?;
+        let body = resp.bytes().await.map_err(crate::CosError::http)?;
         #[cfg(feature = "tracing")]
         tracing::trace!(
             status = status_code,

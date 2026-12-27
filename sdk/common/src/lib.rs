@@ -64,6 +64,8 @@
 //! - `native-tls`：使用系统原生 TLS 后端。与 `rustls` 互斥，启用时需配合 `default-features = false`。
 //! - `tracing`：在 [`SdkClient::execute_raw`] 请求发送链路产生脱敏后的 `tracing` span 与事件；
 //!   默认关闭，零开销。使用方需自行初始化 subscriber（如 `tracing-subscriber`）。
+//! - `reqwest`：打开 `HttpClient::from_reqwest`，允许注入已有 `reqwest::Client`。
+//!   默认关闭。超时、代理和 User-Agent 优先通过 [`HttpClientOptions`] 与 [`build_http_client`] 配置。
 
 #![warn(missing_docs)]
 
@@ -97,6 +99,7 @@ mod sign;
 mod sign_method;
 #[cfg(feature = "tracing")]
 mod telemetry;
+mod transport_error;
 mod utils;
 
 pub use backoff::{BackoffFn, constant_backoff, exponential_backoff};
@@ -124,6 +127,7 @@ pub use region::Region;
 pub use schema::Schema;
 pub use sign_method::SignMethod;
 pub use tencent_cloud_common_derive::GetClientToken;
+pub use transport_error::{TransportError, TransportErrorKind};
 
 /// SDK 统一结果类型。成功时为业务数据，失败时为 [`SdkError`]。
 pub type SdkResult<T> = Result<T, SdkError>;

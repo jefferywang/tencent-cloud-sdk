@@ -497,10 +497,11 @@ async fn fetch_tke_oidc(
 }
 
 fn metadata_http_client() -> SdkResult<reqwest::Client> {
-    Ok(crate::http_transport::http_client_builder()
+    crate::http_transport::http_client_builder()
         .timeout(Duration::from_secs(2))
         .no_proxy()
-        .build()?)
+        .build()
+        .map_err(|err| crate::SdkError::http(err, None))
 }
 
 enum FetchError {
@@ -527,7 +528,7 @@ async fn http_get_text(http: &reqwest::Client, url: &str) -> Result<String, Fetc
     response
         .text()
         .await
-        .map_err(|e| FetchError::Other(e.into()))
+        .map_err(|e| FetchError::Other(crate::SdkError::http(e, None)))
 }
 
 fn ensure_trailing_slash(url: &str) -> String {

@@ -176,6 +176,7 @@ pub struct McpServerEnv {
     pub value: Option<String>,
 }
 
+/// MCP Server 模板
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 #[non_exhaustive]
@@ -197,6 +198,7 @@ pub struct McpServerTemplate {
     pub env_set: Vec<McpServerTemplateEnv>,
 }
 
+/// MCP Server 模板环境变量
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 #[non_exhaustive]

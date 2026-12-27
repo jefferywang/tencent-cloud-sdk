@@ -209,7 +209,7 @@ impl CosClientBuilder {
                 user_agent: Some(self.config.user_agent.clone()),
                 redirect_none: true,
             })
-            .map_err(CosError::Http)?
+            .map_err(CosError::http)?
             .as_reqwest()
             .clone()
         };
@@ -671,7 +671,10 @@ impl CosClient {
     /// 用于 OPTIONS 预检请求等浏览器自动发起、不携带签名的场景。
     pub(crate) async fn send_unsigned(&self, req: &CosRequest) -> CosResult<Response> {
         let request = reqwest::Request::try_from(req)?;
-        Ok(self.http_client.execute(request).await?)
+        self.http_client
+            .execute(request)
+            .await
+            .map_err(CosError::http)
     }
 
     /// 发送请求（带重试）
@@ -751,7 +754,7 @@ impl CosClient {
                 Ok(resp) => tracing::debug!(status = %resp.status(), "COS 响应已返回"),
                 Err(e) => tracing::error!(error = %e, "COS 请求最终失败"),
             }
-            return Ok(result?);
+            return result.map_err(CosError::http);
         }
     }
 
@@ -765,7 +768,11 @@ impl CosClient {
 
         let credential = self.credential_snapshot()?;
         let request = req.into_signed_request(&credential, self.config.sign_expire)?;
-        let resp = self.http_client.execute(request).await?;
+        let resp = self
+            .http_client
+            .execute(request)
+            .await
+            .map_err(CosError::http)?;
 
         #[cfg(feature = "tracing")]
         tracing::debug!(status = %resp.status(), "COS 流式响应已返回");
@@ -815,7 +822,7 @@ impl CosClient {
                 .post(url.clone())
                 .multipart(form)
                 .build()
-                .map_err(CosError::Http)?;
+                .map_err(CosError::http)?;
 
             let can_retry = attempt < self.config.retry_count;
             let result = self.http_client.execute(request).await;
@@ -852,7 +859,7 @@ impl CosClient {
                 Ok(resp) => tracing::debug!(status = %resp.status(), "POST 表单响应已返回"),
                 Err(e) => tracing::error!(error = %e, "POST 表单请求最终失败"),
             }
-            return Ok(result?);
+            return result.map_err(CosError::http);
         }
     }
 

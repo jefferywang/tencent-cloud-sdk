@@ -346,13 +346,13 @@ impl SdkClient {
                             "Cloud API 请求失败，准备重试"
                         );
                         if !self.wait_before_retry(started, max_elapsed, delay).await {
-                            return Err(err.into());
+                            return Err(crate::SdkError::http(err, None));
                         }
                         continue;
                     }
                     #[cfg(feature = "tracing")]
                     tracing::error!(error = %err, "Cloud API 请求最终失败");
-                    return Err(err.into());
+                    return Err(crate::SdkError::http(err, None));
                 }
                 Ok(resp) => {
                     let status = resp.status();

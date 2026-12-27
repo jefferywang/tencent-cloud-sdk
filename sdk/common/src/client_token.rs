@@ -1,6 +1,6 @@
 /// 读取请求 payload 中的 `ClientToken`。
 ///
-/// 带有 `client_token` 字段的请求类型可通过 [`GetClientToken`](derive@GetClientToken)
+/// 带有 `client_token` 字段的请求类型可通过 [`#[derive(GetClientToken)]`](derive@crate::GetClientToken)
 /// 自动实现本 trait。是否允许网络失败与 5xx 自动重试，由
 /// [`has_nonempty_client_token`](Self::has_nonempty_client_token) 根据当前值判断。
 pub trait GetClientToken {

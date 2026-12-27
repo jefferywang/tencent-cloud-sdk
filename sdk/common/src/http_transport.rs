@@ -8,7 +8,7 @@ use std::{
 ///
 /// 产品 builder 通过本类型注入自定义连接池。默认客户端由
 /// [`build_http_client`] / [`shared_http_client`] 构造。
-/// 需要完全自定义底层传输时，调用 [`HttpClient::from_reqwest`]。
+/// 超时、代理和 User-Agent 通过 [`HttpClientOptions`] 配置。
 #[derive(Clone, Debug)]
 pub struct HttpClient {
     inner: reqwest::Client,
@@ -32,14 +32,18 @@ impl HttpClient {
 
     /// 用已有 `reqwest::Client` 构造。
     ///
-    /// 调用方需要自行依赖与当前 SDK 兼容的 `reqwest`，并在该客户端上配置代理、超时和连接池。
+    /// 仅在启用 feature `reqwest` 时可用。调用方需要自行依赖与当前 SDK 兼容的
+    /// `reqwest`，并在该客户端上配置代理、超时和连接池。默认请使用
+    /// [`build_http_client`] 与 [`HttpClientOptions`]。
+    #[cfg(feature = "reqwest")]
     pub fn from_reqwest(client: reqwest::Client) -> Self {
-        Self { inner: client }
+        Self::from_inner(client)
     }
 
     /// 返回内部 `reqwest::Client`。
     ///
-    /// SDK 产品 crate 发送请求时使用。业务代码注入自定义客户端请用 [`Self::from_reqwest`]。
+    /// 仅供本 SDK 产品 crate 发送请求，不属于稳定公开 API。
+    #[doc(hidden)]
     pub fn as_reqwest(&self) -> &reqwest::Client {
         &self.inner
     }
@@ -47,11 +51,16 @@ impl HttpClient {
     pub(crate) fn inner(&self) -> &reqwest::Client {
         &self.inner
     }
+
+    fn from_inner(client: reqwest::Client) -> Self {
+        Self { inner: client }
+    }
 }
 
+#[cfg(feature = "reqwest")]
 impl From<reqwest::Client> for HttpClient {
     fn from(client: reqwest::Client) -> Self {
-        Self::from_reqwest(client)
+        Self::from_inner(client)
     }
 }
 
@@ -79,7 +88,7 @@ pub struct HttpClientOptions {
 ///
 /// 所有字段都未设置时，行为与默认客户端相同。每次调用都会新建客户端，连接池彼此独立。
 /// 需要进程内复用时使用 [`shared_http_client`]。
-pub fn build_http_client(options: &HttpClientOptions) -> Result<HttpClient, reqwest::Error> {
+pub fn build_http_client(options: &HttpClientOptions) -> Result<HttpClient, crate::TransportError> {
     let mut builder = http_client_builder();
     if let Some(timeout) = options.connect_timeout {
         builder = builder.connect_timeout(timeout);
@@ -91,7 +100,8 @@ pub fn build_http_client(options: &HttpClientOptions) -> Result<HttpClient, reqw
         builder = builder.timeout(timeout);
     }
     if let Some(proxy_url) = options.proxy.as_deref() {
-        builder = builder.proxy(reqwest::Proxy::all(proxy_url)?);
+        builder =
+            builder.proxy(reqwest::Proxy::all(proxy_url).map_err(crate::TransportError::from)?);
     }
     if let Some(user_agent) = options.user_agent.as_deref() {
         builder = builder.user_agent(user_agent);
@@ -99,7 +109,10 @@ pub fn build_http_client(options: &HttpClientOptions) -> Result<HttpClient, reqw
     if options.redirect_none {
         builder = builder.redirect(reqwest::redirect::Policy::none());
     }
-    builder.build().map(HttpClient::from_reqwest)
+    builder
+        .build()
+        .map(HttpClient::from_inner)
+        .map_err(crate::TransportError::from)
 }
 
 /// 按当前 crate 启用的 TLS feature 构造 `reqwest` builder。
@@ -121,12 +134,14 @@ fn apply_tls_backend(builder: reqwest::ClientBuilder) -> reqwest::ClientBuilder 
 /// 相同选项会复用同一连接池、DNS 缓存和 TLS 会话。JSON 产品客户端与 COS
 /// 客户端的默认选项不同，因此会各自持有一份共享客户端。需要完全自定义连接池时，
 /// 继续向产品 builder 注入同一个 [`HttpClient`]。
-pub fn shared_http_client(options: &HttpClientOptions) -> Result<HttpClient, reqwest::Error> {
+pub fn shared_http_client(
+    options: &HttpClientOptions,
+) -> Result<HttpClient, crate::TransportError> {
     let mut cache = http_client_cache()
         .lock()
         .unwrap_or_else(|poisoned| poisoned.into_inner());
     if let Some(entry) = cache.get(options) {
-        return Ok(HttpClient::from_reqwest(entry.client.clone()));
+        return Ok(HttpClient::from_inner(entry.client.clone()));
     }
     let client = build_http_client(options)?;
     cache.insert(
@@ -247,9 +262,9 @@ mod tests {
     }
 
     #[test]
-    fn from_reqwest_roundtrip() {
-        let raw = reqwest::Client::new();
-        let client = HttpClient::from_reqwest(raw);
+    fn hidden_reqwest_accessor_roundtrip() {
+        let client = HttpClient::new();
         let _ = client.as_reqwest();
+        let _ = client.inner();
     }
 }

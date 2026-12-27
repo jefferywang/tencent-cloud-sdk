@@ -6,12 +6,13 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
+homepage.workspace = true
 documentation = "https://docs.rs/tencent-cloud"
 readme = "README.md"
 description = "Tencent Cloud Rust SDK facade with per-product features"
 keywords = ["tencent-cloud", "sdk", "api-bindings"]
 categories = ["api-bindings"]
-include = ["/src/**", "/examples/**", "/README.md", "/LICENSE"]
+include = ["/src/**", "/examples/**", "/README.md", "/LICENSE", "/CHANGELOG.md"]
 
 [dependencies]
 tencent-cloud-common = { workspace = true, default-features = false }
@@ -104,6 +105,21 @@ full = [
     "teo",
     "tke",
 ]
+# 允许用已有 reqwest::Client 构造 HttpClient。默认关闭。
+reqwest = [
+    "tencent-cloud-common/reqwest",
+    "tencent-cloud-captcha?/reqwest",
+    "tencent-cloud-cos?/reqwest",
+    "tencent-cloud-cvm?/reqwest",
+    "tencent-cloud-dnspod?/reqwest",
+    "tencent-cloud-kms?/reqwest",
+    "tencent-cloud-lighthouse?/reqwest",
+    "tencent-cloud-sms?/reqwest",
+    "tencent-cloud-ssl?/reqwest",
+    "tencent-cloud-sts?/reqwest",
+    "tencent-cloud-teo?/reqwest",
+    "tencent-cloud-tke?/reqwest",
+]
 
 [[example]]
 name = "describe_instances"
@@ -161,6 +177,7 @@ edition = "2024"
 rust-version = "1.88"
 license = "MIT"
 repository = "https://github.com/jefferywang/tencent-cloud-sdk"
+homepage = "https://github.com/jefferywang/tencent-cloud-sdk"
 
 [workspace.dependencies]
 aes = "0.9"

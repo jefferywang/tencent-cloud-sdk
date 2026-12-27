@@ -101,6 +101,8 @@
 //! 可用 [`SdkError::request_id`](tencent_cloud_common::SdkError::request_id) 取出已知 `RequestId`，用于腾讯云工单。
 //! 匿名客户端调用需要签名的接口时，返回 `MissingCredential`。
 
+#![warn(missing_docs)]
+
 mod api;
 mod client;
 mod domain;

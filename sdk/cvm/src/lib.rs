@@ -75,6 +75,8 @@
 //! 创建客户端时，非法接入域名会返回 [`SdkError::InvalidEndpoint`](tencent_cloud_common::SdkError::InvalidEndpoint)。
 //! 可用 [`SdkError::request_id`](tencent_cloud_common::SdkError::request_id) 取出已知 `RequestId`，用于腾讯云工单。
 
+#![warn(missing_docs)]
+
 mod api;
 mod client;
 mod domain;

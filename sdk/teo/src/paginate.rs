@@ -1229,6 +1229,7 @@ impl tencent_cloud_common::OffsetLimitPage for DescribeSharedCNAMEResponse {
 }
 
 impl Client {
+    /// 分页调用 [`Client::describe_l4_proxy`]，自动翻页直到取完。
     pub fn describe_l4_proxy_pages(
         &self,
         request: DescribeL4ProxyRequest,
@@ -1241,6 +1242,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_l4_proxy_rules`]，自动翻页直到取完。
     pub fn describe_l4_proxy_rules_pages(
         &self,
         request: DescribeL4ProxyRulesRequest,
@@ -1255,6 +1257,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_edge_kv_namespaces`]，自动翻页直到取完。
     pub fn describe_edge_kv_namespaces_pages(
         &self,
         request: DescribeEdgeKVNamespacesRequest,
@@ -1269,6 +1272,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_load_balancer_list`]，自动翻页直到取完。
     pub fn describe_load_balancer_list_pages(
         &self,
         request: DescribeLoadBalancerListRequest,
@@ -1283,6 +1287,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_origin_group`]，自动翻页直到取完。
     pub fn describe_origin_group_pages(
         &self,
         request: DescribeOriginGroupRequest,
@@ -1297,6 +1302,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_custom_group`]，自动翻页直到取完。
     pub fn describe_custom_group_pages(
         &self,
         request: DescribeCustomGroupRequest,
@@ -1311,6 +1317,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_custom_group_references`]，自动翻页直到取完。
     pub fn describe_custom_group_references_pages(
         &self,
         request: DescribeCustomGroupReferencesRequest,
@@ -1325,6 +1332,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_custom_groups`]，自动翻页直到取完。
     pub fn describe_custom_groups_pages(
         &self,
         request: DescribeCustomGroupsRequest,
@@ -1339,6 +1347,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_ip_group_references`]，自动翻页直到取完。
     pub fn describe_ip_group_references_pages(
         &self,
         request: DescribeIPGroupReferencesRequest,
@@ -1353,6 +1362,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_security_client_attester`]，自动翻页直到取完。
     pub fn describe_security_client_attester_pages(
         &self,
         request: DescribeSecurityClientAttesterRequest,
@@ -1367,6 +1377,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_security_ip_group_content`]，自动翻页直到取完。
     pub fn describe_security_ip_group_content_pages(
         &self,
         request: DescribeSecurityIPGroupContentRequest,
@@ -1383,6 +1394,7 @@ impl Client {
 
     #[deprecated(note = "接口已废弃，请改用 describe_security_ip_group")]
     #[allow(deprecated)]
+    /// 分页调用 [`Client::describe_security_ip_group_info`]，自动翻页直到取完。
     pub fn describe_security_ip_group_info_pages(
         &self,
         request: DescribeSecurityIPGroupInfoRequest,
@@ -1397,6 +1409,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_security_js_injection_rule`]，自动翻页直到取完。
     pub fn describe_security_js_injection_rule_pages(
         &self,
         request: DescribeSecurityJSInjectionRuleRequest,
@@ -1413,6 +1426,7 @@ impl Client {
 
     #[deprecated(note = "旧版接口，请改用 describe_l4_proxy 与 describe_l4_proxy_rules")]
     #[allow(deprecated)]
+    /// 分页调用 [`Client::describe_application_proxies`]，自动翻页直到取完。
     pub fn describe_application_proxies_pages(
         &self,
         request: DescribeApplicationProxiesRequest,
@@ -1429,6 +1443,7 @@ impl Client {
 
     #[deprecated(note = "旧版接口，请改用 describe_acceleration_domains")]
     #[allow(deprecated)]
+    /// 分页调用 [`Client::describe_default_certificates`]，自动翻页直到取完。
     pub fn describe_default_certificates_pages(
         &self,
         request: DescribeDefaultCertificatesRequest,
@@ -1445,6 +1460,7 @@ impl Client {
 
     #[deprecated(note = "旧版接口，请改用 describe_l7_acc_setting 与 describe_l7_acc_rules")]
     #[allow(deprecated)]
+    /// 分页调用 [`Client::describe_hosts_setting`]，自动翻页直到取完。
     pub fn describe_hosts_setting_pages(
         &self,
         request: DescribeHostsSettingRequest,
@@ -1461,6 +1477,7 @@ impl Client {
 
     #[deprecated(note = "旧版接口，请改用 describe_origin_acl")]
     #[allow(deprecated)]
+    /// 分页调用 [`Client::describe_origin_protection`]，自动翻页直到取完。
     pub fn describe_origin_protection_pages(
         &self,
         request: DescribeOriginProtectionRequest,
@@ -1475,6 +1492,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_plans`]，自动翻页直到取完。
     pub fn describe_plans_pages(
         &self,
         request: DescribePlansRequest,
@@ -1487,6 +1505,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_config_group_versions`]，自动翻页直到取完。
     pub fn describe_config_group_versions_pages(
         &self,
         request: DescribeConfigGroupVersionsRequest,
@@ -1501,6 +1520,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_log_analysis_detail`]，自动翻页直到取完。
     pub fn describe_log_analysis_detail_pages(
         &self,
         request: DescribeLogAnalysisDetailRequest,
@@ -1515,6 +1535,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_log_analysis_download_tasks`]，自动翻页直到取完。
     pub fn describe_log_analysis_download_tasks_pages(
         &self,
         request: DescribeLogAnalysisDownloadTasksRequest,
@@ -1529,6 +1550,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_realtime_log_delivery_tasks`]，自动翻页直到取完。
     pub fn describe_realtime_log_delivery_tasks_pages(
         &self,
         request: DescribeRealtimeLogDeliveryTasksRequest,
@@ -1543,6 +1565,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::download_l4_logs`]，自动翻页直到取完。
     pub fn download_l4_logs_pages(
         &self,
         request: DownloadL4LogsRequest,
@@ -1555,6 +1578,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::download_l7_logs`]，自动翻页直到取完。
     pub fn download_l7_logs_pages(
         &self,
         request: DownloadL7LogsRequest,
@@ -1567,6 +1591,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_alias_domains`]，自动翻页直到取完。
     pub fn describe_alias_domains_pages(
         &self,
         request: DescribeAliasDomainsRequest,
@@ -1581,6 +1606,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_dns_records`]，自动翻页直到取完。
     pub fn describe_dns_records_pages(
         &self,
         request: DescribeDnsRecordsRequest,
@@ -1595,6 +1621,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_just_in_time_transcode_templates`]，自动翻页直到取完。
     pub fn describe_just_in_time_transcode_templates_pages(
         &self,
         request: DescribeJustInTimeTranscodeTemplatesRequest,
@@ -1613,6 +1640,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_content_identifiers`]，自动翻页直到取完。
     pub fn describe_content_identifiers_pages(
         &self,
         request: DescribeContentIdentifiersRequest,
@@ -1627,6 +1655,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_function_component_bindings`]，自动翻页直到取完。
     pub fn describe_function_component_bindings_pages(
         &self,
         request: DescribeFunctionComponentBindingsRequest,
@@ -1641,6 +1670,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_function_replicas`]，自动翻页直到取完。
     pub fn describe_function_replicas_pages(
         &self,
         request: DescribeFunctionReplicasRequest,
@@ -1655,6 +1685,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_functions`]，自动翻页直到取完。
     pub fn describe_functions_pages(
         &self,
         request: DescribeFunctionsRequest,
@@ -1669,6 +1700,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_multi_path_gateways`]，自动翻页直到取完。
     pub fn describe_multi_path_gateways_pages(
         &self,
         request: DescribeMultiPathGatewaysRequest,
@@ -1683,6 +1715,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_available_origin_acl_family`]，自动翻页直到取完。
     pub fn describe_available_origin_acl_family_pages(
         &self,
         request: DescribeAvailableOriginACLFamilyRequest,
@@ -1697,6 +1730,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_custom_error_pages`]，自动翻页直到取完。
     pub fn describe_custom_error_pages_pages(
         &self,
         request: DescribeCustomErrorPagesRequest,
@@ -1711,6 +1745,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_ddos_attack_event`]，自动翻页直到取完。
     pub fn describe_ddos_attack_event_pages(
         &self,
         request: DescribeDDoSAttackEventRequest,
@@ -1725,6 +1760,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_identifications`]，自动翻页直到取完。
     pub fn describe_identifications_pages(
         &self,
         request: DescribeIdentificationsRequest,
@@ -1739,6 +1775,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_zones`]，自动翻页直到取完。
     pub fn describe_zones_pages(
         &self,
         request: DescribeZonesRequest,
@@ -1751,6 +1788,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_available_custom_actions_for_rule_engine`]，自动翻页直到取完。
     pub fn describe_available_custom_actions_for_rule_engine_pages(
         &self,
         request: DescribeAvailableCustomActionsForRuleEngineRequest,
@@ -1769,6 +1807,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_l7_acc_rules`]，自动翻页直到取完。
     pub fn describe_l7_acc_rules_pages(
         &self,
         request: DescribeL7AccRulesRequest,
@@ -1783,6 +1822,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_inference_api_tokens`]，自动翻页直到取完。
     pub fn describe_inference_api_tokens_pages(
         &self,
         request: DescribeInferenceAPITokensRequest,
@@ -1797,6 +1837,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_inference_domains`]，自动翻页直到取完。
     pub fn describe_inference_domains_pages(
         &self,
         request: DescribeInferenceDomainsRequest,
@@ -1811,6 +1852,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_inference_service_deployment_logs`]，自动翻页直到取完。
     pub fn describe_inference_service_deployment_logs_pages(
         &self,
         request: DescribeInferenceServiceDeploymentLogsRequest,
@@ -1829,6 +1871,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_inference_service_deployment_records`]，自动翻页直到取完。
     pub fn describe_inference_service_deployment_records_pages(
         &self,
         request: DescribeInferenceServiceDeploymentRecordsRequest,
@@ -1847,6 +1890,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_inference_services`]，自动翻页直到取完。
     pub fn describe_inference_services_pages(
         &self,
         request: DescribeInferenceServicesRequest,
@@ -1861,6 +1905,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_security_api_resource`]，自动翻页直到取完。
     pub fn describe_security_api_resource_pages(
         &self,
         request: DescribeSecurityAPIResourceRequest,
@@ -1875,6 +1920,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_security_api_service`]，自动翻页直到取完。
     pub fn describe_security_api_service_pages(
         &self,
         request: DescribeSecurityAPIServiceRequest,
@@ -1889,6 +1935,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_prefetch_origin_limit`]，自动翻页直到取完。
     pub fn describe_prefetch_origin_limit_pages(
         &self,
         request: DescribePrefetchOriginLimitRequest,
@@ -1903,6 +1950,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_prefetch_tasks`]，自动翻页直到取完。
     pub fn describe_prefetch_tasks_pages(
         &self,
         request: DescribePrefetchTasksRequest,
@@ -1917,6 +1965,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_purge_tasks`]，自动翻页直到取完。
     pub fn describe_purge_tasks_pages(
         &self,
         request: DescribePurgeTasksRequest,
@@ -1931,6 +1980,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_acceleration_domains`]，自动翻页直到取完。
     pub fn describe_acceleration_domains_pages(
         &self,
         request: DescribeAccelerationDomainsRequest,
@@ -1945,6 +1995,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_shared_cname`]，自动翻页直到取完。
     pub fn describe_shared_cname_pages(
         &self,
         request: DescribeSharedCNAMERequest,

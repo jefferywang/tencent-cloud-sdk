@@ -1779,6 +1779,7 @@ pub struct FailedResource {
     pub error: Option<String>,
 }
 
+/// 集群参数项
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 #[non_exhaustive]

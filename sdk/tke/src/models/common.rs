@@ -125,6 +125,7 @@ pub struct EnhancedService {
     pub automation_service: Option<RunAutomationServiceEnabled>,
 }
 
+/// 过滤条件
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 #[non_exhaustive]
@@ -402,6 +403,7 @@ pub struct Taint {
     pub effect: Option<String>,
 }
 
+/// 任务步骤信息
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 #[non_exhaustive]

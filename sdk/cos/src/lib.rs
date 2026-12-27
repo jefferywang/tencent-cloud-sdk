@@ -56,6 +56,7 @@
 //! - `crypto-kms`：启用客户端加密并支持腾讯云 KMS 主密钥（隐含 `crypto`）。
 //! - `full`：一键启用全部可选业务模块（`ci`、`vector`、`batch`、`crypto-kms`）。
 //! - `tracing`：在请求发送链路产生脱敏后的 `tracing` span 与事件；默认关闭，零开销。
+//! - `reqwest`：打开 `HttpClient::from_reqwest`，允许注入已有 `reqwest::Client`。默认关闭。
 //!
 //! # 设计要点
 //!
@@ -117,6 +118,8 @@ pub use tencent_cloud_common::Credential;
 pub use tencent_cloud_common::HttpClient;
 /// 重新导出 common 错误类型。`CosError::Kms` 会保留该类型，便于读取错误码和 `RequestId`。
 pub use tencent_cloud_common::SdkError;
+/// 重新导出 common 传输层错误。`CosError::Http` 携带该类型。
+pub use tencent_cloud_common::{TransportError, TransportErrorKind};
 
 pub(crate) use common::{from_xml_response, header_string, is_json_media_type, is_xml_media_type};
 pub(crate) use error::{is_cos_error_xml, reject_cos_error_xml, xml_root_is};

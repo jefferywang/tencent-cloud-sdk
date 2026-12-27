@@ -169,7 +169,7 @@ impl<'a> CiService<'a> {
         let resp = ensure_success(resp).await?;
         let status_code = resp.status().as_u16();
         let headers = resp.headers().clone();
-        let body = resp.bytes().await?;
+        let body = resp.bytes().await.map_err(crate::CosError::http)?;
         let data: Value = serde_json::from_slice(&body)?;
         Ok(CosResponse {
             data,

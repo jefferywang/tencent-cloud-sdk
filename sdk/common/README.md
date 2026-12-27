@@ -4,14 +4,12 @@
 
 ## 安装
 
-本仓库为 workspace 路径依赖时：
-
 ```toml
 [dependencies]
-tencent-cloud-common = { path = "sdk/common" }
+tencent-cloud-common = "0.1.1"
 ```
 
-发布到 crates.io 后改为版本号即可。JSON 产品 crate 与门面 `tencent-cloud` 使用并重新导出本库的 `Credential`、`CredentialHandle`、`HttpClient`、`Region`、`SdkError`、`SdkResponse`、`SdkResult`。只使用单个产品时，依赖对应产品 crate 即可；同时使用多个产品时，依赖门面并按 feature 打开产品。需要自行调用云 API 时，再直接依赖本库。
+JSON 产品 crate 与门面 `tencent-cloud` 使用并重新导出本库的 `Credential`、`CredentialHandle`、`HttpClient`、`Region`、`SdkError`、`SdkResponse`、`SdkResult`。只使用单个产品时，依赖对应产品 crate 即可；同时使用多个产品时，依赖门面并按 feature 打开产品。需要自行调用云 API 时，再直接依赖本库。
 
 ### Feature Flags
 
@@ -20,6 +18,7 @@ tencent-cloud-common = { path = "sdk/common" }
 | `rustls`     | 是   | 使用 `rustls` 作为 TLS 后端                                                |
 | `native-tls` | 否   | 使用系统原生 TLS 后端。与 `rustls` 互斥，启用时需配合 `default-features = false` |
 | `tracing`    | 否   | 在 Cloud API 请求发送链路输出脱敏后的 span / 事件；需自行初始化 subscriber |
+| `reqwest`    | 否   | 打开 `HttpClient::from_reqwest`，允许注入已有 `reqwest::Client`。默认关闭 |
 
 ## 主要类型
 
@@ -31,7 +30,8 @@ tencent-cloud-common = { path = "sdk/common" }
 | `SdkClient` / `SdkClientBuilder` | 带 TC3 签名的异步 HTTP 客户端及其构建器                            |
 | `CloudApiClient`                | 云 API 产品 Client 的公共包装：接入域名、凭证转发与 Region 注入。业务侧请继续使用各产品自己的 Client |
 | `ClientProfile` / `HttpProfile` | 超时、协议、代理、熔断备用地址与 API 网关等配置。`ClientProfile::backup_endpoint` 仅在地域熔断打开后生效；`HttpProfile::apigw_endpoint` 在签名后改写实际连接地址。`HttpProfile::proxy` 仅在 SDK 自建 HTTP 客户端时生效；注入自定义 `http_client` 时请把代理配在该客户端上，二者同时设置会在 `build()` 报错 |
-| `HttpClient` / `HttpClientOptions` / `build_http_client` / `shared_http_client` | JSON 与 COS 共用的 HTTP 客户端包装与构建入口。产品客户端默认按选项复用进程内共享连接池；`build_http_client` 每次新建独立客户端。完全自定义底层传输时使用 `HttpClient::from_reqwest` |
+| `HttpClient` / `HttpClientOptions` / `build_http_client` / `shared_http_client` | JSON 与 COS 共用的 HTTP 客户端包装与构建入口。产品客户端默认按选项复用进程内共享连接池；`build_http_client` 每次新建独立客户端。超时、代理和 User-Agent 通过 `HttpClientOptions` 配置 |
+| `TransportError` / `TransportErrorKind` | SDK 公开的传输层错误。`SdkError::HttpError` 携带该类型，可用 `kind()` / `is_timeout()` 判断失败原因 |
 | `Region`                        | 常用地域枚举                                                       |
 | `SdkRequest`                    | Action / Service / Version / Payload。字段通过 builder 写入，构造后用 getter 读取；`skip_sign` 只在 builder 上设置 |
 | `SdkResponse`                   | 成功响应包装。`request_id()` 读取 `RequestId`，`data()` / `Deref` 访问业务数据 |
@@ -162,7 +162,7 @@ fn share_and_refresh() -> tencent_cloud_common::SdkResult<()> {
 - **地域熔断**：`disable_region_breaker = false` 后，连续地域故障会打开熔断，后续请求改写到 `ClientProfile::backup_endpoint`。单次请求失败不会立刻切换备用地址。熔断进入 HalfOpen 后，同时只放行 1 个主地域探测请求，其余继续走备用地域。
 - **ClientProfile 请求开关**：`unsigned_payload`、`unsafe_retry_on_connection_failure`、`disable_region_breaker`（默认关闭熔断）会进入签名与发送路径。开启连接失败重放后，请求会带上 `X-Idempotency-Key: x`。`HttpProfile::apigw_endpoint` 在签名后改写实际连接地址。
 - **凭证热更新**：见上方「凭证热更新」。
-- **共享 HTTP 连接池**：未注入 `http_client` 时，JSON 产品客户端按 `HttpProfile::proxy` 复用进程内共享 [`HttpClient`]。COS 使用另一套默认超时与重定向策略，因此持有另一份共享客户端。需要完全自定义连接池时，向各产品 builder 注入同一个 `HttpClient`。完全自定义底层传输时使用 `HttpClient::from_reqwest`。
+- **共享 HTTP 连接池**：未注入 `http_client` 时，JSON 产品客户端按 `HttpProfile::proxy` 复用进程内共享 [`HttpClient`]。COS 使用另一套默认超时与重定向策略，因此持有另一份共享客户端。需要完全自定义连接池时，向各产品 builder 注入同一个 `HttpClient`。超时、代理和 User-Agent 通过 `HttpClientOptions` 与 `build_http_client` 配置。若必须注入已有 `reqwest::Client`，启用 feature `reqwest` 后调用 `HttpClient::from_reqwest`。
 - **云 API 公共 Client**：各云 API 产品 Client 通过 `CloudApiClient` 构造 `SdkClient`、转发凭证，并按产品策略注入 Region。CVM 等产品每次覆盖请求 Region；TEO 仅在请求未指定时补上；Captcha 把 Region 留给 `SdkClient` 默认值。
 - **统一响应**：成功时返回 `SdkResponse<T>`。`RequestId` 通过 `request_id()` 读取；整个业务对象用 `data()` 或 `into_inner()`，业务字段也可通过 `Deref` 直接访问。
 - **统一错误**：产品 crate 的 API 均返回 `SdkResult`。`SdkError::request_id()` 可取出已知 `RequestId`，`SdkError::is_retryable()` 标识传输失败、429 / 5xx 与 `RequestLimitExceeded*`。

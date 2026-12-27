@@ -218,10 +218,13 @@ pub struct ListDataKeysResponse {
 #[serde(rename_all = "PascalCase")]
 #[non_exhaustive]
 pub struct ListDataKeyDetailRequest {
+    /// 偏移量，缺省 `0`
     #[serde(skip_serializing_if = "Option::is_none")]
     pub offset: Option<u64>,
+    /// 本次最多返回条数
     #[serde(skip_serializing_if = "Option::is_none")]
     pub limit: Option<u64>,
+    /// `0` 用户自建，`1` 云产品自动创建
     #[serde(skip_serializing_if = "Option::is_none")]
     pub role: Option<i64>,
     /// `0` 降序，`1` 升序
@@ -238,6 +241,7 @@ pub struct ListDataKeyDetailRequest {
     #[serde(skip_serializing_if = "skip_empty_str")]
     #[builder(into)]
     pub origin: Option<String>,
+    /// HSM 集群 ID
     #[serde(skip_serializing_if = "skip_empty_str")]
     #[builder(into)]
     pub hsm_cluster_id: Option<String>,
@@ -248,9 +252,11 @@ pub struct ListDataKeyDetailRequest {
     /// 数据密钥长度
     #[serde(skip_serializing_if = "Option::is_none")]
     pub data_key_len: Option<i64>,
+    /// 标签过滤条件
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[builder(default)]
     pub tag_filters: Vec<TagFilter>,
+    /// 可信服务成员账号列表
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[builder(default)]
     pub member_accounts: Vec<MemberAccount>,
@@ -284,6 +290,7 @@ pub struct ImportDataKeyRequest {
     pub import_key_material: String,
     /// `1` 密文导入，`2` 明文导入
     pub import_type: i64,
+    /// 描述
     #[serde(skip_serializing_if = "skip_empty_str")]
     #[builder(into)]
     pub description: Option<String>,
@@ -291,9 +298,11 @@ pub struct ImportDataKeyRequest {
     #[serde(skip_serializing_if = "skip_empty_str")]
     #[builder(into)]
     pub key_id: Option<String>,
+    /// HSM 集群 ID
     #[serde(skip_serializing_if = "skip_empty_str")]
     #[builder(into)]
     pub hsm_cluster_id: Option<String>,
+    /// 标签列表
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[builder(default)]
     pub tags: Vec<Tag>,
@@ -358,6 +367,7 @@ pub struct GetDataKeyCiphertextBlobRequest {
     /// 数据密钥 ID
     #[builder(into)]
     pub data_key_id: String,
+    /// 可信服务成员账号
     #[serde(skip_serializing_if = "Option::is_none")]
     pub member_account: Option<MemberAccount>,
 }
@@ -383,6 +393,7 @@ pub struct GetDataKeyCiphertextBlobResponse {
 pub struct EnableDataKeysRequest {
     /// DataKey ID 列表，最多 100
     pub data_key_ids: Vec<String>,
+    /// 可信服务成员账号
     #[serde(skip_serializing_if = "Option::is_none")]
     pub member_account: Option<MemberAccount>,
 }
@@ -397,6 +408,7 @@ pub struct EnableDataKeyRequest {
     /// 数据密钥 ID
     #[builder(into)]
     pub data_key_id: String,
+    /// 可信服务成员账号
     #[serde(skip_serializing_if = "Option::is_none")]
     pub member_account: Option<MemberAccount>,
 }
@@ -410,6 +422,7 @@ pub struct EnableDataKeyRequest {
 pub struct DisableDataKeysRequest {
     /// DataKey ID 列表，最多 100
     pub data_key_ids: Vec<String>,
+    /// 可信服务成员账号
     #[serde(skip_serializing_if = "Option::is_none")]
     pub member_account: Option<MemberAccount>,
 }
@@ -424,6 +437,7 @@ pub struct DisableDataKeyRequest {
     /// 数据密钥 ID
     #[builder(into)]
     pub data_key_id: String,
+    /// 可信服务成员账号
     #[serde(skip_serializing_if = "Option::is_none")]
     pub member_account: Option<MemberAccount>,
 }
@@ -437,6 +451,7 @@ pub struct DisableDataKeyRequest {
 pub struct DescribeDataKeysRequest {
     /// DataKey ID 列表，最多 100
     pub data_key_ids: Vec<String>,
+    /// 可信服务成员账号
     #[serde(skip_serializing_if = "Option::is_none")]
     pub member_account: Option<MemberAccount>,
 }
@@ -462,6 +477,7 @@ pub struct DescribeDataKeyRequest {
     /// 数据密钥 ID
     #[builder(into)]
     pub data_key_id: String,
+    /// 可信服务成员账号
     #[serde(skip_serializing_if = "Option::is_none")]
     pub member_account: Option<MemberAccount>,
 }
@@ -566,6 +582,7 @@ pub struct RotateKeyRequest {
     /// CMK ID
     #[builder(into)]
     pub key_id: String,
+    /// 可信服务成员账号
     #[serde(skip_serializing_if = "Option::is_none")]
     pub member_account: Option<MemberAccount>,
 }
@@ -594,6 +611,7 @@ pub struct UpdateKeyDescriptionRequest {
     /// CMK ID
     #[builder(into)]
     pub key_id: String,
+    /// 可信服务成员账号
     #[serde(skip_serializing_if = "Option::is_none")]
     pub member_account: Option<MemberAccount>,
 }
@@ -611,6 +629,7 @@ pub struct UpdateAliasRequest {
     /// CMK ID
     #[builder(into)]
     pub key_id: String,
+    /// 可信服务成员账号
     #[serde(skip_serializing_if = "Option::is_none")]
     pub member_account: Option<MemberAccount>,
 }
@@ -665,12 +684,16 @@ pub struct ReEncryptResponse {
 #[serde(rename_all = "PascalCase")]
 #[non_exhaustive]
 pub struct ListKeysRequest {
+    /// 偏移量，缺省 `0`
     #[serde(skip_serializing_if = "Option::is_none")]
     pub offset: Option<u64>,
+    /// 本次最多返回条数
     #[serde(skip_serializing_if = "Option::is_none")]
     pub limit: Option<u64>,
+    /// `0` 用户自建，`1` 云产品自动创建
     #[serde(skip_serializing_if = "Option::is_none")]
     pub role: Option<i64>,
+    /// HSM 集群 ID
     #[serde(skip_serializing_if = "skip_empty_str")]
     #[builder(into)]
     pub hsm_cluster_id: Option<String>,
@@ -696,32 +719,42 @@ pub struct ListKeysResponse {
 #[serde(rename_all = "PascalCase")]
 #[non_exhaustive]
 pub struct ListKeyDetailRequest {
+    /// 偏移量，缺省 `0`
     #[serde(skip_serializing_if = "Option::is_none")]
     pub offset: Option<u64>,
+    /// 本次最多返回条数
     #[serde(skip_serializing_if = "Option::is_none")]
     pub limit: Option<u64>,
+    /// `0` 用户自建，`1` 云产品自动创建
     #[serde(skip_serializing_if = "Option::is_none")]
     pub role: Option<i64>,
+    /// `0` 降序，`1` 升序
     #[serde(skip_serializing_if = "Option::is_none")]
     pub order_type: Option<i64>,
     /// `0` 全部 / `1` Enabled / `2` Disabled / `3` PendingDelete / `4` PendingImport / `5` Archived
     #[serde(skip_serializing_if = "Option::is_none")]
     pub key_state: Option<i64>,
+    /// 按密钥 ID 或别名模糊匹配
     #[serde(skip_serializing_if = "skip_empty_str")]
     #[builder(into)]
     pub search_key_alias: Option<String>,
+    /// `TENCENT_KMS` / `EXTERNAL` / `ALL`
     #[serde(skip_serializing_if = "skip_empty_str")]
     #[builder(into)]
     pub origin: Option<String>,
+    /// 密钥用途
     #[serde(skip_serializing_if = "skip_empty_str")]
     #[builder(into)]
     pub key_usage: Option<String>,
+    /// 标签过滤条件
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[builder(default)]
     pub tag_filters: Vec<TagFilter>,
+    /// HSM 集群 ID
     #[serde(skip_serializing_if = "skip_empty_str")]
     #[builder(into)]
     pub hsm_cluster_id: Option<String>,
+    /// 可信服务成员账号列表
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[builder(default)]
     pub member_accounts: Vec<MemberAccount>,
@@ -754,6 +787,7 @@ pub struct CancelKeyArchiveRequest {
     /// CMK ID
     #[builder(into)]
     pub key_id: String,
+    /// 可信服务成员账号
     #[serde(skip_serializing_if = "Option::is_none")]
     pub member_account: Option<MemberAccount>,
 }
@@ -768,6 +802,7 @@ pub struct ArchiveKeyRequest {
     /// CMK ID
     #[builder(into)]
     pub key_id: String,
+    /// 可信服务成员账号
     #[serde(skip_serializing_if = "Option::is_none")]
     pub member_account: Option<MemberAccount>,
 }
@@ -854,6 +889,7 @@ pub struct GetKeyRotationStatusRequest {
     /// CMK ID
     #[builder(into)]
     pub key_id: String,
+    /// 可信服务成员账号
     #[serde(skip_serializing_if = "Option::is_none")]
     pub member_account: Option<MemberAccount>,
 }
@@ -909,12 +945,15 @@ pub struct GenerateDataKeyRequest {
     #[serde(skip_serializing_if = "skip_empty_str")]
     #[builder(into)]
     pub data_key_name: Option<String>,
+    /// 描述
     #[serde(skip_serializing_if = "skip_empty_str")]
     #[builder(into)]
     pub description: Option<String>,
+    /// HSM 集群 ID
     #[serde(skip_serializing_if = "skip_empty_str")]
     #[builder(into)]
     pub hsm_cluster_id: Option<String>,
+    /// 标签列表
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[builder(default)]
     pub tags: Vec<Tag>,
@@ -957,6 +996,7 @@ pub struct EncryptRequest {
     #[builder(into)]
     #[serde(serialize_with = "tencent_cloud_common::serialize_secret")]
     pub plaintext: SecretString,
+    /// EncryptionContext JSON
     #[serde(skip_serializing_if = "skip_empty_str")]
     #[builder(into)]
     pub encryption_context: Option<String>,
@@ -1017,9 +1057,11 @@ pub struct PostQuantumCryptoDecryptRequest {
     #[builder(into)]
     #[serde(serialize_with = "tencent_cloud_common::serialize_secret")]
     pub ciphertext_blob: SecretString,
+    /// PEM 公钥，用于加密返回的明文
     #[serde(skip_serializing_if = "skip_empty_str")]
     #[builder(into)]
     pub encryption_public_key: Option<String>,
+    /// 非对称算法
     #[serde(skip_serializing_if = "skip_empty_str")]
     #[builder(into)]
     pub encryption_algorithm: Option<String>,
@@ -1050,12 +1092,15 @@ pub struct DecryptRequest {
     #[builder(into)]
     #[serde(serialize_with = "tencent_cloud_common::serialize_secret")]
     pub ciphertext_blob: SecretString,
+    /// EncryptionContext JSON
     #[serde(skip_serializing_if = "skip_empty_str")]
     #[builder(into)]
     pub encryption_context: Option<String>,
+    /// PEM 公钥，用于加密返回的明文
     #[serde(skip_serializing_if = "skip_empty_str")]
     #[builder(into)]
     pub encryption_public_key: Option<String>,
+    /// 非对称算法
     #[serde(skip_serializing_if = "skip_empty_str")]
     #[builder(into)]
     pub encryption_algorithm: Option<String>,
@@ -1088,6 +1133,7 @@ pub struct DecryptResponse {
 pub struct EnableKeysRequest {
     /// CMK ID 列表，最多 100
     pub key_ids: Vec<String>,
+    /// 可信服务成员账号
     #[serde(skip_serializing_if = "Option::is_none")]
     pub member_account: Option<MemberAccount>,
 }
@@ -1102,6 +1148,7 @@ pub struct EnableKeyRequest {
     /// CMK ID
     #[builder(into)]
     pub key_id: String,
+    /// 可信服务成员账号
     #[serde(skip_serializing_if = "Option::is_none")]
     pub member_account: Option<MemberAccount>,
 }
@@ -1119,6 +1166,7 @@ pub struct EnableKeyRotationRequest {
     /// 轮转周期（天），`7`–`365`，默认 `365`
     #[serde(skip_serializing_if = "Option::is_none")]
     pub rotate_days: Option<i64>,
+    /// 可信服务成员账号
     #[serde(skip_serializing_if = "Option::is_none")]
     pub member_account: Option<MemberAccount>,
 }
@@ -1132,6 +1180,7 @@ pub struct EnableKeyRotationRequest {
 pub struct DisableKeysRequest {
     /// CMK ID 列表，最多 100
     pub key_ids: Vec<String>,
+    /// 可信服务成员账号
     #[serde(skip_serializing_if = "Option::is_none")]
     pub member_account: Option<MemberAccount>,
 }
@@ -1146,6 +1195,7 @@ pub struct DisableKeyRequest {
     /// CMK ID
     #[builder(into)]
     pub key_id: String,
+    /// 可信服务成员账号
     #[serde(skip_serializing_if = "Option::is_none")]
     pub member_account: Option<MemberAccount>,
 }
@@ -1160,6 +1210,7 @@ pub struct DisableKeyRotationRequest {
     /// CMK ID
     #[builder(into)]
     pub key_id: String,
+    /// 可信服务成员账号
     #[serde(skip_serializing_if = "Option::is_none")]
     pub member_account: Option<MemberAccount>,
 }
@@ -1177,6 +1228,7 @@ pub struct DisableKeyRotationRequest {
 pub struct DescribeKeysRequest {
     /// CMK ID 列表，最多 100
     pub key_ids: Vec<String>,
+    /// 可信服务成员账号
     #[serde(skip_serializing_if = "Option::is_none")]
     pub member_account: Option<MemberAccount>,
 }
@@ -1202,6 +1254,7 @@ pub struct DescribeKeyRequest {
     /// CMK ID
     #[builder(into)]
     pub key_id: String,
+    /// 可信服务成员账号
     #[serde(skip_serializing_if = "Option::is_none")]
     pub member_account: Option<MemberAccount>,
 }
@@ -1227,6 +1280,7 @@ pub struct CreateKeyRequest {
     /// 别名，1–60 个字母数字 `-` `_`，不可重复
     #[builder(into)]
     pub alias: String,
+    /// 描述
     #[serde(skip_serializing_if = "skip_empty_str")]
     #[builder(into)]
     pub description: Option<String>,
@@ -1237,9 +1291,11 @@ pub struct CreateKeyRequest {
     /// `1` KMS 创建材料，`2` EXTERNAL
     #[serde(skip_serializing_if = "Option::is_none")]
     pub r#type: Option<i64>,
+    /// 标签列表
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[builder(default)]
     pub tags: Vec<Tag>,
+    /// HSM 集群 ID
     #[serde(skip_serializing_if = "skip_empty_str")]
     #[builder(into)]
     pub hsm_cluster_id: Option<String>,
@@ -1284,6 +1340,7 @@ pub struct ScheduleKeyDeletionRequest {
     pub key_id: String,
     /// 计划删除等待天数，区间 `[7, 30]`
     pub pending_window_in_days: i64,
+    /// 可信服务成员账号
     #[serde(skip_serializing_if = "Option::is_none")]
     pub member_account: Option<MemberAccount>,
 }
@@ -1311,6 +1368,7 @@ pub struct CancelKeyDeletionRequest {
     /// CMK ID
     #[builder(into)]
     pub key_id: String,
+    /// 可信服务成员账号
     #[serde(skip_serializing_if = "Option::is_none")]
     pub member_account: Option<MemberAccount>,
 }
@@ -1699,11 +1757,13 @@ pub struct DescribeWhiteBoxKeyDetailsRequest {
     /// `0` disabled，`1` enabled
     #[serde(skip_serializing_if = "Option::is_none")]
     pub key_status: Option<i64>,
+    /// 偏移量，缺省 `0`
     #[serde(skip_serializing_if = "Option::is_none")]
     pub offset: Option<u64>,
     /// 缺省 `0` 表示不分页
     #[serde(skip_serializing_if = "Option::is_none")]
     pub limit: Option<u64>,
+    /// 标签过滤条件
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[builder(default)]
     pub tag_filters: Vec<TagFilter>,
@@ -1793,9 +1853,11 @@ pub struct CreateWhiteBoxKeyRequest {
     /// `AES_256` 或 `SM4`
     #[builder(into)]
     pub algorithm: String,
+    /// 描述
     #[serde(skip_serializing_if = "skip_empty_str")]
     #[builder(into)]
     pub description: Option<String>,
+    /// 标签列表
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[builder(default)]
     pub tags: Vec<Tag>,
@@ -1879,6 +1941,7 @@ pub struct CreateKmsInstanceRequest {
     #[serde(skip_serializing_if = "skip_empty_str")]
     #[builder(into)]
     pub client_token: Option<String>,
+    /// 标签列表
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[builder(default)]
     pub tags: Vec<Tag>,

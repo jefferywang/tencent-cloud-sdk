@@ -282,6 +282,7 @@ impl tencent_cloud_common::OffsetLimitPage for DescribeKeyPairsResponse {
 }
 
 impl Client {
+    /// 分页调用 [`Client::describe_hosts`]，自动翻页直到取完。
     pub fn describe_hosts_pages(
         &self,
         request: DescribeHostsRequest,
@@ -294,6 +295,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_hpc_clusters`]，自动翻页直到取完。
     pub fn describe_hpc_clusters_pages(
         &self,
         request: DescribeHpcClustersRequest,
@@ -308,6 +310,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_instances`]，自动翻页直到取完。
     pub fn describe_instances_pages(
         &self,
         request: DescribeInstancesRequest,
@@ -322,6 +325,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_instances_status`]，自动翻页直到取完。
     pub fn describe_instances_status_pages(
         &self,
         request: DescribeInstancesStatusRequest,
@@ -336,6 +340,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_resource_pool_packs`]，自动翻页直到取完。
     pub fn describe_resource_pool_packs_pages(
         &self,
         request: DescribeResourcePoolPacksRequest,
@@ -350,6 +355,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_task_info`]，自动翻页直到取完。
     pub fn describe_task_info_pages(
         &self,
         request: DescribeTaskInfoRequest,
@@ -362,6 +368,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_images`]，自动翻页直到取完。
     pub fn describe_images_pages(
         &self,
         request: DescribeImagesRequest,
@@ -374,6 +381,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_chc_hosts`]，自动翻页直到取完。
     pub fn describe_chc_hosts_pages(
         &self,
         request: DescribeChcHostsRequest,
@@ -386,6 +394,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_disaster_recover_groups`]，自动翻页直到取完。
     pub fn describe_disaster_recover_groups_pages(
         &self,
         request: DescribeDisasterRecoverGroupsRequest,
@@ -400,6 +409,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_launch_template_versions`]，自动翻页直到取完。
     pub fn describe_launch_template_versions_pages(
         &self,
         request: DescribeLaunchTemplateVersionsRequest,
@@ -414,6 +424,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_launch_templates`]，自动翻页直到取完。
     pub fn describe_launch_templates_pages(
         &self,
         request: DescribeLaunchTemplatesRequest,
@@ -428,6 +439,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_key_pairs`]，自动翻页直到取完。
     pub fn describe_key_pairs_pages(
         &self,
         request: DescribeKeyPairsRequest,

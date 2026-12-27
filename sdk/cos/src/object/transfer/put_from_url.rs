@@ -73,7 +73,7 @@ impl<'a> ObjectService<'a> {
             .get(download_url)
             .send()
             .await
-            .map_err(CosError::Http)?;
+            .map_err(CosError::http)?;
         if !resp.status().is_success() {
             return Err(CosError::InvalidParameter(format!(
                 "download_url response status is {}: {}",
@@ -96,7 +96,7 @@ impl<'a> ObjectService<'a> {
         let mut downloaded: u64 = 0;
 
         while let Some(chunk) = stream.next().await {
-            let chunk = chunk.map_err(CosError::Http)?;
+            let chunk = chunk.map_err(CosError::http)?;
             downloaded = downloaded.saturating_add(chunk.len() as u64);
             if downloaded > max_size {
                 return Err(CosError::InvalidParameter(format!(
@@ -168,7 +168,7 @@ fn download_http_client(config: &CosConfig) -> CosResult<tencent_cloud_common::H
         user_agent: Some(config.user_agent.clone()),
         ..HttpClientOptions::default()
     })
-    .map_err(CosError::Http)
+    .map_err(CosError::http)
 }
 
 fn ensure_part_limit(part_number: u32) -> CosResult<()> {

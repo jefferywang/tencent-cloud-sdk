@@ -50,6 +50,8 @@
 //!
 //! 需要结合 status / body / header 做额外逻辑时请手写 `FromHttpResponse`。
 
+#![warn(missing_docs)]
+
 use std::collections::HashSet;
 
 use proc_macro::TokenStream;

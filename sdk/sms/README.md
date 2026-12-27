@@ -6,7 +6,7 @@
 
 ```toml
 [dependencies]
-tencent-cloud-sms = { path = "sdk/sms" }
+tencent-cloud-sms = "0.1.1"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
@@ -19,6 +19,7 @@ tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 | `rustls` | 是 | 使用 `rustls` 作为 TLS 后端 |
 | `native-tls` | 否 | 使用系统原生 TLS 后端。与 `rustls` 互斥，启用时需配合 `default-features = false` |
 | `tracing` | 否 | 透传 common：在请求发送链路输出脱敏后的 span / 事件；需自行初始化 subscriber |
+| `reqwest` | 否 | 打开 `HttpClient::from_reqwest`，允许注入已有 `reqwest::Client` |
 
 ## Region 说明
 

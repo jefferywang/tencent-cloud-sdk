@@ -564,6 +564,7 @@ pub struct UninstallLogAgentRequest {
     pub cluster_type: Option<String>,
 }
 
+/// 版本实例
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 #[non_exhaustive]

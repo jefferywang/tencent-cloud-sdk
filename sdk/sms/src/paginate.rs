@@ -75,6 +75,7 @@ impl tencent_cloud_common::OffsetLimitPage for DescribeSmsSignListResponse {
 }
 
 impl Client {
+    /// 分页调用 [`Client::sms_packages_statistics`]，自动翻页直到取完。
     pub fn sms_packages_statistics_pages(
         &self,
         request: SmsPackagesStatisticsRequest,
@@ -89,6 +90,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_sms_template_list`]，自动翻页直到取完。
     pub fn describe_sms_template_list_pages(
         &self,
         request: DescribeSmsTemplateListRequest,
@@ -103,6 +105,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_sms_sign_list`]，自动翻页直到取完。
     pub fn describe_sms_sign_list_pages(
         &self,
         request: DescribeSmsSignListRequest,

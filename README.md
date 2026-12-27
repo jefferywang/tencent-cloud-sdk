@@ -114,6 +114,7 @@ tencent-cloud = { version = "0.1.1", default-features = false, features = ["nati
 | `teo` | 否 | 边缘安全加速 |
 | `tke` | 否 | 容器服务 |
 | `full` | 否 | 打开全部产品与 COS 可选模块（不含 `tracing`） |
+| `reqwest` | 否 | 打开 `HttpClient::from_reqwest`，允许注入已有 `reqwest::Client` |
 
 ## 快速开始
 
@@ -152,6 +153,10 @@ cargo test --workspace --doc
 ```
 
 文档：`make doc`。覆盖率：`make ut`（需要 `cargo-tarpaulin`）。
+
+## 变更记录
+
+版本变更、破坏性改动和迁移说明见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 许可证
 

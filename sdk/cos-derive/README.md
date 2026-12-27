@@ -12,11 +12,12 @@
 
 ## 安装
 
-由 `tencent-cloud-cos` 以 path / workspace 依赖引入即可，业务项目通常无需直接依赖本 crate。
+`tencent-cloud-cos` 已依赖本 crate，业务项目通常无需直接引入。若要在外部 crate 中使用这些 derive：
 
 ```toml
-# sdk/cos/Cargo.toml 中已声明
-tencent-cloud-cos-derive = { path = "../cos-derive" }
+[dependencies]
+tencent-cloud-cos = "0.1.1"
+tencent-cloud-cos-derive = "0.1.1"
 ```
 
 ## 提供的宏

@@ -6,6 +6,7 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
+homepage.workspace = true
 documentation = "https://docs.rs/tencent-cloud-captcha"
 readme = "README.md"
 description = "Tencent Cloud Captcha Rust SDK"
@@ -23,9 +24,14 @@ rustls = ["tencent-cloud-common/rustls"]
 native-tls = ["tencent-cloud-common/native-tls"]
 # 透传 common：在 Cloud API 请求链路输出脱敏后的 tracing span / 事件
 tracing = ["tencent-cloud-common/tracing"]
+# 允许用已有 reqwest::Client 构造 HttpClient。默认关闭。
+reqwest = ["tencent-cloud-common/reqwest"]
 
 [dev-dependencies]
 anyhow = { workspace = true }
 serde_json = { workspace = true }
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
 tracing-subscriber = { workspace = true }
+
+[package.metadata.docs.rs]
+features = ["tracing"]

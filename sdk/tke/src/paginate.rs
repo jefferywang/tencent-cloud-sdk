@@ -779,6 +779,7 @@ impl tencent_cloud_common::OffsetLimitPage for DescribeClusterReleasesResponse {
 }
 
 impl Client {
+    /// 分页调用 [`Client::describe_cluster_maintenance_window_and_exclusions`]，自动翻页直到取完。
     pub fn describe_cluster_maintenance_window_and_exclusions_pages(
         &self,
         request: DescribeClusterMaintenanceWindowAndExclusionsRequest,
@@ -797,6 +798,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_cluster_roll_out_sequence_tags`]，自动翻页直到取完。
     pub fn describe_cluster_roll_out_sequence_tags_pages(
         &self,
         request: DescribeClusterRollOutSequenceTagsRequest,
@@ -815,6 +817,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_global_maintenance_window_and_exclusions`]，自动翻页直到取完。
     pub fn describe_global_maintenance_window_and_exclusions_pages(
         &self,
         request: DescribeGlobalMaintenanceWindowAndExclusionsRequest,
@@ -833,6 +836,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_roll_out_sequences`]，自动翻页直到取完。
     pub fn describe_roll_out_sequences_pages(
         &self,
         request: DescribeRollOutSequencesRequest,
@@ -847,6 +851,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_upgrade_task_detail`]，自动翻页直到取完。
     pub fn describe_upgrade_task_detail_pages(
         &self,
         request: DescribeUpgradeTaskDetailRequest,
@@ -861,6 +866,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_upgrade_tasks`]，自动翻页直到取完。
     pub fn describe_upgrade_tasks_pages(
         &self,
         request: DescribeUpgradeTasksRequest,
@@ -875,6 +881,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_tke_edge_clusters`]，自动翻页直到取完。
     pub fn describe_tke_edge_clusters_pages(
         &self,
         request: DescribeTKEEdgeClustersRequest,
@@ -889,6 +896,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_eks_container_instances`]，自动翻页直到取完。
     pub fn describe_eks_container_instances_pages(
         &self,
         request: DescribeEKSContainerInstancesRequest,
@@ -903,6 +911,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_image_caches`]，自动翻页直到取完。
     pub fn describe_image_caches_pages(
         &self,
         request: DescribeImageCachesRequest,
@@ -917,6 +926,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_eks_clusters`]，自动翻页直到取完。
     pub fn describe_eks_clusters_pages(
         &self,
         request: DescribeEKSClustersRequest,
@@ -931,6 +941,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_cluster_as_groups`]，自动翻页直到取完。
     pub fn describe_cluster_as_groups_pages(
         &self,
         request: DescribeClusterAsGroupsRequest,
@@ -945,6 +956,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::check_instances_upgrade_able`]，自动翻页直到取完。
     pub fn check_instances_upgrade_able_pages(
         &self,
         request: CheckInstancesUpgradeAbleRequest,
@@ -959,6 +971,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_cluster_instances`]，自动翻页直到取完。
     pub fn describe_cluster_instances_pages(
         &self,
         request: DescribeClusterInstancesRequest,
@@ -973,6 +986,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_existed_instances`]，自动翻页直到取完。
     pub fn describe_existed_instances_pages(
         &self,
         request: DescribeExistedInstancesRequest,
@@ -987,6 +1001,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_pods_by_spec`]，自动翻页直到取完。
     pub fn describe_pods_by_spec_pages(
         &self,
         request: DescribePodsBySpecRequest,
@@ -1001,6 +1016,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_ri_utilization_detail`]，自动翻页直到取完。
     pub fn describe_ri_utilization_detail_pages(
         &self,
         request: DescribeRIUtilizationDetailRequest,
@@ -1015,6 +1031,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_reserved_instances`]，自动翻页直到取完。
     pub fn describe_reserved_instances_pages(
         &self,
         request: DescribeReservedInstancesRequest,
@@ -1029,6 +1046,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_prometheus_agents`]，自动翻页直到取完。
     pub fn describe_prometheus_agents_pages(
         &self,
         request: DescribePrometheusAgentsRequest,
@@ -1043,6 +1061,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_prometheus_alert_history`]，自动翻页直到取完。
     pub fn describe_prometheus_alert_history_pages(
         &self,
         request: DescribePrometheusAlertHistoryRequest,
@@ -1057,6 +1076,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_prometheus_alert_policy`]，自动翻页直到取完。
     pub fn describe_prometheus_alert_policy_pages(
         &self,
         request: DescribePrometheusAlertPolicyRequest,
@@ -1071,6 +1091,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_prometheus_alert_rule`]，自动翻页直到取完。
     pub fn describe_prometheus_alert_rule_pages(
         &self,
         request: DescribePrometheusAlertRuleRequest,
@@ -1085,6 +1106,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_prometheus_cluster_agents`]，自动翻页直到取完。
     pub fn describe_prometheus_cluster_agents_pages(
         &self,
         request: DescribePrometheusClusterAgentsRequest,
@@ -1099,6 +1121,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_prometheus_instances_overview`]，自动翻页直到取完。
     pub fn describe_prometheus_instances_overview_pages(
         &self,
         request: DescribePrometheusInstancesOverviewRequest,
@@ -1113,6 +1136,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_prometheus_overviews`]，自动翻页直到取完。
     pub fn describe_prometheus_overviews_pages(
         &self,
         request: DescribePrometheusOverviewsRequest,
@@ -1127,6 +1151,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_prometheus_record_rules`]，自动翻页直到取完。
     pub fn describe_prometheus_record_rules_pages(
         &self,
         request: DescribePrometheusRecordRulesRequest,
@@ -1141,6 +1166,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_prometheus_temp`]，自动翻页直到取完。
     pub fn describe_prometheus_temp_pages(
         &self,
         request: DescribePrometheusTempRequest,
@@ -1155,6 +1181,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_prometheus_templates`]，自动翻页直到取完。
     pub fn describe_prometheus_templates_pages(
         &self,
         request: DescribePrometheusTemplatesRequest,
@@ -1169,6 +1196,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_cluster_level_change_records`]，自动翻页直到取完。
     pub fn describe_cluster_level_change_records_pages(
         &self,
         request: DescribeClusterLevelChangeRecordsRequest,
@@ -1183,6 +1211,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_clusters`]，自动翻页直到取完。
     pub fn describe_clusters_pages(
         &self,
         request: DescribeClustersRequest,
@@ -1195,6 +1224,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::get_upgrade_instance_progress`]，自动翻页直到取完。
     pub fn get_upgrade_instance_progress_pages(
         &self,
         request: GetUpgradeInstanceProgressRequest,
@@ -1209,6 +1239,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_cluster_pending_releases`]，自动翻页直到取完。
     pub fn describe_cluster_pending_releases_pages(
         &self,
         request: DescribeClusterPendingReleasesRequest,
@@ -1223,6 +1254,7 @@ impl Client {
         })
     }
 
+    /// 分页调用 [`Client::describe_cluster_releases`]，自动翻页直到取完。
     pub fn describe_cluster_releases_pages(
         &self,
         request: DescribeClusterReleasesRequest,

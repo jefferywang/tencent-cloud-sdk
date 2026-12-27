@@ -132,6 +132,7 @@ pub struct ChcHostDeniedActions {
     pub deny_actions: Vec<String>,
 }
 
+/// CHC 导入结果
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase", default)]
 #[non_exhaustive]
@@ -301,6 +302,7 @@ pub struct DescribeChcImportTaskResponse {
     pub task_result_set: Vec<ChcImportResult>,
 }
 
+/// 待导入的 CHC 主机信息
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 #[non_exhaustive]

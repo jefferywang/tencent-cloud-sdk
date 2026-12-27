@@ -110,6 +110,8 @@
 //! 调用 [`SmsClient::send_sms`] 后必须遍历返回的 `send_status_set`，逐个检查 `code` 字段
 //! 是否等于 `"Ok"`。
 
+#![warn(missing_docs)]
+
 mod api;
 mod client;
 mod domain;

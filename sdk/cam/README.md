@@ -8,7 +8,7 @@
 
 ```toml
 [dependencies]
-tencent-cloud-cam = { path = "sdk/cam" }
+tencent-cloud-cam = "0.1.1"
 serde_json = "1"
 ```
 

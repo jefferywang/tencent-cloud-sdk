@@ -61,6 +61,7 @@
 //! | `teo` | 否 | 边缘安全加速 |
 //! | `tke` | 否 | 容器服务 |
 //! | `full` | 否 | 打开全部产品与 COS 可选模块（不含 `tracing`） |
+//! | `reqwest` | 否 | 打开 `HttpClient::from_reqwest`，允许注入已有 `reqwest::Client` |
 //!
 //! 推荐使用各产品模块中的 `CvmClient`、`SmsClient` 等名称。原 `Client` 仍可用。
 
@@ -80,7 +81,7 @@ pub use tencent_cloud_common as common;
 /// 重新导出 common 公共类型。这些类型与 [`tencent_cloud_common`] 中的定义是同一类型。
 pub use tencent_cloud_common::{
     ClientProfile, Credential, CredentialHandle, HttpClient, HttpProfile, Region, SdkError,
-    SdkResponse, SdkResult,
+    SdkResponse, SdkResult, TransportError, TransportErrorKind,
 };
 
 /// CAM 策略模型。启用 feature `cam` 或 `sts` 后可用。

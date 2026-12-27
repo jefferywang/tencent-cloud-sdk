@@ -459,6 +459,7 @@ pub struct SystemDisk {
     pub kms_key_id: Option<String>,
 }
 
+/// 标签键值对
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 #[non_exhaustive]

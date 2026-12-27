@@ -711,6 +711,7 @@ pub struct LogItem {
     pub log_json: Option<String>,
 }
 
+/// 日志库投递目标
 #[derive(Debug, Clone, Serialize, Deserialize, Builder, Default)]
 #[serde(rename_all = "PascalCase", default)]
 #[non_exhaustive]
