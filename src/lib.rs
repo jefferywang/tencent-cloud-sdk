@@ -49,6 +49,7 @@
 //! | `tracing` | 否 | 在请求发送链路输出脱敏后的 span / 事件 |
 //! | `cam` | 否 | CAM 策略模型 |
 //! | `captcha` | 否 | 验证码 |
+//! | `cdb` | 否 | 云数据库 MySQL |
 //! | `cos` | 否 | 对象存储 |
 //! | `cos-ci` / `cos-vector` / `cos-batch` / `cos-crypto` / `cos-crypto-kms` / `cos-full` | 否 | COS 可选模块；会同时启用 `cos` |
 //! | `cvm` | 否 | 云服务器 |
@@ -92,6 +93,10 @@ pub use tencent_cloud_cam as cam;
 /// 验证码。启用 feature `captcha` 后可用。
 #[cfg(feature = "captcha")]
 pub use tencent_cloud_captcha as captcha;
+
+/// 云数据库 MySQL。启用 feature `cdb` 后可用。
+#[cfg(feature = "cdb")]
+pub use tencent_cloud_cdb as cdb;
 
 /// 对象存储。启用 feature `cos` 后可用。
 #[cfg(feature = "cos")]

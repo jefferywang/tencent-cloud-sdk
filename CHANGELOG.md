@@ -9,6 +9,7 @@ crates.io 上多数 crate 的最新已发布版本是 `0.1.1`（2026-12-13）。
 ### 新增
 
 - 新产品 crate：`tencent-cloud-vod`（云点播，JSON `2018-07-17`）。门面增加 feature `vod`。已按官方 API 概览封装全部 246 个接口。
+- 新产品 crate：`tencent-cloud-cdb`（云数据库 MySQL，JSON `2017-03-20`）。门面增加 feature `cdb`。已按官方 API 概览封装全部 182 个接口。
 
 ## [0.2.0] - 2026-12-27
 

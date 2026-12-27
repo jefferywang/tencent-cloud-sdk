@@ -21,6 +21,8 @@ unsupport = "unsupport"
 Waitting = "Waitting"
 Serivce = "Serivce"
 WOKRER = "WOKRER"
+# 腾讯云 CDB 官方文档 SlaveConfig.ReplicationMode 返回值的既有拼写，需与服务端协议 / 文档保持一致
+aysnc = "aysnc"
 # 腾讯云产品名 TKE（Tencent Kubernetes Engine）
 TKE = "TKE"
 tke = "tke"
