@@ -25,6 +25,7 @@ JSON 产品走云 API 3.0（TC3-HMAC-SHA256）。COS 走对象存储 XML / REST 
 | [`tencent-cloud-captcha`](sdk/captcha/README.md) | `sdk/captcha` | [验证码 Captcha](https://cloud.tencent.com/document/product/1110) | JSON `2019-07-22` | 控制台接口与票据核查 |
 | [`tencent-cloud-vod`](sdk/vod/README.md) | `sdk/vod` | [云点播 VOD](https://cloud.tencent.com/document/product/266) | JSON `2018-07-17` | Region 可选 |
 | [`tencent-cloud-cdb`](sdk/cdb/README.md) | `sdk/cdb` | [云数据库 MySQL](https://cloud.tencent.com/document/product/236) | JSON `2017-03-20` | Region 必填 |
+| [`tencent-cloud-cls`](sdk/cls/README.md) | `sdk/cls` | [日志服务 CLS](https://cloud.tencent.com/document/product/614) | JSON `2020-10-16` | Region 必填 |
 
 各 crate 的安装方式、Region 约定和示例见对应 README。
 
@@ -43,6 +44,7 @@ tencent-cloud                     # 门面，按 feature 打开下列 crate
 ├── tencent-cloud-ssl
 ├── tencent-cloud-vod
 ├── tencent-cloud-cdb
+├── tencent-cloud-cls
 ├── tencent-cloud-captcha
 ├── tencent-cloud-cos
 │   ├── tencent-cloud-cos-derive
@@ -102,6 +104,7 @@ tencent-cloud = { version = "0.2.0", default-features = false, features = ["nati
 | `cam` | 否 | CAM 策略模型 |
 | `captcha` | 否 | 验证码 |
 | `cdb` | 否 | 云数据库 MySQL |
+| `cls` | 否 | 日志服务 |
 | `cos` | 否 | 对象存储 |
 | `cos-ci` | 否 | COS 数据万象；会同时启用 `cos` |
 | `cos-vector` | 否 | COS 向量存储；会同时启用 `cos` |

@@ -35,6 +35,15 @@ pub struct TransportError {
 }
 
 impl TransportError {
+    /// SDK 自行计时得到的超时。
+    pub(crate) fn elapsed(message: impl Into<String>, source: tokio::time::error::Elapsed) -> Self {
+        Self {
+            kind: TransportErrorKind::Timeout,
+            message: message.into(),
+            source: Box::new(source),
+        }
+    }
+
     /// 返回失败类别。
     pub fn kind(&self) -> TransportErrorKind {
         self.kind

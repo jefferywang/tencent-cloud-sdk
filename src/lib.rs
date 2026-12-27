@@ -50,6 +50,7 @@
 //! | `cam` | 否 | CAM 策略模型 |
 //! | `captcha` | 否 | 验证码 |
 //! | `cdb` | 否 | 云数据库 MySQL |
+//! | `cls` | 否 | 日志服务 |
 //! | `cos` | 否 | 对象存储 |
 //! | `cos-ci` / `cos-vector` / `cos-batch` / `cos-crypto` / `cos-crypto-kms` / `cos-full` | 否 | COS 可选模块；会同时启用 `cos` |
 //! | `cvm` | 否 | 云服务器 |
@@ -97,6 +98,10 @@ pub use tencent_cloud_captcha as captcha;
 /// 云数据库 MySQL。启用 feature `cdb` 后可用。
 #[cfg(feature = "cdb")]
 pub use tencent_cloud_cdb as cdb;
+
+/// 日志服务。启用 feature `cls` 后可用。
+#[cfg(feature = "cls")]
+pub use tencent_cloud_cls as cls;
 
 /// 对象存储。启用 feature `cos` 后可用。
 #[cfg(feature = "cos")]

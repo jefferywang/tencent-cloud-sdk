@@ -19,6 +19,7 @@ tencent-cloud-common = { workspace = true, default-features = false }
 tencent-cloud-cam = { workspace = true, optional = true }
 tencent-cloud-captcha = { workspace = true, optional = true, default-features = false }
 tencent-cloud-cdb = { workspace = true, optional = true, default-features = false }
+tencent-cloud-cls = { workspace = true, optional = true, default-features = false }
 tencent-cloud-cos = { workspace = true, optional = true, default-features = false }
 tencent-cloud-cvm = { workspace = true, optional = true, default-features = false }
 tencent-cloud-dnspod = { workspace = true, optional = true, default-features = false }
@@ -37,6 +38,7 @@ rustls = [
     "tencent-cloud-common/rustls",
     "tencent-cloud-captcha?/rustls",
     "tencent-cloud-cdb?/rustls",
+    "tencent-cloud-cls?/rustls",
     "tencent-cloud-cos?/rustls",
     "tencent-cloud-cvm?/rustls",
     "tencent-cloud-dnspod?/rustls",
@@ -53,6 +55,7 @@ native-tls = [
     "tencent-cloud-common/native-tls",
     "tencent-cloud-captcha?/native-tls",
     "tencent-cloud-cdb?/native-tls",
+    "tencent-cloud-cls?/native-tls",
     "tencent-cloud-cos?/native-tls",
     "tencent-cloud-cvm?/native-tls",
     "tencent-cloud-dnspod?/native-tls",
@@ -69,6 +72,7 @@ tracing = [
     "tencent-cloud-common/tracing",
     "tencent-cloud-captcha?/tracing",
     "tencent-cloud-cdb?/tracing",
+    "tencent-cloud-cls?/tracing",
     "tencent-cloud-cos?/tracing",
     "tencent-cloud-cvm?/tracing",
     "tencent-cloud-dnspod?/tracing",
@@ -84,6 +88,7 @@ tracing = [
 cam = ["dep:tencent-cloud-cam"]
 captcha = ["dep:tencent-cloud-captcha"]
 cdb = ["dep:tencent-cloud-cdb"]
+cls = ["dep:tencent-cloud-cls"]
 cos = ["dep:tencent-cloud-cos"]
 cos-ci = ["cos", "tencent-cloud-cos/ci"]
 cos-vector = ["cos", "tencent-cloud-cos/vector"]
@@ -105,6 +110,7 @@ full = [
     "cam",
     "captcha",
     "cdb",
+    "cls",
     "cos-full",
     "cvm",
     "dnspod",
@@ -122,6 +128,7 @@ reqwest = [
     "tencent-cloud-common/reqwest",
     "tencent-cloud-captcha?/reqwest",
     "tencent-cloud-cdb?/reqwest",
+    "tencent-cloud-cls?/reqwest",
     "tencent-cloud-cos?/reqwest",
     "tencent-cloud-cvm?/reqwest",
     "tencent-cloud-dnspod?/reqwest",
@@ -152,6 +159,7 @@ members = [
     "sdk/cam",
     "sdk/captcha",
     "sdk/cdb",
+    "sdk/cls",
     "sdk/common",
     "sdk/common-derive",
     "sdk/cos",
@@ -172,6 +180,7 @@ default-members = [
     "sdk/cam",
     "sdk/captcha",
     "sdk/cdb",
+    "sdk/cls",
     "sdk/common",
     "sdk/common-derive",
     "sdk/cos",
@@ -241,6 +250,7 @@ tencent-cloud-common-derive = { version = "0.2.0", path = "./sdk/common-derive" 
 tencent-cloud-cam = { version = "0.2.0", path = "./sdk/cam" }
 tencent-cloud-captcha = { version = "0.2.0", path = "./sdk/captcha" }
 tencent-cloud-cdb = { version = "0.2.0", path = "./sdk/cdb" }
+tencent-cloud-cls = { version = "0.2.0", path = "./sdk/cls" }
 tencent-cloud-cos = { version = "0.2.0", path = "./sdk/cos" }
 tencent-cloud-cos-derive = { version = "0.2.0", path = "./sdk/cos-derive" }
 tencent-cloud-cvm = { version = "0.2.0", path = "./sdk/cvm" }

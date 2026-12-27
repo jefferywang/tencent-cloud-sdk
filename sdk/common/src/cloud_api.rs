@@ -2,8 +2,8 @@ use serde::Serialize;
 use serde::de::DeserializeOwned;
 
 use crate::{
-    BaseResponse, ClientProfile, CredentialHandle, HttpProfile, Region, SdkClient, SdkRequest,
-    SdkResponse, SdkResult,
+    BaseResponse, ClientProfile, CredentialHandle, EventStream, HttpProfile, Region, SdkClient,
+    SdkRequest, SdkResponse, SdkResult,
 };
 
 /// 云 API 产品客户端如何把业务 Region 写入请求。
@@ -116,6 +116,16 @@ impl CloudApiClient {
         self.inner.execute_no_data(req).await
     }
 
+    /// 执行流式请求，返回 [`EventStream`]。详见 [`SdkClient::execute_stream`]。
+    pub async fn execute_stream<T, R>(&self, mut req: SdkRequest<T>) -> SdkResult<EventStream<R>>
+    where
+        T: Serialize + Send,
+        R: DeserializeOwned,
+    {
+        self.bind_region(&mut req);
+        self.inner.execute_stream(req).await
+    }
+
     fn bind_region<T: Serialize>(&self, req: &mut SdkRequest<T>) {
         match self.region_binding {
             RegionBinding::Overwrite => {
@@ -136,6 +146,13 @@ impl CloudApiClient {
 /// 将业务 [`Region`] 写入请求（对应公共参数 / `X-TC-Region`）。
 pub fn bind_request_region<T: Serialize>(req: &mut SdkRequest<T>, region: &Region) {
     req.set_region(Some(region.clone()));
+}
+
+/// 校验接入域名，并去掉协议前缀和路径，只保留 `host[:port]`。
+///
+/// 域名非法时返回 [`SdkError::InvalidEndpoint`](crate::SdkError::InvalidEndpoint)。
+pub fn normalize_endpoint(endpoint: &str) -> SdkResult<String> {
+    crate::utils::get_host(endpoint)
 }
 
 /// 按服务名和地域拼接云 API 接入域名。

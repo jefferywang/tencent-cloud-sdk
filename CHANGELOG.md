@@ -10,6 +10,10 @@ crates.io 上多数 crate 的最新已发布版本是 `0.1.1`（2026-12-13）。
 
 - 新产品 crate：`tencent-cloud-vod`（云点播，JSON `2018-07-17`）。门面增加 feature `vod`。已按官方 API 概览封装全部 246 个接口。
 - 新产品 crate：`tencent-cloud-cdb`（云数据库 MySQL，JSON `2017-03-20`）。门面增加 feature `cdb`。已按官方 API 概览封装全部 182 个接口。
+- 新产品 crate：`tencent-cloud-cls`（日志服务，JSON `2020-10-16`）。门面增加 feature `cls`。已按官方 API 概览封装全部 236 个接口。
+- `tencent-cloud-common` 增加 `RawBody`，`SdkRequest` 可用 `raw_body` 发送非 JSON 请求体，内容类型参与 TC3 签名。CLS `UploadLog` 使用该能力。
+- `tencent-cloud-common` 支持 SSE 流式响应：`SdkClient::execute_stream` 返回 `EventStream`，用 `next_event` 逐条读取。CLS `chat_completions_stream` 使用该能力。
+- `SdkRequest` 增加可选的 `endpoint`，为单次请求指定接入域名；新增 `normalize_endpoint`。CLS AI 接口默认使用 `cls.ai.tencentcloudapi.com`，可通过客户端 builder 的 `ai_endpoint` 改为内网域名。
 
 ## [0.2.0] - 2026-12-27
 

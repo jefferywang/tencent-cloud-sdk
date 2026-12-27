@@ -153,6 +153,17 @@ impl SdkError {
         }
     }
 
+    pub(crate) fn elapsed(
+        message: &str,
+        source: tokio::time::error::Elapsed,
+        request_id: Option<String>,
+    ) -> Self {
+        Self::HttpError {
+            source: crate::TransportError::elapsed(message, source),
+            request_id,
+        }
+    }
+
     pub(crate) fn http_status(status: u16, body: String, request_id: Option<String>) -> Self {
         Self::HttpStatus {
             status,

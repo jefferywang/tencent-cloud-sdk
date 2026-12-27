@@ -4,6 +4,64 @@ use serde::Serialize;
 
 use crate::Region;
 
+/// 非 JSON 的原始请求体。
+///
+/// 绝大多数云 API 使用 JSON 请求体，直接填写 [`SdkRequest`] 的 `payload` 即可。
+/// 少数接口要求二进制请求体，例如 CLS 的 `UploadLog` 使用 `application/octet-stream`，
+/// 此时用本类型指定内容类型、字节内容和接口要求的附加请求头。
+///
+/// `content_type` 会参与 TC3 签名；附加请求头不参与签名。
+#[derive(Clone)]
+pub struct RawBody {
+    content_type: String,
+    headers: Vec<(String, String)>,
+    data: Vec<u8>,
+}
+
+impl RawBody {
+    /// 用内容类型和字节内容创建请求体。
+    pub fn new(content_type: impl Into<String>, data: impl Into<Vec<u8>>) -> Self {
+        Self {
+            content_type: content_type.into(),
+            headers: Vec::new(),
+            data: data.into(),
+        }
+    }
+
+    /// 附加一个请求头。同名请求头以最后一次设置为准。
+    ///
+    /// `Authorization`、`Host`、`Content-Type` 及 `X-TC-*` 由 SDK 生成，不能在这里覆盖。
+    pub fn with_header(mut self, name: impl Into<String>, value: impl Into<String>) -> Self {
+        self.headers.push((name.into(), value.into()));
+        self
+    }
+
+    /// 内容类型。
+    pub fn content_type(&self) -> &str {
+        &self.content_type
+    }
+
+    /// 附加请求头。
+    pub fn headers(&self) -> &[(String, String)] {
+        &self.headers
+    }
+
+    /// 字节内容。
+    pub fn data(&self) -> &[u8] {
+        &self.data
+    }
+}
+
+impl std::fmt::Debug for RawBody {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("RawBody")
+            .field("content_type", &self.content_type)
+            .field("headers", &self.headers)
+            .field("data_len", &self.data.len())
+            .finish()
+    }
+}
+
 /// 云 API 3.0 请求。
 ///
 /// 产品 crate 会填好 `service` / `action` / `version` 和业务 payload。
@@ -27,6 +85,13 @@ pub struct SdkRequest<T: Serialize> {
     /// 请求地域。写入 `X-TC-Region`；未设置时使用客户端默认地域。
     region: Option<Region>,
 
+    /// 本次请求单独使用的接入域名。未设置时使用客户端的接入域名。
+    ///
+    /// 用于少数与产品默认域名不同的接口，例如 CLS 的 AI 接口。签名与 `Host` 同步使用该域名，
+    /// 且该请求不参与地域熔断，不会被改写到 `backup_endpoint`。
+    #[builder(into)]
+    endpoint: Option<String>,
+
     /// 产品名，例如 `cvm`、`sms`。用于 TC3 签名的 credential scope，以及默认接入域名。
     #[builder(into)]
     service: String,
@@ -41,6 +106,9 @@ pub struct SdkRequest<T: Serialize> {
 
     /// JSON 请求体。`None` 时发送 `{}`。
     payload: Option<T>,
+
+    /// 非 JSON 的原始请求体。设置后忽略 `payload`，并使用其内容类型签名和发送。
+    raw_body: Option<RawBody>,
 
     /// 是否跳过 TC3 签名。为 `true` 时发送 `Authorization: SKIP`。
     #[builder(default = false)]
@@ -60,6 +128,13 @@ impl<T: Serialize> SdkRequest<T> {
     /// 写入请求地域。供产品客户端在发送前注入业务 [`Region`]。
     pub(crate) fn set_region(&mut self, region: Option<Region>) {
         self.region = region;
+    }
+
+    /// 本次请求的内容类型。未设置 [`RawBody`] 时为 `application/json`。
+    pub(crate) fn content_type(&self) -> &str {
+        self.raw_body
+            .as_ref()
+            .map_or(crate::sign::CONTENT_TYPE_JSON, RawBody::content_type)
     }
 
     /// 按 payload 当前的 `ClientToken` 设置 [`retryable`](Self::retryable)。

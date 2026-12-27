@@ -84,6 +84,7 @@ mod client_token;
 mod cloud_api;
 mod credential;
 mod error;
+mod event_stream;
 mod http;
 mod http_transport;
 mod language;
@@ -107,10 +108,12 @@ pub use client::{SdkClient, SdkClientBuilder};
 pub use client_token::GetClientToken;
 pub use cloud_api::{
     CloudApiClient, CloudApiConnect, RegionBinding, bind_request_region, cloud_api_domain,
+    normalize_endpoint,
 };
 pub use credential::{Credential, CredentialHandle, IntoCredentialHandle};
 pub use error::SdkError;
-pub use http::{ApiError, ApiResponse, BaseResponse, SdkRequest, SdkResponse};
+pub use event_stream::EventStream;
+pub use http::{ApiError, ApiResponse, BaseResponse, RawBody, SdkRequest, SdkResponse};
 pub use http_transport::{HttpClient, HttpClientOptions, build_http_client, shared_http_client};
 pub use language::Language;
 pub use models::{EmptyData, null_to_default, serialize_option_secret, serialize_secret};

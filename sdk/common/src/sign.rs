@@ -1,5 +1,5 @@
 use jiff::Timestamp;
-use reqwest::header::{AUTHORIZATION, CONTENT_TYPE, HOST, HeaderMap};
+use reqwest::header::{AUTHORIZATION, CONTENT_TYPE, HOST, HeaderMap, HeaderName};
 use serde::Serialize;
 use zeroize::Zeroizing;
 
@@ -84,8 +84,12 @@ impl SdkClient {
         let credential = credential.ok_or(SdkError::MissingCredential)?;
 
         // 拼接规范请求串
-        let (canonical_request, signed_headers) =
-            self.get_canonical_request_string_for(request.action().as_str(), body, endpoint)?;
+        let (canonical_request, signed_headers) = self.get_canonical_request_string_for(
+            request.action().as_str(),
+            request.content_type(),
+            body,
+            endpoint,
+        )?;
 
         // 凭证范围
         let credential_scope = self.get_credential_scope(date.as_str(), service);
@@ -174,12 +178,13 @@ impl SdkClient {
         action: &str,
         body: &[u8],
     ) -> SdkResult<(String, String)> {
-        self.get_canonical_request_string_for(action, body, self.endpoint())
+        self.get_canonical_request_string_for(action, CONTENT_TYPE_JSON, body, self.endpoint())
     }
 
     pub(crate) fn get_canonical_request_string_for(
         &self,
         action: &str,
+        content_type: &str,
         body: &[u8],
         endpoint: &str,
     ) -> SdkResult<(String, String)> {
@@ -188,7 +193,7 @@ impl SdkClient {
         let canonical_query_string = "";
         let canonical_headers = format!(
             "content-type:{}\nhost:{}\nx-tc-action:{}\n",
-            CONTENT_TYPE_JSON.to_lowercase(),
+            content_type.to_lowercase(),
             endpoint.to_lowercase(),
             action.to_lowercase()
         );
@@ -229,8 +234,20 @@ impl SdkClient {
         credential: Option<&crate::Credential>,
     ) -> SdkResult<HeaderMap> {
         let mut headers = HeaderMap::new();
+        // 附加请求头最先写入，SDK 生成的公共请求头随后覆盖同名项。
+        if let Some(raw) = request.raw_body() {
+            for (name, value) in raw.headers() {
+                let name = HeaderName::from_bytes(name.as_bytes()).map_err(|_| {
+                    SdkError::InvalidParameter {
+                        field: "raw_body.headers".into(),
+                        message: format!("invalid header name: {name}"),
+                    }
+                })?;
+                headers.insert(name, value.try_into()?);
+            }
+        }
         headers.insert(HOST, endpoint.try_into()?);
-        headers.insert(CONTENT_TYPE, CONTENT_TYPE_JSON.try_into()?);
+        headers.insert(CONTENT_TYPE, request.content_type().try_into()?);
         headers.insert("X-TC-Action", request.action().try_into()?);
         if let Some(region) = request.region().as_ref().or(self.region().as_ref()) {
             if region.as_str().trim().is_empty() {
@@ -316,6 +333,39 @@ mod tests {
             get_sdk_client_name!().as_str()
         );
 
+        Ok(())
+    }
+
+    #[test]
+    fn raw_body_sets_content_type_and_cannot_override_sdk_headers() -> Result<()> {
+        let client = get_client();
+        let request: SdkRequest<DemoRequest> = SdkRequest::builder()
+            .service("cls")
+            .action("UploadLog")
+            .version("2020-10-16")
+            .raw_body(
+                crate::RawBody::new("application/octet-stream", [1u8])
+                    .with_header("X-CLS-TopicId", "topic-1")
+                    .with_header("X-TC-Action", "Forged")
+                    .with_header("Content-Type", "text/plain"),
+            )
+            .build();
+        let headers =
+            client.get_default_headers(&request, TIMESTAMP.as_second().to_string().as_str())?;
+        assert_eq!(headers.get("X-CLS-TopicId").unwrap(), "topic-1");
+        assert_eq!(headers.get("X-TC-Action").unwrap(), "UploadLog");
+        assert_eq!(
+            headers.get("Content-Type").unwrap(),
+            "application/octet-stream"
+        );
+
+        let (canonical_request, _) = client.get_canonical_request_string_for(
+            "UploadLog",
+            request.content_type(),
+            &[1],
+            "cls.tencentcloudapi.com",
+        )?;
+        assert!(canonical_request.contains("content-type:application/octet-stream\n"));
         Ok(())
     }
 

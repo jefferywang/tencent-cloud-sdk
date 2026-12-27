@@ -10,7 +10,7 @@ use serde::Serialize;
 use serde::de::DeserializeOwned;
 
 use crate::{
-    BaseResponse, ClientProfile, Credential, CredentialHandle, EmptyData, HttpClient,
+    BaseResponse, ClientProfile, Credential, CredentialHandle, EmptyData, EventStream, HttpClient,
     HttpClientOptions, HttpProfile, IntoCredentialHandle, Region, SdkRequest, SdkResponse,
     SdkResult,
     backoff::{cap_retry_delay, parse_retry_after, retry_delay},
@@ -259,10 +259,8 @@ impl SdkClient {
         T: Serialize + Send,
         R: DeserializeOwned + Send,
     {
-        let body = match request.payload() {
-            Some(payload) => serde_json::to_vec(payload)?,
-            None => b"{}".to_vec(),
-        };
+        let body = encode_body(&request)?;
+        let endpoint_override = request_endpoint(&request)?;
 
         let max_network_retries = *self.client_profile.network_failure_max_retries();
         let max_rate_limit_retries = *self.client_profile.rate_limit_exceeded_max_retries();
@@ -274,57 +272,17 @@ impl SdkClient {
         let max_elapsed = *self.client_profile.max_elapsed();
 
         loop {
-            let breaker_ticket = self.breaker_before_request();
-            let current_endpoint = self.resolve_api_endpoint(request.service(), breaker_ticket);
-            let send_endpoint = self
-                .http_profile
-                .apigw_endpoint()
-                .as_deref()
-                .unwrap_or(current_endpoint.as_str());
-
-            let url = self.get_url_for(send_endpoint);
-            let mut headers = match self.get_auth_headers_for(&request, &body, &current_endpoint) {
-                Ok(headers) => headers,
+            let (breaker_ticket, current_endpoint) =
+                self.begin_attempt(request.service(), endpoint_override.as_deref());
+            let http_request = match self.build_http_request(&request, &body, &current_endpoint) {
+                Ok(http_request) => http_request,
                 Err(err) => {
                     self.breaker_abandon_request(breaker_ticket);
                     return Err(err);
                 }
             };
-            if self.http_profile.apigw_endpoint().is_some() {
-                match send_endpoint.try_into() {
-                    Ok(host) => {
-                        headers.insert(reqwest::header::HOST, host);
-                    }
-                    Err(err) => {
-                        self.breaker_abandon_request(breaker_ticket);
-                        return Err(err.into());
-                    }
-                }
-            }
-            if unsafe_retry {
-                insert_connection_replay_header(&mut headers);
-            }
 
-            #[cfg(feature = "tracing")]
-            {
-                let region = request.region().as_ref().or(self.region().as_ref());
-                tracing::trace!(
-                    url = %url,
-                    endpoint = %current_endpoint,
-                    send_endpoint = %send_endpoint,
-                    region = ?region,
-                    headers = ?crate::telemetry::redact_headers(&headers),
-                    body = %crate::telemetry::body_log(Some("application/json"), &body),
-                    "Cloud API 请求"
-                );
-            }
-
-            let send_res = self
-                .http_client
-                .inner()
-                .post(url)
-                .headers(headers)
-                .body(body.clone())
+            let send_res = http_request
                 .timeout(*self.http_profile.req_timeout())
                 .send()
                 .await;
@@ -333,7 +291,7 @@ impl SdkClient {
                 Err(err) => {
                     self.breaker_after_request(breaker_ticket, false);
                     if let Some(delay) = self.next_transport_retry_delay(
-                        &err,
+                        is_connection_failure(&err),
                         retryable,
                         unsafe_retry,
                         max_network_retries,
@@ -363,7 +321,7 @@ impl SdkClient {
                         Err(err) => {
                             self.breaker_after_request(breaker_ticket, false);
                             if let Some(delay) = self.next_transport_retry_delay(
-                                &err,
+                                is_connection_failure(&err),
                                 retryable,
                                 unsafe_retry,
                                 max_network_retries,
@@ -531,6 +489,219 @@ impl SdkClient {
         }
     }
 
+    /// 执行流式请求，返回逐条读取服务端事件的 [`EventStream`]。
+    ///
+    /// 用于以 SSE（`text/event-stream`）返回结果的接口。请求体中的流式开关由调用方设置。
+    ///
+    /// 与 [`execute`](Self::execute) 的差别：
+    ///
+    /// - [`HttpProfile::req_timeout`] 不限制整次请求的总时长，而是分别限制等待响应头的时间，
+    ///   以及相邻两次收到数据的间隔
+    /// - 重试规则相同，但只在流建立之前生效。开始返回数据后出错，会直接交给调用方，避免内容重复
+    /// - 响应不是事件流时，按普通云 API 响应解析其中的错误
+    #[cfg_attr(
+        feature = "tracing",
+        tracing::instrument(
+            name = "cloud_api.execute_stream",
+            skip_all,
+            fields(
+                service = %request.service(),
+                action = %request.action(),
+                version = %request.version(),
+            ),
+        )
+    )]
+    pub async fn execute_stream<T, R>(&self, request: SdkRequest<T>) -> SdkResult<EventStream<R>>
+    where
+        T: Serialize + Send,
+        R: DeserializeOwned,
+    {
+        let body = encode_body(&request)?;
+        let endpoint_override = request_endpoint(&request)?;
+        let timeout = *self.http_profile.req_timeout();
+        let retryable = *request.retryable();
+        let mut retry = RetryState::default();
+        let mut rate_limit_retries = 0u32;
+        let started = Instant::now();
+        let max_elapsed = *self.client_profile.max_elapsed();
+
+        loop {
+            let (breaker_ticket, current_endpoint) =
+                self.begin_attempt(request.service(), endpoint_override.as_deref());
+            let http_request = match self.build_http_request(&request, &body, &current_endpoint) {
+                Ok(http_request) => http_request,
+                Err(err) => {
+                    self.breaker_abandon_request(breaker_ticket);
+                    return Err(err);
+                }
+            };
+
+            // 覆盖注入客户端自带的总超时，流式响应由下面的分段计时控制。
+            let send = http_request.timeout(STREAM_TOTAL_TIMEOUT).send();
+            let failure = match tokio::time::timeout(timeout, send).await {
+                Ok(Ok(resp)) if is_event_stream(&resp) => {
+                    self.breaker_after_request(breaker_ticket, true);
+                    #[cfg(feature = "tracing")]
+                    tracing::debug!(status = %resp.status(), "Cloud API 流式响应已建立");
+                    return Ok(EventStream::new(resp, timeout));
+                }
+                Ok(Ok(resp)) => {
+                    let status = resp.status();
+                    let headers = resp.headers().clone();
+                    match tokio::time::timeout(timeout, resp.bytes()).await {
+                        Ok(Ok(bytes)) => Ok((status, headers, bytes)),
+                        Ok(Err(err)) => Err((
+                            is_connection_failure(&err),
+                            crate::SdkError::http(err, request_id_from_headers(&headers)),
+                        )),
+                        Err(err) => Err((
+                            false,
+                            crate::SdkError::elapsed(
+                                "timed out reading response body",
+                                err,
+                                request_id_from_headers(&headers),
+                            ),
+                        )),
+                    }
+                }
+                Ok(Err(err)) => Err((
+                    is_connection_failure(&err),
+                    crate::SdkError::http(err, None),
+                )),
+                Err(err) => Err((
+                    false,
+                    crate::SdkError::elapsed("timed out waiting for response headers", err, None),
+                )),
+            };
+
+            let (err, delay) = match failure {
+                Err((connection_failure, err)) => {
+                    self.breaker_after_request(breaker_ticket, false);
+                    let delay = self.next_transport_retry_delay(
+                        connection_failure,
+                        retryable,
+                        *self.client_profile.unsafe_retry_on_connection_failure(),
+                        *self.client_profile.network_failure_max_retries(),
+                        &mut retry,
+                    );
+                    (err, delay)
+                }
+                Ok((status, headers, bytes)) => {
+                    let err = non_stream_response_error(status, &headers, &bytes);
+                    let rate_limited = match &err {
+                        crate::SdkError::HttpStatus { status, .. } => *status == 429,
+                        crate::SdkError::ApiError { code, .. } => {
+                            status == reqwest::StatusCode::TOO_MANY_REQUESTS
+                                || is_rate_limit_code(code)
+                        }
+                        _ => false,
+                    };
+                    let breaker_ok = rate_limited
+                        || match &err {
+                            crate::SdkError::ApiError {
+                                code, request_id, ..
+                            } => is_breaker_success(Some((code.as_str(), request_id.as_str()))),
+                            _ => status.is_success() && err.request_id().is_some(),
+                        };
+                    self.breaker_after_request(breaker_ticket, breaker_ok);
+
+                    let retry_after = parse_retry_after(&headers);
+                    let delay = if rate_limited {
+                        (rate_limit_retries
+                            < *self.client_profile.rate_limit_exceeded_max_retries())
+                        .then(|| {
+                            let delay = retry_delay(
+                                self.client_profile
+                                    .rate_limit_exceeded_retry_duration()
+                                    .delay(rate_limit_retries),
+                                retry_after,
+                            );
+                            rate_limit_retries += 1;
+                            delay
+                        })
+                    } else if status.is_server_error() {
+                        self.next_server_error_retry_delay(
+                            retryable,
+                            *self.client_profile.network_failure_max_retries(),
+                            retry_after,
+                            &mut retry,
+                        )
+                    } else {
+                        None
+                    };
+                    (err, delay)
+                }
+            };
+
+            if let Some(delay) = delay {
+                #[cfg(feature = "tracing")]
+                tracing::warn!(error = %err, "Cloud API 流式请求失败，准备重试");
+                if self.wait_before_retry(started, max_elapsed, delay).await {
+                    continue;
+                }
+            }
+            #[cfg(feature = "tracing")]
+            tracing::error!(error = %err, "Cloud API 流式请求最终失败");
+            return Err(err);
+        }
+    }
+
+    /// 确定本次尝试使用的接入域名。请求自带域名时不参与地域熔断。
+    fn begin_attempt(
+        &self,
+        service: &str,
+        endpoint_override: Option<&str>,
+    ) -> (Option<BreakerTicket>, String) {
+        if let Some(endpoint) = endpoint_override {
+            return (None, endpoint.to_owned());
+        }
+        let ticket = self.breaker_before_request();
+        (ticket, self.resolve_api_endpoint(service, ticket))
+    }
+
+    /// 签名并构造 HTTP 请求。超时由调用方设置。
+    fn build_http_request<T: Serialize>(
+        &self,
+        request: &SdkRequest<T>,
+        body: &[u8],
+        endpoint: &str,
+    ) -> SdkResult<reqwest::RequestBuilder> {
+        let send_endpoint = self
+            .http_profile
+            .apigw_endpoint()
+            .as_deref()
+            .unwrap_or(endpoint);
+        let url = self.get_url_for(send_endpoint);
+        let mut headers = self.get_auth_headers_for(request, body, endpoint)?;
+        if self.http_profile.apigw_endpoint().is_some() {
+            headers.insert(reqwest::header::HOST, send_endpoint.try_into()?);
+        }
+        if *self.client_profile.unsafe_retry_on_connection_failure() {
+            insert_connection_replay_header(&mut headers);
+        }
+
+        #[cfg(feature = "tracing")]
+        {
+            let region = request.region().as_ref().or(self.region().as_ref());
+            tracing::trace!(
+                url = %url,
+                endpoint = %endpoint,
+                send_endpoint = %send_endpoint,
+                region = ?region,
+                headers = ?crate::telemetry::redact_headers(&headers),
+                body = %crate::telemetry::body_log(Some(request.content_type()), body),
+                "Cloud API 请求"
+            );
+        }
+
+        Ok(self
+            .http_client
+            .inner()
+            .post(url)
+            .headers(headers)
+            .body(body.to_vec()))
+    }
+
     /// 在预算内等待下一次重试。预算耗尽时返回 `false`，调用方应结束本次调用。
     async fn wait_before_retry(
         &self,
@@ -586,14 +757,13 @@ impl SdkClient {
     /// 时立即重放一次；`retryable` 请求再按 `network_failure_max_retries` 退避重试。
     fn next_transport_retry_delay(
         &self,
-        err: &reqwest::Error,
+        connection_failure: bool,
         retryable: bool,
         unsafe_retry: bool,
         max_network_retries: u32,
         retry: &mut RetryState,
     ) -> Option<std::time::Duration> {
-        let can_unsafe_retry =
-            unsafe_retry && is_connection_failure(err) && retry.unsafe_retries < 1;
+        let can_unsafe_retry = unsafe_retry && connection_failure && retry.unsafe_retries < 1;
         if can_unsafe_retry {
             retry.unsafe_retries += 1;
             return Some(std::time::Duration::ZERO);
@@ -633,6 +803,59 @@ impl SdkClient {
             None
         }
     }
+}
+
+/// 流式请求的总超时上限。实际由等待响应头和读取间隔两段计时控制。
+const STREAM_TOTAL_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(365 * 24 * 3600);
+
+fn encode_body<T: Serialize>(request: &SdkRequest<T>) -> SdkResult<Vec<u8>> {
+    Ok(match (request.raw_body(), request.payload()) {
+        (Some(raw), _) => raw.data().to_vec(),
+        (None, Some(payload)) => serde_json::to_vec(payload)?,
+        (None, None) => b"{}".to_vec(),
+    })
+}
+
+/// 读取请求单独指定的接入域名。
+fn request_endpoint<T: Serialize>(request: &SdkRequest<T>) -> SdkResult<Option<String>> {
+    request.endpoint().as_deref().map(get_host).transpose()
+}
+
+fn is_event_stream(resp: &reqwest::Response) -> bool {
+    resp.status().is_success()
+        && resp
+            .headers()
+            .get(reqwest::header::CONTENT_TYPE)
+            .and_then(|value| value.to_str().ok())
+            .and_then(|value| value.split(';').next())
+            .is_some_and(|value| value.trim().eq_ignore_ascii_case("text/event-stream"))
+}
+
+/// 流式请求收到普通响应时，转换成对应的错误。
+fn non_stream_response_error(
+    status: reqwest::StatusCode,
+    headers: &reqwest::header::HeaderMap,
+    bytes: &[u8],
+) -> crate::SdkError {
+    if let Some((code, message, request_id)) = parse_api_error(bytes) {
+        return crate::SdkError::ApiError {
+            code,
+            message,
+            request_id,
+        };
+    }
+    let request_id = request_id_from_response(headers, bytes);
+    if !status.is_success() {
+        return crate::SdkError::http_status(
+            status.as_u16(),
+            String::from_utf8_lossy(bytes).into_owned(),
+            request_id,
+        );
+    }
+    crate::SdkError::Unknown(format!(
+        "expected a text/event-stream response, got a non-stream response (RequestId: {})",
+        request_id.as_deref().unwrap_or("unknown")
+    ))
 }
 
 #[derive(Default)]
@@ -997,6 +1220,39 @@ mod tests {
             .build();
         let resp: SdkResponse<DemoResponse> = client.execute(req).await.expect("ok");
         assert_eq!(resp.total_count, 1);
+    }
+
+    /// 原始请求体：按原字节发送，并使用其内容类型与附加请求头
+    #[tokio::test]
+    async fn test_execute_raw_body_keeps_bytes_and_headers() {
+        let server = MockServer::start().await;
+
+        Mock::given(method("POST"))
+            .and(wiremock::matchers::header(
+                "content-type",
+                "application/octet-stream",
+            ))
+            .and(wiremock::matchers::header("x-cls-topicid", "topic-1"))
+            .and(wiremock::matchers::body_bytes(vec![0u8, 159, 146, 150]))
+            .respond_with(ResponseTemplate::new(200).set_body_json(serde_json::json!({
+                "Response": { "RequestId": "raw-req-id", "TotalCount": 1 }
+            })))
+            .expect(1)
+            .mount(&server)
+            .await;
+
+        let client = build_client(&server.uri());
+        let req: SdkRequest<EmptyPayload> = SdkRequest::builder()
+            .service("cls")
+            .action("UploadLog")
+            .version("2020-10-16")
+            .raw_body(
+                crate::RawBody::new("application/octet-stream", [0u8, 159, 146, 150])
+                    .with_header("X-CLS-TopicId", "topic-1"),
+            )
+            .build();
+        let resp: SdkResponse<DemoResponse> = client.execute(req).await.expect("ok");
+        assert_eq!(resp.request_id(), "raw-req-id");
     }
 
     /// 场景 7：限流错误（RequestLimitExceeded）按 ClientProfile 配置自动重试成功

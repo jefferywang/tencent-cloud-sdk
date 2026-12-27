@@ -1,0 +1,63 @@
+//! CLS 数据模型，按官方 API 概览分组。
+//!
+//! 概览：<https://cloud.tencent.com/document/product/614/56480>
+
+mod ai;
+mod alarm;
+mod alarm_types;
+mod application;
+mod cloud_product;
+mod collect_config;
+mod collect_types;
+mod common;
+mod console;
+mod consumer_group;
+mod dashboard;
+mod data_transform;
+mod deliver;
+mod index;
+mod kafka;
+mod kafka_recharge;
+mod log;
+mod logset;
+mod machine_group;
+mod metric;
+mod metric_config;
+mod metric_types;
+mod recharge;
+mod resource_graph;
+mod search_view;
+mod shipper;
+mod topic;
+mod topic_types;
+mod upload;
+
+pub use ai::*;
+pub use alarm::*;
+pub use alarm_types::*;
+pub use application::*;
+pub use cloud_product::*;
+pub use collect_config::*;
+pub use collect_types::*;
+pub use common::*;
+pub use console::*;
+pub use consumer_group::*;
+pub use dashboard::*;
+pub use data_transform::*;
+pub use deliver::*;
+pub use index::*;
+pub use kafka::*;
+pub use kafka_recharge::*;
+pub use log::*;
+pub use logset::*;
+pub use machine_group::*;
+pub use metric::*;
+pub use metric_config::*;
+pub use metric_types::*;
+pub use recharge::*;
+pub use resource_graph::*;
+pub use search_view::*;
+pub use shipper::*;
+pub use topic::*;
+pub use topic_types::*;
+pub use upload::*;
