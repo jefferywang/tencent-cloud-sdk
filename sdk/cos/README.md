@@ -6,7 +6,7 @@
 
 ```toml
 [dependencies]
-tencent-cloud-cos = "0.1.1"
+tencent-cloud-cos = "0.2.0"
 ```
 
 本 crate 重新导出 `Credential`、`CredentialHandle`、`HttpClient`、`Region`、`SdkError`，与 `tencent-cloud-common` 中的定义是同一类型。只使用 COS 时无需再单独依赖 common。同时使用多个产品时，可依赖 `tencent-cloud` 并启用 `cos`；COS 可选模块对应门面 feature `cos-ci`、`cos-vector`、`cos-batch`、`cos-crypto`、`cos-crypto-kms`、`cos-full`。

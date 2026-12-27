@@ -6,7 +6,7 @@
 
 ```toml
 [dependencies]
-tencent-cloud-sms = "0.1.1"
+tencent-cloud-sms = "0.2.0"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 

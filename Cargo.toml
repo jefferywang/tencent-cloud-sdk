@@ -171,7 +171,7 @@ default-members = [
 ]
 
 [workspace.package]
-version = "0.1.1"
+version = "0.2.0"
 authors = ["jefferywang <admin@wangjunfeng.com>"]
 edition = "2024"
 rust-version = "1.88"
@@ -217,18 +217,19 @@ wiremock = "0.6"
 zeroize = "1"
 # path 供本地联调；version 须与上方 [workspace.package].version 保持一致
 # （[workspace.dependencies] 不支持 version.workspace；发布包会去掉 path）
-tencent-cloud-common = { version = "0.1.1", path = "./sdk/common" }
-tencent-cloud-common-derive = { version = "0.1.1", path = "./sdk/common-derive" }
-tencent-cloud-cam = { version = "0.1.1", path = "./sdk/cam" }
-tencent-cloud-captcha = { version = "0.1.1", path = "./sdk/captcha" }
-tencent-cloud-cos = { version = "0.1.1", path = "./sdk/cos" }
-tencent-cloud-cos-derive = { version = "0.1.1", path = "./sdk/cos-derive" }
-tencent-cloud-cvm = { version = "0.1.1", path = "./sdk/cvm" }
-tencent-cloud-dnspod = { version = "0.1.1", path = "./sdk/dnspod" }
-tencent-cloud-kms = { version = "0.1.1", path = "./sdk/kms" }
-tencent-cloud-lighthouse = { version = "0.1.1", path = "./sdk/lighthouse" }
-tencent-cloud-sms = { version = "0.1.1", path = "./sdk/sms" }
-tencent-cloud-ssl = { version = "0.1.1", path = "./sdk/ssl" }
-tencent-cloud-sts = { version = "0.1.1", path = "./sdk/sts" }
-tencent-cloud-teo = { version = "0.1.1", path = "./sdk/teo" }
-tencent-cloud-tke = { version = "0.1.1", path = "./sdk/tke" }
+# 升版本请用 make bump VERSION=x.y.z，不要只改这一处。
+tencent-cloud-common = { version = "0.2.0", path = "./sdk/common" }
+tencent-cloud-common-derive = { version = "0.2.0", path = "./sdk/common-derive" }
+tencent-cloud-cam = { version = "0.2.0", path = "./sdk/cam" }
+tencent-cloud-captcha = { version = "0.2.0", path = "./sdk/captcha" }
+tencent-cloud-cos = { version = "0.2.0", path = "./sdk/cos" }
+tencent-cloud-cos-derive = { version = "0.2.0", path = "./sdk/cos-derive" }
+tencent-cloud-cvm = { version = "0.2.0", path = "./sdk/cvm" }
+tencent-cloud-dnspod = { version = "0.2.0", path = "./sdk/dnspod" }
+tencent-cloud-kms = { version = "0.2.0", path = "./sdk/kms" }
+tencent-cloud-lighthouse = { version = "0.2.0", path = "./sdk/lighthouse" }
+tencent-cloud-sms = { version = "0.2.0", path = "./sdk/sms" }
+tencent-cloud-ssl = { version = "0.2.0", path = "./sdk/ssl" }
+tencent-cloud-sts = { version = "0.2.0", path = "./sdk/sts" }
+tencent-cloud-teo = { version = "0.2.0", path = "./sdk/teo" }
+tencent-cloud-tke = { version = "0.2.0", path = "./sdk/tke" }

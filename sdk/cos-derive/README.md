@@ -16,8 +16,8 @@
 
 ```toml
 [dependencies]
-tencent-cloud-cos = "0.1.1"
-tencent-cloud-cos-derive = "0.1.1"
+tencent-cloud-cos = "0.2.0"
+tencent-cloud-cos-derive = "0.2.0"
 ```
 
 ## 提供的宏

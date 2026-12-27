@@ -25,7 +25,7 @@
 //! let client = SdkClient::builder()
 //!     .credential(Credential::new("AKIDxxxxxxxx", "xxxxxxxx"))
 //!     .endpoint("cvm.tencentcloudapi.com")
-//!     .client_name("tencent-cloud-rust-sdk/common/0.1.1")
+//!     .client_name("tencent-cloud-rust-sdk/common/0.2.0")
 //!     .region(Region::Guangzhou)
 //!     .build()?;
 //!

@@ -8,7 +8,7 @@
 
 ```toml
 [dependencies]
-tencent-cloud-dnspod = "0.1.1"
+tencent-cloud-dnspod = "0.2.0"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 

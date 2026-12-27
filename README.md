@@ -1,6 +1,6 @@
 # tencent-cloud-sdk
 
-腾讯云 Rust SDK workspace。当前版本 `0.1.1`，MSRV `1.88`，edition 2024，许可证 MIT。
+腾讯云 Rust SDK workspace。当前版本 `0.2.0`，MSRV `1.88`，edition 2024，许可证 MIT。
 
 JSON 产品走云 API 3.0（TC3-HMAC-SHA256）。COS 走对象存储 XML / REST 协议。公共类型 `Credential`、`CredentialHandle`、`HttpClient`、`Region`、`SdkError`、`SdkResponse`、`SdkResult` 定义在 [`tencent-cloud-common`](sdk/common/README.md)，并由各产品 crate 与门面 `tencent-cloud` 重新导出。只使用单个产品时，依赖对应产品 crate 即可。同时使用多个产品时，依赖门面并按 feature 打开产品。重新导出的是同一类型。
 
@@ -61,7 +61,7 @@ tencent-cloud                     # 门面，按 feature 打开下列 crate
 
 ```toml
 [dependencies]
-tencent-cloud = { version = "0.1.1", features = ["cvm", "sms"] }
+tencent-cloud = { version = "0.2.0", features = ["cvm", "sms"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
@@ -69,7 +69,7 @@ tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 
 ```toml
 [dependencies]
-tencent-cloud-cvm = "0.1.1"
+tencent-cloud-cvm = "0.2.0"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
@@ -83,7 +83,7 @@ tencent-cloud = { path = ".", features = ["cvm"] }
 默认 TLS 后端是 `rustls`。改用系统 TLS 时，只需在门面上配置一次：
 
 ```toml
-tencent-cloud = { version = "0.1.1", default-features = false, features = ["native-tls", "cvm", "sms"] }
+tencent-cloud = { version = "0.2.0", default-features = false, features = ["native-tls", "cvm", "sms"] }
 ```
 
 产品模块默认关闭。只打开实际用到的 feature，避免编译未使用的产品。
@@ -152,7 +152,7 @@ cargo test -p tencent-cloud --all-targets --no-default-features --features nativ
 cargo test --workspace --doc
 ```
 
-文档：`make doc`。覆盖率：`make ut`（需要 `cargo-tarpaulin`）。
+文档：`make doc`。覆盖率：`make ut`（需要 `cargo-tarpaulin`）。升版本：`make bump VERSION=x.y.z`，会同步 `Cargo.toml`、`Cargo.lock`、安装示例和 CHANGELOG。
 
 ## 变更记录
 

@@ -8,7 +8,7 @@
 
 ```toml
 [dependencies]
-tencent-cloud-cam = "0.1.1"
+tencent-cloud-cam = "0.2.0"
 serde_json = "1"
 ```
 

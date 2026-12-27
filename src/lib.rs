@@ -10,7 +10,7 @@
 //!
 //! ```toml
 //! [dependencies]
-//! tencent-cloud = { version = "0.1.1", features = ["cvm", "sms"] }
+//! tencent-cloud = { version = "0.2.0", features = ["cvm", "sms"] }
 //! tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 //! ```
 //!

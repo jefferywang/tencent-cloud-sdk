@@ -6,9 +6,9 @@
 
 ```toml
 [dependencies]
-tencent-cloud-sts = "0.1.1"
+tencent-cloud-sts = "0.2.0"
 # 构造 CAM Policy 时可选
-tencent-cloud-cam = "0.1.1"
+tencent-cloud-cam = "0.2.0"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 

@@ -1,4 +1,15 @@
 
+# 将 workspace 版本升到 VERSION，并同步依赖、文档示例与 CHANGELOG
+.PHONY: bump
+bump:
+	@test -n "$(VERSION)" || (echo "usage: make bump VERSION=0.2.0" && exit 1)
+	@python3 scripts/bump-version.py "$(VERSION)"
+
+.PHONY: bump-dry-run
+bump-dry-run:
+	@test -n "$(VERSION)" || (echo "usage: make bump-dry-run VERSION=0.2.0" && exit 1)
+	@python3 scripts/bump-version.py --dry-run "$(VERSION)"
+
 # uint test
 .PHONY: ut
 ut:

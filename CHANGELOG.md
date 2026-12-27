@@ -2,9 +2,11 @@
 
 本文件记录本仓库各 crate 的对外可见变更。格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
-crates.io 上多数 crate 的最新已发布版本是 `0.1.1`（2026-12-13）。当前工作区版本号仍标记为 `0.1.1`，但源码相对该已发布版本已包含破坏性变更。下一版发布不得覆盖 `0.1.1`，应使用新的版本号。
+crates.io 上多数 crate 的最新已发布版本是 `0.1.1`（2026-12-13）。当前工作区版本为 `0.2.0`，源码相对该已发布版本已包含破坏性变更。
 
 ## [Unreleased]
+
+## [0.2.0] - 2026-12-27
 
 相对 crates.io / docs.rs 上的 `0.1.1`。docs.rs 中 `tencent-cloud-common 0.1.1` 仍描述 `ReqMethod` 和类型别名形式的 `CredentialHandle`，与当前源码不一致。
 

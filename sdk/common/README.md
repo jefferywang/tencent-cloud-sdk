@@ -6,7 +6,7 @@
 
 ```toml
 [dependencies]
-tencent-cloud-common = "0.1.1"
+tencent-cloud-common = "0.2.0"
 ```
 
 JSON 产品 crate 与门面 `tencent-cloud` 使用并重新导出本库的 `Credential`、`CredentialHandle`、`HttpClient`、`Region`、`SdkError`、`SdkResponse`、`SdkResult`。只使用单个产品时，依赖对应产品 crate 即可；同时使用多个产品时，依赖门面并按 feature 打开产品。需要自行调用云 API 时，再直接依赖本库。
@@ -67,7 +67,7 @@ let credential = Credential::builder()
 let client = SdkClient::builder()
     .credential(credential)
     .endpoint("cvm.tencentcloudapi.com")
-    .client_name("tencent-cloud-rust-sdk/common/0.1.1")
+    .client_name("tencent-cloud-rust-sdk/common/0.2.0")
     .region(Region::Guangzhou)
     .build()?;
 
