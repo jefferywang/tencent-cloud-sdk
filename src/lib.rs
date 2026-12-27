@@ -60,6 +60,7 @@
 //! | `sts` | 否 | 安全凭证服务；会同时启用 `cam` |
 //! | `teo` | 否 | 边缘安全加速 |
 //! | `tke` | 否 | 容器服务 |
+//! | `vod` | 否 | 云点播 |
 //! | `full` | 否 | 打开全部产品与 COS 可选模块（不含 `tracing`） |
 //! | `reqwest` | 否 | 打开 `HttpClient::from_reqwest`，允许注入已有 `reqwest::Client` |
 //!
@@ -131,6 +132,10 @@ pub use tencent_cloud_teo as teo;
 /// 容器服务。启用 feature `tke` 后可用。
 #[cfg(feature = "tke")]
 pub use tencent_cloud_tke as tke;
+
+/// 云点播。启用 feature `vod` 后可用。
+#[cfg(feature = "vod")]
+pub use tencent_cloud_vod as vod;
 
 #[cfg(test)]
 mod tests {

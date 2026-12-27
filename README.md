@@ -23,6 +23,7 @@ JSON 产品走云 API 3.0（TC3-HMAC-SHA256）。COS 走对象存储 XML / REST 
 | [`tencent-cloud-sms`](sdk/sms/README.md) | `sdk/sms` | [短信 SMS](https://cloud.tencent.com/document/product/382) | JSON `2021-01-11` | 创建 SmsClient 时绑定 Region |
 | [`tencent-cloud-ssl`](sdk/ssl/README.md) | `sdk/ssl` | [SSL 证书](https://cloud.tencent.com/document/product/400) | JSON `2019-12-05` | Region 可选 |
 | [`tencent-cloud-captcha`](sdk/captcha/README.md) | `sdk/captcha` | [验证码 Captcha](https://cloud.tencent.com/document/product/1110) | JSON `2019-07-22` | 控制台接口与票据核查 |
+| [`tencent-cloud-vod`](sdk/vod/README.md) | `sdk/vod` | [云点播 VOD](https://cloud.tencent.com/document/product/266) | JSON `2018-07-17` | Region 可选 |
 
 各 crate 的安装方式、Region 约定和示例见对应 README。
 
@@ -39,6 +40,7 @@ tencent-cloud                     # 门面，按 feature 打开下列 crate
 ├── tencent-cloud-kms
 ├── tencent-cloud-sms
 ├── tencent-cloud-ssl
+├── tencent-cloud-vod
 ├── tencent-cloud-captcha
 ├── tencent-cloud-cos
 │   ├── tencent-cloud-cos-derive
@@ -113,6 +115,7 @@ tencent-cloud = { version = "0.2.0", default-features = false, features = ["nati
 | `sts` | 否 | 安全凭证服务；会同时启用 `cam` |
 | `teo` | 否 | 边缘安全加速 |
 | `tke` | 否 | 容器服务 |
+| `vod` | 否 | 云点播 |
 | `full` | 否 | 打开全部产品与 COS 可选模块（不含 `tracing`） |
 | `reqwest` | 否 | 打开 `HttpClient::from_reqwest`，允许注入已有 `reqwest::Client` |
 
